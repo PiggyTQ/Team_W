@@ -1,4 +1,5 @@
-import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {createSkillBankApi} from './skill-bank-api.js';
 import {careers} from './model';
 import {useCatalog} from './CatalogData';
 import {useLanguage,displayPublicText} from './i18n/render';
@@ -7,6 +8,7 @@ import BotanicalGrowthTree from './BotanicalGrowthTree';
 import {useTreeGrowth} from './useTreeGrowth';
 import SkillLearningPanel from './SkillLearningPanel';
 import {skillLearningBrief} from './skill-learning-brief';
+import SkillProjectContinuation,{hasSkillProject} from './SkillProjectContinuation';
 import {skillLearningScene,readSkillWork} from './skill-learning-model';
 import copy from './i18n/skill-tree-ui.json' with {type:'json'};
 import journeyCopy from './i18n/skill-journey-ui.json' with {type:'json'};
@@ -25,6 +27,8 @@ const icons=['data','ai','security','ops','frontend','backend','engineering','ch
 function readMemory(key){try{return normalizeJourney(JSON.parse(localStorage.getItem(key)));}catch{return normalizeJourney(null);}}
 
 export default function SkillJourneyPage({state,url,move,link,live,workspace,update,onCheck,onGuide,precheck,owner='local'}){
+  const bankContext=useRef({state,workspace,update});bankContext.current={state,workspace,update};
+  const bankApi=useMemo(()=>createSkillBankApi({live,owner,context:()=>bankContext.current}),[live,owner]);
   const language=useLanguage(),j=journeyCopy[language],t={...copy[language],passedHint:j.savedGrowth,viewGrowth:j.overviewResult,materials:j.materials};
   const storageKey='career-tree-journey-v1:'+owner;
   const [memory,setMemory]=useState(()=>readMemory(storageKey));
@@ -66,7 +70,7 @@ export default function SkillJourneyPage({state,url,move,link,live,workspace,upd
       </div>
     </header>
     {!career?<CareerChoice {...{j,memory,pick}} current={memory.career||state.goal}/>:tree?<JourneyBody key={tree.id+':'+tree.version}
-      {...{tree,mode,saved,state,params,label,t,j,language,live,workspace,update,move,link,onCheck,precheck,remember}}
+      {...{tree,mode,saved,state,params,label,t,j,language,live,workspace,update,move,link,onCheck,precheck,remember,bankApi}}
       careerName={name} onReload={live?request.retry:()=>setRetry(value=>value+1)}/>:failed?<div className="skill-load-state" role="alert">
         <p>{t.notReady}</p><button type="button" className="skill-control" onClick={live?request.retry:()=>setRetry(x=>x+1)}>{t.retry}</button>
       </div>:<p className="skill-load-state" role="status" data-page-reveal-pending="">{t.loading}</p>}
@@ -88,7 +92,7 @@ function CareerChoice({j,memory,pick,current}){
   </div>;
 }
 
-function JourneyBody({tree,mode,saved,state,params,label,t,j,language,live,workspace,update,move,link,onCheck,onReload,precheck,remember,careerName}){
+function JourneyBody({tree,mode,saved,state,params,label,t,j,language,live,workspace,update,move,link,onCheck,onReload,precheck,remember,careerName,bankApi}){
   const study=state.skillStudy,{branch,leaf,step}=journeySelection(tree,params,study,saved,mode);
   const scene=skillLearningScene(mode,step);
   const leaves=tree.branches.flatMap(item=>item.leaves),overall=skillProgress(tree.id,leaves,study);
@@ -143,10 +147,10 @@ function JourneyBody({tree,mode,saved,state,params,label,t,j,language,live,works
           <div className="scene-branch-meta"><span>{current.done}/{current.total} {t.passed}</span></div>
         </header>);
   const en=language==='en';
-  const learningPanel=<SkillLearningPanel key={key} {...{tree,leaf,step,label,t,language,live,workspace,update,onReload,j}} record={record} studyKey={key}
+  const learningPanel=<SkillLearningPanel key={key} {...{tree,leaf,step,label,t,language,live,workspace,update,onReload,j,bankApi}} record={record} studyKey={key}
     onStep={active=>navigate(branch,leaf,active)} onNext={next?()=>navigate(tree.branches.find(item=>item.leaves.includes(next)),next):null} onCheck={check} onPlan={plan}
     onConfirmedGrowth={()=>enqueueGrowth(leaf.id)} branchComplete={current.done===current.total}>
-    <SkillSources sources={leaf.sources}/>{branch.project&&<div className="skill-related"><h4>{t.work}</h4>{link(projectRoute(branch.project),t.startWork)}</div>}
+    <SkillSources sources={leaf.sources}/><SkillProjectContinuation skillKey={tree.id+':'+leaf.id} language={language}/>{branch.project&&!hasSkillProject(tree.id+':'+leaf.id)&&<div className="skill-related"><h4>{t.work}</h4>{link(projectRoute(branch.project),t.startWork)}</div>}
   </SkillLearningPanel>;
   return <>
     {mode==='overview'&&<div className="journey-overview-intro">

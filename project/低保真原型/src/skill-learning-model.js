@@ -27,6 +27,7 @@ export function readLearningWork(draft,version,kind='text'){
 export function normalizeTask(t={}){
  const fields=t.fields&&typeof t.fields==='object'?Object.fromEntries(Object.entries(t.fields).filter(([k,v])=>/^[a-z][A-Za-z0-9-]{0,24}$/.test(k)&&typeof v==='string').slice(0,16).map(([k,v])=>[k,str(v,1000)])):{};
  return {kind:['sql','decision','handoff','alert','text','code'].includes(t.kind)?t.kind:'text',artifact:str(t.artifact),reflection:str(t.reflection,1600),fields,hints:Array.isArray(t.hints)?[...new Set(t.hints.filter(h=>['start','method','reference'].includes(h)))]:[],reviewed:!!t.reviewed,
+  ...(t.previousArtifact?{previousArtifact:str(t.previousArtifact)}:{}),
   ...(t.check&&typeof t.check==='object'?{check:{kind:str(t.check.kind,30),passed:!!t.check.passed,issues:Array.isArray(t.check.issues)?t.check.issues.filter(x=>typeof x==='string').slice(0,12):[]}}:{}),
   ...(t.output&&Array.isArray(t.output.columns)&&Array.isArray(t.output.rows)?{output:{columns:t.output.columns.slice(0,12).map(x=>str(x,80)),rows:t.output.rows.slice(0,20).map(r=>r.slice(0,12).map(x=>x==null?null:typeof x==='number'?x:str(x,200))),truncated:!!t.output.truncated,engine:str(t.output.engine,40)}}:{})};
 }
@@ -61,11 +62,12 @@ export function writeSkillWork(work){
  if(encoded.length>60000)throw Object.assign(new Error('WORKSPACE_TOO_LARGE'),{code:'WORKSPACE_TOO_LARGE'});
  return encoded;
 }
-export function skillPreparation(record,workOverride){
+export function skillPreparation(record,workOverride,currentTaskCheck=true){
  const w=workOverride||readSkillWork(record?.draft),task=w.tasks?.independent;
  const artifact=w.artifact.trim().length>=40,reflection=w.reflection.trim().length>=20;
  const reviewed=!w.tasks||!!task?.reviewed;
- const checked=!task||!['sql','decision','handoff','alert'].includes(task.kind)||!!task.check?.passed;
+ const structured=!!task?.fields?.sheetRev||!!task?.fields?.vOriginal||!!task?.fields?.vRetest;
+ const checked=currentTaskCheck&&(!task||(!structured&&!['sql','decision','handoff','alert'].includes(task.kind))||!!task.check?.passed);
  return {read:!!record?.read,artifact,reflection,reviewed,checked,ready:!!record?.read&&artifact&&reflection&&reviewed&&checked};
 }
 export function skillLearningScene(mode,step){return mode==='overview'?'overview':step==='check'?'assessment':'lesson';}

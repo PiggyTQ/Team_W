@@ -1,0 +1,145 @@
+{
+  "testing:defect-reproduction": {
+    "guided": {
+      "given": [
+        "离线复现记录：test环境R4、普通角色、申请X，初始有效记录0；契约规定同一业务提交只产生1条。合成回执R1显示快速双击同一保存后产生X1/X2两条。另4次隔离重置后的同法尝试R2/R3/R4/R5，新增条数分别2/1/2/1。仅审阅这些给定回执，不在本页执行软件。",
+        "Offline reproduction records: test build R4, ordinary role, application X and initially zero valid records. One business submission must produce one record. Synthetic receipt R1 reports two records X1/X2 after a rapid double-save. Four further attempts R2/R3/R4/R5 reset the fixture first and produce 2/1/2/1 records. Review these supplied receipts; the page does not execute the application."
+      ],
+      "steps": [
+        {"title":["写清可复现前置","Specify reproducible preconditions"],"instruction":["列出环境、版本、角色、申请与初始条数，写出触发动作。","List environment, build, role, application and initial count, then state the trigger."],"reference":["test/R4/普通角色/X/0条；对同一内容快速点击保存两次。实际界面与请求需在测试环境另行复现。","test/R4/ordinary role/X/zero records; rapidly save the same content twice. Reproduce the interface and requests separately in a test environment."]},
+        {"title":["对照本次回执","Compare this receipt"],"instruction":["用R1写预期、实际与差异；不要只写“保存有问题”。","Use R1 to state expected, observed and differing results; avoid merely saying save is broken."],"reference":["预期同一提交1条；R1给定实际为X1/X2共2条，多1条。这里只引用合成回执，没有新增真实运行证据。","Expected one record for the submission; supplied R1 has X1/X2, two records, one extra. This cites a synthetic receipt, not a new real execution."]},
+        {"title":["计算本组复现频次","Calculate frequency in this set"],"instruction":["按五份回执计算产生重复的次数/尝试数，并写未验证范围。","Count duplicate-producing attempts across the five receipts and state untested scope."],"reference":["R1/R2/R4产生重复，为3/5；其余两次1条。不能写100%必现；其他版本、角色和时序仍未知。","R1/R2/R4 duplicate: 3/5. The other two produce one record. Do not claim universal reproduction; other builds, roles and timing remain unknown."]}
+      ]
+    }
+  },
+  "backend:integration-tests": {
+    "guided": {
+      "given": [
+        "离线集成测试契约：隔离库每例重置为订单0、库存5，购买2；订单写入与库存扣减在同一事务中全有或全无。支付仅为无真实付款副作用的可控替身。成功提交应有订单回执；另一账户不得读该订单，同一业务幂等键重试不得增加第二单。没有给定实际运行回执。",
+        "Offline integration contract: reset the isolated fixture for each case to zero orders and stock five, then purchase two. Order insertion and stock deduction share one all-or-nothing transaction. Payment is a controllable double with no real payment effect. Success returns an order receipt; another account cannot read it, and retrying the same business idempotency key must not create a second order. No execution receipts are supplied."
+      ],
+      "steps": [
+        {"title":["写成功路径预期","Specify success expectations"],"instruction":["支付替身成功时，分别写接口、订单和库存的预期；标注实际结果状态。","When the payment double succeeds, specify API, order and stock expectations and the execution status."],"reference":["预期接口返回对应订单回执、库中新增1单、库存3。实际结果均待执行，不能只写200就视为集成通过。","Expect the matching order receipt, one new order and stock three. Actuals are pending execution; HTTP 200 alone is not an integration pass."]},
+        {"title":["设计写入失败检查","Design the write-failure check"],"instruction":["在独立重置用例中让写订单失败，写库存、订单和错误呈现预期。","In a separately reset case, fail order insertion and specify stock, order and error expectations."],"reference":["按给定事务契约，预期无新单、库存仍5，错误不泄漏堆栈。这里只检查本地事务；没有执行或回滚真实支付。","The supplied transaction contract expects no new order, stock five and no stack disclosure. This concerns the local transaction; no real payment is executed or rolled back."]},
+        {"title":["补主体与重试断言","Add identity and retry assertions"],"instruction":["分别写跨账户读取和同键重试的预期，并列需要保留的运行证据。","Specify cross-account-read and same-key-retry expectations and the execution evidence to retain."],"reference":["跨账户拒绝且不泄露正文；同键返回同一业务结果，不增第二单。保留库版本/约束、请求主体、键、回执与查询；执行前都记待验证。","Reject cross-account access without body disclosure; the same key returns the same business outcome without a second order. Retain DB/version/constraints, identities, key, receipt and queries; before execution, mark them unverified."]}
+      ]
+    }
+  },
+  "backend:service-telemetry": {
+    "guided": {
+      "given": [
+        "离线链路记录：请求R42经API与库存服务，共同trace=T9。API返回500，库存span记storage_timeout，但未注明存储操作是读还是写，也未提供其他请求的计数、时延或存储指标。只分析给定合成记录。",
+        "Offline trace: R42 traverses API and inventory under trace T9. API returns 500; the inventory span records storage_timeout without identifying a read or write operation. No other-request counts, latencies or storage metrics are supplied. Analyze these synthetic records only."
+      ],
+      "steps": [
+        {"title":["串联已知请求","Link the known request"],"instruction":["写关联键、涉及服务及本题直接观察到的错误。","State the correlation key, services and directly observed error."],"reference":["T9将R42的API和库存span关联；给定观察为API 500、库存span存储超时。不能只靠时间相近关联任意其他日志。","T9 links API and inventory spans for R42. Supplied observations are API 500 and an inventory-span storage timeout; nearby timestamps alone cannot link arbitrary logs."]},
+        {"title":["限定定位结论","Bound the diagnosis"],"instruction":["区分记录支持的位置与尚不能确认的操作、原因，给一项下一证据。","Separate the supported location from unconfirmed operations and causes, then name further evidence."],"reference":["可定位到T9库存span的存储超时；读/写类型、磁盘故障等根因未知。补span操作属性、关联存储日志/指标与版本后再判断。","The record locates a storage timeout in T9’s inventory span. Read/write type and causes such as disk failure remain unknown. Obtain operation attributes, related storage logs/metrics and version evidence."]},
+        {"title":["补影响与脱敏清单","List impact and redaction needs"],"instruction":["要判断影响范围还缺什么？记录中哪些信息需要避免暴露？","What is missing for an impact assessment, and what should not be exposed in logs?"],"reference":["缺同时间窗请求量、错误率、延迟及受影响路径，不能从R42推成全服务故障。保留trace/错误类别，移除Authorization、密钥和完整个人资料。","Request volume, failure rate, latency and affected paths for the same window are missing; R42 does not establish whole-service failure. Retain trace/error categories while removing Authorization, secrets and full personal data."]}
+      ]
+    }
+  },
+  "testing:acceptance": {
+    "guided": {
+      "given": [
+        "离线转账验收契约T1：甲余额30、乙70，本笔业务初始流水0；禁止透支，不含手续费或并发。准备请求R1从甲转45给乙。尚未实际执行，没有服务回执。",
+        "Offline transfer acceptance contract T1: balances A=30 and B=70, initially zero ledger entries for this business intent; no overdraft, fees or concurrency. Prepare R1 to transfer 45 from A to B. It has not run and no service receipt is supplied."
+      ],
+      "steps": [
+        {"title":["记录前置与输入","Record preconditions and input"],"instruction":["写账户余额、本笔流水数、请求编号与转账金额。","Write balances, intent-scoped ledger count, request ID and transfer amount."],"reference":["甲30、乙70、相关流水0；R1转45。流水数仅指本笔业务，不是整个系统的历史总数。","A=30, B=70, zero entries for this intent; R1 requests 45. The ledger count is intent-scoped, not the system’s historical total."]},
+        {"title":["推导拒绝与副作用预期","Derive denial and side-effect expectations"],"instruction":["判断是否允许，再写提交后的双方余额与相关流水预期。","Decide whether it is allowed, then specify resulting balances and ledger expectations."],"reference":["45大于甲30，预期拒绝；甲仍30、乙仍70，相关流水仍0。它们是待执行预期，不是已观察结果。","45 exceeds A’s 30, so expect denial, unchanged balances 30/70 and zero intent-scoped entries. These are expectations awaiting execution."]},
+        {"title":["定义验收证据","Define acceptance evidence"],"instruction":["写T1需要关联哪些实际回执，以及什么情况判失败。","List actual evidence T1 would need and the conditions that fail it."],"reference":["执行后把R1拒绝回执、双方复读余额与流水查询关联T1。任一余额或流水异常变化判失败；本页只有契约，实际验收状态待执行。","After execution, link R1’s denial, reread balances and ledger query to T1. Any improper balance/ledger change fails it. Only a contract is supplied here; actual acceptance remains pending."]}
+      ]
+    }
+  },
+  "testing:ci-evidence": {
+    "guided": {
+      "given": [
+        "离线CI回执：R62测试提交b2/Node24，同一金额用例预期180、实际18；本机绿图来自a1/Node22。尚未查明差异原因，也没有修复提交或复测回执。",
+        "Offline CI receipt R62 tests commit b2/Node24: the amount case expects 180 and returns 18. The local green screenshot is a1/Node22. The cause is not established; no fix commit or retest receipt exists."
+      ],
+      "steps": [
+        {"title":["对照证据身份","Compare evidence identities"],"instruction":["写两份证据的提交、运行时和可支持的结论。","List commit/runtime for both records and what each supports."],"reference":["R62是b2/Node24上的失败；a1/Node22绿图不能覆盖它，也不能证明b2已通过。","R62 fails on b2/Node24. A green a1/Node22 screenshot neither replaces it nor proves b2 passed."]},
+        {"title":["写同条件复现计划","Plan reproduction under matching conditions"],"instruction":["列同事应固定的条件、已知输入结果和还需补充的材料。","List controlled conditions, the supplied results and missing material a colleague needs."],"reference":["固定b2、Node24、对应锁与用例；保留预期180/实际18。还需原始金额输入、用例定义和日志，缺失项先标待补，实际重跑待执行。","Fix b2, Node24, matching lock and test; retain expected 180/observed 18. Obtain the original amount input, test definition and logs. Mark missing evidence and the new run as pending."]},
+        {"title":["区分假设与修复回执","Separate a hypothesis from fix evidence"],"instruction":["能直接断定是单位换算错误吗？说明怎样验证并关闭问题。","Can unit conversion already be identified as the cause? Explain how to verify and close the issue."],"reference":["不能；10倍差异只是线索。比较输入/单位/实现后形成可区分实验，确认原因再修；用新提交新回执复测，R62原失败保留。","No: a factor-of-ten difference is a clue. Compare input, units and implementation using a discriminating experiment, then fix a confirmed cause. Retest a new commit/receipt while retaining R62’s failure."]}
+      ]
+    }
+  },
+  "testing:test-data": {
+    "guided": {
+      "given": [
+        "离线用例记录：A创建金额60的A-17；B也需读取金额60的订单，却固定读A-17。合成隔离运行回执B0：空白测试库仅运行B，返回not_found；运行A后B能读A-17。未提供读取接口其他故障证据。",
+        "Offline cases: A creates A-17 with amount 60. B also needs an amount-60 order but hard-codes A-17. Synthetic isolated receipt B0 runs B alone in an empty test DB and returns not_found; B can read A-17 after A runs. No other read-API fault evidence is supplied."
+      ],
+      "steps": [
+        {"title":["定位用例依赖","Identify test dependence"],"instruction":["用B0与先A后B的差异，解释首先应修什么，不先认定接口坏了。","Use B0 versus A-then-B to identify the first repair instead of assuming an API defect."],"reference":["B借用了A的前置数据；先修数据归属与独立起点。给定记录不足以认定读取接口故障。","B borrows A’s fixture. Repair fixture ownership and an independent starting state first; the supplied records do not establish a read-API defect."]},
+        {"title":["设计自有数据","Design owned fixture data"],"instruction":["给B写一个独立准备、读取和断言计划，列出预期。","Plan B’s independent setup, read and assertion and state expectations."],"reference":["B创建本轮唯一键B-own-1的金额60订单，按该键读取，预期60；不能继续依赖A-17。新计划尚待执行。","B creates a run-unique B-own-1 order for 60, reads that key and expects 60 rather than relying on A-17. This new plan is not yet executed."]},
+        {"title":["限定清理与复验","Bound cleanup and retesting"],"instruction":["写可以清理哪些数据，以及哪些运行顺序需要复验。","State what may be cleaned and which execution orders need retesting."],"reference":["只清理B本轮创建的B-own-1等自有键，不删除A或共享数据。单跑、倒序、并行复验并保存实际回执；目前都记待执行。","Clean only B’s run-owned keys such as B-own-1, leaving A/shared data intact. Retest alone, reversed and parallel, retaining actual receipts; these runs are currently pending."]}
+      ]
+    }
+  },
+  "backend:schema-constraints": {
+    "guided": {
+      "given": [
+        "离线表契约：customers只有C1；orders的order_no必填且唯一，customer_id必填并引用现有客户，amount必填且非负。有效样例N1/C1/0。反例分别为重复N1、客户C9、NULL客户、金额-1及NULL金额；每个反例单独检查。尚未执行数据库。",
+        "Offline schema contract: customers contains only C1. orders requires a unique non-null order_no, a non-null customer_id referencing an existing customer, and a non-null nonnegative amount. Valid case N1/C1/0; separate negative cases duplicate N1, customer C9, null customer, amount -1 and null amount. No database was executed."
+      ],
+      "steps": [
+        {"title":["写出约束职责","Assign constraint responsibilities"],"instruction":["给三个字段分别写出需要的约束，不把唯一与非空混为一项。","Specify constraints for the three fields without treating uniqueness as non-nullability."],"reference":["order_no为NOT NULL与UNIQUE；customer_id为NOT NULL和外键；amount为NOT NULL及CHECK(amount>=0)。启用方式仍要按实际数据库验证。","order_no needs NOT NULL and UNIQUE; customer_id needs NOT NULL and a foreign key; amount needs NOT NULL plus CHECK(amount>=0). Verify enforcement in the actual database."]},
+        {"title":["逐个映射反例","Map each negative case"],"instruction":["把五个反例分别对应到应触发的约束，写成预期表。","Map the five negative cases to the expected rejecting constraints."],"reference":["重复N1→唯一；C9→外键；NULL客户→非空；-1→范围；NULL金额→非空。单有非负CHECK不替代本题的非空契约。","Duplicate N1→unique; C9→foreign key; null customer→not null; -1→range; null amount→not null. A nonnegative CHECK does not replace the non-null contract."]},
+        {"title":["保留合法零与执行边界","Keep valid zero and execution scope"],"instruction":["写有效样例的预期与真正执行时应记录的证据。","State the valid-case expectation and evidence to retain when actually executing."],"reference":["N1/C1/0预期允许；记录库版本、约束定义、错误回执及写入后状态。当前仅契约推演，不声称约束已在任何测试库启用。","Expect N1/C1/0 to be allowed. Retain DB version, constraint definitions, error receipts and final state. This contract trace does not prove enforcement is enabled in any test DB."]}
+      ]
+    }
+  },
+  "delivery:uat": {
+    "guided": {
+      "given": [
+        "离线UAT账本：财务F1只获准D1部门；记录A=D1/2026-05/120元，B=D1/2026-05/80元，C=D2/2026-05/50元，D=D1/2026-06/30元。要求筛选5月并导出同一授权集合，未授权部门不返回明细。无实际软件回执。",
+        "Offline UAT ledger: finance user F1 may access D1 only. Rows are A=D1/2026-05/120, B=D1/2026-05/80, C=D2/2026-05/50 and D=D1/2026-06/30. Filter May and export that same authorized set; no unauthorized department detail may be returned. No software receipts exist."
+      ],
+      "steps": [
+        {"title":["列验收预期集合","List the acceptance set"],"instruction":["写F1筛选5月应看到的键、金额总计及两项排除原因。","List May IDs/total for F1 and the two exclusion reasons."],"reference":["A/B共200元；C因D2越权排除，D因6月排除。不能把全部5月250元当F1预期。","A/B total 200. Exclude C for unauthorized D2 and D for June; all-May total 250 is not F1’s expected result."]},
+        {"title":["写角色任务步骤","Write the role-based task"],"instruction":["为财务代表写筛选、对账、导出、越权拒绝的步骤与预期。","Write finance-user steps and expectations for filtering, reconciliation, export and unauthorized access."],"reference":["使用F1隔离账号筛5月，预期A/B与200；导出逐键同A/B；请求D2不返回明细。由角色实际执行后再填观察值。","Use isolated F1, filter May and expect A/B and 200; export the same IDs; D2 requests disclose no detail. Fill observed outcomes only after role-based execution."]},
+        {"title":["区分执行与接受决定","Separate execution from acceptance"],"instruction":["列实际验收所需证据，并写本题当前可以给出的决定。","List evidence for actual acceptance and the decision supported now."],"reference":["需要版本、账号范围、界面/导出对照、拒绝回执与差异，由业务验收人决定。当前只有账本与预期，实际UAT待执行，不能写已接受。","Retain build, role scope, UI/export comparison, denial receipts and discrepancies for the business acceptor. Only ledger expectations exist now; actual UAT is pending, not accepted."]}
+      ]
+    }
+  },
+  "delivery:cutover": {
+    "guided": {
+      "given": [
+        "离线切换演练：冻结→备份→迁移→对账一致→切路由→业务验证，对账一致是切路由前门槛。源键S001至S100共100笔，目标只有S001至S099共99笔；缺失原因未知，批准人P1尚未给出新决定。仅审阅台账，不进行实际切换。",
+        "Offline cutover rehearsal: freeze→backup→migrate→reconcile→route switch→business check. Reconciliation is a pre-switch gate. Source IDs S001–S100 total 100; target has only S001–S099, 99. The missing cause is unknown and approver P1 has made no new decision. Review the ledger without performing a real cutover."
+      ],
+      "steps": [
+        {"title":["计算差异与门槛","Calculate the difference and gate"],"instruction":["写缺失键、数量差异及是否达到切路由条件。","Identify the missing key/count difference and whether switching is permitted."],"reference":["缺S100、差1笔，当前未对账一致；99/100不能视为门槛已通过。","S100 is missing: one-record difference. Reconciliation has not passed; 99/100 does not meet the gate."]},
+        {"title":["写暂停与交接记录","Write a pause and handoff"],"instruction":["列应保留的证据、通知对象与当前服务安排。","List evidence to retain, whom to notify and the current-service arrangement."],"reference":["保留源/目标键清单、批次和S100未知原因，通知P1；按既定演练方案维持旧服务或受控恢复，不临时跳过门槛。这里只提出处理，未执行服务操作。","Retain source/target IDs, batch and unknown S100 cause; notify P1. Maintain old service or controlled recovery under the rehearsed plan rather than skipping the gate. This proposes actions; no service operation occurred."]},
+        {"title":["列重新决策证据","Specify evidence for a new decision"],"instruction":["修正后需要哪些新证据？旧失败台账如何处理？","What new evidence is needed after repair, and what happens to the old failure ledger?"],"reference":["重新逐键对账并做必要业务验证，记录新版本/批次和P1新决定；保留旧99笔失败记录。实际修复、切换与恢复状态均待验证。","Reconcile IDs again and run needed business checks; record the new version/batch and P1 decision. Preserve the old 99-record failure. Actual repair, switching and recovery remain unverified."]}
+      ]
+    }
+  },
+  "software:refactor": {
+    "guided": {
+      "given": [
+        "离线重构契约：discount接收非负整数分，负数或非整数拒绝；满1000减100，否则原额，返回数值。目标是拆分计算和展示，同时保持旧公开函数的输入、数值、类型和错误契约。未提供代码执行回执。",
+        "Offline refactoring contract: discount accepts nonnegative integer cents and rejects negative/noninteger input. At least 1000 receives 100 off; otherwise return the amount, as a number. Split calculation from presentation while preserving the public function’s inputs, values, types and errors. No execution receipts are supplied."
+      ],
+      "steps": [
+        {"title":["列外部契约样例","List external contract examples"],"instruction":["写999/1000/1001与-1的预期，并标明返回类型。","Specify expectations for 999/1000/1001/-1 and the return type."],"reference":["999→数值999；1000→数值900；1001→数值901；-1拒绝。不是字符串金额，也不是新加的输入规则。","999→number 999; 1000→number 900; 1001→number 901; reject -1. These are numeric amounts under the supplied input contract."]},
+        {"title":["拆职责而不换契约","Separate responsibilities without changing the contract"],"instruction":["写计算函数、格式化函数及旧调用入口各自应返回什么。","State what calculation, formatting and the existing public entry should each return."],"reference":["calculate返回整数金额，format负责显示；旧公开入口继续返回原数值类型。不能因页面看起来相同就换成字符串。","calculate returns integer cents and format handles presentation. The public entry retains numeric returns; a similar-looking UI does not justify switching to strings."]},
+        {"title":["设计前后对照","Design a before/after comparison"],"instruction":["列实际重构后需要检查的四类证据及当前状态。","List four evidence categories to inspect after refactoring and their current status."],"reference":["逐项核输入/错误、数值、类型与调用者行为；当前只做契约推演，实际代码和回归待执行，不能宣布重构验收通过。","Check inputs/errors, values, types and caller behavior. This is a contract trace; code and regression execution remain pending, so no refactoring acceptance is claimed."]}
+      ]
+    }
+  },
+  "software:debugging": {
+    "guided": {
+      "given": [
+        "离线排错记录：同版本依次read名称→返回甲；update为乙→成功回执；再次read→仍甲。仅怀疑缓存失效遗漏，没有关闭缓存、查库或修复后的观察记录。不要把怀疑写成已确认根因。",
+        "Offline debugging record in one version: read returns A; update to B returns success; the next read still returns A. Cache invalidation is only suspected. No cache-disabled, database-read or post-fix observations are supplied. Do not call the suspicion a confirmed cause."
+      ],
+      "steps": [
+        {"title":["固定可见差异","Fix the observable discrepancy"],"instruction":["按顺序写已有三步观察，以及不能仅凭成功回执确认的事情。","List the three supplied observations in order and what the success receipt alone cannot prove."],"reference":["read甲→update乙成功→read甲。能确认返回值未反映期望更新，尚不能区分写入未持久化、缓存陈旧或读到不同对象等原因。","read A→update B success→read A. The response misses the intended update, but persistence, stale cache and reading another object are not yet distinguished."]},
+        {"title":["设计区分实验","Design a discriminating experiment"],"instruction":["写两项受控检查，并说明哪种结果支持或削弱缓存假设。","Propose two controlled checks and outcomes that support or weaken the cache hypothesis."],"reference":["先核同一对象的可信存储值；再只对自有测试关闭缓存读取。若库乙且绕缓存乙，支持缓存相关方向；若库仍甲，先查写入。所有新结果待执行。","Check trusted storage for the same object, then bypass cache only for the owned test. Stored B plus bypassed B supports a cache direction; stored A points first toward writing. All new outcomes are pending execution."]},
+        {"title":["为修复保留回归","Retain a regression for a verified fix"],"instruction":["确认具体原因并修复后，写应重跑的原路径与补充边界。","After confirming and repairing a cause, specify the original path and added regression boundaries."],"reference":["重跑read→update→read，预期乙；补未更新重复读及不同对象。需新回执证明修复，不将永久关闭所有缓存当作完成，也不声称本题已修复。","Rerun read→update→read expecting B, plus unchanged repeated reads and other objects. New receipts must demonstrate repair; permanently disabling every cache is not completion, and no fix was executed here."]}
+      ]
+    }
+  }
+}

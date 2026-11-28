@@ -1,0 +1,262 @@
+{
+  "frontend:responsive-css": {
+    "independent": {
+      "given": [
+        "三张卡片放在内容宽360px和1200px的容器中。大容器三列、间距24px；小容器单列；每张卡有80字符无空格长词。文字不缩小、不隐藏整页溢出。先写CSS和预期，再在浏览器记录实际宽度。",
+        "Place three cards in 360px and 1200px content containers. Use three columns with 24px gaps in the large container and one in the small. Each card has an unbroken 80-character word. Preserve text size and do not hide page overflow. Write CSS and expectations before recording browser widths."
+      ],
+      "steps": [
+        {
+          "title": [
+            "写布局规则",
+            "Write layout rules"
+          ],
+          "instruction": [
+            "给外层容器与卡片网格写CSS，说明切换条件。",
+            "Write CSS for the wrapper and grid, including the switch condition."
+          ],
+          "reference": [
+            "外层container-type:inline-size；内层repeat(3,minmax(0,1fr))、gap24；@container(max-width:640px)改1fr。",
+            "Set container-type:inline-size on the wrapper; use repeat(3,minmax(0,1fr)) with gap24 inside, switching to 1fr at 640px."
+          ]
+        },
+        {
+          "title": [
+            "算轨道并处理长词",
+            "Calculate tracks and handle the long token"
+          ],
+          "instruction": [
+            "分别写两种宽度的列数/轨道宽度，以及长词处理。",
+            "State column count/track width at each size and long-token handling."
+          ],
+          "reference": [
+            "360下1列/360px；1200下3列/384px。卡片min-width:0，文本overflow-wrap:anywhere。",
+            "360: one 360px column; 1200: three 384px columns. Use min-width:0 on cards and overflow-wrap:anywhere on text."
+          ]
+        },
+        {
+          "title": [
+            "交付可复验记录",
+            "Deliver a reproducible check"
+          ],
+          "instruction": [
+            "列页面宽度、键盘可访问性与真实运行证据；未打开浏览器的结果记待执行。",
+            "Record page width, keyboard access and execution evidence; mark unexecuted browser checks pending."
+          ],
+          "reference": [
+            "记录容器/页面clientWidth和scrollWidth、字号、长词可读性与可操作控件。只有运行后才能写实际通过。",
+            "Record container/page clientWidth and scrollWidth, text size, readable long text and controls. Claim a pass only after executing the checks."
+          ]
+        }
+      ]
+    }
+  },
+  "frontend:dom-events": {
+    "independent": {
+      "given": [
+        "列表#tasks含按钮<button type=\"button\" data-delete=\"K\"><span>×</span>删除K</button>，当前记录仅K。列表空白区域无动作；后续可动态加入L。表单另有自己的submit事件。以下结果按契约推演，浏览器运行另记。",
+        "List #tasks contains <button type=\"button\" data-delete=\"K\"><span>×</span>Delete K</button> and the data initially contains K. Blank list space has no action; L may be inserted later. A separate form owns its submit event. Derive expected behavior here and record browser execution separately."
+      ],
+      "steps": [
+        {
+          "title": [
+            "实现委托处理器",
+            "Implement the delegated handler"
+          ],
+          "instruction": [
+            "写一段列表click处理器，包含target检查、closest、列表归属及data-delete读取。",
+            "Write a list click handler with target checking, closest, containment and data-delete."
+          ],
+          "reference": [
+            "if(!(e.target instanceof Element))return; const b=e.target.closest(\"button[data-delete]\"); if(!b||!list.contains(b))return; removeById(b.dataset.delete);",
+            "if(!(e.target instanceof Element))return; const b=e.target.closest(\"button[data-delete]\"); if(!b||!list.contains(b))return; removeById(b.dataset.delete);"
+          ]
+        },
+        {
+          "title": [
+            "做动作效果表",
+            "Build an effects table"
+          ],
+          "instruction": [
+            "每例重置K，列图标、文字、空白、动态新增L及重挂载的动作次数和数据。",
+            "Reset K per case; list effects for icon, text, blank space, dynamic L and remount."
+          ],
+          "reference": [
+            "图标/文字各删K一次；空白0次；新增L无需给新按钮另绑监听；重挂载清旧监听后仍一次。",
+            "Icon/text remove K once per separate case; blank space does nothing; dynamic L needs no new button listener; remove the old listener on remount."
+          ]
+        },
+        {
+          "title": [
+            "校验提交边界",
+            "Verify the submit boundary"
+          ],
+          "instruction": [
+            "写删除按钮类型、表单提交监听及preventDefault与传播的区别。",
+            "State delete-button type, submit handler and the difference between preventing defaults and propagation."
+          ],
+          "reference": [
+            "删除为type=button；保存处理form submit并按需preventDefault。父click是否运行是另一项传播检查。",
+            "Delete uses type=button; save handles form submit and prevents its default when needed. Parent click propagation is a separate check."
+          ]
+        }
+      ]
+    }
+  },
+  "backend:service-structure": {
+    "independent": {
+      "given": [
+        "本商品初始订单数0，每例重置库存3/订单0；单价10，买2应创建一张金额20的订单并剩库存1。数量必须为正整数，库存不足要拒绝；扣减和建单属于同一事务。HTTP与批处理都调用同一订单服务，数据库故障时整个事务回滚。本课给契约、不提供已运行回执。",
+        "Initially this product has zero orders. Reset stock3/orders0 for each case; unit price is10. Buying 2 should create one order worth 20 and leave stock 1. Quantity must be a positive integer, insufficient stock is rejected, and decrement plus insert share one transaction. HTTP and batch entry points use the same order service; a database failure rolls the transaction back. These are contracts, not executed receipts."
+      ],
+      "steps": [
+        {
+          "title": [
+            "画接口调用",
+            "Draw the call contract"
+          ],
+          "instruction": [
+            "给HTTP、批处理、订单服务和存储接口各写一项职责，并写两入口调用的共同签名。",
+            "Assign responsibilities to HTTP, batch, order service and storage and state their shared call."
+          ],
+          "reference": [
+            "两入口均调用createOrder(productId,quantity)；适配器解析形状，服务守业务规则与事务，存储负责条件扣减和写入。",
+            "Both call createOrder(productId,quantity); adapters parse, the service owns rules/transactions and storage performs conditional decrement and insert."
+          ]
+        },
+        {
+          "title": [
+            "列事务路径",
+            "List transaction paths"
+          ],
+          "instruction": [
+            "从同一初态推演买2、买0、买4与插入失败；写库存/订单数/金额。",
+            "Reset the initial state and trace buy2, buy0, buy4 and insert failure: stock/order count/value."
+          ],
+          "reference": [
+            "买2为1/1/20；其余三例3/0/无新金额。失败不能只有扣减没有订单。",
+            "Buy2 gives 1/1/20; the other cases give 3/0/no new order value. Failure cannot leave only a decrement."
+          ]
+        },
+        {
+          "title": [
+            "写集成检查",
+            "Write an integration check"
+          ],
+          "instruction": [
+            "针对一个会造成部分写入的错误实现，写失败注入与数据库断言；区分预期与执行回执。",
+            "Specify failure injection and database assertions against a partial-write bug; separate expectation from receipt."
+          ],
+          "reference": [
+            "扣减后令建单失败，查询库存仍3、订单0；HTTP和批处理都跑此检查。未启动数据库时只交测试设计。",
+            "Fail the insert after decrement, then query stock3/orders0. Run for HTTP and batch. Without a database run this remains a test design."
+          ]
+        }
+      ]
+    }
+  },
+  "frontend:browser-tests": {
+    "independent": {
+      "given": [
+        "合成笔记契约：初始服务器文本N16，本轮编辑N17。接受保存时回执包含request=R17、text=N17且刷新仍为N17；拒绝保存则服务器仍N16、输入保留N17。页面还留着旧的“N16已保存”提示。每例重置初态，以下编写检查而非声称已执行。",
+        "Synthetic note contract: server text initially N16; edit N17. An accepted save returns request=R17/text=N17 and reload still shows N17. A rejected save leaves server N16 and input N17. An old N16-saved hint remains visible. Reset each case and write checks without claiming execution."
+      ],
+      "steps": [
+        {
+          "title": [
+            "编写接受路径",
+            "Write the accepted path"
+          ],
+          "instruction": [
+            "用具名区域、N17和R17编写提交/等待/刷新检查伪代码。",
+            "Write scoped submit/wait/reload pseudocode using N17 and R17."
+          ],
+          "reference": [
+            "定位笔记区域→填N17→先建立本次响应等待→提交→核R17/N17→刷新重新定位→断言N17。",
+            "Locate note region → fill N17 → prepare response wait → submit → check R17/N17 → reload and relocate → assert N17."
+          ]
+        },
+        {
+          "title": [
+            "编写拒绝路径",
+            "Write the rejection path"
+          ],
+          "instruction": [
+            "重置到N16后编写拒绝保存的输入、错误和刷新断言。",
+            "Reset N16 and write input, error and reload assertions for rejected saving."
+          ],
+          "reference": [
+            "服务器N16、编辑N17；拒绝后输入N17且无本次成功回执；刷新为N16。旧成功提示不参与判定。",
+            "Server N16, edit N17; rejection preserves input N17 with no current success receipt; reload shows N16. Ignore the old success hint."
+          ]
+        },
+        {
+          "title": [
+            "形成真实运行证据",
+            "Specify execution evidence"
+          ],
+          "instruction": [
+            "列运行脚本、应用版本、请求身份和持久化观测；再选综合项目实际执行部分检查。",
+            "List test script, app version, request identity and persistence observations; execute supported checks in a project."
+          ],
+          "reference": [
+            "脚本+运行回执+刷新观测分别保留。表单项目可补键盘/失败/等待测试，若只有本机mock则不能声称验证服务器持久化。",
+            "Keep script, run receipt and reload observation separately. A form project can test keyboard/failure/waiting; a local mock cannot establish server persistence."
+          ]
+        }
+      ]
+    }
+  },
+  "software:unit-tests": {
+    "independent": {
+      "given": [
+        "函数discount(n)只接受非负整数分；满250减25，否则原样返回；非法输入抛DomainError。候选缺陷把>=250写成>250。交付测试代码与每例预期，实际运行结果另记。",
+        "discount(n) accepts nonnegative integer minor units only; subtract25 at n>=250 and otherwise return n. Invalid input throws DomainError. A candidate bug uses >250. Deliver tests and expectations; record execution separately."
+      ],
+      "steps": [
+        {
+          "title": [
+            "覆盖业务端点",
+            "Cover business boundaries"
+          ],
+          "instruction": [
+            "为249、250、251和0各写断言。",
+            "Write assertions for 249,250,251 and0."
+          ],
+          "reference": [
+            "期望249、225、226、0，250必须从满额分支得到225。",
+            "Expect249,225,226,0;250 must take the qualifying branch and produce225."
+          ]
+        },
+        {
+          "title": [
+            "覆盖非法输入",
+            "Cover invalid inputs"
+          ],
+          "instruction": [
+            "给−1、2.5和字符串\"250\"各写错误断言，不能静默转换。",
+            "Assert errors for −1,2.5 and string \"250\" without silent coercion."
+          ],
+          "reference": [
+            "三例均应抛DomainError；例如assert.throws(()=>discount(-1),DomainError)。",
+            "All throw DomainError, for example assert.throws(()=>discount(-1),DomainError)."
+          ]
+        },
+        {
+          "title": [
+            "证明测试能发现缺陷",
+            "Demonstrate fault detection"
+          ],
+          "instruction": [
+            "写哪条例会使>250错误实现失败，并区分手算预期与实际测试输出。",
+            "Identify the test that kills the >250 mutation and separate expected from executed output."
+          ],
+          "reference": [
+            "n=250的错误实现返250而预期225；记录修订前失败和修订后通过的实际输出，未运行则保持待执行。",
+            "At250 the mutation returns250 instead of225. Retain actual before-failure and after-pass outputs, or mark them unexecuted."
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import {careers,learning} from './model.js';
-import {skillStudyKey,skillTreeRoute} from './skill-tree-model.js';
+import {skillStudyKey,skillTreeRoute,skillRecord} from './skill-tree-model.js';
 
 export function careerRecordDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(value)) return null;
@@ -31,7 +31,7 @@ export function careerReviewRefs(state) {
 
 function passedSkills(state,getTree) {
   return careers.flatMap(({id}) => (getTree(id)?.branches || []).flatMap(branch => branch.leaves.flatMap(leaf => {
-    const date = careerRecordDate(state.skillStudy?.[skillStudyKey(id,leaf)]?.assessment?.passedAt);
+    const date = careerRecordDate(skillRecord(state.skillStudy,id,leaf)?.assessment?.passedAt);
     return date ? [{id:'skill:'+id+':'+leaf.id,kind:'skill',title:leaf.title[0],titleEn:leaf.title[1],date,to:skillTreeRoute(id,{branch:branch.id,skill:leaf.id,step:'check'})}] : [];
   })));
 }

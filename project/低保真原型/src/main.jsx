@@ -1,5 +1,6 @@
 import {growthProject} from './practice-registry';
 import {clearTrialRecovery} from './career-trial-model';
+import {clearDemoSkillBank} from './skill-bank-api';
 import CareerMaterialLinks from './CareerMaterialLinks';
 import CareerComparisonPage from './CareerComparisonPage';
 import AssistantTaskPage from './AssistantTaskPage';
@@ -838,12 +839,13 @@ function App() {
       clearTimeout(timer.current);
       if(!SERVER_AUTH&&!await clearLocalResourceFiles())return;
       clearTrialRecovery(localStorage,authUser?.id||'local');
+      if(!SERVER_AUTH)clearDemoSkillBank();
       update(purgePrivateMaterials);
       setSearch("");
       setForm({});
       setAiSide(false);
       tell("\u672C\u5730\u6750\u6599\u5904\u7406\u5B8C\u6210\uFF0C\u771F\u5B9E\u670D\u52A1\u5220\u9664\u672A\u5B9E\u73B0\u3002");
-    })}>查看影响并删除</B></Panel>{SERVER_AUTH?<Panel title="真实账户"><p>当前邮箱：{authUser?.email}。数据按账户保存；修改密码、导出、清空与注销请使用上方“账户安全与服务器数据”。邮件找回尚未接入。</p></Panel>:<Panel title="本机演示账户范围"><p>注销会清除当前浏览器中的演示设置、材料、任务、讨论、岗位和输出。已下载的文件不能远程收回；真实服务账户和备份不在本原型内。</p><B onClick={()=>confirmAction("注销本机演示账户？","清空本机全部演示数据并返回公开首页；不声称已注销真实后台账户。",async()=>{if(!await clearLocalResourceFiles())return;clearTimeout(timer.current);clearTrialRecovery(localStorage,'local');setS(fresh());sessionStorage.removeItem("intent");setSearch("");setForm({});setAiSide(false);move("/");tell("本机演示账户已清空，未调用真实注销服务。");})}>注销本机演示账户</B></Panel>}{s.deletion && <Notice>处理状态：{s.deletion.status} · {s.deletion.date} · {s.deletion.detail}</Notice>}</>}{activeTab("偏好与通知","偏好与通知") && <details className="settings-feedback" id="settings-feedback" open={urlObj.searchParams.get("section")==="feedback"}><summary>反馈与回复（{s.feedback.length}）</summary><Panel title="本人反馈工单">{s.feedback.length ? s.feedback.map((f) => <article className="record" key={f.id}><h3>{f.id} · {f.status}</h3><p>{f.object} · {f.text}</p><p>处理回执：{f.reply || "\u5F85\u5904\u7406\uFF1B\u4E0D\u4F1A\u76F4\u63A5\u4FEE\u6539\u4E2A\u4EBA\u4E8B\u5B9E\u3002"}</p></article>) : <GuidedStart title="查看反馈进度与回复" description="可反馈某个结论、引用或操作问题。提交时说明具体对象与版本；未提交时，这里不会生成工单。" steps={['找到有疑问的页面、对象或版本。','只提交需要处理的片段，不附无关私人资料。','保留工单编号，在此查看状态与回复。']}><B primary onClick={feedback}>提交具体版本反馈</B>{link('/assessment?tab=四维与差距','回看评估依据','button')}{link('/assistant','回看AI讨论','button')}</GuidedStart>}</Panel></details>}</AccountWorkspace>;
+    })}>查看影响并删除</B></Panel>{SERVER_AUTH?<Panel title="真实账户"><p>当前邮箱：{authUser?.email}。数据按账户保存；修改密码、导出、清空与注销请使用上方“账户安全与服务器数据”。邮件找回尚未接入。</p></Panel>:<Panel title="本机演示账户范围"><p>注销会清除当前浏览器中的演示设置、材料、任务、讨论、岗位和输出。已下载的文件不能远程收回；真实服务账户和备份不在本原型内。</p><B onClick={()=>confirmAction("注销本机演示账户？","清空本机全部演示数据并返回公开首页；不声称已注销真实后台账户。",async()=>{if(!await clearLocalResourceFiles())return;clearTimeout(timer.current);clearTrialRecovery(localStorage,'local');clearDemoSkillBank();setS(fresh());sessionStorage.removeItem("intent");setSearch("");setForm({});setAiSide(false);move("/");tell("本机演示账户已清空，未调用真实注销服务。");})}>注销本机演示账户</B></Panel>}{s.deletion && <Notice>处理状态：{s.deletion.status} · {s.deletion.date} · {s.deletion.detail}</Notice>}</>}{activeTab("偏好与通知","偏好与通知") && <details className="settings-feedback" id="settings-feedback" open={urlObj.searchParams.get("section")==="feedback"}><summary>反馈与回复（{s.feedback.length}）</summary><Panel title="本人反馈工单">{s.feedback.length ? s.feedback.map((f) => <article className="record" key={f.id}><h3>{f.id} · {f.status}</h3><p>{f.object} · {f.text}</p><p>处理回执：{f.reply || "\u5F85\u5904\u7406\uFF1B\u4E0D\u4F1A\u76F4\u63A5\u4FEE\u6539\u4E2A\u4EBA\u4E8B\u5B9E\u3002"}</p></article>) : <GuidedStart title="查看反馈进度与回复" description="可反馈某个结论、引用或操作问题。提交时说明具体对象与版本；未提交时，这里不会生成工单。" steps={['找到有疑问的页面、对象或版本。','只提交需要处理的片段，不附无关私人资料。','保留工单编号，在此查看状态与回复。']}><B primary onClick={feedback}>提交具体版本反馈</B>{link('/assessment?tab=四维与差距','回看评估依据','button')}{link('/assistant','回看AI讨论','button')}</GuidedStart>}</Panel></details>}</AccountWorkspace>;
   }
   function adminPage() {
     if (s.role === "student") return <Empty title="当前演示角色没有管理职责"><p>原型只模拟角色分离，不代表真实鉴权。请在演示设置选择对应职责，再打开工作区。管理员不默认获得私人简历访问权。</p><B onClick={() => open("fixture")}>选择演示职责</B>{link("/app", "\u8FD4\u56DE\u672C\u4EBA\u5DE5\u4F5C\u533A")}</Empty>;
@@ -1288,6 +1290,7 @@ function App() {
         if(SERVER_AUTH){title='演示设置不可用';body=<p>真实账户模式不允许载入模拟登录或管理身份。</p>;break;}
         title = "\u539F\u578B\u6F14\u793A\u8BBE\u7F6E\u4E0E\u72B6\u6001\u573A\u666F";
         body = <><Notice>切换 PT 场景会替换本浏览器当前示例数据，请先导出需要保留的本地记录。这里是演示工具，不是新增产品页面。</Notice><div className="fixture-grid">{[["PT01", "\u9996\u6B21\u4F7F\u7528 / \u65E0\u8D44\u6599"], ["PT02", "\u81EA\u8FF0\u672A\u786E\u8BA4 / 3 \u5C0F\u65F6"], ["PT03", "\u5DF2\u6709\u4F5C\u54C1 / \u91CD\u590D\u4E0E\u77DB\u76FE"], ["PT04", "\u9884\u7B97 8 \u5C0F\u65F6\u5F85\u964D\u4E3A 2"], ["PT05", "\u8DE8\u804C\u4E1A\u5C97\u4F4D / \u5171\u4EAB\u4EFB\u52A1"], ["PT06", "v1 \u53CD\u9988 / \u4FEE\u8BA2\u91CD\u4EA4"], ["PT07", "\u4EBA\u5DE5\u62A5\u544A / \u4F9D\u636E\u66F4\u65B0"]].map(([key, label]) => <B key={key} onClick={() => confirmAction(`\u8F7D\u5165 ${key}\uFF1F`, "\u5F53\u524D\u672C\u673A\u793A\u4F8B\u5C06\u88AB\u66FF\u6362\uFF1B\u6CA1\u6709\u5916\u90E8\u6570\u636E\u6216\u771F\u5B9E\u8D26\u6237\u53D7\u5F71\u54CD\u3002", () => {
+          clearDemoSkillBank();
           setS(scenarioState(key));
           move("/app");
           tell(`\u5DF2\u8F7D\u5165 ${key} \u5408\u6210\u793A\u4F8B\u3002`);
@@ -1297,6 +1300,7 @@ function App() {
           tell("\u5DF2\u6A21\u62DF\u4F1A\u8BDD\u8FC7\u671F\uFF0C\u5141\u8BB8\u7684\u672C\u5730\u8349\u7A3F\u4FDD\u7559\uFF0C\u91CD\u65B0\u8BA4\u8BC1\u540E\u6062\u590D\u3002");
         }}>模拟会话过期</B><B onClick={() => confirmAction("\u91CD\u7F6E\u5168\u90E8\u672C\u5730\u539F\u578B\u6570\u636E\uFF1F", "\u6E05\u7A7A\u5F53\u524D\u793A\u4F8B\u5E76\u8FD4\u56DE\u516C\u5F00\u9996\u9875\u3002", async () => {
           if(!await clearLocalResourceFiles())return;
+          clearDemoSkillBank();
           setS(fresh());
           move("/");
         })}>重置全部示例</B><B onClick={close}>完成设置并返回</B></div></>;

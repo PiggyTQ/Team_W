@@ -1,0 +1,50 @@
+.vitals-practice{grid-column:1/-1;box-sizing:border-box;width:100%;min-width:0;max-width:1120px;margin-inline:auto;counter-reset:vitals-step}
+.vitals-practice .vitals-task-heading{padding:22px 26px;border:1px solid #d7e5ee;border-radius:18px;background:linear-gradient(115deg,#edf6fd,#fffaf0);margin-bottom:22px}
+.vitals-practice :is(p,li){line-height:1.7}
+.vitals-practice h3{margin:0 0 12px;color:#153f67}
+.vitals-practice .vitals-task-heading p:last-child{margin-bottom:0}
+.vitals-practice .vitals-step{border-top:1px solid #dce5e9;padding:24px 0;min-width:0}
+.vitals-practice .vitals-step>h3{display:flex;align-items:center;gap:12px}
+.vitals-practice .vitals-step>h3>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e7f2fc;color:#07518a;font-size:16px;flex:none}
+.vitals-practice .vitals-metric-picker{display:flex;flex-wrap:wrap;gap:10px;padding:0;border:0;min-width:0;margin:18px 0}
+.vitals-practice .vitals-metric-picker legend{padding:0;margin-bottom:10px;color:#526d83}
+.vitals-practice .vitals-metric-picker label{display:flex;align-items:center;flex:1 1 180px;gap:8px;min-height:48px;padding:10px 14px;border:1px solid #dbe5eb;border-radius:10px;box-sizing:border-box;background:#fff}
+.vitals-practice .vitals-metric-picker label:has(:checked){border-color:#78afd8;background:#edf6fd}
+.vitals-practice .vitals-metric-picker input,.vitals-practice .vitals-reviewed input{width:17px;height:17px;min-height:17px;flex:none;margin:0}
+.vitals-practice .vitals-metric-picker span{font-size:14px;color:#526d83}
+.vitals-practice .vitals-experiment{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.vitals-practice .vitals-controls{min-width:0}
+.vitals-practice :is(.vitals-height-field,.vitals-scope-field,.vitals-review-field){display:grid;gap:8px;margin:16px 0;color:#315a7b}
+.vitals-practice .vitals-height-field input{width:140px;max-width:100%;min-height:44px;background:#fff}
+.vitals-practice .vitals-controls pre{padding:14px;background:#f0f5f8;border:1px solid #dce6ed;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.vitals-practice .vitals-preview-wrap{padding:14px;border:1px solid #d2e1ea;border-radius:14px;background:#f2f7fb;min-width:0}
+.vitals-practice .vitals-preview-label{margin:0 0 10px;color:#526d83;font-size:13px}
+.vitals-practice .vitals-preview{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;min-height:390px;padding:20px;border:1px solid #dce5eb;border-radius:10px;background:#fff;isolation:isolate;overflow:hidden}
+.vitals-practice .vitals-preview>*{flex:none}
+.vitals-practice .vitals-preview-caption{font-weight:700;margin-bottom:14px;color:#24465f}
+.vitals-practice .vitals-content-slot{box-sizing:border-box;margin-bottom:12px}
+.vitals-practice .vitals-late-content{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;flex-direction:column;border-radius:8px;background:linear-gradient(130deg,#dcecf8,#e4f4f0);color:#275672;font-size:14px;text-align:center;padding:5px 8px;overflow:hidden}
+.vitals-practice .vitals-late-content small{font-size:12px}
+.vitals-practice .vitals-late-content.vitals-notice{flex-direction:row;background:#fff0c6;color:#715718}
+.vitals-practice .vitals-target{box-sizing:border-box;min-height:44px;width:100%;padding:9px 10px;line-height:1.5;white-space:normal;border:1px solid #175984;border-radius:8px;background:#175984;color:#fff;cursor:default;pointer-events:none;transition:none;transform:none}
+.vitals-practice .vitals-preview>p{margin-top:14px;font-size:13px;color:#60788b}
+.vitals-practice .vitals-results{overflow-x:auto;border:1px solid #dce5eb;border-radius:12px;max-width:100%;margin:16px 0}
+.vitals-practice .vitals-results table{width:100%;min-width:470px;border-collapse:collapse;font-size:14px}
+.vitals-practice .vitals-results :is(th,td){padding:12px 14px;text-align:left;border-bottom:1px solid #e3ebf0;white-space:nowrap}
+.vitals-practice .vitals-results thead{background:#eef5fb;color:#315a7b}
+.vitals-practice .vitals-results tbody tr:last-child :is(th,td){border-bottom:0}
+.vitals-practice .vitals-measure-scope{font-size:13px;color:#60788b;line-height:1.65}
+.vitals-practice :is(.vitals-scope-field select,.vitals-review-field textarea){width:100%;max-width:100%;box-sizing:border-box;background:#fff;min-height:44px}
+.vitals-practice .vitals-scope-field select{white-space:normal}
+.vitals-practice .vitals-review-field textarea{min-height:100px;resize:vertical;line-height:1.6}
+.vitals-practice .vitals-feedback{padding:16px 20px;border-left:3px solid #d7a640;background:#fff8e6;border-radius:0 10px 10px 0;margin:18px 0;line-height:1.65}
+.vitals-practice .vitals-feedback[data-check-pass=true]{border-color:#5d916b;background:#f0f7ee}
+.vitals-practice .vitals-feedback p{margin:9px 0 0}
+.vitals-practice .vitals-error{color:#8e3b27}
+.vitals-practice .vitals-reviewed{display:flex;align-items:flex-start;gap:10px;line-height:1.6;margin:16px 0}
+.vitals-practice .vitals-reviewed input{margin-top:4px}
+.vitals-practice .vitals-real-page{border-top:1px solid #dce5e9;padding:16px 0}
+.vitals-practice .vitals-real-page summary{color:#315a7b;cursor:pointer}
+.vitals-practice .vitals-real-page ol{padding-left:24px}
+@container workspace (max-width:850px){.vitals-practice .vitals-experiment{grid-template-columns:minmax(0,1fr)}.vitals-practice .vitals-preview{min-height:380px}.vitals-practice .vitals-task-heading{padding:18px 20px}}
+@media(max-width:720px){.vitals-practice .vitals-experiment{grid-template-columns:minmax(0,1fr);gap:16px}.vitals-practice .vitals-metric-picker label{flex-basis:100%}.vitals-practice .vitals-task-heading{padding:16px}.vitals-practice .vitals-step{padding-block:20px}}

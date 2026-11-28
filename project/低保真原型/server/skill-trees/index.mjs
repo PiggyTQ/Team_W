@@ -12,6 +12,7 @@ import testing from './testing.mjs';
 import software from './software.mjs';
 import delivery from './delivery.mjs';
 import {applicationTasks,gradeApplication} from './application-tasks.mjs';
+import {bankDescriptor} from '../../shared/skill-bank.js';
 
 const trees = new Map([data, ai, security, ops, frontend, backend, engineering, testing, software, delivery]
   .map(tree => [tree.id, tree]));
@@ -89,6 +90,7 @@ const publicTrees = new Map([...trees].map(([id, tree]) => [id, {
     ...branch,
     leaves: branch.leaves.map(({checks, ...leaf}) => ({
       ...leaf,...(alignedChecks[leaf.id]?{version:2,previousVersions:[1],assessmentPublished:'2026-11-21'}:{}),
+      ...(bankDescriptor(id,leaf.id)?{bank:bankDescriptor(id,leaf.id)}:{}),
       application:alignedChecks[leaf.id]?.application||{prompt:applicationTasks[leaf.id].prompt},
       questions: (alignedChecks[leaf.id]?.checks||checks).map((question, index) => ({
         id: 'q' + (index + 1), prompt: question.prompt,

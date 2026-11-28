@@ -162,38 +162,38 @@
         "Responsive CSS layout: worked example"
       ],
       "given": [
-        "内容区720px，左列280px，gap24px；右列有600px长代码。",
-        "A 720px content area has a 280px rail, a 24px gap and a 600px code line."
+        "内容容器宽720px，左栏280px，间距24px；右栏有600px宽代码块。还需在360px容器使用相同内容。验收：整页不横溢出，代码可在自己的区域滚动，文字保持原字号。",
+        "The content container is 720px wide, with a 280px left column and 24px gap. Its right column contains a 600px code block. Reuse the content at 360px. Acceptance: no page overflow, code scrolls locally and text keeps its size."
       ],
       "steps": [
         {
           "title": [
-            "算剩余空间",
-            "Calculate remaining space"
+            "先算可用空间，再定位溢出",
+            "Calculate available space and locate overflow"
           ],
           "detail": [
-            "720−280−24=416。右列不是440，也没有600可用宽度；先确认720是否已经扣除外框padding。",
-            "720−280−24=416. Verify that padding has already been removed from the measured content width."
+            "720−280−24=416px。代码宽600px，不代表整页必须600px；先检查网格轨道的自动最小尺寸与代码区域。",
+            "720−280−24=416px. A 600px code block need not widen the page: inspect the grid minimum and the code region."
           ]
         },
         {
           "title": [
-            "分开处理轨道与代码",
-            "Separate track and code handling"
+            "让轨道收缩，让代码局部滚动",
+            "Shrink the track and scroll code locally"
           ],
           "detail": [
-            "右轨道用minmax(0,1fr)，项目按需min-width:0；代码自身overflow-x:auto，正文正常换行。",
-            "Use a zero-minimum fractional track and min-width:0 where needed; scroll the code block locally while prose wraps."
+            "两栏可用 grid-template-columns:280px minmax(0,1fr)；右栏 min-width:0，pre 设置 max-width:100%;overflow:auto。代码仍可阅读，不靠裁掉页面或缩小字号。",
+            "Use grid-template-columns:280px minmax(0,1fr), min-width:0 on the right column and max-width:100%;overflow:auto on pre. Preserve readable code rather than cropping the page or shrinking text."
           ]
         },
         {
           "title": [
-            "在窄处重排",
-            "Reflow when narrow"
+            "按内容容器改为单列并复验",
+            "Switch to one column and recheck"
           ],
           "detail": [
-            "内容区500时右侧只剩196px。表单已难读，应改为单列；测页面scrollWidth与clientWidth，并检查按钮没有被切掉。",
-            "At 500px only 196px remains. Stack columns before the form becomes unreadable, then measure overflow and inspect controls."
+            "给外层设置 container-type:inline-size，在其宽度不超过640px时把内层改为单列。360px下两块依次排列；在720/360及长词条件下核对页面scrollWidth与clientWidth、代码滚动和键盘访问。",
+            "Set container-type:inline-size on the wrapper and switch its inner grid to one column at 640px or below. At 360px the sections stack. Check page scrollWidth/clientWidth, code scrolling and keyboard access at both widths with long text."
           ]
         }
       ],
@@ -218,45 +218,45 @@
     },
     "check": {
       "prompt": [
-        "内容区900、左列300、gap20，右列还有多少？",
-        "A 900px content area has a 300px rail and a 20px gap. What remains?"
+        "360px容器里，两栏各固定200px，间距24px，且代码有长行。哪种修复直接对应本课验收？",
+        "A 360px container has two fixed 200px columns, a 24px gap and long code lines. Which repair meets the acceptance criteria?"
       ],
       "options": [
         {
           "id": "a",
           "text": [
-            "600px",
-            "600px"
+            "窄容器单列；可收缩轨道；代码区域单独滚动",
+            "Stack at narrow widths, allow tracks to shrink and scroll code locally"
           ],
           "feedback": [
-            "还需扣除20px间距。",
-            "The 20px gap also consumes space."
+            "它同时处理424px的布局需求和代码的最小尺寸；再用实际宽度与键盘访问验证。",
+            "This addresses both the 424px layout demand and code minimum. Verify actual widths and keyboard access."
           ]
         },
         {
           "id": "b",
           "text": [
-            "580px",
-            "580px"
+            "整页overflow:hidden，不检查被裁掉的内容",
+            "Set page overflow:hidden without checking clipped content"
           ],
           "feedback": [
-            "正确：900−300−20=580。若900是外框宽度，还要先扣padding。",
-            "Correct: 900−300−20=580; remove padding first if 900 is an outer measurement."
+            "裁剪没有让用户读到代码或访问被隐藏的操作。",
+            "Clipping does not preserve readable code or access to hidden controls."
           ]
         },
         {
           "id": "c",
           "text": [
-            "固定450px",
-            "Always 450px"
+            "所有文字缩小到两栏塞得下",
+            "Shrink all text until both columns fit"
           ],
           "feedback": [
-            "平分不符合已经给定的左列与间距。",
-            "Equal halves ignore the specified rail and gap."
+            "字号变化不解决固定轨道和内容最小宽度，还会损害可读性。",
+            "Smaller text does not repair the fixed tracks and content minimum and harms readability."
           ]
         }
       ],
-      "correct": "b"
+      "correct": "a"
     },
     "transfer": {
       "prompt": [
@@ -285,10 +285,14 @@
   },
   "frontend:dom-events": {
     "title": [
-      "JavaScript 与事件",
-      "JavaScript and events"
+      "事件委托与表单提交",
+      "Event delegation and form submission"
     ],
     "explain": [
+      [
+        "这节练的是动态列表中的事件路由，不是完整JavaScript语言课。先会变量、函数、数组和基本DOM查询，再把“谁被点击”和“谁注册监听”分开。",
+        "This lesson practices event routing in a dynamic list, rather than the whole JavaScript language. Start with variables, functions, arrays and DOM queries, then distinguish the clicked node from the listener owner."
+      ],
       [
         "点击有起点和传播路径。target是起点，currentTarget是当前监听器所在元素；按钮内部图标被点击时，两者常常不同。事件委托利用传播在父级处理动态子项，前提是能识别真实动作边界。",
         "A click has an origin and propagation path. target identifies the origin; currentTarget owns the active listener. They often differ for an icon inside a button. Delegation handles dynamic children at a parent only when the action boundary is resolved correctly."
@@ -300,42 +304,42 @@
     ],
     "worked": {
       "title": [
-        "JavaScript 与事件：完整示范",
-        "JavaScript and events: worked example"
+        "事件委托与表单提交：完整示范",
+        "Event delegation and form submission: worked example"
       ],
       "given": [
-        "列表#tasks中有删除button data-id=K，其内含span图标；空白点击不能删除。",
-        "The #tasks list contains a delete button with data-id=K and a span icon. Whitespace clicks must do nothing."
+        "列表#tasks含按钮<button type=\"button\" data-delete=\"K\"><span>×</span>删除K</button>，当前记录仅K。列表空白区域无动作；后续可动态加入L。表单另有自己的submit事件。以下结果按契约推演，浏览器运行另记。",
+        "List #tasks contains <button type=\"button\" data-delete=\"K\"><span>×</span>Delete K</button> and the data initially contains K. Blank list space has no action; L may be inserted later. A separate form owns its submit event. Derive expected behavior here and record browser execution separately."
       ],
       "steps": [
         {
           "title": [
-            "识别监听位置",
-            "Identify the listener"
+            "从子元素定位动作按钮",
+            "Locate the action from the nested target"
           ],
           "detail": [
-            "监听在列表上。点span时target是span，currentTarget是列表，直接读target.dataset.id可能没有值。",
-            "The list listener sees span as target and the list as currentTarget; target.dataset.id may be absent."
+            "委托监听注册在#tasks；先确认event.target是Element，再用closest(\"button[data-delete]\")查按钮，并确认list.contains(button)。图标target不是按钮，currentTarget是列表。",
+            "Register the delegated listener on #tasks. Check that event.target is an Element, find closest(\"button[data-delete]\") and ensure list.contains(button). An icon target is not the button; currentTarget is the list."
           ]
         },
         {
           "title": [
-            "定位动作并核对归属",
-            "Resolve the scoped action"
+            "只让有效按钮更新数据",
+            "Update data only for a valid action"
           ],
           "detail": [
-            "用closest查找删除按钮，并确认它属于当前列表。没有匹配就返回；不要让点击整行任意位置都被理解为删除。",
-            "Find the delete button with closest and confirm it belongs to this list. Return if none matches."
+            "若无按钮立即return；取button.dataset.delete，只删除匹配的键并重绘。每次从初始K单独测试图标/文字：都只删K；空白点击不删，动态L同样被委托监听识别。",
+            "Return if there is no valid button. Read button.dataset.delete, remove that key and redraw. Reset K for each icon/text test: either removes K once, blank space does nothing and a dynamically added L is handled by delegation."
           ]
         },
         {
           "title": [
-            "按稳定ID处理与清理",
-            "Act on stable identity and clean up"
+            "把提交默认行为与传播分开",
+            "Separate submit defaults from propagation"
           ],
           "detail": [
-            "读取K交给删除逻辑，不用可变化的行号。组件退出时移除自己绑定的监听，重挂载后一点击只处理一次。",
-            "Delete by stable K rather than a changing row index. Remove owned listeners on disposal so remounting does not duplicate the action."
+            "删除按钮type=button不触发表单提交。表单submit处理器可preventDefault后执行保存；这不停止父级click传播。重挂载时清理旧监听，保证一次动作只执行一次。",
+            "A type=button delete control does not submit the form. The form submit handler may preventDefault before saving; that does not stop parent click propagation. Remove old listeners on remount so each action executes once."
           ]
         }
       ],
@@ -1156,44 +1160,44 @@
         "End-to-end interaction tests: worked example"
       ],
       "given": [
-        "合成笔记编辑器保存需1–3秒。需求：显示“已保存”，刷新后仍能找到新笔记。",
-        "A synthetic note editor saves in 1–3 seconds. It must show Saved and retain the note after refresh."
+        "合成笔记契约：初始服务器文本N16，本轮编辑N17。接受保存时回执包含request=R17、text=N17且刷新仍为N17；拒绝保存则服务器仍N16、输入保留N17。页面还留着旧的“N16已保存”提示。每例重置初态，以下编写检查而非声称已执行。",
+        "Synthetic note contract: server text initially N16; edit N17. An accepted save returns request=R17/text=N17 and reload still shows N17. A rejected save leaves server N16 and input N17. An old N16-saved hint remains visible. Reset each case and write checks without claiming execution."
       ],
       "steps": [
         {
           "title": [
-            "设置独立起点",
-            "Set an independent starting point"
+            "定位这次编辑的区域与输入",
+            "Locate this editing region and input"
           ],
           "detail": [
-            "为本次测试使用唯一笔记标题和独立账户或隔离空间，先确认它不存在。避免依赖上次运行留下的数据。",
-            "Use a unique title and isolated account/space, first confirming absence rather than relying on an earlier run."
+            "在具名的笔记区域内定位文本框和保存按钮，写入N17。不要用页面上任意保存按钮或任意成功文本代替目标。测试自己的账号/数据与其他用例隔离。",
+            "Scope the textbox and save button to the named note region and enter N17. An arbitrary save button or success message is not the target. Isolate the test data and account from other cases."
           ]
         },
         {
           "title": [
-            "操作并等候可见结果",
-            "Act and await the visible result"
+            "把等待条件绑定本次请求",
+            "Tie waiting to this request"
           ],
           "detail": [
-            "通过标签填写正文，按名称点击保存，等待“已保存”状态或约定回执。即使只耗1秒也不需强等3秒。",
-            "Fill by label, click Save by name and wait for the contracted receipt. A one-second completion need not wait for a fixed three seconds."
+            "触发前准备等待匹配本次保存的响应；提交后核对R17/N17，再断言该区域显示N17已保存。自动重试断言用于状态等待，不用固定sleep或旧N16提示证明本次完成。",
+            "Prepare a wait for this save response before triggering it. Check R17/N17 and assert N17-saved in the region. Use retrying state assertions rather than fixed sleeps or the old N16 hint."
           ]
         },
         {
           "title": [
-            "跨刷新复核",
-            "Verify across refresh"
+            "刷新和拒绝是另两项证据",
+            "Reload and rejection provide separate evidence"
           ],
           "detail": [
-            "重新加载后查找同一唯一标题与正文；再安排服务失败案例，确认错误可见且输入保留。成功消息不能代替这两类检查。",
-            "Reload and locate the same unique title/body. Separately inject service failure and verify readable errors with retained input."
+            "接受例刷新后重新定位并断言N17；拒绝例从N16重置，断言输入仍N17、无新成功回执，刷新服务器内容仍N16。保存脚本和真实运行回执；未运行时只记录这些预期。",
+            "For acceptance, reload, relocate and assert N17. Reset rejection to N16, assert input remains N17 with no new success receipt, and reload to server N16. Retain the script and actual run receipts; until execution record these as expectations."
           ]
         }
       ],
       "result": [
-        "证据分别覆盖点击、保存回执、持久化与失败恢复，不把页面能打开当成全链路通过。",
-        "Evidence distinguishes action, receipt, persistence and failure recovery."
+        "交付检查脚本、数据初态与接受/拒绝的不同预期；真实执行应补版本、请求回执和刷新后的观测，不能只交一张成功提示截图。",
+        "Deliver a test script, initial data and distinct accepted/rejected expectations. Actual execution adds version, response identity and reloaded observations rather than only a success-toast screenshot."
       ]
     },
     "pitfall": {
@@ -1989,10 +1993,14 @@
   },
   "backend:service-structure": {
     "title": [
-      "Java 服务分层",
-      "Java service boundaries"
+      "订单服务分层",
+      "Order-service boundaries"
     ],
     "explain": [
+      [
+        "本课先用伪代码练订单规则的归属与原子结果。Java/Spring请求校验是一个实现例子；图和推演不能代替语言基础、工程配置与真实数据库集成测试。",
+        "This lesson uses pseudocode to practice ownership of order rules and atomic outcomes. Java/Spring validation is one implementation example; diagrams and reasoning do not replace language basics, project setup and database integration tests."
+      ],
       [
         "分层用职责建立可测试边界。控制器负责HTTP输入输出，业务服务执行下单等领域规则，存储适配负责读写。价值是同一规则可被多种入口复用，而不是每个类必须机械对应一层。",
         "Layers create testable responsibilities. Controllers adapt HTTP, services implement domain operations and persistence adapters read/write. The value is reusable rules across entry points, not a mandatory class per layer."
@@ -2000,52 +2008,56 @@
       [
         "事务边界应包住一个需要保持一致的业务动作。若校验、库存扣减和订单写入散在不同入口且独立提交，复用时很容易漏掉规则。将规则归属说清，比把方法命名为Service更重要。",
         "A transaction should encompass a coherent business operation. Rules scattered across independently committing entry points are easily skipped. Explicit ownership matters more than naming a class Service."
+      ],
+      [
+        "对应Spring示例：在请求对象的quantity字段上声明正数约束（如@Positive），在控制器的请求对象参数用@Valid触发其约束校验。仅写@Valid并没有声明“数量必须大于零”。它负责入口形状/字段检查，库存等业务不变量仍由共享服务维护；实际工程按所用版本配置并执行测试。",
+        "For the Spring example, declare a positive constraint such as @Positive on quantity and use @Valid on the controller request object to trigger its constraints. @Valid alone does not declare quantity > 0. Boundary validation checks fields; the shared service retains business invariants such as stock. Configure and test the actual framework version."
       ]
     ],
     "worked": {
       "title": [
-        "Java 服务分层：完整示范",
-        "Java service boundaries: worked example"
+        "订单服务分层：完整示范",
+        "Order-service boundaries: worked example"
       ],
       "given": [
-        "合成下单：商品库存3，用户订2，单价10元；HTTP与批处理都允许下单。",
-        "Synthetic order: stock3, quantity2, price10. Both HTTP and a batch job can create orders."
+        "本商品初始订单数0，每例重置库存3/订单0；单价10，买2应创建一张金额20的订单并剩库存1。数量必须为正整数，库存不足要拒绝；扣减和建单属于同一事务。HTTP与批处理都调用同一订单服务，数据库故障时整个事务回滚。本课给契约、不提供已运行回执。",
+        "Initially this product has zero orders. Reset stock3/orders0 for each case; unit price is10. Buying 2 should create one order worth 20 and leave stock 1. Quantity must be a positive integer, insufficient stock is rejected, and decrement plus insert share one transaction. HTTP and batch entry points use the same order service; a database failure rolls the transaction back. These are contracts, not executed receipts."
       ],
       "steps": [
         {
           "title": [
-            "把传输与业务分开",
-            "Separate transport and domain"
+            "入口解释请求，服务守住规则",
+            "Parse at the boundary; enforce rules in the service"
           ],
           "detail": [
-            "控制器解析请求，按契约处理字段错误并取得可信主体；批处理把自己的格式转成同样的下单输入，不各算一份折扣或库存。",
-            "The controller parses and authenticates the request; batch input maps to the same order command rather than duplicating pricing/stock logic."
+            "HTTP入口把请求转换为createOrder(productId,quantity)；批处理也调用此接口。入口处理字段形状，服务仍维护数量为正、库存充足等不变量，避免其他入口绕过。",
+            "The HTTP adapter creates createOrder(productId,quantity), also used by batch processing. Parse field shape at the boundary while the service retains positive-quantity and sufficient-stock invariants, preventing another entry point from bypassing them."
           ]
         },
         {
           "title": [
-            "由服务协调规则",
-            "Coordinate rules in the service"
+            "数据接口参与同一事务",
+            "Keep persistence in one transaction"
           ],
           "detail": [
-            "服务检查权限、数量和库存，计算20元，并在同一业务提交边界内扣2、写订单。仓库接口只执行约定读写，不决定HTTP码。",
-            "The service checks permission/quantity/stock, calculates20 and coordinates deducting2 plus creating the order. Repositories implement storage, not HTTP status policy."
+            "服务开启事务，按库存足够的条件扣减，再插入订单；扣减影响0行或插入失败就回滚。存储层执行读写，不能独自决定优惠和库存不足该如何对用户处理。",
+            "The service starts a transaction, conditionally decrements sufficient stock and inserts an order. Zero affected rows or an insert failure rolls back. Persistence performs reads and writes rather than independently deciding discounts or user-facing stock policy."
           ]
         },
         {
           "title": [
-            "在拒绝路径核对一致性",
-            "Check consistency on rejection"
+            "按效果验收每条路径",
+            "Accept each path by its effects"
           ],
           "detail": [
-            "另用数量4调用同一服务，应拒绝且库存仍3、无订单。对HTTP与批处理分别核对它们正确呈现这个共同结果。",
-            "Calling with quantity4 must leave stock3 and create no order. Check that HTTP and batch entry points faithfully expose the shared result."
+            "从库存3/订单0分别开始：买2→库存1/订单1/金额20；买0或买4→库存3/订单0；买2但插入失败→库存3/订单0。两种入口都应满足同一表；真实执行结果留到集成项目记录。",
+            "Reset to stock3/orders0 for each case: buy2→stock1/orders1/value20; buy0 or buy4→stock3/orders0; buy2 with insert failure→stock3/orders0. Both adapters must satisfy the same table; record executed results in an integration project."
           ]
         }
       ],
       "result": [
-        "成功库存1、订单金额20；失败不残留写入，两入口使用同一业务规则。",
-        "Success leaves stock1 and an order total20; failure leaves no partial write, with one rule shared by both entry points."
+        "产物是调用关系、同一规则入口和四条事务效果预期；实现后再用真实存储核对这些状态。",
+        "Deliver the call relationship, one shared rule entry point and four transaction-effect expectations, then verify those states against real storage after implementation."
       ]
     },
     "pitfall": {
@@ -2292,44 +2304,44 @@
         "Relational design and constraints: worked example"
       ],
       "given": [
-        "合成表customers有客户C1；orders要求order_no唯一、customer_id必填且存在、amount必填且非负。",
-        "customers contains C1. orders requires a unique order_no, a present existing customer_id and a present nonnegative amount."
+        "离线表契约：customers只有C1；orders的order_no必填且唯一，customer_id必填并引用现有客户，amount必填且非负。有效样例N1/C1/0。反例分别为重复N1、客户C9、NULL客户、金额-1及NULL金额；每个反例单独检查。尚未执行数据库。",
+        "Offline schema contract: customers contains only C1. orders requires a unique non-null order_no, a non-null customer_id referencing an existing customer, and a non-null nonnegative amount. Valid case N1/C1/0; separate negative cases duplicate N1, customer C9, null customer, amount -1 and null amount. No database was executed."
       ],
       "steps": [
         {
           "title": [
-            "把规则翻译为约束",
-            "Translate rules into constraints"
+            "写出约束职责",
+            "Assign constraint responsibilities"
           ],
           "detail": [
-            "order_no设UNIQUE且按契约NOT NULL；customer_id同时设NOT NULL和外键；amount用NOT NULL加CHECK(amount>=0)。",
-            "Use uniqueness and contracted nullability for order_no, NOT NULL plus a foreign key for customer_id, and NOT NULL plus CHECK for amount."
+            "order_no为NOT NULL与UNIQUE；customer_id为NOT NULL和外键；amount为NOT NULL及CHECK(amount>=0)。启用方式仍要按实际数据库验证。",
+            "order_no needs NOT NULL and UNIQUE; customer_id needs NOT NULL and a foreign key; amount needs NOT NULL plus CHECK(amount>=0). Verify enforcement in the actual database."
           ]
         },
         {
           "title": [
-            "用反例识别每种职责",
-            "Map negative cases to rules"
+            "逐个映射反例",
+            "Map each negative case"
           ],
           "detail": [
-            "客户C9触发引用失败；NULL客户触发非空失败；金额−1触发范围失败；NULL金额触发非空失败，不能指望非负CHECK替代它。",
-            "C9 violates the reference, a null customer violates presence, −1 violates the range and null amount violates presence rather than relying on CHECK."
+            "重复N1→唯一；C9→外键；NULL客户→非空；-1→范围；NULL金额→非空。单有非负CHECK不替代本题的非空契约。",
+            "Duplicate N1→unique; C9→foreign key; null customer→not null; -1→range; null amount→not null. A nonnegative CHECK does not replace the non-null contract."
           ]
         },
         {
           "title": [
-            "测试合法零与重复号",
-            "Check zero and duplication"
+            "保留合法零与执行边界",
+            "Keep valid zero and execution scope"
           ],
           "detail": [
-            "C1、amount=0允许；相同order_no第二次写入拒绝。记录实际启用的约束和环境，特别不要假定所有测试库默认外键行为相同。",
-            "C1 with amount0 is allowed; a second identical order_no is rejected. Record actual constraint configuration rather than assuming all test databases behave identically."
+            "N1/C1/0预期允许；记录库版本、约束定义、错误回执及写入后状态。当前仅契约推演，不声称约束已在任何测试库启用。",
+            "Expect N1/C1/0 to be allowed. Retain DB version, constraint definitions, error receipts and final state. This contract trace does not prove enforcement is enabled in any test DB."
           ]
         }
       ],
       "result": [
-        "未知、非法、重复与合法零分别处理，规则不依赖唯一一种应用入口。",
-        "Missing, invalid, duplicate and genuine zero values are handled distinctly across application entry points."
+        "N1/C1/0预期允许；记录库版本、约束定义、错误回执及写入后状态。当前仅契约推演，不声称约束已在任何测试库启用。",
+        "Expect N1/C1/0 to be allowed. Retain DB version, constraint definitions, error receipts and final state. This contract trace does not prove enforcement is enabled in any test DB."
       ]
     },
     "pitfall": {
@@ -3140,44 +3152,44 @@
         "Integration and contract tests: worked example"
       ],
       "given": [
-        "合成订单服务连接临时真实库，支付为可控替身。初始订单0、库存5，购买2。",
-        "A synthetic service uses a temporary real database and controlled payment double. Initial orders0, stock5, quantity2."
+        "离线集成测试契约：隔离库每例重置为订单0、库存5，购买2；订单写入与库存扣减在同一事务中全有或全无。支付仅为无真实付款副作用的可控替身。成功提交应有订单回执；另一账户不得读该订单，同一业务幂等键重试不得增加第二单。没有给定实际运行回执。",
+        "Offline integration contract: reset the isolated fixture for each case to zero orders and stock five, then purchase two. Order insertion and stock deduction share one all-or-nothing transaction. Payment is a controllable double with no real payment effect. Success returns an order receipt; another account cannot read it, and retrying the same business idempotency key must not create a second order. No execution receipts are supplied."
       ],
       "steps": [
         {
           "title": [
-            "验证成功路径的两类证据",
-            "Check two kinds of success evidence"
+            "写成功路径预期",
+            "Specify success expectations"
           ],
           "detail": [
-            "支付替身返回成功后，接口给约定订单回执；数据库应新增1单、库存3。只看200或只看订单数都不完整。",
-            "After payment success, check the receipt plus one stored order and stock3, rather than only status or count."
+            "预期接口返回对应订单回执、库中新增1单、库存3。实际结果均待执行，不能只写200就视为集成通过。",
+            "Expect the matching order receipt, one new order and stock three. Actuals are pending execution; HTTP 200 alone is not an integration pass."
           ]
         },
         {
           "title": [
-            "注入失败检查一致性",
-            "Inject failure and inspect consistency"
+            "设计写入失败检查",
+            "Design the write-failure check"
           ],
           "detail": [
-            "让写订单阶段按测试约定失败，核对事务回滚后无新单且库存回到5；再检查错误映射没有泄漏堆栈。",
-            "Cause a contracted insertion failure; verify no new order, stock5 and a safe error mapping."
+            "按给定事务契约，预期无新单、库存仍5，错误不泄漏堆栈。这里只检查本地事务；没有执行或回滚真实支付。",
+            "The supplied transaction contract expects no new order, stock five and no stack disclosure. This concerns the local transaction; no real payment is executed or rolled back."
           ]
         },
         {
           "title": [
-            "覆盖主体与重试边界",
-            "Check actor and retry boundaries"
+            "补主体与重试断言",
+            "Add identity and retry assertions"
           ],
           "detail": [
-            "另一账户读取该订单必须被拒绝；相同意图重试不再产生第二单。每例独立数据，不能依赖上例残留。",
-            "Another account must be denied the order, and retrying one intent must not create another. Keep cases independent."
+            "跨账户拒绝且不泄露正文；同键返回同一业务结果，不增第二单。保留库版本/约束、请求主体、键、回执与查询；执行前都记待验证。",
+            "Reject cross-account access without body disclosure; the same key returns the same business outcome without a second order. Retain DB/version/constraints, identities, key, receipt and queries; before execution, mark them unverified."
           ]
         }
       ],
       "result": [
-        "证据覆盖真实存储约束与服务连接，但支付仍仅是受控替身范围。",
-        "Evidence spans real storage/service behavior while payment remains a controlled-double boundary."
+        "跨账户拒绝且不泄露正文；同键返回同一业务结果，不增第二单。保留库版本/约束、请求主体、键、回执与查询；执行前都记待验证。",
+        "Reject cross-account access without body disclosure; the same key returns the same business outcome without a second order. Retain DB/version/constraints, identities, key, receipt and queries; before execution, mark them unverified."
       ]
     },
     "pitfall": {
@@ -3424,44 +3436,44 @@
         "Service logs and tracing: worked example"
       ],
       "given": [
-        "合成请求R42经API与库存服务；共同trace=T9。API返回500，库存span记录存储超时。",
-        "Synthetic request R42 crosses API and inventory, sharing trace T9. API returns500 and an inventory span records storage timeout."
+        "离线链路记录：请求R42经API与库存服务，共同trace=T9。API返回500，库存span记storage_timeout，但未注明存储操作是读还是写，也未提供其他请求的计数、时延或存储指标。只分析给定合成记录。",
+        "Offline trace: R42 traverses API and inventory under trace T9. API returns 500; the inventory span records storage_timeout without identifying a read or write operation. No other-request counts, latencies or storage metrics are supplied. Analyze these synthetic records only."
       ],
       "steps": [
         {
           "title": [
-            "从请求串起调用",
-            "Connect the request"
+            "串联已知请求",
+            "Link the known request"
           ],
           "detail": [
-            "用T9查询对应span与结构化日志，按父子关系和时间看API等候库存的阶段，而不是凭两条相近时间日志猜关联。",
-            "Query T9 spans/logs and inspect parent-child timing instead of guessing from nearby timestamps."
+            "T9将R42的API和库存span关联；给定观察为API 500、库存span存储超时。不能只靠时间相近关联任意其他日志。",
+            "T9 links API and inventory spans for R42. Supplied observations are API 500 and an inventory-span storage timeout; nearby timestamps alone cannot link arbitrary logs."
           ]
         },
         {
           "title": [
-            "形成可验证候选原因",
-            "Form a testable explanation"
+            "限定定位结论",
+            "Bound the diagnosis"
           ],
           "detail": [
-            "本例能定位到库存读取的超时，但不能单凭这条日志断言磁盘坏了。检查同版本、同时间窗的存储延迟与错误模式。",
-            "The evidence locates a timed-out inventory read, not necessarily a broken disk. Inspect storage latency/errors for the aligned version/window."
+            "可定位到T9库存span的存储超时；读/写类型、磁盘故障等根因未知。补span操作属性、关联存储日志/指标与版本后再判断。",
+            "The record locates a storage timeout in T9’s inventory span. Read/write type and causes such as disk failure remain unknown. Obtain operation attributes, related storage logs/metrics and version evidence."
           ]
         },
         {
           "title": [
-            "检查影响与信息暴露",
-            "Check impact and exposure"
+            "补影响与脱敏清单",
+            "List impact and redaction needs"
           ],
           "detail": [
-            "对照请求量、错误率和延迟判断范围；日志保留错误类别/耗时，去掉Authorization、密钥与完整个人资料。",
-            "Use traffic, error and latency metrics to examine scope. Retain error categories/duration, not authorization headers, keys or full personal records."
+            "缺同时间窗请求量、错误率、延迟及受影响路径，不能从R42推成全服务故障。保留trace/错误类别，移除Authorization、密钥和完整个人资料。",
+            "Request volume, failure rate, latency and affected paths for the same window are missing; R42 does not establish whole-service failure. Retain trace/error categories while removing Authorization, secrets and full personal data."
           ]
         }
       ],
       "result": [
-        "得到能复查的调用路径与范围线索，同时不把诊断日志变成秘密仓库。",
-        "Produce a traceable path and impact clues without turning diagnostic logs into a secret store."
+        "缺同时间窗请求量、错误率、延迟及受影响路径，不能从R42推成全服务故障。保留trace/错误类别，移除Authorization、密钥和完整个人资料。",
+        "Request volume, failure rate, latency and affected paths for the same window are missing; R42 does not establish whole-service failure. Retain trace/error categories while removing Authorization, secrets and full personal data."
       ]
     },
     "pitfall": {
@@ -4558,44 +4570,44 @@
         "Reproduction and debugging: worked example"
       ],
       "given": [
-        "合成函数第一次读取名称“甲”，修改为“乙”后第二次仍返回“甲”；怀疑缓存失效遗漏。",
-        "Synthetic reads return A, then still A after updating to B; cache invalidation is suspected."
+        "离线排错记录：同版本依次read名称→返回甲；update为乙→成功回执；再次read→仍甲。仅怀疑缓存失效遗漏，没有关闭缓存、查库或修复后的观察记录。不要把怀疑写成已确认根因。",
+        "Offline debugging record in one version: read returns A; update to B returns success; the next read still returns A. Cache invalidation is only suspected. No cache-disabled, database-read or post-fix observations are supplied. Do not call the suspicion a confirmed cause."
       ],
       "steps": [
         {
           "title": [
-            "固定最小复现",
-            "Fix the reproduction"
+            "固定可见差异",
+            "Fix the observable discrepancy"
           ],
           "detail": [
-            "在同一版本执行读取→更新→再读三步，记录每步值。去掉不相关界面，确认错误确实在这个顺序出现。",
-            "Reproduce read→update→read on one version, recording values without unrelated UI."
+            "read甲→update乙成功→read甲。能确认返回值未反映期望更新，尚不能区分写入未持久化、缓存陈旧或读到不同对象等原因。",
+            "read A→update B success→read A. The response misses the intended update, but persistence, stale cache and reading another object are not yet distinguished."
           ]
         },
         {
           "title": [
-            "做能区分假设的实验",
-            "Design a distinguishing experiment"
+            "设计区分实验",
+            "Design a discriminating experiment"
           ],
           "detail": [
-            "仅对这个测试关闭缓存；若二次读变乙，支持缓存相关方向，但仍需查缓存键、更新时失效及写入时点。",
-            "Disable cache only for this test. If B appears, investigate keys, invalidation and write timing rather than declaring all caching broken."
+            "先核同一对象的可信存储值；再只对自有测试关闭缓存读取。若库乙且绕缓存乙，支持缓存相关方向；若库仍甲，先查写入。所有新结果待执行。",
+            "Check trusted storage for the same object, then bypass cache only for the owned test. Stored B plus bypassed B supports a cache direction; stored A points first toward writing. All new outcomes are pending execution."
           ]
         },
         {
           "title": [
-            "修复并保留回归",
-            "Repair and retain regression"
+            "为修复保留回归",
+            "Retain a regression for a verified fix"
           ],
           "detail": [
-            "修正该更新路径的失效后，用原三步验证乙；另查未更新重复读和不同对象，避免把所有缓存永久关闭当结案。",
-            "Repair that path and verify B, then check unchanged reads and other objects; do not substitute blanket cache removal for a diagnosis."
+            "重跑read→update→read，预期乙；补未更新重复读及不同对象。需新回执证明修复，不将永久关闭所有缓存当作完成，也不声称本题已修复。",
+            "Rerun read→update→read expecting B, plus unchanged repeated reads and other objects. New receipts must demonstrate repair; permanently disabling every cache is not completion, and no fix was executed here."
           ]
         }
       ],
       "result": [
-        "结论来自可重放实验和相邻对照，修复有防回归证据。",
-        "The conclusion follows replayable experiments and controls, with regression evidence."
+        "重跑read→update→read，预期乙；补未更新重复读及不同对象。需新回执证明修复，不将永久关闭所有缓存当作完成，也不声称本题已修复。",
+        "Rerun read→update→read expecting B, plus unchanged repeated reads and other objects. New receipts must demonstrate repair; permanently disabling every cache is not completion, and no fix was executed here."
       ]
     },
     "pitfall": {
@@ -4699,44 +4711,44 @@
         "Refactoring and compatibility: worked example"
       ],
       "given": [
-        "合成折扣函数输入整数分，满1000减100，返回数字。现在希望拆成计算与展示两部分。",
-        "A synthetic discount takes integer cents, deducts100 at1000 and returns a number. Split calculation from display."
+        "离线重构契约：discount接收非负整数分，负数或非整数拒绝；满1000减100，否则原额，返回数值。目标是拆分计算和展示，同时保持旧公开函数的输入、数值、类型和错误契约。未提供代码执行回执。",
+        "Offline refactoring contract: discount accepts nonnegative integer cents and rejects negative/noninteger input. At least 1000 receives 100 off; otherwise return the amount, as a number. Split calculation from presentation while preserving the public function’s inputs, values, types and errors. No execution receipts are supplied."
       ],
       "steps": [
         {
           "title": [
-            "记录外部契约",
-            "Record the external contract"
+            "列外部契约样例",
+            "List external contract examples"
           ],
           "detail": [
-            "给999、1000、1001保留预期999、900、901；负值拒绝。调用者依赖的是数值，不只是屏幕上的字符。",
-            "Characterize999→999,1000→900,1001→901 and negative rejection; callers depend on numbers, not just displayed characters."
+            "999→数值999；1000→数值900；1001→数值901；-1拒绝。不是字符串金额，也不是新加的输入规则。",
+            "999→number 999; 1000→number 900; 1001→number 901; reject -1. These are numeric amounts under the supplied input contract."
           ]
         },
         {
           "title": [
-            "小步分离职责",
-            "Separate responsibilities in small steps"
+            "拆职责而不换契约",
+            "Separate responsibilities without changing the contract"
           ],
           "detail": [
-            "提取calculate只返回整数金额，format只负责按约定显示。旧对外函数仍给调用者原类型，必要时把展示放在原边界之外。",
-            "Extract numeric calculation and formatting separately while preserving the old public return type."
+            "calculate返回整数金额，format负责显示；旧公开入口继续返回原数值类型。不能因页面看起来相同就换成字符串。",
+            "calculate returns integer cents and format handles presentation. The public entry retains numeric returns; a similar-looking UI does not justify switching to strings."
           ]
         },
         {
           "title": [
-            "比较行为而非只看代码",
-            "Compare behavior, not appearance"
+            "设计前后对照",
+            "Design a before/after comparison"
           ],
           "detail": [
-            "分别核对类型、数值、错误与调用者。如果结果900变成字符串\"900\"，虽然UI相似，类型契约已经改变，不能算纯重构。",
-            "Compare types, values, errors and callers. String \"900\" is not the same contract as number900 despite similar display."
+            "逐项核输入/错误、数值、类型与调用者行为；当前只做契约推演，实际代码和回归待执行，不能宣布重构验收通过。",
+            "Check inputs/errors, values, types and caller behavior. This is a contract trace; code and regression execution remain pending, so no refactoring acceptance is claimed."
           ]
         }
       ],
       "result": [
-        "内部职责更清楚而外部行为有证据保持；确需改契约时另做迁移。",
-        "Internal responsibilities improve with evidenced behavior preservation; intentional contract changes need migration."
+        "逐项核输入/错误、数值、类型与调用者行为；当前只做契约推演，实际代码和回归待执行，不能宣布重构验收通过。",
+        "Check inputs/errors, values, types and caller behavior. This is a contract trace; code and regression execution remain pending, so no refactoring acceptance is claimed."
       ]
     },
     "pitfall": {

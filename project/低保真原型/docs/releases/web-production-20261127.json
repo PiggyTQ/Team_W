@@ -1,0 +1,26 @@
+{
+  "deployedAtBeijing": "2026-11-27 15:01",
+  "origin": "https://47.250.133.180",
+  "deployment": {
+    "event": "DEPLOY_OK",
+    "release": "/srv/career-growth/releases/web-20261127-7a2fa8f-20261127T070113Z",
+    "previous": "/srv/career-growth/releases/dev-20261126-867fff3-20261126T012540Z",
+    "backup": "/srv/career-growth/backups/web-20261127-7a2fa8f-20261127T070113Z",
+    "files": 3004,
+    "filesReplaced": 2061,
+    "removedFilesArchived": 0,
+    "deployedAt": "2026-11-27T07:01:30.718614+00:00",
+    "archiveSha256": "a3dc4a3d743d8a5050c7c28f9cd2f27bde2d12570504ae480498e5396710a15a",
+    "dependenciesChanged": false,
+    "testsRun": false,
+    "pageAuditRun": false
+  },
+  "package": {
+    "event": "PACKAGE_READY",
+    "revision": "7a2fa8f",
+    "files": 3004,
+    "transferredFiles": 2736,
+    "bytes": 12774998,
+    "sha256": "a3dc4a3d743d8a5050c7c28f9cd2f27bde2d12570504ae480498e5396710a15a"
+  }
+}

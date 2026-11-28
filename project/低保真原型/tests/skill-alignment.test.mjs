@@ -60,7 +60,9 @@ test('real business commands preserve v1 grades/drafts, enforce preparation and 
   const read=()=>business.read(user),save=state=>business.save(user,{state,baseVersion:read().revision,mutationId:randomUUID()});
   const execute=(version,answers)=>commands.execute(user,{type:'skill.check',baseVersion:read().revision,mutationId:randomUUID(),payload:{career,skill:id,version,answers}});
   const key=career+':'+id+':v2',legacyKey=career+':'+id+':v1',draft=writeSkillWork({artifact:'Synthetic working artifact:counts,query results,rule choices and evidence references.',reflection:'Synthetic review:verified data and remaining untested scope.',section:'method'});
-  const answers=answer(career,leaf,2,JSON.stringify(alignedExamples[id]));assert.throws(()=>execute(2,answers),{code:'SKILL_PREPARATION_REQUIRED'});
+  const answers=answer(career,leaf,2,JSON.stringify(alignedExamples[id]));
+  if(leaf.bank){assert.throws(()=>execute(2,answers),{code:'SKILL_BANK_REQUIRED'});continue;}
+  assert.throws(()=>execute(2,answers),{code:'SKILL_PREPARATION_REQUIRED'});
   save({...read().state,skillStudy:{[key]:{read:true,draft}}});
   const failed=execute(2,{...answers,application:'{}'});assert.equal(failed.refs.grade.passed,false);assert.equal(read().state.skillStudy[key].assessment.passedAt,null);
   const passed=execute(2,answers);assert.equal(passed.refs.grade.passed,true);assert.ok(read().state.skillStudy[key].assessment.passedAt);assert.equal(read().state.skillStudy[key].draft,draft);

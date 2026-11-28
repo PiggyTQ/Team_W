@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {skillProgress,skillStudyKey} from './skill-tree-model';
+import {skillProgress,skillStudyKey,passedSkillAssessment} from './skill-tree-model';
 import {growthTiming} from './skill-growth-geometry';
 
 // Queue only a confirmed first pass. Loading saved progress never schedules
@@ -19,7 +19,7 @@ export function useTreeGrowth({tree,study,viewRef}) {
     if(active||!pending.length||!viewRef.current)return;
     // A confirmed command can resolve before the workspace render commits.
     // Keep the bud closed until that same record has actually arrived.
-    if(!study?.[pending[0].key]?.assessment?.passedAt)return;
+    if(!passedSkillAssessment(study?.[pending[0].key]))return;
     const start=()=>{
       const item=pending[0];
       if(played.current.has(item.key)){setPending(queue=>queue.slice(1));return;}

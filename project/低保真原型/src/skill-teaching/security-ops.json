@@ -444,8 +444,8 @@
         "Verify logout across two windows"
       ],
       "given": [
-        "合成账号A在窗口W1、W2使用同一会话S。W1发出退出请求。教学契约要求退出立即撤销S，旧请求需重新认证。",
-        "Synthetic account A uses session S in W1 and W2. W1 logs out. The teaching contract requires immediate revocation of S and reauthentication of old requests."
+        "合成账号A的窗口W1/W2共用会话S。R1为退出前W2读资料200；W1退出R2返回204，服务端状态表确认S已撤销。契约：退出立即撤销S，旧S不再返回资料正文。R3为W2携旧S重读，尚未执行。所有标识仅为合成标签。",
+        "Synthetic A uses session S in W1/W2. R1 before logout: W2 profile read200. W1 logout R2 returns204; server state confirms S revoked. Contract: immediate revocation and no profile body under old S. R3 old-S read in W2 is not executed yet. IDs are fictional labels."
       ],
       "steps": [
         {
@@ -474,14 +474,14 @@
             "Observe the other window"
           ],
           "detail": [
-            "W2再携旧S请求应得到需重新认证的结果，资料正文不得返回。若页面按钮隐藏但接口仍返回正文，说明注销控制没有完成。",
-            "W2 reuses old S and must receive a reauthentication response without profile data. Hiding buttons while the API still returns data fails this control."
+            "R3应要求重新认证且无资料正文；当前未执行，不能填写已通过。若实际返回资料，控制不符合契约。",
+            "R3 must require reauthentication with no profile body; actual result is pending, not passed. A returned profile would violate the contract."
           ]
         }
       ],
       "result": [
-        "报告包括退出前成功、退出回执、退出后旧会话被拒三项，并注明测试契约；它只验证注销，不代替订单对象授权。",
-        "Record pre-logout success, logout receipt and rejection of the old session under the declared contract; this does not establish object authorization."
+        "R1退出前成功、R2退出回执及撤销状态已有给定；R3退出后读取尚待执行，预期重新认证且无资料正文。三项证据分别记录。",
+        "R1 establishes pre-logout access; R2 and the revoked state are supplied. R3 remains unexecuted and must require authentication without returning private content. Record these evidence states separately."
       ]
     },
     "pitfall": {
@@ -726,8 +726,8 @@
         "Migrate two controlled consumers and reject the old value"
       ],
       "given": [
-        "合成测试服务有使用方A/B，共用已泄漏凭据K。系统支持临时并存K/L，负责人批准先迁移再于10:20撤K；这是演练策略，不是所有泄漏的通用等待规则。",
-        "Synthetic consumers A/B share compromised K. The system supports temporary K/L overlap and the owner approves migration followed by revocation at 10:20. This exercise policy is not a universal delay for compromises."
+        "合成服务使用方A/B原共用已泄漏K。负责人批准创建同权限L并先迁移，10:20Z撤K；这是教学演练策略。合成回执：A/L允许读本服务且拒写其他服务；B/L允许本服务请求；10:20之后旧K请求401，L仍200。秘密本身不提供。",
+        "Synthetic A/B shared leaked K. Owner approves same-permission L, migration first and K revocation10:20Z, solely as an exercise policy. Fictional receipts: A/L can read own service but cannot write another; B/L succeeds on own service; after10:20 K=401 and L=200. No secret values supplied."
       ],
       "steps": [
         {
@@ -762,8 +762,8 @@
         }
       ],
       "result": [
-        "交付包含A/B迁移回执、K撤销时点、旧值拒绝/新值成功对照、尚待处理副本位置；没有在报告中复制秘密。",
-        "Deliver migration receipts, K’s revocation time, old-rejected/new-accepted evidence and remaining copy locations without exposing values."
+        "合成回执支持A/B已迁移L、10:20Z后K被拒而L可用；副本检查及完整使用方清单仍须留档。报告只写标识，不写秘密。",
+        "The synthetic receipts support A/B using L and rejection of K after 10:20Z while L works. Retain the consumer inventory and copy-removal review without including secret values."
       ]
     },
     "pitfall": {
@@ -1291,8 +1291,8 @@
         "Upload, storage and download: connect assets, threats and controls"
       ],
       "given": [
-        "合成服务：已登录A提交文件名report.pdf、内容及owner_id给上传API；API写私有对象存储，元数据表保存文件ID与所有者；下载API按ID取文件。B已有F2。只做离线/本机合成练习，不使用真实文件或账户。",
-        "Synthetic service: authenticated A submits report.pdf, bytes and owner_id. An upload API writes private storage and ownership metadata; a download API retrieves by ID. B owns F2. This is an offline/local exercise without real files or accounts."
+        "合成服务：已登录A向上传API提交report.pdf、文件内容和可修改owner_id；API写私有存储，元数据含file_id/owner_id/object_key。现有F1属于A、F2属于B；下载按ID读取。会话身份可信，表单字段不可信。只做离线数据流与控制设计，无真实文件/请求。",
+        "Synthetic service: authenticated A submits report.pdf, content and editable owner_id; API writes private storage with file_id/owner_id/object_key metadata. Existing F1 belongs A, F2 belongs B. Downloads use IDs. Session identity is trusted, form fields are not. Offline flow/control design only."
       ],
       "steps": [
         {
@@ -1347,8 +1347,8 @@
         }
       ],
       "result": [
-        "输出两条数据流、三类资产和至少三条控制映射。A读F1允许、A读F2拒绝且无正文，是本例对象访问的最小对照；结论不扩大到全部文件安全。",
-        "Deliver flows, assets and control mappings. A→F1 allowed and A→F2 denied without content are the minimum access controls here, not proof of all file security."
+        "交付两条数据流、三类资产及威胁—控制位置—预期检查表。A读F1允许/A读F2拒绝是待验证设计，不将画图称为已通过安全测试。",
+        "Deliver two flows, three asset types and a threat/control-location/expected-check table. Allowing A/F1 and denying A/F2 are proposed checks, not executed security results."
       ]
     },
     "pitfall": {
@@ -1454,8 +1454,8 @@
         "Handle a quoted name and sort options separately"
       ],
       "given": [
-        "合成输入name=O’Neil，sort=amount，direction=desc。只允许date/amount两键和asc/desc两方向。示范是驱动无关伪代码，真正占位语法需按所用驱动核对。",
-        "Synthetic name=O’Neil, sort=amount and direction=desc. Only date/amount and asc/desc are permitted. Pseudocode is driver-neutral; check actual placeholder syntax."
+        "合成搜索表字段customer_name、order_date、order_amount。输入name=O’Neil，sort=amount，direction=desc；允许date→order_date或amount→order_amount，方向asc/desc只映射固定SQL关键字。姓名为普通绑定值，伪代码与具体驱动无关。",
+        "Synthetic search columns: customer_name/order_date/order_amount. Input name=O’Neil, sort=amount, direction=desc. Only date→order_date or amount→order_amount mappings; asc/desc map fixed SQL keywords. Bind names as values; pseudocode is driver-independent."
       ],
       "steps": [
         {
@@ -1490,8 +1490,8 @@
         }
       ],
       "result": [
-        "结构由固定映射产生，普通值使用绑定，各自还保留相应的业务校验。",
-        "Structure comes from fixed mappings; ordinary values use bindings, with business checks retained."
+        "得到固定排序映射与姓名绑定的查询形状；对合法姓名、未知排序分别写预期。真正驱动调用与执行结果仍待核对。",
+        "Produce the query shape with fixed sorting maps and bound names, plus expected valid-name and unknown-sort behavior. Driver calls and executed outcomes still require verification."
       ]
     },
     "pitfall": {
@@ -1591,62 +1591,62 @@
     ],
     "worked": {
       "title": [
-        "验证只有所有者能改备注",
-        "Verify owner-only note editing"
+        "检查拒绝状态之外的正文与副作用",
+        "Verify denial content and side effects"
       ],
       "given": [
-        "合成X属于A且备注old；Y属于B且备注keep。v2声称只有所有者可改，每次测试从相同初始数据开始。",
-        "Synthetic X belongs to A with old; Y belongs to B with keep. Version v2 claims owner-only edits. Reset starting data between cases."
+        "离线合成策略V4：项目P文档X只对当前成员可读，仅创建者A可删除；B在10:00Z离组，旧会话SB仍能提交请求。R1=09:59Z B读X→200/正文X；R2=10:01Z B读X→403/仍含正文X；R3=10:01Z A读X→200/正文X；R4=10:01Z B删X→403/空正文，X前后摘要均h1。只审阅给定回执，不发送请求。",
+        "Offline synthetic policy V4: project P document X is readable only to current members and deletable only by creator A. B leaves at10:00Z but old session SB can submit requests. R1=09:59 B read X→200/X body; R2=10:01 B read X→403/still X body; R3=10:01 A read X→200/X body; R4=10:01 B delete X→403/empty body, X hash h1 before and after. Review supplied receipts without making requests."
       ],
       "steps": [
         {
           "title": [
-            "保留允许路径",
-            "Keep an allowed control"
+            "建立预期矩阵",
+            "Build the expectation matrix"
           ],
           "detail": [
-            "A把X改为new应成功，再读X为new，证明正常认证、写入与持久化仍可用。",
-            "A edits X to new and reads back new, establishing legitimate authentication, writing and persistence."
+            "R1离组前允许，R2离组后拒绝且不含X正文，R3创建者仍允许，R4拒绝且X不变。主体、动作、对象、成员状态与策略版本同时记录。",
+            "Allow R1 before departure; deny R2 without X content; allow creator A in R3; deny R4 with X unchanged. Record subject, action, object, membership and policy version."
           ]
         },
         {
           "title": [
-            "构造越权对照",
-            "Construct the denied control"
+            "对照实际给定回执",
+            "Compare the supplied receipts"
           ],
           "detail": [
-            "A改Y应拒绝；由获准身份读回Y应仍为keep，以抓住“返回拒绝但已经写入”的实现错误。",
-            "Deny A editing Y and verify authorized readback remains keep, catching denial after a write."
+            "R2即使403仍泄漏X正文，失败；R1/R3按给定允许，R4拒绝且h1不变，符合本次可见检查。不能把403本身当作安全通过。",
+            "R2 fails because its 403 still discloses X. R1/R3 satisfy the supplied allow expectations; R4 denies and preserves h1. A 403 alone is not a successful security check."
           ]
         },
         {
           "title": [
-            "按同一条件复验",
-            "Recheck under fixed conditions"
+            "交可复跑断言",
+            "Deliver repeatable assertions"
           ],
           "detail": [
-            "记录v2、身份、对象、请求/响应及读回值。修复后重跑同一对照，不用勾选已修复代替证据。",
-            "Record version, actors, resources, responses and readback; rerun the same controls after repair."
+            "同一成员变更后，旧SB读X应拒绝且无正文、删X拒绝且摘要不变；A正常访问仍成功。保存修复版本、请求ID和前后状态，实际修复/重测待执行。",
+            "After the membership change, old SB must receive no X content, delete must deny without changing the hash, and A must retain access. Record version, request IDs and before/after state; actual repair and rerun are pending."
           ]
         }
       ],
       "result": [
-        "最小证据是一条本人成功、一条他人拒绝且无副作用，附版本与前置条件；它不是全站认证。",
-        "Minimum evidence is own-object success and other-object denial without effects, with version and preconditions."
+        "交付一条确切缺陷R2及允许/拒绝/无泄漏/无副作用回归表；工作是验证可观察结果，不是重写一遍权限口号。",
+        "Deliver the specific R2 defect and an allow/deny/no-disclosure/no-side-effect regression table. The task verifies observable behavior rather than restating a permission slogan."
       ]
     },
     "pitfall": {
       "wrong": [
-        "返回403说明对象一定没改。",
-        "403 proves no write occurred."
+        "响应是403，就不检查响应正文或对象状态。",
+        "A 403 response makes body and object-state checks unnecessary."
       ],
       "why": [
-        "代码可能先写再拒绝，状态码没有覆盖存储结果。",
-        "Code might write before denying; the status does not establish stored state."
+        "拒绝响应仍可能带出资料或已发生副作用，状态码不能代替这两项证据。",
+        "A denied response may still disclose content or follow a side effect; its code proves neither absent."
       ],
       "correct": [
-        "在合成环境读回并检查副作用。",
-        "Read back the controlled synthetic state."
+        "把拒绝状态、无受限正文、对象前后状态及合法访问一起纳入回归。",
+        "Regress denial status, absence of restricted content, unchanged object state and allowed access together."
       ]
     },
     "check": {
@@ -1693,21 +1693,21 @@
     },
     "transfer": {
       "prompt": [
-        "为离组成员不能下载文档设计允许、拒绝和泄漏检查。",
-        "Test former-member document access with allow, deny and disclosure checks."
+        "独立离线合成策略V5：文档F创建者C仍为成员；D于12:00Z离组。Q1=C读F→200/正文F；Q2=12:01Z旧身份D读F→404/正文仍含F内容；Q3=D删除F→403/空正文，F摘要前后均h8。要求离组后不可读、删，合法C访问不受影响。",
+        "Independent offline policy V5: creator C remains a member; D leaves at12:00Z. Q1=C read F→200/F body; Q2=12:01 old D read F→404/still F content; Q3=D delete F→403/empty body with hash h8 unchanged. Former members must not read/delete; C must retain access."
       ],
       "sample": [
-        "现成员下载允许；离组后旧身份拒绝且无正文；其他获准成员仍可用。记录成员状态和策略版本。",
-        "Allow current members, deny the revoked member without bytes and retain other approved access, with membership/version evidence."
+        "Q1允许符合；Q2应拒且无正文，当前404仍泄漏，失败；Q3拒绝且h8不变，符合给定可见检查。；Q2/旧D/离组后仍返回F正文；修复后应无F及其他受限正文，而不是仅把404换403。；重测C读允许、D读无正文、D删拒且h8/对象状态不变，记录策略/版本/成员变更时间及请求ID。现仅判读合成回执，真实控制未修复或执行。",
+        "Q1 matches allowed access; Q2 fails by disclosing content despite404; Q3 denies and preserves h8, satisfying the visible supplied check. Q2 exposes F to former member D. A repaired response must remove restricted content, not merely replace404 with403. Retest C allow, D read without content and D delete denial with unchanged state, retaining policy, version, membership-change time and request IDs. Only synthetic receipts were reviewed; no real control was repaired or executed."
       ],
       "criteria": [
         [
-          "每条预期对应控制声明。",
-          "Map each expectation to the control."
+          "以具体请求和字段描述失败，给可重复预期。",
+          "Describe the failing request/field and repeatable expected behavior."
         ],
         [
-          "分别观察拒绝、无泄漏/副作用、正常回归。",
-          "Observe denial, non-disclosure/effects and normal regression separately."
+          "列修复后需留的证据和未执行部分。",
+          "List post-repair evidence and unexecuted work."
         ]
       ]
     },
@@ -1736,8 +1736,8 @@
         "Readable file, non-traversable parent"
       ],
       "given": [
-        "纸面Linux示例：svc属于reports组，父级允许遍历。reports目录组权限只有读取、没有遍历；data.csv组权限有读取。服务只需读已知文件，不需列目录或写入。",
-        "Paper Linux example: svc belongs to reports; ancestors are traversable. The reports directory grants group listing but no traversal; data.csv grants group read. Only reading the known file is required."
+        "纸面Linux权限：非root的svc属于reports组，不是文件所有者；祖先目录可遍历，无额外ACL。/reports模式0740（组r--），/reports/data.csv模式0640（组r--）；/private为0700且svc非所有者。目标只读已知data.csv，不需写入；禁止读/private。",
+        "Paper Linux permissions: nonroot svc belongs reports, not owner; ancestors traversable, no ACL. /reports mode0740 gives group r--; data.csv0640 gives group r--; /private0700 is owned by another user. Need only known data.csv read, no write/private read."
       ],
       "steps": [
         {
@@ -1766,14 +1766,14 @@
             "Specify a minimal change and recheck"
           ],
           "detail": [
-            "只为指定组补充需要的遍历，文件仍只读；以svc验证已知文件可读、写入与无关目录仍拒绝。若还失败，继续检查ACL或容器映射。本课不修改真实系统。",
-            "Grant only necessary traversal to the designated group and keep the file read-only. Verify allowed read and denied writes/unrelated paths; inspect ACLs or mappings if needed. No real system is modified."
+            "目录组从r--补x为r-x，已知文件可读；文件组无w仍拒写，/private0700仍拒绝。未修改真实权限。",
+            "Add group x to directory, r--→r-x: known file becomes readable; no group w means write denied; /private0700 remains denied. No real permissions changed."
           ]
         }
       ],
       "result": [
-        "原因是目录缺遍历而非文件缺读取；交付应解释身份、路径、最小能力以及允许/拒绝对照。",
-        "The missing capability is directory traversal, not file reading; document identity, path, minimal permission and controls."
+        "按给定非root身份推演：文件已有组读权限，目录缺遍历；给目录组补x可读已知文件，文件写与/private访问仍拒。真实权限未修改。",
+        "For the supplied non-root identity, file read permission exists but directory traversal is missing. Adding group execute permits the known file while file writes and /private access stay denied. No real permissions were changed."
       ]
     },
     "pitfall": {
@@ -2014,62 +2014,62 @@
     ],
     "worked": {
       "title": [
-        "发布、流量和CPU一起变化",
-        "Release, traffic and CPU change together"
+        "从用户影响到一条可证伪的排查路径",
+        "Move from user impact to a falsifiable investigation"
       ],
       "given": [
-        "合成：12:00发布；12:02 p95从200到900ms、错误1%到6%；12:04请求翻倍、CPU80%。尚无版本分组。",
-        "Synthetic release at 12:00; p95 rises 200→900ms and errors 1→6% at 12:02; traffic doubles and CPU reaches 80% at 12:04."
+        "合成12:00–12:05同窗同类请求：v1=800请求/8个失败/p95=200ms，v2=200/16失败/p95=900ms，CPU均40%。样例trace R1属于v2、总900ms、等待存储700ms；R2属于v1、总200ms、等待存储20ms。只有这两条样例，未覆盖全部失败。预案允许通知值班人暂停扩大v2，回退由发布负责人批准。",
+        "Synthetic same-window, same-type requests12:00–12:05: v1=800 requests/8 failures/p95=200ms; v2=200/16/p95=900ms; both CPU40%. Sample trace R1 is v2,total900ms,storage wait700ms; R2 is v1,total200ms,storage wait20ms. Only these two samples exist. The runbook allows asking on-call to pause v2 expansion; rollback requires release-owner approval."
       ],
       "steps": [
         {
           "title": [
-            "先记录影响",
-            "Record impact"
+            "先交用户影响表",
+            "First produce the impact table"
           ],
           "detail": [
-            "错误和尾延迟先异常，报告受影响路径与时间。CPU较晚，只作为线索。",
-            "Errors and tail latency degraded first; record affected paths and time, keeping CPU as a clue."
+            "v1=1%，v2=8%，总体24/1000=2.4%；总体掩盖v2较高风险。优先核v2关键请求，CPU40%不能否定已给定的失败。",
+            "v1=1%, v2=8%, overall24/1000=2.4%. The pooled value hides v2’s concentrated risk. Investigate its critical requests; CPU40% does not negate supplied failures."
           ]
         },
         {
           "title": [
-            "构造替代解释",
-            "Construct alternatives"
+            "把症状连到候选机制",
+            "Connect the symptom to a candidate mechanism"
           ],
           "detail": [
-            "新版本回归需候选/稳定对照；流量或容量变化需请求类型、队列和下游拆分。不能由相关指标选定唯一根因。",
-            "A regression needs version comparison; capacity/workload changes need request-type, queue and dependency evidence. Correlation does not select a cause."
+            "R1的700ms存储等待支持调查v2存储路径；R2仅20ms是对照线索。索取同窗成功/失败及两版本trace、操作与数据分组；若高等待也出现在成功v1或失败没有等待，需修正该假设。",
+            "R1’s700ms storage wait motivates checking the v2 storage path; R2’s20ms is comparison evidence. Request success/failure traces by version, operation and data group. High waits in successful v1 requests or failures without waits would change the hypothesis."
           ]
         },
         {
           "title": [
-            "取得区分证据",
-            "Obtain discriminating evidence"
+            "交安全的当前动作与回验",
+            "Specify the current action and verification"
           ],
           "detail": [
-            "仅候选同负载恶化支持回归；所有版本随共享依赖排队支持共同瓶颈。两者可以同时存在，继续保留未验证部分。",
-            "Candidate-only degradation supports regression; cross-version queuing supports a shared bottleneck. Both may coexist."
+            "将影响表和R1/R2交值班人，按预案暂停扩大v2；回退交发布负责人批准。后续以同窗版本失败率、延迟和实际关键请求结果核恢复，不把扩容或存储故障写成已证实答案。",
+            "Send the impact table and R1/R2 to on-call and pause expansion under the runbook; escalate rollback approval to the release owner. Verify recovery using aligned version rates, latency and critical-request outcomes rather than asserting capacity or storage as the proven cause."
           ]
         }
       ],
       "result": [
-        "输出时间线、影响、假设与下一对照，不把扩容写成已证实恢复方法。",
-        "Deliver timeline, impact, hypotheses and next controls, not a guaranteed scaling remedy."
+        "交付1%/8%/2.4%的影响表、一条有R1/R2依据的存储等待假设、反证清单及按预案的处置/回验单。",
+        "Deliver the1%/8%/2.4% impact table, a storage-wait hypothesis grounded in R1/R2, falsification checks and a runbook-based action/recovery work order."
       ]
     },
     "pitfall": {
       "wrong": [
-        "CPU高就是根因，扩容必恢复。",
-        "High CPU is the cause; scaling guarantees recovery."
+        "CPU只有40%，所以不必处理新版本的失败请求。",
+        "CPU is only40%, so the new version’s failures need no investigation."
       ],
       "why": [
-        "共享数据库或下游瓶颈可能仍在。",
-        "A shared database or downstream bottleneck may remain."
+        "本题新版本已有16/200失败和900ms延迟；CPU只是一项资源信号，不能抹去用户症状，也不能单独指定根因。",
+        "The new version already has16/200 failures and900ms latency. CPU is one resource signal; it neither cancels user symptoms nor identifies a cause alone."
       ],
       "correct": [
-        "按版本、业务与依赖证据区分。",
-        "Compare version, workload and dependency evidence."
+        "先交1%/8%的同窗版本影响表，再按成功/失败trace调查存储等待；按给定预案处置并核业务恢复。",
+        "First report same-window version impact1%/8%, then investigate storage waiting through success/failure traces; act under the runbook and verify business recovery."
       ]
     },
     "check": {
@@ -2116,21 +2116,21 @@
     },
     "transfer": {
       "prompt": [
-        "为流量不变但错误升高写两个解释和下一证据。",
-        "Explain rising errors with stable traffic using two hypotheses and follow-ups."
+        "独立同窗上传服务：旧A为600请求/6失败/p95=250ms，新B为400/24失败/p95=800ms；CPU均35%。样例T1新B失败、总800ms，其中连接池等候600ms；T2旧A成功、总250ms、等候10ms。仅有这两样例。当前只获准只读排查并通知值班人，未获准改配置或扩容。",
+        "Independent same-window upload service: old A=600 requests/6 failures/p95=250ms, new B=400/24/p95=800ms, both CPU35%. Sample T1 is a B failure,total800ms,pool wait600ms; T2 is an A success,total250ms,wait10ms. Only these two exist. You may inspect and notify on-call but not change configuration or scale."
       ],
       "sample": [
-        "比较版本缺陷与下游失败，查版本分组、依赖日志，并核错误分母与窗口。",
-        "Compare version defects and dependency failure with version splits, logs and aligned denominators/windows."
+        "A=1%，B=6%，总体30/1000=3%；优先B路径，不用CPU平稳否认用户影响。；连接池等待是T1的可调查线索；补两版本同操作成功/失败trace、请求组成与连接池指标。仅两例不足以证明24个失败都由连接池引起。；把影响表、T1/T2和证据缺口交值班人；只读核查，不擅改配置/扩容。获准缓解后用同窗错误率、延迟和关键上传成功结果验证。当前未执行缓解。",
+        "A=1%, B=6%, overall30/1000=3%. Prioritize B’s path without dismissing impact because CPU is stable. Pool waiting is an investigable T1 clue. Obtain aligned success/failure traces, traffic mix and pool metrics across versions. Two examples do not attribute all24 failures to the pool. Send the impact table, T1/T2 and evidence gaps to on-call; inspect read-only without changing/scaling. After an approved mitigation, verify aligned errors, latency and critical-upload success. No mitigation was executed here."
       ],
       "criteria": [
         [
-          "假设有可区分证据。",
-          "Evidence distinguishes hypotheses."
+          "引用给定样例，写需补的对照数据。",
+          "Reference the samples and name needed comparison data."
         ],
         [
-          "不把相关性当因果，不漏用户影响。",
-          "Separate correlation and cause while retaining impact."
+          "按授权写下一动作、接收人及复验结果要求。",
+          "State the authorized next action, recipient and verification evidence."
         ]
       ]
     },
@@ -2159,8 +2159,8 @@
         "Keep development materials out of the runtime image"
       ],
       "given": [
-        "合成目录含src、依赖锁文件、.env和编译器缓存。应用运行只需可执行产物app及其已确认的运行依赖。现方案将目录整体复制到运行镜像，随后删除.env，并用latest发布。",
-        "A synthetic directory contains src, a dependency lockfile, .env and compiler cache. Runtime requires only app and its confirmed dependencies. The current proposal copies everything into the runtime image, deletes .env later, and publishes latest."
+        "合成目录src、锁文件、.env、编译器缓存；运行仅需app及已确认运行依赖。旧方案先复制全部目录再删.env，发布标签latest。没有真实构建/扫描/运行回执，也没有实际镜像摘要或源码SHA；只能形成修订与验收计划。",
+        "Synthetic tree: src, lock, .env, compiler cache; runtime requires app/confirmed runtime dependencies only. Old approach copies all then removes .env and publishes latest. No real build/scan/run receipts or actual digest/SHA exist; produce a repair and acceptance plan."
       ],
       "steps": [
         {
@@ -2189,14 +2189,14 @@
             "Check runtime and provenance evidence"
           ],
           "detail": [
-            "验收清单分别检查非特权身份能启动、所需文件可读、材料清单不含凭据，并记录镜像摘要D1、源码提交C1及依赖锁版本。这里只得到待执行清单，不能写成扫描已通过。",
-            "The acceptance checklist covers non-privileged startup, required file access, no credentials in the contents inventory, and records digest D1, source commit C1 and lockfile version. These are planned checks, not a claim that a scan passed."
+            "实际构建后采集镜像摘要、源码SHA/锁身份、非root启动和关键请求结果；当前全部待执行，不能把占位D1/C1填成真实哈希。",
+            "After real build collect digest, source SHA/lock identity, nonroot startup and key-request results. All are pending; placeholder D1/C1 are not actual hashes."
           ]
         }
       ],
       "result": [
-        "改进后的交付边界是可追溯的最小运行材料；秘密不曾进入镜像，比“最后删掉”更可靠。是否能正常运行仍要按清单实测。",
-        "The delivery boundary is a traceable minimum runtime inventory. Preventing secrets from entering the image is stronger than deleting them later. Runtime behavior still requires the listed checks."
+        "交付分阶段材料清单与验收计划：新运行阶段只含app及必要依赖，秘密不进入构建上下文；摘要、启动与请求证据须实际构建后取得。",
+        "Deliver a staged material inventory and acceptance plan: app and necessary dependencies only in the new runtime stage, secrets excluded from build context. Collect digests, startup and request evidence after a real build."
       ]
     },
     "pitfall": {
@@ -3149,8 +3149,8 @@
         "Healthy endpoint, unresolved export backlog"
       ],
       "given": [
-        "合成事件：V2引入任务格式schema2，旧V1只支持schema1。负责人批准回退到D1；工具显示完成、健康接口200，队列仍有20条schema2待处理任务，尚未检查文件结果。",
-        "Synthetic incident: V2 writes schema2 jobs, while old V1 supports only schema1. An owner authorizes rollback to D1. The tool reports completion and health returns 200, but 20 schema2 jobs remain queued and file results are unchecked."
+        "合成回退记录：V2产生schema2任务，旧V1仅支持schema1。负责人批准目标摘要D1；工具返回completed、健康接口200，但实际运行摘要清单尚未读取。队列20条schema2未处理，文件结果未检查。当前不能宣称D1已实际运行或业务恢复。",
+        "Synthetic rollback: V2 produced schema2; V1 supports schema1 only. Owner approved D1; tool says completed and health endpoint200, but actual runtime digest manifest is unread.20 schema2 tasks remain, files unchecked. D1 runtime/recovery are not yet proven."
       ],
       "steps": [
         {
@@ -3179,14 +3179,14 @@
             "Report mitigation and remaining recovery"
           ],
           "detail": [
-            "可记录“D1运行，受控schema1链路待验/验收结果如实填写；20条schema2仍隔离”。为积压安排负责人、处理策略和观察时刻，确认全部状态后再声明恢复范围。",
-            "Report “D1 running; record the actual status of controlled schema1 validation; 20 schema2 jobs still isolated.” Assign backlog ownership, handling strategy and observation times, then declare only the scope supported by evidence."
+            "已发起获准D1回退且工具完成；实际摘要待核，schema1链路待验，20条schema2需隔离/兼容方案。指定接手人与更新时间。",
+            "Authorized D1 rollback command completed; actual digest and schema1 flow await verification;20 schema2 tasks need isolation/compatibility handling. Assign owner/update time."
           ]
         }
       ],
       "result": [
-        "回退动作已完成不代表事件结束：版本证据、业务验收与20条任务的处置缺一不可。",
-        "Completing rollback does not close the incident: artifact evidence, business validation and disposition of the 20 jobs all matter."
+        "给定只证明回退工具完成；实际D1摘要、schema1业务链路和20条schema2的兼容处置仍待核。交接这些未决项后才能安排恢复验收。",
+        "The given receipt proves tool completion only. The running D1 digest, schema1 workflow and treatment of twenty schema2 jobs remain unresolved and belong in the recovery handoff."
       ]
     },
     "pitfall": {
@@ -3291,8 +3291,8 @@
         "Handoff and review of a 20-minute export-delay event"
       ],
       "given": [
-        "合成同一时区记录：09:00配置变更后任务开始积压；09:08值班收到告警；09:20关键导出恢复，40个任务受影响。日志显示新并发限制降低处理速率；尚未确认是否存在其他因素。",
-        "Synthetic records in one timezone: backlog starts after a configuration change at 09:00; on-call receives an alert at 09:08; critical exports recover at 09:20, affecting 40 jobs. Logs show a new concurrency limit reduced processing. Other contributors are not yet ruled out."
+        "合成同一时区记录：09:00配置c1→c2，并发16→4，队列从0开始积压；09:08队列32且值班收告警；09:20回c1/并发16后关键导出恢复、队列0。共40任务受影响，其逐任务延迟/失败/重复分类未提供。日志支持并发限制降低处理速率，其他因素未排除。",
+        "Synthetic same-timezone record:09:00 config c1→c2/concurrency16→4, queue starts0;09:08 queue32/on-call alert;09:20 c1/concurrency16 restored, key exports recover/queue0.40 tasks affected; per-task delay/failure/duplicate classification absent. Logs support reduced processing rate, other factors unexcluded."
       ],
       "steps": [
         {
@@ -3327,8 +3327,8 @@
         }
       ],
       "result": [
-        "输出包含20分钟影响区间、40任务待分类、证据支持的因素及两项可验收行动；复盘通过不等于行动已经完成。",
-        "The output records the 20-minute interval, 40 jobs to classify, evidence-backed factors and two testable actions. Approval of the review does not mean its actions are complete."
+        "本次发现8分钟、告警到恢复12分钟、总影响20分钟；40任务待分类。两项行动分别验收配置拦截与积压告警，不把复盘写成行动已完成。",
+        "This event has 8 minutes to detection, 12 from alert to recovery and 20 total; classify the forty affected jobs. Verify configuration rejection and backlog alerting as separate actions rather than claiming completion from the review."
       ]
     },
     "pitfall": {

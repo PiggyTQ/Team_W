@@ -10,11 +10,17 @@ export function skillStudyKey(career, leaf) {
 export function skillRecord(study,career,leaf){
  const current=study?.[skillStudyKey(career,leaf)];
  const old=(leaf.previousVersions||[]).map(version=>study?.[skillStudyKey(career,{...leaf,version})]).find(Boolean);
- if(!old)return current;
+ if(!old)return withBankResult(current);
  // Historical pass keeps its own score/date; a failed newer attempt is not
  // blended into a synthetic assessment. Both raw records remain untouched.
- return {...old,...current,...(old.assessment?.passedAt?{historicalPass:old.assessment}:{}),currentAssessment:current?.assessment,assessment:current?.assessment?.passedAt?current.assessment:old.assessment?.passedAt?old.assessment:current?.assessment||old.assessment};
+ return withBankResult({...old,...current,...(old.assessment?.passedAt?{historicalPass:old.assessment}:{}),currentAssessment:current?.assessment,assessment:current?.assessment?.passedAt?current.assessment:old.assessment?.passedAt?old.assessment:current?.assessment||old.assessment});
 }
+function withBankResult(record){
+ if(!record?.bankAssessment)return record;
+ const bank=record.bankAssessment;
+ return {...record,legacyAssessment:record.assessment,assessment:bank.passedAt?bank:record.assessment?.passedAt?record.assessment:bank,currentBankAssessment:bank};
+}
+export function passedSkillAssessment(record){return record?.bankAssessment?.passedAt?record.bankAssessment:record?.assessment?.passedAt?record.assessment:null;}
 export function skillProgress(career, leaves, study) {
   const total = leaves.length;
   const done = leaves.filter(leaf => skillRecord(study,career,leaf)?.assessment?.passedAt).length;
@@ -32,7 +38,7 @@ export function normalizeSkillStudy(value) {
   const normalized = {};
   for (const [key, entry] of Object.entries(value)) {
     if (!recordKey.test(key) || !isRecord(entry) ||
-        Object.keys(entry).some(field => !['read','draft','assessment'].includes(field)) ||
+        Object.keys(entry).some(field => !['read','draft','assessment','bankAssessment'].includes(field)) ||
         (entry.read !== undefined && typeof entry.read !== 'boolean') ||
         (entry.draft !== undefined && (typeof entry.draft !== 'string' || entry.draft.length > SKILL_NOTE_LIMIT))) {
       throw new TypeError('Invalid skill study record');
@@ -40,6 +46,7 @@ export function normalizeSkillStudy(value) {
     if (entry.assessment !== undefined && !validAssessment(entry.assessment)) {
       throw new TypeError('Invalid skill assessment');
     }
+    if(entry.bankAssessment!==undefined){const row=entry.bankAssessment,extra=['attemptId','bankVersion','passedAttemptId','passedBankVersion'];if(!isRecord(row)||Object.keys(row).some(k=>!['attempts','correct','total','passedAt','checkedAt',...extra].includes(k))||!validAssessment(Object.fromEntries(Object.entries(row).filter(([k])=>!extra.includes(k))))||typeof row.attemptId!=='string'||!/^[-a-zA-Z0-9]{16,100}$/.test(row.attemptId)||typeof row.bankVersion!=='string'||row.bankVersion.length>80||(row.passedAttemptId!==undefined&&(typeof row.passedAttemptId!=='string'||!/^[-a-zA-Z0-9]{16,100}$/.test(row.passedAttemptId)))||(row.passedBankVersion!==undefined&&(typeof row.passedBankVersion!=='string'||row.passedBankVersion.length>80)))throw new TypeError('Invalid bank assessment');}
     normalized[key] = {...entry};
   }
   return normalized;
@@ -67,6 +74,16 @@ export function recordSkillAssessment(study, key, grade, checkedAt) {
       passedAt: previous?.passedAt ?? (grade.passed ? checkedAt : null)
     }
   });
+}
+
+// A separate server-issued projection keeps every original assessment and draft intact.
+export function recordSkillBankAssessment(study,key,attempt){
+ if(attempt.mode!=='verify'||attempt.status!=='submitted')return study;
+ const previous=study?.[key]?.bankAssessment;
+ if(previous?.attemptId===attempt.id)return study;
+ const grade=attempt.result;
+ const passedId=previous?.passedAttemptId||(previous?.passedAt?previous.attemptId:grade.passed?attempt.id:null),passedVersion=previous?.passedBankVersion||(previous?.passedAt?previous.bankVersion:grade.passed?attempt.bankVersion:null);
+ return updateSkillStudy(study,key,{bankAssessment:{attempts:(previous?.attempts||0)+1,correct:grade.correct,total:grade.total,checkedAt:attempt.submittedAt,passedAt:previous?.passedAt??(grade.passed?attempt.submittedAt:null),attemptId:attempt.id,bankVersion:attempt.bankVersion,...(passedId?{passedAttemptId:passedId,passedBankVersion:passedVersion}:{})}});
 }
 
 const oldBranches = {

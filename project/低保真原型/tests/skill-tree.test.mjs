@@ -93,7 +93,8 @@ test('only server-graded checks award versioned progress; retry, conflicts, priv
   const commands = createBusinessCommands({db,business,now});
   const get = (user = 'a') => business.read(user);
   const save = (state,user = 'a') => business.save(user,{state,baseVersion:get(user).revision,mutationId:randomUUID()});
-  const leaf = getSkillTree('data').branches[0].leaves[0];
+  // This regression exercises the retained fixed-check path; pilot skills use bank commands.
+  const leaf = getSkillTree('data').branches[0].leaves.find(l=>!l.bank);
   const branch = getSkillTree('data').branches[0];
   const key = skillStudyKey('data',leaf);
   const input = (fields = {}) => ({type:'skill.check',baseVersion:get().revision,mutationId:randomUUID(),payload:{

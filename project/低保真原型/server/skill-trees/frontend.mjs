@@ -27,7 +27,7 @@ export default tree('frontend', [mdn, wcag], [
       check(['多张卡片需要行列同时对齐，优先考虑？','CSS Grid','逐张绝对定位','用空格模拟对齐','Grid 提供二维轨道。'], ['Which layout helps align multiple rows and columns of cards?','CSS Grid','Absolute-position each card','Pad items with spaces','Grid provides two-dimensional tracks.']),
       check(['网格列里的长 URL 推宽了页面，首先要改什么？','允许列收缩并让长字符串断行','让根页面隐藏溢出且不核对内容','把所有字体缩到不可读','处理网格最小尺寸和内容换行，保留可读性。'], ['A long URL forces a grid column wider than the viewport. What helps?','Let the track shrink and allow long text to wrap','Hide root overflow without checking content','Shrink all text until it cannot be read','Handle minimum track sizing and wrapping to preserve readable content.'])
     ]),
-    leaf('dom-events', ['JavaScript 与事件', 'JavaScript and events'], [js],
+    leaf('dom-events', ['事件委托与表单提交', 'Event delegation and form submission'], [js],
       ['理解事件目标、传播、默认行为与状态更新。事件监听按元素生命周期清理。', 'Understand targets, propagation, default actions and state updates. Clean up listeners with their lifecycle.'],
       ['为动态列表做一个删除动作，描述如何在父节点识别子按钮以及如何处理表单默认行为。', 'Implement delete for a dynamic list. Explain how the parent locates the clicked control and how form defaults are handled.'], [
       check(['按钮里的图标被点击，事件目标可能是什么？','图标本身，可用 closest 定位操作按钮','总是表单','一定是注册监听器的父节点','target 是最初触发对象，currentTarget 是监听器所在对象。'], ['An icon inside a button is clicked. What may event.target be?','The icon; use closest to find the action button','Always the form','Always the parent with the listener','The target initiates the event; currentTarget owns the listener.']),

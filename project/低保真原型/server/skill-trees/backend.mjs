@@ -28,7 +28,7 @@ export default tree('backend', [swe, http, asvs], [
       check(['怎样让调用方知道缺字段会返回什么？','在操作中定义对应状态、错误结构与示例','只描述正常响应','让调用方观察线上报错猜测','错误响应是公开契约的一部分。'], ['How should callers know what a missing field returns?','Declare the status, error schema and example','Document success only','Ask callers to infer from production failures','Errors belong in the public contract.']),
       check(['订单编号出现在 /orders/{id}，应怎样声明？','声明必需的路径参数及其类型','写成可选响应头','仅出现在请求体示例里','路径模板占位符与操作路径参数相对应。'], ['How should /orders/{id} describe the order ID?','A required path parameter with a type','An optional response header','Only in a sample request body','Path placeholders correspond to required path parameters.'])
     ]),
-    leaf('service-structure', ['Java 服务分层', 'Java service boundaries'], [mvc, swe],
+    leaf('service-structure', ['订单服务分层', 'Order-service boundaries'], [mvc, swe],
       ['以 Java 和 Spring MVC 为例，请求对象校验字段形状，服务层处理订单规则，持久层负责数据读写。将订单规则留在服务中，可以在批处理和 HTTP 请求中共用。', 'In Java with Spring MVC, validate request fields at the boundary, apply order rules in the service and read or write in the persistence layer. A batch job can reuse the same order rules as the HTTP endpoint.'],
       ['写出创建订单的请求对象、控制器、服务和数据接口骨架。分别测试数量无效与库存不足，并确认拒绝时没有新增订单。', 'Sketch a request object, controller, service and data interface for order creation. Test invalid quantity and insufficient stock and verify neither failure inserts an order.'], [
       check(['HTTP 创建订单和批量导入都必须拒绝库存不足的订单。规则放在哪里？','两个入口共同调用的订单服务','仅放在控制器校验注解里','让两个客户端各自判断后提交','服务层可为多个入口一致执行领域规则。'],

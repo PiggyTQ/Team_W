@@ -5,9 +5,10 @@ import {careerContent} from './career-exploration-model';
 import {useLanguage} from './i18n/render';
 import {useCatalog} from './CatalogData';
 import {materialCareerLinks} from './career-material-links';
+const loadLocalSkillCatalog=import.meta.env.VITE_AUTH_MODE==='server'?null:()=>import('./local-skill-tree');
 function LinkRow({row,index,change,remove,live,selected}){
  const en=useLanguage()==='en',request=useCatalog(live?'/api/catalog/skill-trees/'+row.career:null),[local,setLocal]=useState(null);
- useEffect(()=>{if(live)return;let active=true;import('./local-skill-tree').then(m=>{if(active)setLocal(m.localSkillTree(row.career));}).catch(()=>{if(active)setLocal(null);});return()=>{active=false;};},[live,row.career]);
+ useEffect(()=>{if(live||!loadLocalSkillCatalog)return;let active=true;loadLocalSkillCatalog().then(m=>{if(active)setLocal(m.localSkillTree(row.career));}).catch(()=>{if(active)setLocal(null);});return()=>{active=false;};},[live,row.career]);
  const tree=live?request.data?.tree:local,leaves=tree?.id===row.career?tree.branches.flatMap(b=>b.leaves):[];
  return <div className="career-material-link-row"><label>{en?'Related career':'相关职业'}<select aria-label={(en?'Related career ':'相关职业 ')+(index+1)} value={row.career} onChange={e=>change({career:e.target.value})}>{careers.map(c=><option key={c.id} value={c.id} disabled={c.id!==row.career&&selected.includes(c.id)}>{en?careerContent(c.id,'en').name:c.name}</option>)}</select></label><label>{en?'Specific skill (optional)':'具体技能（可选）'}<select aria-label={(en?'Specific skill ':'具体技能 ')+(index+1)} value={row.skill||''} onChange={e=>change({career:row.career,...(e.target.value?{skill:e.target.value}:{})})}><option value="">{en?'Career task only; no skill conclusion':'只关联职业任务，不推断技能'}</option>{leaves.map(l=><option key={l.id} value={l.id}>{l.title[en?1:0]}</option>)}</select></label><button type="button" onClick={remove}>{en?'Remove link':'移除此关联'}</button>{live&&request.error&&<p role="status">{en?'Skill list unavailable; career-only linking is still available.':'技能列表暂不可用，仍可仅关联职业。'}<button type="button" onClick={request.retry}>{en?'Retry':'重试'}</button></p>}</div>;
 }

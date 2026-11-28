@@ -1,5 +1,7 @@
 import React,{useId,useState} from 'react';
 import {skillTeaching,teachingFeedback,teachingRevision} from './skill-teaching';
+import {practiceWorksheet} from './skill-practice-workbook';
+import {skillLearningBrief} from './skill-learning-brief';
 
 export function TeachingWorkedExample({skillKey,packet,label,language}){
  const tx=(z,e)=>language==='en'?e:z;
@@ -24,11 +26,13 @@ function UploadTrustFlow({language}){
  </figure>;
 }
 
-export function TeachingSelfCheck({skillKey,label,language,lessonState={},onLessonState=()=>{}}){
+export function TeachingSelfCheck({skillKey,label,language,lessonState={},onLessonState=()=>{},onPractice,markRead}){
  const packet=skillTeaching[skillKey],id=useId(),tx=(z,e)=>language==='en'?e:z;
  if(!packet)return null;
  const feedback=teachingFeedback(packet,lessonState);
  const choice=lessonState.teachingRevision===teachingRevision(packet)?lessonState.teachingChoice:'';
+ const specialized=['data:sql-joins','testing:decision-tables','security:incident-handoff','ops:four-signals','frontend:web-vitals'].includes(skillKey);
+ const independent=specialized?null:practiceWorksheet(skillKey,'independent'),brief=skillLearningBrief(skillKey);
  return <div className="teaching-self-check" data-teaching-check={skillKey}>
   <section className="teaching-question">
    <p className="teaching-eyebrow">{tx('换个情境，看看是否理解','Check your understanding in a new situation')}</p>
@@ -44,11 +48,11 @@ export function TeachingSelfCheck({skillKey,label,language,lessonState={},onLess
    <div><dt>{tx('错在哪里','Why it fails')}</dt><dd>{label(packet.pitfall.why)}</dd></div>
    <div><dt>{tx('怎样修正','Correction')}</dt><dd>{label(packet.pitfall.correct)}</dd></div>
   </dl></section>
-  <section className="teaching-transfer"><h3>{tx('再换一份材料，写出你的做法','Apply the method to different material')}</h3><p>{label(packet.transfer.prompt)}</p>
-   <label htmlFor={id+'-transfer'}>{tx('我的判断、步骤与核对依据','My decision, steps and verification')}</label>
-   <textarea id={id+'-transfer'} rows={4} maxLength={2500} value={lessonState.teachingTransfer||''} data-i18n="off" onChange={e=>onLessonState({teachingTransfer:e.target.value})}/>
-   <details className="teaching-compare"><summary>{tx('对照一种做法与自查条件','Compare an approach and review criteria')}</summary><p>{label(packet.transfer.sample)}</p><ul>{packet.transfer.criteria.map((c,i)=><li key={i}>{label(c)}</li>)}</ul></details>
-   <p className="teaching-note">{tx('这里保存的是随堂作答。开放解释请按条件自行复核，阅读和随堂核对不会增加树叶；后续练习与最终检验另行进行。','This saves classroom work. Review open reasoning against the criteria. Reading and classroom checks award no leaves; practice and the final check follow separately.')}</p>
+  <section className="teaching-transfer" data-transfer-continuation><h3>{tx('把方法用于独立任务','Apply the method in the independent task')}</h3><p>{independent?label(independent.given):brief?label(brief.deliverable):label(packet.transfer.prompt)}</p>
+   <p>{tx('接下来在练习区制作并核对这份产物。三种任务分别保存，可回看跟随与排错；本处不再要求另写一份相近作答。','Create and verify this artifact in the practice area. The three tasks save separately, with guided and debugging work available to revisit; no second near-duplicate response is required here.')}</p>
+   {onPractice&&<button type="button" className="skill-control skill-primary" onClick={()=>{markRead?.();onPractice('independent');}}>{tx('记录阅读，继续独立任务','Record reading and continue the independent task')} →</button>}
+   {lessonState.teachingTransfer&&<details className="teaching-compare"><summary>{tx('此前的随堂作答（保留原文）','Previous classroom response (original retained)')}</summary><p data-i18n="off">{lessonState.teachingTransfer}</p></details>}
+   <p className="teaching-note">{tx('随堂判断帮助检查理解；独立任务留下产物，最终检验仍单独提交。','Classroom decisions check understanding; the independent task retains the artifact, and the final assessment is submitted separately.')}</p>
   </section>
  </div>;
 }

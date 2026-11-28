@@ -33,7 +33,7 @@ export default function SkillDeepLesson({skillKey,lesson,depth,section,setSectio
     <p className="depth-scope">{lesson.lab.scope?label(lesson.lab.scope):tx('合成材料；未标注实际执行的操作仍需在自己的隔离环境核对。','Synthetic material;operations without an execution note require verification in an isolated environment.')}</p>
     <LessonMaterial lab={lesson.lab} {...{label,language}}/><h4>{tx('操作示例','Operational example')}</h4><LessonCode text={lesson.lab.code} language={language}/><h4>{tx('怎样执行与比较','How to run and compare')}</h4><p>{label(lesson.lab.procedure)}</p><div className="teaching-result"><h4>{tx('用什么证据复核','Verification evidence')}</h4><p>{label(depth.verify)}</p></div>
    </section>}
-   {current==='mistakes'&&<TeachingSelfCheck {...{skillKey,label,language,lessonState,onLessonState}}/>}
+   {current==='mistakes'&&<TeachingSelfCheck {...{skillKey,label,language,lessonState,onLessonState,onPractice,markRead}}/>}
   </div>
   <TeachingReferences {...{packet,depth,lesson,label,language}}>{children}</TeachingReferences>
   <footer className="follow-course-actions">{index>0&&<button type="button" className="skill-control" onClick={()=>setSection(ids[index-1])}>{tx('上一节','Previous')}</button>}{index<ids.length-1?<button type="button" className="skill-control skill-primary" onClick={()=>setSection(ids[index+1])}>{names[ids[index+1]]} →</button>:<button type="button" className="skill-control skill-primary" onClick={()=>{markRead();onPractice();}}>{tx('记录阅读，进入练习','Record reading and practice')} →</button>}</footer>

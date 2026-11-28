@@ -1,0 +1,18 @@
+/* The existing tree/check proportion and card styles remain authoritative. */
+#root #main .skill-scene .bank-assessment {min-width:0;}
+#root #main .bank-assessment .bank-material {margin:14px 0 18px;padding:14px 16px;background:#eef6fc;border:1px solid #d7e6f1;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.8;}
+#root #main .bank-assessment .bank-material h4 {margin:0 0 8px;font-size:14px;}
+#root #main .bank-assessment .bank-fields {display:grid;gap:14px;}
+#root #main .bank-assessment .bank-fields label,#root #main .bank-assessment .bank-sql-label {display:grid;gap:7px;min-width:0;line-height:1.7;}
+#root #main .bank-assessment .bank-fields input,#root #main .bank-assessment textarea {width:100%;min-width:0;box-sizing:border-box;font-size:14px;}
+#root #main .bank-assessment .bank-sql-label textarea,#root #main .bank-assessment .bank-response {font-family:ui-monospace,SFMono-Regular,Consolas,monospace;line-height:1.7;}
+#root #main .bank-assessment .bank-response {white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;overflow:auto;font-size:13px;padding:12px;background:#f5f8fb;border-radius:8px;}
+#root #main .bank-assessment :is(.bank-demo-note,.bank-review-note) {padding:8px 11px;background:#fff7dd;border-radius:8px;font-size:13px;line-height:1.7;}
+#root #main .bank-assessment .bank-intro>p {line-height:1.8;}
+#root #main .bank-assessment :is(.bank-history,.bank-scope) {margin-top:18px;padding-top:14px;border-top:1px solid #d9e3ec;font-size:13px;line-height:1.8;}
+#root #main .bank-assessment .bank-history ol {list-style:none;padding:0;display:grid;gap:9px;}
+#root #main .bank-assessment .bank-history li {display:flex;flex-wrap:wrap;gap:4px 12px;}
+#root #main .bank-assessment .bank-history time {color:#657a8e;}
+#root #main .bank-assessment .bank-save-state {min-height:1.7em;}
+#root #main .bank-assessment .bank-save-state[data-bank-save="failed"] {color:#8b4527;}
+#root #main .bank-assessment .bank-error {margin:16px 0 0;}

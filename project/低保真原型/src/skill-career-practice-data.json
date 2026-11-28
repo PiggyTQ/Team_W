@@ -1,0 +1,796 @@
+{
+  "data:pivot-tables": {
+    "guided": {
+      "given": [
+        "合成原表一行一笔交易：T1北区12、T2北区18、T3南区30。初次透视包含T1–T3；随后新增T4南区10。金额列均为数值，无其他筛选；目标是地区交易数和金额。",
+        "Synthetic source, one transaction per row: T1 North 12, T2 North 18, T3 South 30. The initial pivot covers T1–T3; T4 South 10 is then added. Amounts are numeric and no other filters apply. Report count and amount by region."
+      ],
+      "steps": [
+        {
+          "title": [
+            "生成初次结果表",
+            "Build the initial output"
+          ],
+          "instruction": [
+            "列地区、交易数和金额，不只写字段名称。",
+            "List region, transaction count and amount, not just field names."
+          ],
+          "reference": [
+            "地区置于行；transaction_id计数、amount求和。输出北区/2/30，南区/1/30，总计/3/60；若金额栏是北2南1，使用的是计数而非求和。",
+            "Use region as rows, count transaction_id and sum amount: North/2/30, South/1/30, Total/3/60. North 2/South 1 in the amount column indicates counting instead of summing."
+          ]
+        },
+        {
+          "title": [
+            "纳入新增行并刷新",
+            "Include the added row and refresh"
+          ],
+          "instruction": [
+            "说明范围、刷新动作和更新后的整张结果。",
+            "State source coverage, refresh action and the complete updated output."
+          ],
+          "reference": [
+            "先确认源表包含T4，再刷新；预期北区/2/30，南区/2/40，总计/4/70。刷新不一定会扩大固定源范围，先改范围再刷新；这是假定操作正确后的预期，未声称软件已执行。",
+            "Include T4 in the source before refreshing: North/2/30, South/2/40, Total/4/70. Refresh alone need not expand a fixed range. These are expected results, not a claimed software run."
+          ]
+        },
+        {
+          "title": [
+            "交付可复算的核对表",
+            "Deliver a reproducible reconciliation"
+          ],
+          "instruction": [
+            "用交易ID、原表金额和结果表共同复核。",
+            "Reconcile transaction IDs and source amounts with the output."
+          ],
+          "reference": [
+            "原表4个唯一交易ID，金额12+18+30+10=70；地区行2+2=4笔、30+40=70。交付源范围/筛选/聚合设置、结果表和这两项对账，实际工具产物需在后续项目生成。",
+            "The source has four unique transaction IDs and 12+18+30+10=70. Region rows sum to 4 transactions and 70. Retain source range, filters, aggregation settings, output and both checks; generate the actual tool artifact in the follow-on project."
+          ]
+        }
+      ],
+      "reference": [
+        "两张结果表与一张核对表形成证据：初次3笔/60，更新后4笔/70。用户能指出新增T4怎样改变南区，而不只背“点击刷新”。",
+        "The initial 3/60 output, updated 4/70 output and reconciliation show exactly how T4 changes South, rather than merely recalling the refresh command."
+      ]
+    },
+    "independent": {
+      "given": [
+        "独立合成交易：S1东区8、S2东区12、S3西区5；原透视只含这3行。新增S4西区15后，一份待查结果仍为东20、西5、总25。金额为数值，要求输出地区交易数/金额，保留前后版本。",
+        "Independent synthetic transactions: S1 East 8, S2 East 12, S3 West 5. The original pivot covers these three rows. After adding S4 West 15, the disputed output remains East 20, West 5, Total 25. Amounts are numeric. Report region count/amount and retain before/after versions."
+      ],
+      "steps": [
+        {
+          "title": [
+            "交初版结果",
+            "Submit the initial output"
+          ],
+          "instruction": [
+            "填写两地区及总计的交易数/金额。",
+            "Enter region and total count/amount."
+          ],
+          "reference": [
+            "东/2/20，西/1/5，总/3/25。",
+            "East/2/20, West/1/5, Total/3/25."
+          ]
+        },
+        {
+          "title": [
+            "定位旧结果并给新版",
+            "Diagnose the stale output and produce the revision"
+          ],
+          "instruction": [
+            "写两项待核原因和包含S4后应得到的表。",
+            "Give two checks for staleness and the output including S4."
+          ],
+          "reference": [
+            "先查源范围是否含S4，再查是否刷新；仅凭旧表不能唯一断定原因。完整预期东/2/20，西/2/20，总/4/40。",
+            "Check whether the source covers S4 and whether refresh occurred; the stale table alone does not identify which failed. Expected: East/2/20, West/2/20, Total/4/40."
+          ]
+        },
+        {
+          "title": [
+            "交核对证据",
+            "Submit reconciliation evidence"
+          ],
+          "instruction": [
+            "按ID与金额核对；说明实际工具验证状态。",
+            "Reconcile IDs and amounts and state tool-execution status."
+          ],
+          "reference": [
+            "4个唯一ID，8+12+5+15=40；新版两地区金额和40。记录来源/范围/筛选/设置；未操作表格软件时写“手算预期，工具待验证”。",
+            "Four unique IDs sum to 40, matching the revised region totals. Retain source, range, filters and settings. If no spreadsheet was run, label it hand-calculated expectation; tool verification pending."
+          ]
+        }
+      ]
+    }
+  },
+  "data:chart-choice": {
+    "guided": {
+      "given": [
+        "合成同月金额：地区A=50、B=30，单位万元；季度收入Q1=20、Q2缺测、Q3=35，单位万元。读者分别要比较地区规模和季度变化，不能共用一张按类别连线的图。",
+        "Synthetic monthly regional amounts: A=50, B=30, in ten-thousand currency units. Quarterly revenue is Q1=20, Q2 unobserved, Q3=35 in the same unit. Readers need regional comparison and quarterly change, requiring separate displays."
+      ],
+      "steps": [
+        {
+          "title": [
+            "先交作图数据表",
+            "Prepare the plotting tables"
+          ],
+          "instruction": [
+            "写两份表，并保留缺测状态。",
+            "Write both input tables and retain missing status."
+          ],
+          "reference": [
+            "类别表为A/50、B/30；时间表为Q1/20/已观测、Q2/NULL/缺测、Q3/35/已观测。不能把缺测改成0；表格也可作为图的可访问替代。",
+            "Category data: A/50, B/30. Time data: Q1/20/observed, Q2/NULL/missing, Q3/35/observed. Missing is not zero; these tables also provide accessible alternatives to charts."
+          ]
+        },
+        {
+          "title": [
+            "形成带轴与标题的图稿",
+            "Specify titles, axes and marks"
+          ],
+          "instruction": [
+            "各画一份草图或写可复现图规格，给出标题、单位和轴。",
+            "Draw each sketch or give reproducible specifications with title, unit and axes."
+          ],
+          "reference": [
+            "地区图标题“同月地区金额（万元）”，A/B两根同基线条形，数值轴从0起，长度比例50:30=5:3。季度图标题“季度收入（万元）”，按Q1/Q2/Q3等距时间位置，Q2显式断开且标缺测，不画到0的折线。",
+            "Use regional bars from a shared zero baseline, titled “Regional monthly amount (10,000 currency units),” with lengths 5:3. The quarterly chart preserves Q1/Q2/Q3 positions and an explicit missing gap at Q2, never a drop to zero."
+          ]
+        },
+        {
+          "title": [
+            "核对读者能得到的结论",
+            "Check the reading task"
+          ],
+          "instruction": [
+            "写两条可由图表读出的数值结论与对应核查。",
+            "Write two numeric conclusions and their checks."
+          ],
+          "reference": [
+            "地区A比B多20；Q3观测值比Q1多15。核标签与源表逐项一致、Q2没有伪造点。交付图稿+源表+说明；正式图文件在实际绘图项目生成，不能凭此声称季度连续增长。",
+            "A exceeds B by 20; observed Q3 exceeds Q1 by 15. Match labels to source rows and ensure no fabricated Q2 point. Deliver specifications, data and explanation; generate a real chart file in the plotting project. Continuous growth is not established."
+          ]
+        }
+      ],
+      "reference": [
+        "得到两份带数据、标题/轴/缺测处理的图稿及数值核对，重点是帮助读者完成比较。",
+        "Deliver two specifications with data, titles, axes, missing-value treatment and numeric reconciliation, serving explicit reader comparisons."
+      ]
+    },
+    "independent": {
+      "given": [
+        "合成新材料：1月10、2月缺测、3月18（单位万元）；同月产品P=40、Q=25（万元）。主管要看月度变化及两产品规模。请交两份源表、草图或可复现图规格和读数核对。",
+        "New synthetic material: January 10, February unobserved, March 18 (10,000 currency units); products P=40 and Q=25 in one month. The manager needs monthly change and product comparison. Deliver source tables, sketches or reproducible specifications and reading checks."
+      ],
+      "steps": [
+        {
+          "title": [
+            "整理输入",
+            "Organize the input"
+          ],
+          "instruction": [
+            "给两份表，分清0和缺测。",
+            "Provide two tables distinguishing zero from missing."
+          ],
+          "reference": [
+            "月份表Jan/10、Feb/NULL、Mar/18；产品表P/40、Q/25，均注明单位；Feb是缺测，不是0。",
+            "Month table: Jan/10, Feb/NULL, Mar/18; product table: P/40, Q/25. State the unit; February is missing, not zero."
+          ]
+        },
+        {
+          "title": [
+            "交图稿",
+            "Produce the specifications"
+          ],
+          "instruction": [
+            "写标题、轴、标记、缺口；允许附实际绘图文件路径。",
+            "State titles, axes, marks and gap treatment; optionally attach the actual chart path."
+          ],
+          "reference": [
+            "月度图保留三个月的位置并在Feb断开；产品条形图共用0基线，长度40:25=8:5。实际未绘图时交草图/规格，不虚写文件已生成。",
+            "Keep three month positions with a February gap. Product bars share zero with lengths 8:5. Submit sketches/specifications if no actual chart was created; do not invent an output file."
+          ]
+        },
+        {
+          "title": [
+            "检查读数",
+            "Check the readings"
+          ],
+          "instruction": [
+            "写各一条有数值依据的观察，并列图表核对项。",
+            "Write one numeric observation per chart and a reconciliation check."
+          ],
+          "reference": [
+            "Mar比Jan多8，P比Q多15；不得计算Jan→Feb增长率。标签、单位、源表和缺口应一致；正式图另需验证可访问说明。",
+            "March exceeds January by 8; P exceeds Q by 15. Jan→Feb growth is undefined. Reconcile labels, units, source and gap; verify the accessible description when producing the real chart."
+          ]
+        }
+      ]
+    }
+  },
+  "data:experiment": {
+    "guided": {
+      "given": [
+        "合成实验报表声称按用户随机分组：A转化100/1000，B转化130/1000，均报告观察7天。审计记录却发现用户U17同时出现在两组，尚未核对其余分配。预先要求每用户只属于一组；当前没有独立复验结果。",
+        "A synthetic report claims user-level randomization: A converts 100/1000 and B 130/1000, each reporting seven days. An audit finds U17 in both groups; remaining assignments are not yet verified. The protocol requires one group per user and no independent repeat result is supplied."
+      ],
+      "steps": [
+        {
+          "title": [
+            "交观察效应表",
+            "Produce the observed effect table"
+          ],
+          "instruction": [
+            "先复算报表的两种效应量，保留分母。",
+            "Recalculate both effect scales from the reported counts."
+          ],
+          "reference": [
+            "A=10%、B=13%；观察差为3个百分点，相对差30%。这一步复算的是当前报表，不先把数字当作有效因果结论。",
+            "A=10%, B=13%: an observed three-percentage-point difference and 30% relative difference. This verifies the report arithmetic, not its causal validity."
+          ]
+        },
+        {
+          "title": [
+            "核实验合同",
+            "Audit the assignment contract"
+          ],
+          "instruction": [
+            "引用具体证据判断比较基础，并给修复动作。",
+            "Use the supplied evidence to assess comparability and specify a repair."
+          ],
+          "reference": [
+            "U17跨组违反用户级分配合同；保存两条分配记录，按预设规则追查分配/曝光及统计聚合，不直接随意删一行让实验变好看。检查全部用户唯一分配、各组满7天和同口径结果。",
+            "U17 violates the user-level allocation contract. Preserve both records and inspect assignment, exposure and aggregation under the protocol rather than arbitrarily deleting a row. Check unique allocation, complete seven-day follow-up and consistent outcomes."
+          ]
+        },
+        {
+          "title": [
+            "给下一步而非直接推广",
+            "Specify the next experiment action"
+          ],
+          "instruction": [
+            "写是否能立即推广，以及下一轮需交的结果。",
+            "Decide whether to roll out now and name required follow-up evidence."
+          ],
+          "reference": [
+            "当前暂缓基于该报表推广；修正分配后按既定方案重做/重新分析，交分配核查、效应及不确定性、成本/质量护栏和复验结果。不能只把“显著/不显著”当按钮，也不能宣称已证实30%提升。",
+            "Do not roll out on this report. Repair allocation and repeat or reanalyse under the protocol, delivering assignment checks, effect and uncertainty, cost/quality guardrails and repeat results. Neither a significance label nor the reported 30% establishes a deployable benefit."
+          ]
+        }
+      ],
+      "reference": [
+        "交付效应表（10%/13%、3个百分点/30%）与U17分配缺陷、修复及复验清单。算术和实验有效性是两项不同的工作。",
+        "Deliver the effect table (10%/13%, three points/30%), the U17 allocation defect and a repair/retest plan. Arithmetic and experimental validity are separate work products."
+      ]
+    },
+    "independent": {
+      "given": [
+        "独立合成报表：C转化30/300、D转化39/300；计划按用户分组并观察7天。检查单显示用户C071在两组，D组部分用户只观察5天；其余原始分配尚未核。推广前必须满足单用户单组和完整观察窗。",
+        "Independent synthetic report: C converts 30/300, D 39/300. The plan randomizes users with seven-day follow-up. C071 appears in both groups and some D users have only five days; remaining assignments are unverified. Rollout requires one group per user and complete follow-up."
+      ],
+      "steps": [
+        {
+          "title": [
+            "复算报表",
+            "Recalculate the report"
+          ],
+          "instruction": [
+            "写C/D比率、百分点差和相对差。",
+            "Enter C/D rates, point difference and relative difference."
+          ],
+          "reference": [
+            "C10%、D13%；观察差3个百分点、相对30%。",
+            "C=10%, D=13%; observed difference three percentage points, relative difference 30%."
+          ]
+        },
+        {
+          "title": [
+            "交缺陷清单",
+            "Produce the validity defects"
+          ],
+          "instruction": [
+            "指出两项已证实问题，不能只写“继续关注”。",
+            "Identify both supplied defects rather than a generic caution."
+          ],
+          "reference": [
+            "C071跨组；D部分观察5天不等于约定7天。两项都会破坏此报表的比较基础，不能把300自动当作同窗可比样本。",
+            "C071 crosses groups; five-day follow-up violates the seven-day contract. Both undermine this comparison, so denominators of 300 are not automatically comparable."
+          ]
+        },
+        {
+          "title": [
+            "写可验收的下一轮",
+            "Define an acceptable follow-up"
+          ],
+          "instruction": [
+            "写处理分配与观察窗的动作，以及交付证据。",
+            "Specify allocation/follow-up repairs and required evidence."
+          ],
+          "reference": [
+            "保留原记录，排查分配来源；按预先方案修复并等完整观察，再交唯一分配表、同窗计数、效应/不确定性和业务护栏。当前不宣称D已可推广。",
+            "Retain original records, trace assignment and repair under the protocol. After complete follow-up, provide unique allocation, aligned counts, effect/uncertainty and business guardrails. D is not yet established as rollout-ready."
+          ]
+        }
+      ]
+    }
+  },
+  "ai:split-leakage": {
+    "guided": {
+      "given": [
+        "合成预测在下单时发生，标签是30天结果。模型冻结于3月1日00:00Z，评估快照4月10日。r1=C1/1月5日/数值2/标签2月4日可用；r2=C1/1月20日/4/标签2月19日可用；r3=C2/2月1日/空/标签3月3日可用；r4=C3/3月5日/100/标签4月4日可用；r5=C3/3月7日/空/标签4月6日可用；r6=C4/3月8日/空/标签4月7日可用。C3/C4首次出现均在冻结后。目标评估未来新客户；退款完成时间仅事后才知。",
+        "Synthetic predictions occur at purchase; labels describe 30-day outcomes. Freeze: March 1 00:00Z; evaluation snapshot: April 10. r1=C1/Jan5/value2/label available Feb4; r2=C1/Jan20/4/Feb19; r3=C2/Feb1/missing/Mar3; r4=C3/Mar5/100/Apr4; r5=C3/Mar7/missing/Apr6; r6=C4/Mar8/missing/Apr7. C3/C4 first appear after freeze. Evaluate future new customers; refund-completion time is known only later."
+      ],
+      "steps": [
+        {
+          "title": [
+            "交逐行切分表",
+            "Assign every row"
+          ],
+          "instruction": [
+            "按冻结时点、标签可用性和新客户目标分配六行。",
+            "Assign all six rows using freeze time, label availability and the new-customer target."
+          ],
+          "reference": [
+            "训练r1/r2；r3标签在冻结后才可用，不能进入本次训练，也不是冻结后新增客户的评估样本；评估r4/r5/r6，C3的两行一起留在评估侧。",
+            "Train on r1/r2. r3 has no label at freeze and does not belong to the post-freeze new-customer evaluation cohort. Evaluate r4/r5/r6, keeping both C3 rows on the evaluation side."
+          ]
+        },
+        {
+          "title": [
+            "只用训练输入拟合",
+            "Fit using training inputs only"
+          ],
+          "instruction": [
+            "计算均值填补值，再写评估行转换结果。",
+            "Calculate the imputation mean and transformed evaluation rows."
+          ],
+          "reference": [
+            "训练均值(2+4)/2=3；评估数值为r4=100、r5=3、r6=3。不能把100算进拟合均值，不能对评估集再次fit。此处手算预处理，没有训练预测模型。",
+            "Training mean=(2+4)/2=3. Transform evaluation values to r4=100, r5=3, r6=3. Do not fit with 100 or refit on evaluation. This hand-calculates preprocessing and does not train a predictor."
+          ]
+        },
+        {
+          "title": [
+            "留下时点与泄漏检查",
+            "Record the time and leakage checks"
+          ],
+          "instruction": [
+            "写可用字段、切分证据及仍缺的训练能力。",
+            "State usable fields, split evidence and remaining model work."
+          ],
+          "reference": [
+            "只用下单时已知特征；退款完成时间不能输入下单预测。交行ID/客户ID/截止与标签时点、训练器拟合来源。后续项目再运行相同划分、训练基线并评独立结果；两名新客户不能证明总体泛化。",
+            "Use features available at purchase, excluding refund-completion time. Retain row/customer IDs, cutoff, label availability and preprocessing fit provenance. Run the split and a baseline in the next project; two new customers do not establish population performance."
+          ]
+        }
+      ],
+      "reference": [
+        "切分清单训练r1/r2、评估r4/r5/r6，r3本次排除；拟合均值3，评估100/3/3。每项决定都有客户与时间依据。",
+        "Train r1/r2; evaluate r4/r5/r6; exclude r3 from this experiment. Fit mean 3 and transform evaluation to 100/3/3, with entity and timing evidence for each choice."
+      ]
+    },
+    "independent": {
+      "given": [
+        "新客户30天结果预测，冻结4月1日00:00Z，评估快照5月10日。t1=U1/2月1日/金额10/标签3月3日可用；t2=U1/2月15日/20/3月17日；t3=U2/3月20日/30/4月19日；e1=U3/4月3日/100/5月3日；e2=U3/4月4日/空/5月4日；e3=U4/4月5日/空/5月5日。U3/U4首次出现均在冻结后。退款完成时间仅事后已知。",
+        "Predict new customers’ 30-day outcomes. Freeze Apr1 00:00Z; evaluate May10. t1=U1/Feb1/amount10/label available Mar3; t2=U1/Feb15/20/Mar17; t3=U2/Mar20/30/Apr19; e1=U3/Apr3/100/May3; e2=U3/Apr4/missing/May4; e3=U4/Apr5/missing/May5. U3/U4 first appear after freeze; refund-completion time is post-outcome information."
+      ],
+      "steps": [
+        {
+          "title": [
+            "分配六行",
+            "Assign all six rows"
+          ],
+          "instruction": [
+            "写训练/评估/本次排除及理由。",
+            "Assign train/evaluation/excluded status with reasons."
+          ],
+          "reference": [
+            "训练t1/t2；t3在冻结时标签未成熟，本次不训练；评估e1/e2/e3，U3不能跨两侧。",
+            "Train t1/t2; t3 has no mature label at freeze and is excluded from training. Evaluate e1/e2/e3; U3 must not cross the split."
+          ]
+        },
+        {
+          "title": [
+            "拟合并转换",
+            "Fit and transform"
+          ],
+          "instruction": [
+            "用训练金额求均值并填写评估转换列。",
+            "Fit the training amount mean and fill transformed evaluation values."
+          ],
+          "reference": [
+            "均值(10+20)/2=15；e1=100、e2=15、e3=15；不重fit评估集。",
+            "Mean=(10+20)/2=15; e1=100, e2=15, e3=15. Do not refit on evaluation."
+          ]
+        },
+        {
+          "title": [
+            "交泄漏审查",
+            "Deliver a leakage review"
+          ],
+          "instruction": [
+            "列预测时可用字段与一项必须排除的字段，并标实际执行状态。",
+            "State prediction-time fields, one excluded field and execution status."
+          ],
+          "reference": [
+            "可用下单时的金额及已知输入；退款完成时间不可用。保存行/客户/时间分配和拟合来源；目前手算，基线训练与独立评估待实际运行。",
+            "Use purchase-time amount and known inputs; exclude refund-completion time. Retain row/entity/time assignments and fit provenance. This is hand calculation; baseline training and independent evaluation remain to be run."
+          ]
+        }
+      ]
+    }
+  },
+  "ai:generalization": {
+    "guided": {
+      "given": [
+        "同一100例验证集含新用户20、老用户80。A训练错2%，验证中新用户错2、老用户错8；B训练错5%，验证中新用户错6、老用户错1。事前门槛为整体错误率≤12%，且新用户错误率≤20%。最终独立测试尚未运行。",
+        "One 100-case validation set has 20 new and 80 returning users. A has 2% training error and 2 new-user plus 8 returning-user validation errors; B has 5% training error and 6 plus 1. Predeclared gates: overall error ≤12% and new-user error ≤20%. Final independent testing is unrun."
+      ],
+      "steps": [
+        {
+          "title": [
+            "交完整评估表",
+            "Produce the complete evaluation table"
+          ],
+          "instruction": [
+            "计算A/B整体、两切片错误率并保留计数。",
+            "Calculate both overall and group errors, retaining counts."
+          ],
+          "reference": [
+            "A整体10/100=10%，新2/20=10%，老8/80=10%；B整体7/100=7%，新6/20=30%，老1/80=1.25%。训练2%/5%另列，不替代验证数。",
+            "A: overall 10/100=10%, new 2/20=10%, returning 8/80=10%. B: overall 7%, new 30%, returning 1.25%. Keep training 2%/5% separately."
+          ]
+        },
+        {
+          "title": [
+            "按事前合同选候选",
+            "Apply the predeclared contract"
+          ],
+          "instruction": [
+            "逐项填是否达到门槛，给下一轮候选。",
+            "Mark each gate and select a candidate for the next evaluation."
+          ],
+          "reference": [
+            "A两项均过；B整体过但新用户30%>20%，不符合本次工作约束。A进入后续独立测试，理由是合同，不是训练错误更低。若任务没有这条群体约束，选择需要重新按声明目标解释。",
+            "A meets both gates. B meets the overall gate but fails the new-user gate (30%>20%). Advance A for independent testing because of the contract, not its training score. A different declared task would require a different selection argument."
+          ]
+        },
+        {
+          "title": [
+            "交具体修复与复验清单",
+            "Specify repairs and independent evaluation"
+          ],
+          "instruction": [
+            "为B的关键群体缺口写下一项证据与复验。",
+            "Name evidence and retesting for B’s critical-group weakness."
+          ],
+          "reference": [
+            "检查这6个新用户错误的特征缺失、标签和覆盖，提出修复后在验证流程比较；保留最终测试不用于调参。当前20个新用户仅是样本，不宣称已保证上线质量。",
+            "Inspect missing features, labels and coverage for the six new-user errors; compare repairs through validation while retaining final-test separation. Twenty new users are a sample, not a production guarantee."
+          ]
+        }
+      ],
+      "reference": [
+        "评估表支持A满足本次双门槛、B未满足；保留B的7%整体与30%新用户事实，并安排实际独立测试。",
+        "The table shows A meets this task’s two gates and B does not. Retain B’s 7% overall and 30% new-user evidence and arrange actual independent testing."
+      ]
+    },
+    "independent": {
+      "given": [
+        "独立同一100例验证集，新用户20、老用户80。候选C：新用户错2、老用户错8；候选D：新用户错4、老用户错3。事前门槛：整体错误率≤9%，新用户错误率≤15%；最终测试尚未看。交评估表和候选决定。",
+        "Independent common 100-case validation set: 20 new, 80 returning users. C has 2 new-user and 8 returning-user errors; D has 4 and 3. Predeclared gates: overall ≤9%, new-user ≤15%; final test is untouched. Deliver the evaluation table and decision."
+      ],
+      "steps": [
+        {
+          "title": [
+            "计算各组",
+            "Compute all groups"
+          ],
+          "instruction": [
+            "列C/D总体及两组计数/比率。",
+            "Report C/D overall and both group counts/rates."
+          ],
+          "reference": [
+            "C总体10%，新10%，老10%；D总体7%，新20%，老3.75%。",
+            "C: overall 10%, new 10%, returning 10%. D: overall 7%, new 20%, returning 3.75%."
+          ]
+        },
+        {
+          "title": [
+            "填写门槛表",
+            "Fill the gate table"
+          ],
+          "instruction": [
+            "判断是否有候选同时满足两门槛。",
+            "Decide whether either meets both gates."
+          ],
+          "reference": [
+            "C违反总体9%，D违反新用户15%，本轮没有同时合格候选；不能被迫选“最低平均数”，也不临时放宽规则。",
+            "C fails overall 9%; D fails new-user 15%. Neither qualifies. Do not force a lowest-average winner or relax rules after seeing outcomes."
+          ]
+        },
+        {
+          "title": [
+            "形成下一步工作",
+            "Specify the next work"
+          ],
+          "instruction": [
+            "写一项针对缺口的调查/修复与独立评估安排。",
+            "Name a targeted investigation/repair and independent evaluation plan."
+          ],
+          "reference": [
+            "针对C查总体错误，针对D查4个新用户错误的标签/覆盖/特征；修复在验证流程选择，最终测试留作约定评估。现不宣称实际模型已修好。",
+            "Inspect C’s overall errors and D’s four new-user errors for labels, coverage and features. Select repairs through validation and retain the final test for its intended evaluation. No actual model repair is claimed."
+          ]
+        }
+      ]
+    }
+  },
+  "engineering:backfills": {
+    "independent": {
+      "given": [
+        "合成日序号1–14每日金额原均为10元。7日权威更正为17元，其余不变。7日移动平均含当天及前6日，已发布终点7–14日结果；输入和规则版本冻结，所有日均有观测。交一份影响表和补数执行单。",
+        "Synthetic days 1–14 each originally total 10. Authoritative correction: day 7 becomes 17; all others stay unchanged. The seven-day moving average includes today and the previous six days; outputs ending days 7–14 were published. Freeze input/rules and assume every day is observed. Deliver an impact table and backfill work order."
+      ],
+      "steps": [
+        {
+          "title": [
+            "列受影响终点",
+            "List affected ending days"
+          ],
+          "instruction": [
+            "给影响范围及一个不变的回归终点。",
+            "List affected endpoints and one unchanged regression endpoint."
+          ],
+          "reference": [
+            "终点7–13的窗口含7日；终点14只含8–14日，不变。",
+            "Windows ending days 7–13 contain day 7; day 14 covers 8–14 and is unchanged."
+          ]
+        },
+        {
+          "title": [
+            "复算新旧值",
+            "Recalculate old and new values"
+          ],
+          "instruction": [
+            "填写各范围的和/均值及差额。",
+            "Give sums, means and differences for both ranges."
+          ],
+          "reference": [
+            "7–13日各窗原和70/均值10，更正后和77/均值11，均值+1；14日仍70/10。",
+            "Each window ending 7–13 changes from sum70/mean10 to sum77/mean11 (+1 mean). Day14 remains 70/10."
+          ]
+        },
+        {
+          "title": [
+            "交执行与发布顺序",
+            "Specify execution and publication order"
+          ],
+          "instruction": [
+            "写上游→下游→发布的检查与状态。",
+            "Give upstream-to-downstream-to-publication checks and status."
+          ],
+          "reference": [
+            "先核7日权威输入与+7差额，再按依赖重算终点7–13，核14不变；暂存校验后发布新版本、通知已读旧版的消费者，并保留旧版回退。当前为手算执行单，不冒称作业已跑。",
+            "Validate the authoritative day7 input and +7 delta; recompute dependent endpoints7–13 and verify14 unchanged. Validate staging, publish a new version, notify old-version consumers and retain rollback. This is a hand-calculated work order, not an executed job."
+          ]
+        }
+      ]
+    }
+  },
+  "security:verify-control": {
+    "guided": {
+      "given": [
+        "离线合成策略V4：项目P文档X只对当前成员可读，仅创建者A可删除；B在10:00Z离组，旧会话SB仍能提交请求。R1=09:59Z B读X→200/正文X；R2=10:01Z B读X→403/仍含正文X；R3=10:01Z A读X→200/正文X；R4=10:01Z B删X→403/空正文，X前后摘要均h1。只审阅给定回执，不发送请求。",
+        "Offline synthetic policy V4: project P document X is readable only to current members and deletable only by creator A. B leaves at10:00Z but old session SB can submit requests. R1=09:59 B read X→200/X body; R2=10:01 B read X→403/still X body; R3=10:01 A read X→200/X body; R4=10:01 B delete X→403/empty body, X hash h1 before and after. Review supplied receipts without making requests."
+      ],
+      "steps": [
+        {
+          "title": [
+            "建立预期矩阵",
+            "Build the expectation matrix"
+          ],
+          "instruction": [
+            "分别列离组前、离组后和仍获准成员的预期。",
+            "List expectations before departure, after departure and for the remaining authorized member."
+          ],
+          "reference": [
+            "R1离组前允许，R2离组后拒绝且不含X正文，R3创建者仍允许，R4拒绝且X不变。主体、动作、对象、成员状态与策略版本同时记录。",
+            "Allow R1 before departure; deny R2 without X content; allow creator A in R3; deny R4 with X unchanged. Record subject, action, object, membership and policy version."
+          ]
+        },
+        {
+          "title": [
+            "对照实际给定回执",
+            "Compare the supplied receipts"
+          ],
+          "instruction": [
+            "找出不合格项，并引用状态/正文/摘要证据。",
+            "Identify failures using status, body and hash evidence."
+          ],
+          "reference": [
+            "R2即使403仍泄漏X正文，失败；R1/R3按给定允许，R4拒绝且h1不变，符合本次可见检查。不能把403本身当作安全通过。",
+            "R2 fails because its 403 still discloses X. R1/R3 satisfy the supplied allow expectations; R4 denies and preserves h1. A 403 alone is not a successful security check."
+          ]
+        },
+        {
+          "title": [
+            "交可复跑断言",
+            "Deliver repeatable assertions"
+          ],
+          "instruction": [
+            "写修复后的检查及尚未运行状态。",
+            "Specify post-repair checks and their unexecuted status."
+          ],
+          "reference": [
+            "同一成员变更后，旧SB读X应拒绝且无正文、删X拒绝且摘要不变；A正常访问仍成功。保存修复版本、请求ID和前后状态，实际修复/重测待执行。",
+            "After the membership change, old SB must receive no X content, delete must deny without changing the hash, and A must retain access. Record version, request IDs and before/after state; actual repair and rerun are pending."
+          ]
+        }
+      ],
+      "reference": [
+        "交付一条确切缺陷R2及允许/拒绝/无泄漏/无副作用回归表；工作是验证可观察结果，不是重写一遍权限口号。",
+        "Deliver the specific R2 defect and an allow/deny/no-disclosure/no-side-effect regression table. The task verifies observable behavior rather than restating a permission slogan."
+      ]
+    },
+    "independent": {
+      "given": [
+        "独立离线合成策略V5：文档F创建者C仍为成员；D于12:00Z离组。Q1=C读F→200/正文F；Q2=12:01Z旧身份D读F→404/正文仍含F内容；Q3=D删除F→403/空正文，F摘要前后均h8。要求离组后不可读、删，合法C访问不受影响。",
+        "Independent offline policy V5: creator C remains a member; D leaves at12:00Z. Q1=C read F→200/F body; Q2=12:01 old D read F→404/still F content; Q3=D delete F→403/empty body with hash h8 unchanged. Former members must not read/delete; C must retain access."
+      ],
+      "steps": [
+        {
+          "title": [
+            "交预期与观察表",
+            "Produce expectation and observation rows"
+          ],
+          "instruction": [
+            "逐一判断Q1/Q2/Q3，不只抄状态码。",
+            "Assess Q1/Q2/Q3 beyond the status code."
+          ],
+          "reference": [
+            "Q1允许符合；Q2应拒且无正文，当前404仍泄漏，失败；Q3拒绝且h8不变，符合给定可见检查。",
+            "Q1 matches allowed access; Q2 fails by disclosing content despite404; Q3 denies and preserves h8, satisfying the visible supplied check."
+          ]
+        },
+        {
+          "title": [
+            "写缺陷与修复检查",
+            "Write the defect and repair check"
+          ],
+          "instruction": [
+            "以具体请求和字段描述失败，给可重复预期。",
+            "Describe the failing request/field and repeatable expected behavior."
+          ],
+          "reference": [
+            "Q2/旧D/离组后仍返回F正文；修复后应无F及其他受限正文，而不是仅把404换403。",
+            "Q2 exposes F to former member D. A repaired response must remove restricted content, not merely replace404 with403."
+          ]
+        },
+        {
+          "title": [
+            "保留正常路径与证据",
+            "Retain normal-path and state evidence"
+          ],
+          "instruction": [
+            "列修复后需留的证据和未执行部分。",
+            "List post-repair evidence and unexecuted work."
+          ],
+          "reference": [
+            "重测C读允许、D读无正文、D删拒且h8/对象状态不变，记录策略/版本/成员变更时间及请求ID。现仅判读合成回执，真实控制未修复或执行。",
+            "Retest C allow, D read without content and D delete denial with unchanged state, retaining policy, version, membership-change time and request IDs. Only synthetic receipts were reviewed; no real control was repaired or executed."
+          ]
+        }
+      ]
+    }
+  },
+  "ops:signal-triage": {
+    "guided": {
+      "given": [
+        "合成12:00–12:05同窗同类请求：v1=800请求/8个失败/p95=200ms，v2=200/16失败/p95=900ms，CPU均40%。样例trace R1属于v2、总900ms、等待存储700ms；R2属于v1、总200ms、等待存储20ms。只有这两条样例，未覆盖全部失败。预案允许通知值班人暂停扩大v2，回退由发布负责人批准。",
+        "Synthetic same-window, same-type requests12:00–12:05: v1=800 requests/8 failures/p95=200ms; v2=200/16/p95=900ms; both CPU40%. Sample trace R1 is v2,total900ms,storage wait700ms; R2 is v1,total200ms,storage wait20ms. Only these two samples exist. The runbook allows asking on-call to pause v2 expansion; rollback requires release-owner approval."
+      ],
+      "steps": [
+        {
+          "title": [
+            "先交用户影响表",
+            "First produce the impact table"
+          ],
+          "instruction": [
+            "复算两版本与总体失败率，决定排查优先级。",
+            "Calculate both version and overall failure rates and prioritize investigation."
+          ],
+          "reference": [
+            "v1=1%，v2=8%，总体24/1000=2.4%；总体掩盖v2较高风险。优先核v2关键请求，CPU40%不能否定已给定的失败。",
+            "v1=1%, v2=8%, overall24/1000=2.4%. The pooled value hides v2’s concentrated risk. Investigate its critical requests; CPU40% does not negate supplied failures."
+          ]
+        },
+        {
+          "title": [
+            "把症状连到候选机制",
+            "Connect the symptom to a candidate mechanism"
+          ],
+          "instruction": [
+            "引用trace提出假设，同时列下一份能反证它的证据。",
+            "Use traces to form a hypothesis and name evidence that could refute it."
+          ],
+          "reference": [
+            "R1的700ms存储等待支持调查v2存储路径；R2仅20ms是对照线索。索取同窗成功/失败及两版本trace、操作与数据分组；若高等待也出现在成功v1或失败没有等待，需修正该假设。",
+            "R1’s700ms storage wait motivates checking the v2 storage path; R2’s20ms is comparison evidence. Request success/failure traces by version, operation and data group. High waits in successful v1 requests or failures without waits would change the hypothesis."
+          ]
+        },
+        {
+          "title": [
+            "交安全的当前动作与回验",
+            "Specify the current action and verification"
+          ],
+          "instruction": [
+            "按给定预案写负责人、动作与恢复证据。",
+            "Use the runbook to name owner, action and recovery evidence."
+          ],
+          "reference": [
+            "将影响表和R1/R2交值班人，按预案暂停扩大v2；回退交发布负责人批准。后续以同窗版本失败率、延迟和实际关键请求结果核恢复，不把扩容或存储故障写成已证实答案。",
+            "Send the impact table and R1/R2 to on-call and pause expansion under the runbook; escalate rollback approval to the release owner. Verify recovery using aligned version rates, latency and critical-request outcomes rather than asserting capacity or storage as the proven cause."
+          ]
+        }
+      ],
+      "reference": [
+        "交付1%/8%/2.4%的影响表、一条有R1/R2依据的存储等待假设、反证清单及按预案的处置/回验单。",
+        "Deliver the1%/8%/2.4% impact table, a storage-wait hypothesis grounded in R1/R2, falsification checks and a runbook-based action/recovery work order."
+      ]
+    },
+    "independent": {
+      "given": [
+        "独立同窗上传服务：旧A为600请求/6失败/p95=250ms，新B为400/24失败/p95=800ms；CPU均35%。样例T1新B失败、总800ms，其中连接池等候600ms；T2旧A成功、总250ms、等候10ms。仅有这两样例。当前只获准只读排查并通知值班人，未获准改配置或扩容。",
+        "Independent same-window upload service: old A=600 requests/6 failures/p95=250ms, new B=400/24/p95=800ms, both CPU35%. Sample T1 is a B failure,total800ms,pool wait600ms; T2 is an A success,total250ms,wait10ms. Only these two exist. You may inspect and notify on-call but not change configuration or scale."
+      ],
+      "steps": [
+        {
+          "title": [
+            "交影响对照",
+            "Produce the impact comparison"
+          ],
+          "instruction": [
+            "计算新旧与总体失败率。",
+            "Compute old, new and overall failure rates."
+          ],
+          "reference": [
+            "A=1%，B=6%，总体30/1000=3%；优先B路径，不用CPU平稳否认用户影响。",
+            "A=1%, B=6%, overall30/1000=3%. Prioritize B’s path without dismissing impact because CPU is stable."
+          ]
+        },
+        {
+          "title": [
+            "提出并检验假设",
+            "Form and test a hypothesis"
+          ],
+          "instruction": [
+            "引用给定样例，写需补的对照数据。",
+            "Reference the samples and name needed comparison data."
+          ],
+          "reference": [
+            "连接池等待是T1的可调查线索；补两版本同操作成功/失败trace、请求组成与连接池指标。仅两例不足以证明24个失败都由连接池引起。",
+            "Pool waiting is an investigable T1 clue. Obtain aligned success/failure traces, traffic mix and pool metrics across versions. Two examples do not attribute all24 failures to the pool."
+          ]
+        },
+        {
+          "title": [
+            "写当前可做的工作",
+            "Specify currently allowed work"
+          ],
+          "instruction": [
+            "按授权写下一动作、接收人及复验结果要求。",
+            "State the authorized next action, recipient and verification evidence."
+          ],
+          "reference": [
+            "把影响表、T1/T2和证据缺口交值班人；只读核查，不擅改配置/扩容。获准缓解后用同窗错误率、延迟和关键上传成功结果验证。当前未执行缓解。",
+            "Send the impact table, T1/T2 and evidence gaps to on-call; inspect read-only without changing/scaling. After an approved mitigation, verify aligned errors, latency and critical-upload success. No mitigation was executed here."
+          ]
+        }
+      ]
+    }
+  }
+}

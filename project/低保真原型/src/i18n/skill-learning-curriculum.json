@@ -18,8 +18,8 @@
       "code": "Definition card\nGrain: one order\nKey: order_id\nCohort: order created date\nNumerator: distinct orders refunded within 7 days\nDenominator: eligible orders with complete 7-day follow-up\nExclusions: cancelled-before-payment orders\nVersion: teaching-example-1"
     },
     "prerequisite": [
-      "数据分析",
-      "Read the task, identify inputs and distinguish observed facts from assumptions."
+      "能读简单表格、理解一行记录和四则运算；本课会建立订单实体与观察窗口。",
+      "Read simple tables and basic arithmetic; this lesson introduces order entities and observation windows."
     ],
     "method": [
       [
@@ -1295,8 +1295,8 @@
       "Define a prediction target and build a reproducible baseline."
     ],
     "prerequisite": [
-      "人工智能",
-      "Read the task, identify inputs and distinguish observed facts from assumptions."
+      "能对照一组输入与预期输出；本课先定义应用任务，模型训练与部署需另学数据、算法和工程基础。",
+      "Compare inputs with expected outputs. This lesson defines an application task; model training and deployment require additional data, algorithm and engineering foundations."
     ],
     "method": [
       [
@@ -2594,8 +2594,8 @@
       "Trace requests, understand what is protected and define authorized scope."
     ],
     "prerequisite": [
-      "网络安全",
-      "Read the task, identify inputs and distinguish observed facts from assumptions."
+      "先能辨认URL、客户端和服务器；本课按可见证据追踪DNS、连接、TLS与HTTP阶段。",
+      "Identify a URL, client and server; this lesson traces DNS, connection, TLS and HTTP stages from available evidence."
     ],
     "method": [
       [
@@ -3784,8 +3784,8 @@
       "Locate failures in processes, permissions and the request path."
     ],
     "prerequisite": [
-      "运维工程",
-      "Read the task, identify inputs and distinguish observed facts from assumptions."
+      "先理解文件路径、读/写/执行与进程；命令行实操需要基础shell环境。",
+      "Understand paths, read/write/execute permissions and processes; command-line practice requires a basic shell environment."
     ],
     "method": [
       [
@@ -4946,8 +4946,8 @@
       "code": "<form>\n <label for=\"email\">Email</label>\n <input id=\"email\" name=\"email\" type=\"email\" required>\n <button type=\"submit\">Save</button>\n</form>"
     },
     "prerequisite": [
-      "前端开发",
-      "Read the task, identify inputs and distinguish observed facts from assumptions."
+      "先能阅读标签、属性和嵌套结构；本课练原生表单元素、名称与提交行为。",
+      "Read HTML tags, attributes and nesting; this lesson practices native form elements, accessible names and submission behavior."
     ],
     "method": [
       [
@@ -5142,8 +5142,8 @@
       "code": "function onClick(event) {\n console.log(event.target.tagName);        // SPAN\n console.log(event.currentTarget.tagName); // BUTTON\n}\nbutton.addEventListener('click', onClick);\n// teardown:\nbutton.removeEventListener('click', onClick);"
     },
     "prerequisite": [
-      "响应式 CSS 布局",
-      "Responsive CSS layout"
+      "先会JavaScript变量、函数、数组、DOM查询和原生表单；本课集中练事件委托与提交。",
+      "Know JavaScript variables, functions, arrays, DOM queries and native forms; this lesson focuses on event delegation and submission."
     ],
     "method": [
       [
@@ -6119,8 +6119,8 @@
       "Define verifiable contracts for requests, responses and state changes."
     ],
     "prerequisite": [
-      "后端开发",
-      "Read the task, identify inputs and distinguish observed facts from assumptions."
+      "先理解浏览器或客户端向服务发请求并收到响应；本课练方法、状态和业务效果的对应。",
+      "Understand a client sending a request and receiving a response; this lesson relates methods and status codes to business effects."
     ],
     "method": [
       [
@@ -6314,8 +6314,8 @@
       "Define verifiable contracts for requests, responses and state changes."
     ],
     "prerequisite": [
-      "OpenAPI 与错误契约",
-      "OpenAPI and error contracts"
+      "先会函数/接口、异常、HTTP请求与数据库事务的基本含义；Java/Spring示例还需对应语言与项目基础。",
+      "Know functions/interfaces, exceptions, HTTP requests and basic transactions. The Java/Spring example also requires language and project fundamentals."
     ],
     "method": [
       [
@@ -7390,8 +7390,8 @@
       "Choose grain, joins and partitions so downstream data is interpretable."
     ],
     "prerequisite": [
-      "数据工程",
-      "Read the task, identify inputs and distinguish observed facts from assumptions."
+      "能读表格、辨认实体编号和金额单位；SQL实现另需基础SELECT、连接与汇总。",
+      "Read tables, entity identifiers and currency units; SQL implementation additionally requires basic SELECT, joins and aggregation."
     ],
     "method": [
       [
@@ -8566,8 +8566,8 @@
       "Turn requirements and risk into priorities, test levels and coverage."
     ],
     "prerequisite": [
-      "软件测试",
-      "Read the task, identify inputs and distinguish observed facts from assumptions."
+      "能读一条业务需求并区分输入、动作和结果；本课把它改写为可核对的验收条件。",
+      "Read a business requirement and distinguish input, action and result; this lesson turns it into checkable acceptance criteria."
     ],
     "method": [
       [
@@ -9733,8 +9733,8 @@
       "Turn vague requests into observable, decomposed behavior."
     ],
     "prerequisite": [
-      "通用软件开发",
-      "Read the task, identify inputs and distinguish observed facts from assumptions."
+      "能读列表与基本数值计算；本课用具体输入输出建立规则，语言语法可后续补学。",
+      "Read lists and basic arithmetic; this lesson models rules with concrete inputs and outputs, with language syntax learned separately."
     ],
     "method": [
       [
@@ -10928,8 +10928,8 @@
       "Confirm workflows, scope, acceptance and ownership with stakeholders."
     ],
     "prerequisite": [
-      "IT 实施交付",
-      "Read the task, identify inputs and distinguish observed facts from assumptions."
+      "先选一个可描述的业务办理过程和参与者；本课记录实际步骤、退回与责任，不要求先会编程。",
+      "Choose a describable business process and participants; this lesson records steps, rework and responsibility without requiring programming."
     ],
     "method": [
       [

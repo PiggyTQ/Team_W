@@ -10,15 +10,19 @@ import {freezeReport,createSkillCandidates} from '../src/alignment-model.js';
 import {atlasPracticeKey} from '../src/atlas-history.js';
 import {planningReportPreview} from './planning-report.mjs';
 import {gradeSkillCheck,getSkillTree} from './skill-trees/index.mjs';
-import {recordSkillAssessment,skillStudyKey,skillRecord} from '../src/skill-tree-model.js';
-import {skillPreparation} from '../src/skill-learning-model.js';
+import {recordSkillAssessment,recordSkillBankAssessment,skillStudyKey,skillRecord} from '../src/skill-tree-model.js';
+import {skillPreparation,readLearningWork} from '../src/skill-learning-model.js';
+import {currentPracticeEvidence} from '../src/skill-practice-workbook.js';
+import {practiceKind} from '../src/skill-practice-tasks.js';
+import {bankFor} from '../shared/skill-bank.js';
+import {createSkillBankStore} from './skill-bank/store.mjs';
 import {normalizeCareerLinks} from '../src/career-material-links.js';
 import {
   createProjectDeliverable,guidedTask,newProjectPractice,normalizeProjectPractice,
   PRACTICE_ROLES,PRACTICE_SCOPES,sameProjectPractice
 } from '../src/practice-project-model.js';
 
-const COMMANDS=new Set(['assessment.create','skill.check','report.compile','report.compose','task.create','task.edit','task.start','task.submit','task.selfcheck','task.complete','evidence.candidates','experience.record','claim.confirm','claim.withdraw','claim.link','project.evaluate']);
+const COMMANDS=new Set(['assessment.create','skill.check','skill.bank.start','skill.bank.save','skill.bank.submit','report.compile','report.compose','task.create','task.edit','task.start','task.submit','task.selfcheck','task.complete','evidence.candidates','experience.record','claim.confirm','claim.withdraw','claim.link','project.evaluate']);
 const origin='server-command-v1';
 const sorted=value=>Array.isArray(value)?value.map(sorted):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,sorted(value[key])])):value;
 const hash=value=>createHash('sha256').update(JSON.stringify(sorted(value))).digest('hex');
@@ -30,6 +34,7 @@ const withTask=(state,task)=>({...state,tasks:state.tasks.map(row=>row.id===task
 
 /** Commands only receive saved account state. No model or client can supply a result. */
 export function createBusinessCommands({db,business,knowledge,now=Date.now}){
+  const bank=createSkillBankStore(db,{now});
   db.exec(`CREATE TABLE IF NOT EXISTS business_command_receipts(
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     mutation_id TEXT NOT NULL,request_hash TEXT NOT NULL,type TEXT NOT NULL,
@@ -66,6 +71,7 @@ export function createBusinessCommands({db,business,knowledge,now=Date.now}){
         fields(payload,['career','skill','version','answers']);
         const {career,skill,version,answers}=payload;
         text(career,30);text(skill,50);
+        requireValue(!bankFor(career,skill),'SKILL_BANK_REQUIRED',409);
         const grade=gradeSkillCheck(career,skill,version,answers);
         const key=skillStudyKey(career,{id:skill,version});
         const publishedLeaf=getSkillTree(career).branches.flatMap(b=>b.leaves).find(l=>l.id===skill);
@@ -74,6 +80,27 @@ export function createBusinessCommands({db,business,knowledge,now=Date.now}){
         const skillStudy=recordSkillAssessment(s.skillStudy,key,grade,authority.createdAt);
         next={...s,skillStudy};
         refs={career,skill,version,grade,assessment:skillStudy[key].assessment};
+      }else if(type.startsWith('skill.bank.')){
+        const starting=type==='skill.bank.start';
+        fields(payload,starting?['career','skill','mode','requestId']:['attemptId','answers','answerRevision']);
+        const existing=starting?null:bank.read(userId,text(payload.attemptId,100));
+        if(!starting)requireValue(Number.isInteger(payload.answerRevision)&&payload.answerRevision>=0,'SKILL_BANK_INVALID');
+        const career=starting?text(payload.career,30):existing.career,skill=starting?text(payload.skill,50):existing.skill;
+        const leaf=getSkillTree(career)?.branches.flatMap(b=>b.leaves).find(l=>l.id===skill);
+        requireValue(!!leaf&&!!bankFor(career,skill),'SKILL_BANK_NOT_FOUND',404);
+        const key=skillStudyKey(career,leaf),compatible=skillRecord(s.skillStudy,career,leaf),raw=s.skillStudy?.[key];
+        if(starting){
+          const work=readLearningWork(compatible?.draft,leaf.version,practiceKind(career+':'+skill));
+          requireValue(compatible?.assessment?.passedAt||skillPreparation(compatible,work,currentPracticeEvidence(career+':'+skill,work.tasks?.independent)).ready,'SKILL_PREPARATION_REQUIRED',409);
+          bank.start(userId,payload);
+        }else if(type==='skill.bank.save')bank.save(userId,payload);
+        else{
+          const {attempt,duplicate}=bank.submit(userId,payload);
+          const awarded=!duplicate&&attempt.mode==='verify'&&attempt.result.passed&&!compatible?.assessment?.passedAt;
+          if(!duplicate&&attempt.mode==='verify')next={...s,skillStudy:recordSkillBankAssessment(s.skillStudy,key,attempt)};
+          refs.growthAwarded=awarded;
+        }
+        refs.bank={...bank.status(userId,career,skill,!!raw?.assessment?.passedAt||!!compatible?.historicalPass?.passedAt),growthAwarded:!!refs.growthAwarded};
       }else if(type==='report.compose'){
         fields(payload,['title','kind','help','sections','previewVersion','previewDigest','confirmation','format','planRecords']);
         requireValue(payload.confirmation==='COMPOSE_REPORT','CONFIRMATION_REQUIRED');
@@ -239,16 +266,17 @@ export function createBusinessCommands({db,business,knowledge,now=Date.now}){
         next={...s,profileVersion:s.profileVersion+1,analysisStale:!!s.analysis,proposal:null,claims:s.claims.map(row=>row.id===claim.id?updated:row),tasks:s.tasks.map(task=>task.id===claim.taskId?{...task,claimStatus:withdraw?'相关材料已撤回；未实际核验':'相关候选已本人处理；未实际核验'}:task)};
         refs={claimId:claim.id};
       }
-      const savedResult=business.save(userId,{state:next,baseVersion,mutationId:`cmd-${hash(mutationId)}`},{auditCode:`COMMAND_${type.toUpperCase().replaceAll('.','_')}`,trustedCommand:true});
+      // Attempt drafts are stored in their own revisioned table, not as workspace edits.
+      const savedResult=next===s&&type.startsWith('skill.bank.')?{revision:saved.revision}:business.save(userId,{state:next,baseVersion,mutationId:`cmd-${hash(mutationId)}`},{auditCode:`COMMAND_${type.toUpperCase().replaceAll('.','_')}`,trustedCommand:true});
       const receipt={id:mutationId,type,revision:savedResult.revision,createdAt:authority.createdAt,refs};
       db.prepare('INSERT INTO business_command_receipts VALUES(?,?,?,?,?,?)').run(userId,mutationId,requestHash,type,JSON.stringify(receipt),now());
       db.exec('COMMIT');return receipt;
     }catch(error){db.exec('ROLLBACK');throw error;}
   }
-  const purge=userId=>db.prepare('DELETE FROM business_command_receipts WHERE user_id=?').run(userId);
+  const purge=userId=>{db.prepare('DELETE FROM business_command_receipts WHERE user_id=?').run(userId);bank.purge(userId);};
   const list=userId=>({items:db.prepare('SELECT result_json FROM business_command_receipts WHERE user_id=? ORDER BY created_at DESC,rowid DESC LIMIT 100').all(userId).map(row=>JSON.parse(row.result_json)),retentionDays:30});
   const maintenance=()=>db.prepare('DELETE FROM business_command_receipts WHERE created_at<?').run(now()-30*86400000);
-  return {execute,get,list,purge,maintenance,types:[...COMMANDS]};
+  return {execute,get,list,purge,maintenance,bank,types:[...COMMANDS]};
 }
 
 /** Draft synchronization must not rewrite server-issued results or receipts. */
@@ -263,6 +291,7 @@ export function guardCommandRecords(previous,next){
   for(const key of studyKeys){
     requireValue(identical(previous.skillStudy?.[key]?.assessment??null,next.skillStudy?.[key]?.assessment??null),
       'SERVER_RECORD_PROTECTED',409);
+    requireValue(identical(previous.skillStudy?.[key]?.bankAssessment??null,next.skillStudy?.[key]?.bankAssessment??null),'SERVER_RECORD_PROTECTED',409);
   }
   const analyses=new Map([previous.analysis,...previous.analysisHistory||[]].filter(isServer).map(row=>[row.id,row]));
   for(const row of [next.analysis,...next.analysisHistory||[]].filter(Boolean)){

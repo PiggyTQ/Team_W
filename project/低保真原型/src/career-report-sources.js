@@ -1,5 +1,6 @@
 import {normalizeReportPlanRecords} from './career-report-model.js';
 import {careerAssessment,careerReadingCount,careerReviewRefs} from './career-journey-model.js';
+import {passedSkillAssessment} from './skill-tree-model.js';
 
 const array=value=>Array.isArray(value)?value:[];
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -42,7 +43,7 @@ export function captureCareerReportSources(s,{uploads=s.reportSources?.uploads,p
   version:2,
   journeySignature:changeSignature({
    assessment:careerAssessment(s),reading:careerReadingCount(s),reviews:careerReviewRefs(s),
-   skills:Object.entries(s.skillStudy||{}).flatMap(([key,record])=>record?.assessment?.passedAt?[[key,record.assessment.passedAt]]:[]).sort()
+   skills:Object.entries(s.skillStudy||{}).flatMap(([key,record])=>{const passed=passedSkillAssessment(record);return passed?[[key,passed.passedAt,...(passed.bankVersion?[passed.passedBankVersion||passed.bankVersion,passed.passedAttemptId||passed.attemptId]:[])]]:[];}).sort()
   }),
   signatures:{preferences:changeSignature(preferences),education:changeSignature(education),uploads:changeSignature(projects),planRecords:changeSignature(goals),tasks:changeSignature(tasks),claims:changeSignature(claims)},
   preferences:{...shortened(preferences,['intent','stage','interest','location','constraint','interestType','interestGroup'],160),...(preferences.capabilityMastery?{capabilityMastery:clone(preferences.capabilityMastery)}:{})},

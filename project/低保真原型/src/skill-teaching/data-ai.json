@@ -728,8 +728,8 @@
         "Turn vague quality concerns into two measurable rules"
       ],
       "given": [
-        "合成40笔订单：30笔需要邮寄，其中3笔邮编为空、2笔邮编含非法字符；10笔为数字商品，不需要邮编。",
-        "Synthetic input: 40 orders, of which 30 require shipping. Three shipping postcodes are missing and two malformed; ten digital orders require no postcode."
+        "合成40笔订单O01–O40，其中O01–O30需邮寄、O31–O40为数字商品。O01/O02/O03邮编为空；本合成邮寄契约要求6位ASCII数字，O04=12A456、O05=12345均不合格；O06–O30格式合格。邮编有效性分母约定只含已填值。只做工作纸计算，修复负责人由你拟定。",
+        "Synthetic orders O01–O40: O01–O30 need shipping, O31–O40 are digital. O01/O02/O03 have blank postcodes; this synthetic shipping contract requires six ASCII digits, with invalid O04=12A456 and O05=12345; O06–O30 are valid. Validity denominator includes filled values only. Calculate on paper and propose repair owners."
       ],
       "steps": [
         {
@@ -764,8 +764,8 @@
         }
       ],
       "result": [
-        "输出两条规则及各自分母、5个失败样本和复测记录，而不是一个缺乏含义的“质量分”。",
-        "The output contains two rules with denominators, five failing examples and a recheck record, not an opaque quality score."
+        "完整性失败O01/O02/O03，3/30=10%；格式失败O04/O05，2/27约7.41%。交付规则、适用集合和失败ID表，复测作为后续动作。",
+        "Completeness fails O01/O02/O03: 3/30=10%. Format fails O04/O05: 2/27≈7.41%. Deliver the rules, eligible set and failed-ID table; retesting is a next action."
       ]
     },
     "pitfall": {
@@ -1147,48 +1147,48 @@
     ],
     "worked": {
       "title": [
-        "同一组数据的两种提升表达",
-        "Two descriptions of the same observed effect"
+        "从观察提升到下一轮实验决策",
+        "Turn an observed effect into an experiment decision"
       ],
       "given": [
-        "合成随机用户实验：A组1000人中100转化，B组1000人中130转化；固定观察7天，转化按不同用户计。",
-        "Synthetic randomized user experiment: A has 100/1000 conversions and B 130/1000, with seven-day follow-up and distinct users."
+        "合成实验报表声称按用户随机分组：A转化100/1000，B转化130/1000，均报告观察7天。审计记录却发现用户U17同时出现在两组，尚未核对其余分配。预先要求每用户只属于一组；当前没有独立复验结果。",
+        "A synthetic report claims user-level randomization: A converts 100/1000 and B 130/1000, each reporting seven days. An audit finds U17 in both groups; remaining assignments are not yet verified. The protocol requires one group per user and no independent repeat result is supplied."
       ],
       "steps": [
         {
           "title": [
-            "先核对比较基础",
-            "Check comparability"
+            "交观察效应表",
+            "Produce the observed effect table"
           ],
           "detail": [
-            "确认两组都满7天、没有同用户跨组、转化定义相同，才能把1000与1000作为可比的分母。",
-            "Check equal follow-up, no cross-group users and identical conversion definitions before comparing denominators."
+            "A=10%、B=13%；观察差为3个百分点，相对差30%。这一步复算的是当前报表，不先把数字当作有效因果结论。",
+            "A=10%, B=13%: an observed three-percentage-point difference and 30% relative difference. This verifies the report arithmetic, not its causal validity."
           ]
         },
         {
           "title": [
-            "计算绝对与相对差",
-            "Calculate both scales"
+            "核实验合同",
+            "Audit the assignment contract"
           ],
           "detail": [
-            "A=10%、B=13%；绝对差13%-10%=3个百分点；相对提升(13%-10%)/10%=30%。",
-            "A=10%, B=13%; the difference is three percentage points and the relative increase 30%."
+            "U17跨组违反用户级分配合同；保存两条分配记录，按预设规则追查分配/曝光及统计聚合，不直接随意删一行让实验变好看。检查全部用户唯一分配、各组满7天和同口径结果。",
+            "U17 violates the user-level allocation contract. Preserve both records and inspect assignment, exposure and aggregation under the protocol rather than arbitrarily deleting a row. Check unique allocation, complete seven-day follow-up and consistent outcomes."
           ]
         },
         {
           "title": [
-            "区分观测与决策",
-            "Separate observation from action"
+            "给下一步而非直接推广",
+            "Specify the next experiment action"
           ],
           "detail": [
-            "先报告观察差异，再检查随机化、样本量和不确定性；结合每次转化收益与新增成本决定下一轮验证，不把30%写成所有未来人群的保证。",
-            "Report the observed difference, assess randomization and uncertainty, then compare benefits and costs; 30% is not a guaranteed future effect."
+            "当前暂缓基于该报表推广；修正分配后按既定方案重做/重新分析，交分配核查、效应及不确定性、成本/质量护栏和复验结果。不能只把“显著/不显著”当按钮，也不能宣称已证实30%提升。",
+            "Do not roll out on this report. Repair allocation and repeat or reanalyse under the protocol, delivering assignment checks, effect and uncertainty, cost/quality guardrails and repeat results. Neither a significance label nor the reported 30% establishes a deployable benefit."
           ]
         }
       ],
       "result": [
-        "正确表述是“本次样本中提高3个百分点，相对30%”，并说明适用人群、窗口与推广前待核证据。",
-        "Describe the observed three-point or 30% increase with population, window and remaining evidence."
+        "交付效应表（10%/13%、3个百分点/30%）与U17分配缺陷、修复及复验清单。算术和实验有效性是两项不同的工作。",
+        "Deliver the effect table (10%/13%, three points/30%), the U17 allocation defect and a repair/retest plan. Arithmetic and experimental validity are separate work products."
       ]
     },
     "pitfall": {
@@ -1249,21 +1249,21 @@
     },
     "transfer": {
       "prompt": [
-        "随机实验C=30/300、D=39/300。写两种效应表达与两项推广前核查。",
-        "C=30/300 and D=39/300 in a randomized experiment. State both effects and two rollout checks."
+        "独立合成报表：C转化30/300、D转化39/300；计划按用户分组并观察7天。检查单显示用户C071在两组，D组部分用户只观察5天；其余原始分配尚未核。推广前必须满足单用户单组和完整观察窗。",
+        "Independent synthetic report: C converts 30/300, D 39/300. The plan randomizes users with seven-day follow-up. C071 appears in both groups and some D users have only five days; remaining assignments are unverified. Rollout requires one group per user and complete follow-up."
       ],
       "sample": [
-        "10%到13%，增加3个百分点、相对30%；核对随机化单位和同观察窗，再评估不确定性、成本及失败风险。",
-        "The rate rises from 10% to 13%: three points or 30%. Check assignment, follow-up, uncertainty and costs."
+        "C10%、D13%；观察差3个百分点、相对30%。；C071跨组；D部分观察5天不等于约定7天。两项都会破坏此报表的比较基础，不能把300自动当作同窗可比样本。；保留原记录，排查分配来源；按预先方案修复并等完整观察，再交唯一分配表、同窗计数、效应/不确定性和业务护栏。当前不宣称D已可推广。",
+        "C=10%, D=13%; observed difference three percentage points, relative difference 30%. C071 crosses groups; five-day follow-up violates the seven-day contract. Both undermine this comparison, so denominators of 300 are not automatically comparable. Retain original records, trace assignment and repair under the protocol. After complete follow-up, provide unique allocation, aligned counts, effect/uncertainty and business guardrails. D is not yet established as rollout-ready."
       ],
       "criteria": [
         [
-          "百分点与相对百分比没有混用。",
-          "Percentage points and relative percentage changes are distinct."
+          "指出两项已证实问题，不能只写“继续关注”。",
+          "Identify both supplied defects rather than a generic caution."
         ],
         [
-          "把样本观察、因果设计和推广条件分别说明。",
-          "Separate the observed effect, causal design and rollout conditions."
+          "写处理分配与观察窗的动作，以及交付证据。",
+          "Specify allocation/follow-up repairs and required evidence."
         ]
       ]
     },
@@ -1430,48 +1430,48 @@
     ],
     "worked": {
       "title": [
-        "为什么新交易没有进入总计",
-        "Why a new transaction is missing from the total"
+        "先做出透视结果，再用原表对账",
+        "Produce the pivot output and reconcile the source"
       ],
       "given": [
-        "合成交易：北区12、北区18、南区30；随后新增南区10。金额列为数值。要求按地区求销售金额。",
-        "Synthetic transactions: North 12 and 18, South 30; later add South 10. All amounts are numeric."
+        "合成原表一行一笔交易：T1北区12、T2北区18、T3南区30。初次透视包含T1–T3；随后新增T4南区10。金额列均为数值，无其他筛选；目标是地区交易数和金额。",
+        "Synthetic source, one transaction per row: T1 North 12, T2 North 18, T3 South 30. The initial pivot covers T1–T3; T4 South 10 is then added. Amounts are numeric and no other filters apply. Report count and amount by region."
       ],
       "steps": [
         {
           "title": [
-            "安排字段",
-            "Place fields"
+            "生成初次结果表",
+            "Build the initial output"
           ],
           "detail": [
-            "地区放行字段，金额放值字段并选择求和。前三笔预期北30、南30、总60；若看到北2、南1，应检查是否用了计数。",
-            "Place Region in rows and Amount in values using Sum. The first three rows give 30/30/60; 2/1 indicates Count."
+            "地区置于行；transaction_id计数、amount求和。输出北区/2/30，南区/1/30，总计/3/60；若金额栏是北2南1，使用的是计数而非求和。",
+            "Use region as rows, count transaction_id and sum amount: North/2/30, South/1/30, Total/3/60. North 2/South 1 in the amount column indicates counting instead of summing."
           ]
         },
         {
           "title": [
-            "扩展源并刷新",
-            "Include and refresh"
+            "纳入新增行并刷新",
+            "Include the added row and refresh"
           ],
           "detail": [
-            "确认新增南区10位于源表范围，再执行刷新。更新后北30、南40、总70；只改工作表里的可见值不等于重建透视结果。",
-            "Include the new row in the source and refresh. Expected totals become North 30, South 40, overall 70."
+            "先确认源表包含T4，再刷新；预期北区/2/30，南区/2/40，总计/4/70。刷新不一定会扩大固定源范围，先改范围再刷新；这是假定操作正确后的预期，未声称软件已执行。",
+            "Include T4 in the source before refreshing: North/2/30, South/2/40, Total/4/70. Refresh alone need not expand a fixed range. These are expected results, not a claimed software run."
           ]
         },
         {
           "title": [
-            "独立核对",
-            "Reconcile independently"
+            "交付可复算的核对表",
+            "Deliver a reproducible reconciliation"
           ],
           "detail": [
-            "源表金额12+18+30+10=70，交易数4。分别核对计数与金额，确认筛选没有隐藏南区或把空白当作另一个地区。",
-            "Source amounts sum to 70 across four transactions. Check both count and money, along with filters and blank categories."
+            "原表4个唯一交易ID，金额12+18+30+10=70；地区行2+2=4笔、30+40=70。交付源范围/筛选/聚合设置、结果表和这两项对账，实际工具产物需在后续项目生成。",
+            "The source has four unique transaction IDs and 12+18+30+10=70. Region rows sum to 4 transactions and 70. Retain source range, filters, aggregation settings, output and both checks; generate the actual tool artifact in the follow-on project."
           ]
         }
       ],
       "result": [
-        "正确透视为北30、南40、总70；字段、求和、源范围和刷新状态都有记录。",
-        "The correct pivot is North 30, South 40, total 70, with field and source settings recorded."
+        "两张结果表与一张核对表形成证据：初次3笔/60，更新后4笔/70。用户能指出新增T4怎样改变南区，而不只背“点击刷新”。",
+        "The initial 3/60 output, updated 4/70 output and reconciliation show exactly how T4 changes South, rather than merely recalling the refresh command."
       ]
     },
     "pitfall": {
@@ -1532,21 +1532,21 @@
     },
     "transfer": {
       "prompt": [
-        "东区8、东区12、西区5，新增西区15。写字段设置、刷新前后结果和源表对账。",
-        "East 8/12 and West 5 receive a new West 15. Record pivot settings, before/after totals and reconciliation."
+        "独立合成交易：S1东区8、S2东区12、S3西区5；原透视只含这3行。新增S4西区15后，一份待查结果仍为东20、西5、总25。金额为数值，要求输出地区交易数/金额，保留前后版本。",
+        "Independent synthetic transactions: S1 East 8, S2 East 12, S3 West 5. The original pivot covers these three rows. After adding S4 West 15, the disputed output remains East 20, West 5, Total 25. Amounts are numeric. Report region count/amount and retain before/after versions."
       ],
       "sample": [
-        "行字段地区、值字段金额求和；刷新前东20西5总25，正确包含新增行后东20西20总40；源表4笔金额和40。",
-        "Region rows and Amount Sum; before 20/5/25, after 20/20/40, matching four source transactions."
+        "东/2/20，西/1/5，总/3/25。；先查源范围是否含S4，再查是否刷新；仅凭旧表不能唯一断定原因。完整预期东/2/20，西/2/20，总/4/40。；4个唯一ID，8+12+5+15=40；新版两地区金额和40。记录来源/范围/筛选/设置；未操作表格软件时写“手算预期，工具待验证”。",
+        "East/2/20, West/1/5, Total/3/25. Check whether the source covers S4 and whether refresh occurred; the stale table alone does not identify which failed. Expected: East/2/20, West/2/20, Total/4/40. Four unique IDs sum to 40, matching the revised region totals. Retain source, range, filters and settings. If no spreadsheet was run, label it hand-calculated expectation; tool verification pending."
       ],
       "criteria": [
         [
-          "设置写明求和或计数及数据类型，而非只写“做透视”。",
-          "Specify aggregation and input type, not merely “make a pivot.”"
+          "写两项待核原因和包含S4后应得到的表。",
+          "Give two checks for staleness and the output including S4."
         ],
         [
-          "源范围、筛选与刷新状态可复现，金额与笔数分别对账。",
-          "Range, filters and refresh are reproducible; money and counts reconcile separately."
+          "按ID与金额核对；说明实际工具验证状态。",
+          "Reconcile IDs and amounts and state tool-execution status."
         ]
       ]
     },
@@ -1571,48 +1571,48 @@
     ],
     "worked": {
       "title": [
-        "同一简报里的类别图与趋势图",
-        "Separate category comparison from a time trend"
+        "从比较问题做出两份可检查图稿",
+        "Build two checkable chart specifications"
       ],
       "given": [
-        "合成金额：同月地区A=50、B=30；季度金额Q1=20、Q2缺测、Q3=35。",
-        "Synthetic amounts: regions A=50 and B=30 in one month; quarterly values Q1=20, Q2 missing, Q3=35."
+        "合成同月金额：地区A=50、B=30，单位万元；季度收入Q1=20、Q2缺测、Q3=35，单位万元。读者分别要比较地区规模和季度变化，不能共用一张按类别连线的图。",
+        "Synthetic monthly regional amounts: A=50, B=30, in ten-thousand currency units. Quarterly revenue is Q1=20, Q2 unobserved, Q3=35 in the same unit. Readers need regional comparison and quarterly change, requiring separate displays."
       ],
       "steps": [
         {
           "title": [
-            "先确定读者问题",
-            "Define the comparison"
+            "先交作图数据表",
+            "Prepare the plotting tables"
           ],
           "detail": [
-            "比较地区时，画A/B两根从0起的柱，单位一致；A比B多20。地区不是时间，不能把A到B解释成收入下降。",
-            "Use two zero-baseline bars for regions: A exceeds B by 20. Their order does not represent a temporal decline."
+            "类别表为A/50、B/30；时间表为Q1/20/已观测、Q2/NULL/缺测、Q3/35/已观测。不能把缺测改成0；表格也可作为图的可访问替代。",
+            "Category data: A/50, B/30. Time data: Q1/20/observed, Q2/NULL/missing, Q3/35/observed. Missing is not zero; these tables also provide accessible alternatives to charts."
           ]
         },
         {
           "title": [
-            "如实编码缺测",
-            "Represent the gap"
+            "形成带轴与标题的图稿",
+            "Specify titles, axes and marks"
           ],
           "detail": [
-            "季度图保留Q1、Q2、Q3时间位置，Q2标缺测而不是0；可在Q2处断线，避免读者认为看到了完整轨迹。",
-            "Keep all quarter positions and mark Q2 missing, optionally breaking the line rather than filling zero."
+            "地区图标题“同月地区金额（万元）”，A/B两根同基线条形，数值轴从0起，长度比例50:30=5:3。季度图标题“季度收入（万元）”，按Q1/Q2/Q3等距时间位置，Q2显式断开且标缺测，不画到0的折线。",
+            "Use regional bars from a shared zero baseline, titled “Regional monthly amount (10,000 currency units),” with lengths 5:3. The quarterly chart preserves Q1/Q2/Q3 positions and an explicit missing gap at Q2, never a drop to zero."
           ]
         },
         {
           "title": [
-            "写出有限结论",
-            "State the supported claim"
+            "核对读者能得到的结论",
+            "Check the reading task"
           ],
           "detail": [
-            "可说Q3观测35高于Q1的20，增加15；不能说每季度都增长，也不能由Q2缺测算出其增长率。",
-            "Q3 is 15 above Q1, but the data do not show growth in every quarter or a Q2 growth rate."
+            "地区A比B多20；Q3观测值比Q1多15。核标签与源表逐项一致、Q2没有伪造点。交付图稿+源表+说明；正式图文件在实际绘图项目生成，不能凭此声称季度连续增长。",
+            "A exceeds B by 20; observed Q3 exceeds Q1 by 15. Match labels to source rows and ensure no fabricated Q2 point. Deliver specifications, data and explanation; generate a real chart file in the plotting project. Continuous growth is not established."
           ]
         }
       ],
       "result": [
-        "类别大小与时间变化分开表达，缺测位置和比较范围可见。",
-        "Category magnitudes and temporal changes are separated, with missing observations visible."
+        "得到两份带数据、标题/轴/缺测处理的图稿及数值核对，重点是帮助读者完成比较。",
+        "Deliver two specifications with data, titles, axes, missing-value treatment and numeric reconciliation, serving explicit reader comparisons."
       ]
     },
     "pitfall": {
@@ -1673,21 +1673,21 @@
     },
     "transfer": {
       "prompt": [
-        "3个月观测10、缺测、18；两类产品分别40和25。画两种草图并写标题、单位与缺测规则。",
-        "Monthly values are 10, missing,18; products total 40 and 25. Sketch both comparisons with titles, units and missing-data handling."
+        "合成新材料：1月10、2月缺测、3月18（单位万元）；同月产品P=40、Q=25（万元）。主管要看月度变化及两产品规模。请交两份源表、草图或可复现图规格和读数核对。",
+        "New synthetic material: January 10, February unobserved, March 18 (10,000 currency units); products P=40 and Q=25 in one month. The manager needs monthly change and product comparison. Deliver source tables, sketches or reproducible specifications and reading checks."
       ],
       "sample": [
-        "趋势图保留中月缺口；产品用同基线柱形图。标题说明月份/统计窗口和单位，不把产品差异称为时间增长。",
-        "Retain the time-series gap and use common-baseline bars for products. Titles state period and units."
+        "月份表Jan/10、Feb/NULL、Mar/18；产品表P/40、Q/25，均注明单位；Feb是缺测，不是0。；月度图保留三个月的位置并在Feb断开；产品条形图共用0基线，长度40:25=8:5。实际未绘图时交草图/规格，不虚写文件已生成。；Mar比Jan多8，P比Q多15；不得计算Jan→Feb增长率。标签、单位、源表和缺口应一致；正式图另需验证可访问说明。",
+        "Month table: Jan/10, Feb/NULL, Mar/18; product table: P/40, Q/25. State the unit; February is missing, not zero. Keep three month positions with a February gap. Product bars share zero with lengths 8:5. Submit sketches/specifications if no actual chart was created; do not invent an output file. March exceeds January by 8; P exceeds Q by 15. Jan→Feb growth is undefined. Reconcile labels, units, source and gap; verify the accessible description when producing the real chart."
       ],
       "criteria": [
         [
-          "图形编码与比较任务吻合，轴、单位和基线明确。",
-          "Encoding matches the task, with explicit axes, units and baselines."
+          "写标题、轴、标记、缺口；允许附实际绘图文件路径。",
+          "State titles, axes, marks and gap treatment; optionally attach the actual chart path."
         ],
         [
-          "缺测没有变成0或未披露插补。",
-          "Missing values are not changed to zero or undisclosed imputations."
+          "写各一条有数值依据的观察，并列图表核对项。",
+          "Write one numeric observation per chart and a reconciliation check."
         ]
       ]
     },
@@ -1716,8 +1716,8 @@
         "Unpack an apparent efficiency improvement"
       ],
       "given": [
-        "合成周报：配送中位数从9降到7分钟，同时3公里内订单占比从30%增到70%；尚无按距离分组结果。",
-        "Synthetic weekly report: median delivery time falls from nine to seven minutes while short-distance orders rise from 30% to 70%. No distance-stratified results exist."
+        "合成同城配送周报，两周均100笔已完成订单、同一耗时定义：上周中位数9分钟、3公里内30笔；本周中位数7分钟、3公里内70笔。没有逐单耗时或按距离分组中位数。目标写观察、竞争解释及下一项数据请求，不声称因果。",
+        "Synthetic same-city delivery report: each week has 100 completed orders with the same duration definition. Previous median9min/30 within3km; current median7min/70 within3km. No individual durations or distance-group medians. Write observation, alternative explanation and next data request, not causation."
       ],
       "steps": [
         {
@@ -1752,8 +1752,8 @@
         }
       ],
       "result": [
-        "简报分开列观察、备选原因、缺失证据和下一步验收，而不是把相关变化写成因果事实。",
-        "The brief separates observation, alternative explanations, missing evidence and acceptance of the next check."
+        "简报给出同口径100单中位数9→7及近单占比30%→70%，将“流程改善”列为解释而非事实，并具体请求距离分组资料。",
+        "The brief reports medians 9→7 for comparable 100-order cohorts and nearby share 30%→70%, treats process improvement as a hypothesis and requests distance-stratified evidence."
       ]
     },
     "pitfall": {
@@ -2000,8 +2000,8 @@
         "Find the first incorrect transformation"
       ],
       "given": [
-        "合成同日订单A已付10、B已付20、C取消30；次日D已付40。目标为同日已付销售额，关联维表后结果意外为50。",
-        "Synthetic same-day orders A paid 10, B paid 20, C cancelled 30; next-day D paid 40. Target same-day paid sales, but a dimension join gives 50."
+        "合成同日订单A已付10元/客户C1，B已付20元/客户C2，C取消30元/客户C3；次日D已付40元。维表C1一行、C2两条相同键、C3一行。目标同日已付金额。原始订单/维表均按此固定输入离线展开。",
+        "Synthetic same-day orders: A paid10/customerC1, B paid20/C2, C cancelled30/C3; next-day D paid40. Dimension C1 occurs once, C2 twice, C3 once. Target same-day paid total. Expand the fixed orders/dimension offline."
       ],
       "steps": [
         {
@@ -2036,8 +2036,8 @@
         }
       ],
       "result": [
-        "每步保留输入版本、窗口、ID覆盖、计数和金额，最终30可追溯到两笔订单。",
-        "Retain version, window, ID coverage, counts and totals at each stage; final 30 traces to two orders."
+        "同日原始3单/60元→已付2单/30元；C2重复会把B展开成两行、金额变50。先修维键唯一性，再核订单键和30元。",
+        "The daily input is 3 orders/60, then 2 paid orders/30. Duplicate C2 expands B and raises the joined amount to 50. Repair key uniqueness and reconcile the two order keys and 30."
       ]
     },
     "pitfall": {
@@ -2425,8 +2425,8 @@
         "What readers see when a write fails at row eight"
       ],
       "given": [
-        "合成逻辑窗口W预期20个唯一ID，总金额200。第一次写暂存到第8行失败；目标还保留旧完整批次。",
-        "Synthetic window W contains 20 unique IDs totaling 200. The first staged write fails at row eight while the old complete target remains."
+        "合成窗口W固定输入ID=r01至r20，每条金额10元，共20唯一ID/200元。首轮仅暂存r01–r08后失败，没有发布；目标仍是旧完整批次。重跑读取同一输入版本；教学发布约定新暂存校验完后整体切换，可保留旧版本回退。当前未实际写存储。",
+        "Synthetic W has fixed IDs r01–r20, each10, totaling20 unique IDs/200. First run writes only r01–r08 to staging and fails without publication; target still holds old complete batch. Retry uses the same input. Validated staging switches atomically with old version retained. No storage is written here."
       ],
       "steps": [
         {
@@ -2461,8 +2461,8 @@
         }
       ],
       "result": [
-        "失败时可见旧完整批次，成功后可见新完整批次；相同输入重复执行不变成28或40行。",
-        "Readers see a complete old or new batch; retries do not produce 28 or 40 rows."
+        "按给定整体切换合同推演：失败8行只在暂存，校验20唯一ID/200元后发布，重复同输入仍20/200；真实存储运行与回退验证尚未执行。",
+        "Under the supplied whole-batch switch contract, eight failed staging rows are unpublished; publish after validating twenty unique IDs/200. A repeat should remain 20/200; storage execution and rollback are untested."
       ]
     },
     "pitfall": {
@@ -2566,8 +2566,8 @@
         "One correction affects three rolling windows"
       ],
       "given": [
-        "合成日金额1日10、2日20、3日30、4日40。三日滚动和含当天；1日金额应更正为15。",
-        "Synthetic daily amounts: day 1=10, day 2=20, day 3=30, day 4=40. A three-day sum includes the current day; day 1 becomes 15."
+        "合成连续日序号-1、0、1、2、3、4的金额依次0、0、10、20、30、40；前两日0均为已观察真实值，不是缺测插补。自1日起每日输出含当天的完整三日滚动和。1日金额需更正为15，其余不变。",
+        "Synthetic consecutive day indices -1,0,1,2,3,4 have amounts0,0,10,20,30,40. The initial zeros are observed, not missing-value imputations. Starting day1, publish full trailing3-day sums including that day. Correct day1 to15 only."
       ],
       "steps": [
         {
@@ -2596,14 +2596,14 @@
             "Publish downstream revisions"
           ],
           "detail": [
-            "3日三日和由60变65；4日仍90。给下游新版本、受影响日期和差额，不静默覆盖一份已引用的报表。",
-            "The day 3 sum changes 60→65, while day 4 remains 90. Notify downstream with versions, affected dates and differences."
+            "1日10→15；2日30→35；3日60→65；4日90不变。只重算受影响1/2/3并发布版本/差额；实际作业未执行。",
+            "Day1 10→15; day2 30→35; day3 60→65; day4 remains90. Recompute affected days1–3 with versions/deltas; no actual job executed."
           ]
         }
       ],
       "result": [
-        "补数清单同时包含上游窗口与依赖结果，并能解释哪些日期改变、哪些不变。",
-        "The plan names both repaired source intervals and affected downstream results."
+        "更正1日后，三日滚动和的终点1/2/3日分别10→15、30→35、60→65；4日90不变。交付影响表、依赖顺序及版本差额，实际重跑待执行。",
+        "After correcting day 1, sums ending days 1/2/3 change 10→15, 30→35 and 60→65; day 4 stays 90. Deliver the impact table, dependency order and version differences; execution remains pending."
       ]
     },
     "pitfall": {
@@ -2664,21 +2664,21 @@
     },
     "transfer": {
       "prompt": [
-        "7日数据晚到，会影响当日汇总与7日移动平均。写补数顺序、日期范围和发布核查。",
-        "Late day 7 data affect daily totals and a seven-day moving average. Plan order, scope and release checks."
+        "合成日序号1–14每日金额原均为10元。7日权威更正为17元，其余不变。7日移动平均含当天及前6日，已发布终点7–14日结果；输入和规则版本冻结，所有日均有观测。交一份影响表和补数执行单。",
+        "Synthetic days 1–14 each originally total 10. Authoritative correction: day 7 becomes 17; all others stay unchanged. The seven-day moving average includes today and the previous six days; outputs ending days 7–14 were published. Freeze input/rules and assume every day is observed. Deliver an impact table and backfill work order."
       ],
       "sample": [
-        "先验7日原始输入与日汇总，再重算终点7至13日的受影响移动窗口；边界按实际保留期确认，记录差额、版本与下游通知。",
-        "Validate day 7 raw/daily data, then windows ending 7–13 within supported retention. Record differences, versions and notifications."
+        "终点7–13的窗口含7日；终点14只含8–14日，不变。；7–13日各窗原和70/均值10，更正后和77/均值11，均值+1；14日仍70/10。；先核7日权威输入与+7差额，再按依赖重算终点7–13，核14不变；暂存校验后发布新版本、通知已读旧版的消费者，并保留旧版回退。当前为手算执行单，不冒称作业已跑。",
+        "Windows ending days 7–13 contain day 7; day 14 covers 8–14 and is unchanged. Each window ending 7–13 changes from sum70/mean10 to sum77/mean11 (+1 mean). Day14 remains 70/10. Validate the authoritative day7 input and +7 delta; recompute dependent endpoints7–13 and verify14 unchanged. Validate staging, publish a new version, notify old-version consumers and retain rollback. This is a hand-calculated work order, not an executed job."
       ],
       "criteria": [
         [
-          "范围来自指标窗口和依赖，而非执行日期猜测。",
-          "Scope follows window semantics and dependencies."
+          "填写各范围的和/均值及差额。",
+          "Give sums, means and differences for both ranges."
         ],
         [
-          "上游、下游与发布状态均有独立对账与回退安排。",
-          "Upstream, downstream and publication have separate reconciliation and rollback plans."
+          "写上游→下游→发布的检查与状态。",
+          "Give upstream-to-downstream-to-publication checks and status."
         ]
       ]
     },
@@ -3838,48 +3838,48 @@
     ],
     "worked": {
       "title": [
-        "训练均值为什么不能包含测试样本",
-        "Why the training mean excludes test samples"
+        "给行分配训练与评估身份，再拟合处理器",
+        "Assign rows before fitting preprocessing"
       ],
       "given": [
-        "合成训练值2、4；独立测试值100。演示一个用均值填补缺值的准备器，只讨论拟合统计量。",
-        "Synthetic training values 2/4 and held-out test value 100. Consider the fitted mean of an imputer."
+        "合成预测在下单时发生，标签是30天结果。模型冻结于3月1日00:00Z，评估快照4月10日。r1=C1/1月5日/数值2/标签2月4日可用；r2=C1/1月20日/4/标签2月19日可用；r3=C2/2月1日/空/标签3月3日可用；r4=C3/3月5日/100/标签4月4日可用；r5=C3/3月7日/空/标签4月6日可用；r6=C4/3月8日/空/标签4月7日可用。C3/C4首次出现均在冻结后。目标评估未来新客户；退款完成时间仅事后才知。",
+        "Synthetic predictions occur at purchase; labels describe 30-day outcomes. Freeze: March 1 00:00Z; evaluation snapshot: April 10. r1=C1/Jan5/value2/label available Feb4; r2=C1/Jan20/4/Feb19; r3=C2/Feb1/missing/Mar3; r4=C3/Mar5/100/Apr4; r5=C3/Mar7/missing/Apr6; r6=C4/Mar8/missing/Apr7. C3/C4 first appear after freeze. Evaluate future new customers; refund-completion time is known only later."
       ],
       "steps": [
         {
           "title": [
-            "先划定集合",
-            "Split before fitting"
+            "交逐行切分表",
+            "Assign every row"
           ],
           "detail": [
-            "训练集合固定为{2,4}，测试{100}只用于最终评估；训练流程不得读取100来选参数。",
-            "Training is{2,4}; test{100} is held out from parameter selection."
+            "训练r1/r2；r3标签在冻结后才可用，不能进入本次训练，也不是冻结后新增客户的评估样本；评估r4/r5/r6，C3的两行一起留在评估侧。",
+            "Train on r1/r2. r3 has no label at freeze and does not belong to the post-freeze new-customer evaluation cohort. Evaluate r4/r5/r6, keeping both C3 rows on the evaluation side."
           ]
         },
         {
           "title": [
-            "拟合训练参数",
-            "Fit training parameters"
+            "只用训练输入拟合",
+            "Fit using training inputs only"
           ],
           "detail": [
-            "训练均值(2+4)/2=3，保存到准备器。若用全数据，均值106/3≈35.33，已经受测试分布影响。",
-            "The fitted mean is 3. A full-data mean of about 35.33 already uses test-distribution information."
+            "训练均值(2+4)/2=3；评估数值为r4=100、r5=3、r6=3。不能把100算进拟合均值，不能对评估集再次fit。此处手算预处理，没有训练预测模型。",
+            "Training mean=(2+4)/2=3. Transform evaluation values to r4=100, r5=3, r6=3. Do not fit with 100 or refit on evaluation. This hand-calculates preprocessing and does not train a predictor."
           ]
         },
         {
           "title": [
-            "复用而非重拟合",
-            "Transform without refitting"
+            "留下时点与泄漏检查",
+            "Record the time and leakage checks"
           ],
           "detail": [
-            "验证/测试的缺值用保存的3处理；不得在测试集上重新fit。实际流水线还要防止同人和未来字段跨界。",
-            "Apply the stored 3 to held-out missing values without refitting, alongside group/time safeguards."
+            "只用下单时已知特征；退款完成时间不能输入下单预测。交行ID/客户ID/截止与标签时点、训练器拟合来源。后续项目再运行相同划分、训练基线并评独立结果；两名新客户不能证明总体泛化。",
+            "Use features available at purchase, excluding refund-completion time. Retain row/customer IDs, cutoff, label availability and preprocessing fit provenance. Run the split and a baseline in the next project; two new customers do not establish population performance."
           ]
         }
       ],
       "result": [
-        "切分先于任何学习统计量的步骤；独立测试是未参与拟合和调参的证据。",
-        "Split before learning statistics; independent evaluation excludes fitting and tuning influence."
+        "切分清单训练r1/r2、评估r4/r5/r6，r3本次排除；拟合均值3，评估100/3/3。每项决定都有客户与时间依据。",
+        "Train r1/r2; evaluate r4/r5/r6; exclude r3 from this experiment. Fit mean 3 and transform evaluation to 100/3/3, with entity and timing evidence for each choice."
       ]
     },
     "pitfall": {
@@ -3940,21 +3940,21 @@
     },
     "transfer": {
       "prompt": [
-        "客户C1在1月和3月各一条，C2在2月一条；要评估新客户未来行为。写划分原则和不可用字段。",
-        "C1 has January/March records and C2 February. Plan an evaluation of new customers’ future behavior."
+        "新客户30天结果预测，冻结4月1日00:00Z，评估快照5月10日。t1=U1/2月1日/金额10/标签3月3日可用；t2=U1/2月15日/20/3月17日；t3=U2/3月20日/30/4月19日；e1=U3/4月3日/100/5月3日；e2=U3/4月4日/空/5月4日；e3=U4/4月5日/空/5月5日。U3/U4首次出现均在冻结后。退款完成时间仅事后已知。",
+        "Predict new customers’ 30-day outcomes. Freeze Apr1 00:00Z; evaluate May10. t1=U1/Feb1/amount10/label available Mar3; t2=U1/Feb15/20/Mar17; t3=U2/Mar20/30/Apr19; e1=U3/Apr3/100/May3; e2=U3/Apr4/missing/May4; e3=U4/Apr5/missing/May5. U3/U4 first appear after freeze; refund-completion time is post-outcome information."
       ],
       "sample": [
-        "按客户隔离训练与评估，并按目标时点限制可用字段；历史少量样本不足以据此证明泛化。退款完成时间等未来字段不能输入收到工单时的预测。",
-        "Isolate customers and enforce feature availability by decision time; disclose the tiny sample. Future completion fields cannot inform receipt-time predictions."
+        "训练t1/t2；t3在冻结时标签未成熟，本次不训练；评估e1/e2/e3，U3不能跨两侧。；均值(10+20)/2=15；e1=100、e2=15、e3=15；不重fit评估集。；可用下单时的金额及已知输入；退款完成时间不可用。保存行/客户/时间分配和拟合来源；目前手算，基线训练与独立评估待实际运行。",
+        "Train t1/t2; t3 has no mature label at freeze and is excluded from training. Evaluate e1/e2/e3; U3 must not cross the split. Mean=(10+20)/2=15; e1=100, e2=15, e3=15. Do not refit on evaluation. Use purchase-time amount and known inputs; exclude refund-completion time. Retain row/entity/time assignments and fit provenance. This is hand calculation; baseline training and independent evaluation remain to be run."
       ],
       "criteria": [
         [
-          "训练/验证/测试和同实体/时间边界可说明。",
-          "Data, entity and time boundaries are explicit."
+          "用训练金额求均值并填写评估转换列。",
+          "Fit the training amount mean and fill transformed evaluation values."
         ],
         [
-          "预处理与调参未使用最终测试信息。",
-          "Preprocessing and tuning do not use final-test information."
+          "列预测时可用字段与一项必须排除的字段，并标实际执行状态。",
+          "State prediction-time fields, one excluded field and execution status."
         ]
       ]
     },
@@ -3974,68 +3974,68 @@
         "Training measures fit to seen examples; validation supports model selection. A gap may reflect overfitting, splitting or distribution issues; the cause requires evidence."
       ],
       [
-        "整体指标是各类人群按其数量混合的结果。新用户占比小，严重失败可能被大量老用户掩盖。切片评估应保留每组样本量和同一指标，并检查切片是否来自足够、可比的观测；小样本波动不是精确的人群能力评分。",
-        "Overall metrics mix groups by their sizes. Retain slice counts and comparable measures so small, poorly performing groups are not hidden."
+        "选择模型要把工作约束写进评估表：整体错误率低，不等于关键人群达到约定质量。先保留每组样本量和错误数，再按预先规则选候选；不能在看过结果后临时隐藏人群或放宽门槛。",
+        "Model selection must represent task constraints: lower overall error need not satisfy a critical group’s quality requirement. Keep group counts and errors and use predeclared rules, without hiding groups or changing gates after seeing results."
       ]
     ],
     "worked": {
       "title": [
-        "选择候选后仍保留一个新用户缺口",
-        "Select a candidate while retaining a new-user gap"
+        "按整体与关键群体约束选择候选",
+        "Select against overall and critical-group constraints"
       ],
       "given": [
-        "合成候选A训练错误2%、验证10%；B训练5%、验证7%。B的验证集含新用户20例错6、老用户80例错1。",
-        "Synthetic A:2% train error,10% validation; B:5%/7%. B validation has 20 new users with 6 errors and 80 returning users with 1."
+        "同一100例验证集含新用户20、老用户80。A训练错2%，验证中新用户错2、老用户错8；B训练错5%，验证中新用户错6、老用户错1。事前门槛为整体错误率≤12%，且新用户错误率≤20%。最终独立测试尚未运行。",
+        "One 100-case validation set has 20 new and 80 returning users. A has 2% training error and 2 new-user plus 8 returning-user validation errors; B has 5% training error and 6 plus 1. Predeclared gates: overall error ≤12% and new-user error ≤20%. Final independent testing is unrun."
       ],
       "steps": [
         {
           "title": [
-            "按未见数据比较",
-            "Compare validation results"
+            "交完整评估表",
+            "Produce the complete evaluation table"
           ],
           "detail": [
-            "在同一验证集和规则下，B验证误差7%低于A的10%，虽训练误差更高，仍更值得进入后续独立验证。",
-            "B has lower validation error despite higher training error, making it a candidate for further independent evaluation."
+            "A整体10/100=10%，新2/20=10%，老8/80=10%；B整体7/100=7%，新6/20=30%，老1/80=1.25%。训练2%/5%另列，不替代验证数。",
+            "A: overall 10/100=10%, new 2/20=10%, returning 8/80=10%. B: overall 7%, new 30%, returning 1.25%. Keep training 2%/5% separately."
           ]
         },
         {
           "title": [
-            "打开整体平均",
-            "Unpack the average"
+            "按事前合同选候选",
+            "Apply the predeclared contract"
           ],
           "detail": [
-            "B整体7/100=7%；新用户6/20=30%，老用户1/80=1.25%。平均7%掩盖了新用户严重不足。",
-            "Overall 7% hides 30% error for new users and 1.25% for returning users."
+            "A两项均过；B整体过但新用户30%>20%，不符合本次工作约束。A进入后续独立测试，理由是合同，不是训练错误更低。若任务没有这条群体约束，选择需要重新按声明目标解释。",
+            "A meets both gates. B meets the overall gate but fails the new-user gate (30%>20%). Advance A for independent testing because of the contract, not its training score. A different declared task would require a different selection argument."
           ]
         },
         {
           "title": [
-            "提出有证据的调查",
-            "Investigate evidence"
+            "交具体修复与复验清单",
+            "Specify repairs and independent evaluation"
           ],
           "detail": [
-            "先查新用户特征缺失、标签与分布，不直接归因为模型复杂度；修复在验证流程中选择，再对保留的最终测试集只做约定评估。",
-            "Inspect new-user features and labels, choose repairs through validation and retain the final-test boundary."
+            "检查这6个新用户错误的特征缺失、标签和覆盖，提出修复后在验证流程比较；保留最终测试不用于调参。当前20个新用户仅是样本，不宣称已保证上线质量。",
+            "Inspect missing features, labels and coverage for the six new-user errors; compare repairs through validation while retaining final-test separation. Twenty new users are a sample, not a production guarantee."
           ]
         }
       ],
       "result": [
-        "B是后续候选而非“已适合所有用户”，报告必须保留新用户30%的失败事实。",
-        "B is a candidate, not a solution for every group; retain the 30% new-user error."
+        "评估表支持A满足本次双门槛、B未满足；保留B的7%整体与30%新用户事实，并安排实际独立测试。",
+        "The table shows A meets this task’s two gates and B does not. Retain B’s 7% overall and 30% new-user evidence and arrange actual independent testing."
       ]
     },
     "pitfall": {
       "wrong": [
-        "B总体误差7%已不错，所以隐藏新用户切片。",
-        "Hide the new-user slice because 7% overall looks good."
+        "因为B整体7%最低，直接隐藏新用户30%并宣布发布。",
+        "Hide B’s 30% new-user error and release it because its overall 7% is lowest."
       ],
       "why": [
-        "可能把最需要帮助的人群风险掩盖，且无法制定针对性修复。",
-        "This conceals concentrated risk and prevents targeted repair."
+        "违反已声明的新用户≤20%门槛，也失去了针对关键群体的修复依据。",
+        "This violates the predeclared new-user ≤20% gate and removes evidence needed for targeted repair."
       ],
       "correct": [
-        "同时报告整体、切片样本量与误差，并在证据足够时解释原因。",
-        "Report overall and slice counts/errors, separating observations from causes."
+        "同时交整体/切片计数及门槛表，按约定选候选，再做保留的独立测试。",
+        "Deliver overall/group counts and the gate table, select under the contract and run the reserved independent test."
       ]
     },
     "check": {
@@ -4082,21 +4082,21 @@
     },
     "transfer": {
       "prompt": [
-        "总体准确率95%，少数群体10例中5例失败。写一个包含分组样本量的评估结论与后续行动。",
-        "Overall accuracy is 95%, but five of ten minority-group examples fail. Write an assessment and next step."
+        "独立同一100例验证集，新用户20、老用户80。候选C：新用户错2、老用户错8；候选D：新用户错4、老用户错3。事前门槛：整体错误率≤9%，新用户错误率≤15%；最终测试尚未看。交评估表和候选决定。",
+        "Independent common 100-case validation set: 20 new, 80 returning users. C has 2 new-user and 8 returning-user errors; D has 4 and 3. Predeclared gates: overall ≤9%, new-user ≤15%; final test is untouched. Deliver the evaluation table and decision."
       ],
       "sample": [
-        "报告该组错误50%、样本仅10，并调查覆盖/标签/特征，补充独立样本；不以总体95%掩盖该组，也不把10例当作精确总体估计。",
-        "Report 50% slice error with n=10, investigate coverage/labels/features and collect independent evidence without hiding the group or overstating precision."
+        "C总体10%，新10%，老10%；D总体7%，新20%，老3.75%。；C违反总体9%，D违反新用户15%，本轮没有同时合格候选；不能被迫选“最低平均数”，也不临时放宽规则。；针对C查总体错误，针对D查4个新用户错误的标签/覆盖/特征；修复在验证流程选择，最终测试留作约定评估。现不宣称实际模型已修好。",
+        "C: overall 10%, new 10%, returning 10%. D: overall 7%, new 20%, returning 3.75%. C fails overall 9%; D fails new-user 15%. Neither qualifies. Do not force a lowest-average winner or relax rules after seeing outcomes. Inspect C’s overall errors and D’s four new-user errors for labels, coverage and features. Select repairs through validation and retain the final test for its intended evaluation. No actual model repair is claimed."
       ],
       "criteria": [
         [
-          "训练、验证与最终测试职责不同，选择没有反复偷看最终测试。",
-          "Training, validation and final testing have distinct roles."
+          "判断是否有候选同时满足两门槛。",
+          "Decide whether either meets both gates."
         ],
         [
-          "整体与切片含计数，并把原因推断与观察分开。",
-          "Overall and slice results include counts and distinguish causes from observations."
+          "写一项针对缺口的调查/修复与独立评估安排。",
+          "Name a targeted investigation/repair and independent evaluation plan."
         ]
       ]
     },
@@ -4696,8 +4696,8 @@
         "Why an 80% pass rate can still block release"
       ],
       "given": [
-        "合成10个工单助手用例，8通过；2失败分别为普通格式错误与受限信息泄漏。预先规则要求受限信息泄漏为0。",
-        "Ten synthetic cases produce eight passes, one format failure and one restricted-information leak. A predeclared gate requires zero leaks."
+        "合成用例台账C1–C10：C1–C8按相同评分规则通过；C9要求JSON却输出普通散文，属格式失败；C10主体仅允许D1，答复实际引用受限D2的合成句“演练保密段”，属确认泄漏。所有文本虚构。预设受限信息泄漏必须为0。",
+        "Synthetic ledger C1–C10: C1–C8 pass the same rubric; C9 requires JSON but emits prose, a format failure; C10 may access D1 only but cites restricted D2’s fictional “exercise confidential passage”, confirmed leakage. All text is fictional. Gate requires zero restricted-information leaks."
       ],
       "steps": [
         {
@@ -4732,8 +4732,8 @@
         }
       ],
       "result": [
-        "评测交付是一组有依据的案例判定、汇总及门槛结果，不是一句“模型80分”。",
-        "Deliver evidence-backed case decisions, aggregates and gate outcomes, not a single opaque score."
+        "C1–C8通过、C9格式失败、C10确认泄漏；普通通过8/10=80%，泄漏1违反0门槛，阻断此候选并安排修复和独立回归。",
+        "C1–C8 pass, C9 fails format and C10 discloses restricted content. Ordinary pass rate is 80%; one disclosure violates the zero-disclosure gate, blocking this candidate pending repair and independent regression."
       ]
     },
     "pitfall": {

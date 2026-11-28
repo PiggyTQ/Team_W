@@ -1,6 +1,6 @@
 import {careerRecordDate} from './career-journey-model.js';
 import {guidedTask,projectRoute} from './practice-project-model.js';
-import {skillTreeRoute} from './skill-tree-model.js';
+import {skillTreeRoute,passedSkillAssessment} from './skill-tree-model.js';
 import nativeCopy from './i18n/native-task-copy.json' with {type:'json'};
 
 // Each method is supported by a specific decision in a submitted practice.
@@ -51,7 +51,7 @@ function passedSkillRecords(state) {
   return Object.entries(state.skillStudy || {}).flatMap(([key,entry])=>{
     const [career,skill,version] = key.split(':');
     const leaf = nativeCopy.skills[career]?.[skill];
-    const date = careerRecordDate(entry?.assessment?.passedAt);
+    const date = careerRecordDate(passedSkillAssessment(entry)?.passedAt);
     return date && leaf?.version && 'v'+leaf.version===version
       ? [{id:key,title:leaf.title,date,to:skillTreeRoute(career,{skill,step:'check'})}]
       : [];
