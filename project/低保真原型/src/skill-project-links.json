@@ -132,18 +132,18 @@
   "security:authorization": [
     {
       "id": "app-authorization-retest",
-      "version": 1,
+      "version": 2,
       "title": [
         "应用权限整改复验",
         "Application authorization retest"
       ],
       "outputs": [
-        "复现证据、修复或整改建议；授权测试矩阵和回归结果",
-        "HTTP reproduction; an authorization matrix and regression evidence"
+        "权限核对表 · 差异与复核说明",
+        "Permission review table · Discrepancy and review notes"
       ],
       "files": [
         "result.json",
-        "solution.mjs"
+        "notes.md"
       ],
       "level": 2,
       "localTrial": true,
@@ -174,22 +174,22 @@
     },
     {
       "id": "cross-security-remediation",
-      "version": 1,
+      "version": 2,
       "title": [
         "应用安全整改闭环",
         "Security remediation collaboration"
       ],
       "outputs": [
-        "复现与修复/整改记录；回归和授权范围内的剩余风险报告",
-        "Server correction; HTTP regression and residual-risk handoff"
+        "权限核对表 · 差异与复核说明 · 三步交接记录",
+        "Permission review table · Discrepancy and review notes · Three handoff records"
       ],
       "files": [
         "result.json",
-        "handoff.json",
-        "solution.mjs",
+        "notes.md",
         "stage-1.json",
         "stage-2.json",
-        "stage-3.json"
+        "stage-3.json",
+        "handoff.json"
       ],
       "level": "integrated",
       "localTrial": true,
@@ -461,22 +461,22 @@
     },
     {
       "id": "cross-security-remediation",
-      "version": 1,
+      "version": 2,
       "title": [
         "应用安全整改闭环",
         "Security remediation collaboration"
       ],
       "outputs": [
-        "复现与修复/整改记录；回归和授权范围内的剩余风险报告",
-        "Server correction; HTTP regression and residual-risk handoff"
+        "权限核对表 · 差异与复核说明 · 三步交接记录",
+        "Permission review table · Discrepancy and review notes · Three handoff records"
       ],
       "files": [
         "result.json",
-        "handoff.json",
-        "solution.mjs",
+        "notes.md",
         "stage-1.json",
         "stage-2.json",
-        "stage-3.json"
+        "stage-3.json",
+        "handoff.json"
       ],
       "level": "integrated",
       "localTrial": true,
@@ -793,22 +793,22 @@
     },
     {
       "id": "cross-security-remediation",
-      "version": 1,
+      "version": 2,
       "title": [
         "应用安全整改闭环",
         "Security remediation collaboration"
       ],
       "outputs": [
-        "复现与修复/整改记录；回归和授权范围内的剩余风险报告",
-        "Server correction; HTTP regression and residual-risk handoff"
+        "权限核对表 · 差异与复核说明 · 三步交接记录",
+        "Permission review table · Discrepancy and review notes · Three handoff records"
       ],
       "files": [
         "result.json",
-        "handoff.json",
-        "solution.mjs",
+        "notes.md",
         "stage-1.json",
         "stage-2.json",
-        "stage-3.json"
+        "stage-3.json",
+        "handoff.json"
       ],
       "level": "integrated",
       "localTrial": true,

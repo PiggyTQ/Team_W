@@ -1,0 +1,155 @@
+{
+  "checks": [
+    {
+      "directHome": true,
+      "pending": {
+        "columns": "column",
+        "total": 1160,
+        "thread": 1160,
+        "form": 1158,
+        "difference": 0,
+        "overflow": 0
+      },
+      "desktop": {
+        "columns": "column",
+        "total": 1160,
+        "thread": 1160,
+        "form": 1158,
+        "difference": 0,
+        "overflow": 0
+      },
+      "followUp": true,
+      "refresh": true,
+      "optionalCatalogueRequests": 0
+    },
+    {
+      "mobile": {
+        "columns": "column",
+        "total": 358,
+        "thread": 358,
+        "form": 356,
+        "difference": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "historicSourcesReachable": true
+    },
+    {
+      "taskSourcesAndConsent": true
+    },
+    {
+      "demo": {
+        "columns": "column",
+        "total": 1094,
+        "thread": 1094,
+        "form": 1092,
+        "difference": 0,
+        "overflow": 0
+      }
+    }
+  ],
+  "calls": [
+    {
+      "marker": "合成接入测试回复 1",
+      "mode": "career_consultation",
+      "evidence": [],
+      "recentDiscussion": []
+    },
+    {
+      "marker": "合成接入测试回复 2",
+      "mode": "career_consultation",
+      "evidence": [],
+      "recentDiscussion": [
+        {
+          "kind": "user_question",
+          "text": "我喜欢设计，能从哪些方向开始？"
+        },
+        {
+          "kind": "unconfirmed_advice",
+          "text": "合成接入测试回复 1 **UI/UX 设计师**\n\n==先尝试界面与交互设计==，因为你对设计的兴趣与视觉层次和操作流程有关。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。可以用一次小练习比较自己的兴趣。\n\n- **视觉设计** 关注图形和排版。\n- **交互设计** 关注操作流程。"
+        }
+      ]
+    }
+  ],
+  "responses": [
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "external": []
+}

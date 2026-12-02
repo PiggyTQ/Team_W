@@ -229,3 +229,28 @@ test('ordinary service errors never peek and reduced motion keeps static privacy
   assert.equal(quiet.errorPeek, 0); assert.equal(quiet.turnY, 0); assert.equal(quiet.eyesClosedRight, 1);
   assert.equal(quiet.needsFrame, false);
 });
+test('account gaze stays within the eye travel and yields to privacy, reading and reduced motion', () => {
+  const controller = createCheeseChoreography({}, {eyeTracking: true, random: () => .5});
+  controller.look(3, -4);
+  let pose = run(controller, .75);
+  near(pose.gazeX, .6, .001);
+  near(pose.gazeY, -.8, .001);
+  near(pose.turnY, run(make(), .75).turnY, .001);
+
+  controller.look(0, 0);
+  pose = run(controller, .75);
+  near(Math.hypot(pose.gazeX, pose.gazeY), 0, .001);
+  for (const state of [{secret: true}, {focus: 'email'}, {activity: 'rest'}]) {
+    controller.look(1, 1);
+    assert.ok(run(controller, .75).gazeX > .6);
+    controller.update(state);
+    pose = controller.step(1 / 60);
+    assert.equal(pose.gazeX, 0);
+    assert.equal(pose.gazeY, 0);
+    controller.update({secret: false, focus: '', activity: 'idle'});
+  }
+  controller.look(1, 1);
+  pose = controller.step(0, {reducedMotion: true});
+  assert.equal(pose.gazeX, 0);
+  assert.equal(pose.gazeY, 0);
+});

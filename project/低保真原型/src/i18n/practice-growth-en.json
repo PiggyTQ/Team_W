@@ -243,5 +243,19 @@
   "客服团队要比较两版订单助手。你负责定义通过标准，对同一批离线工单做对照，决定哪一版可以进入下一轮验证。": "A support team is comparing two order assistants. Define the acceptance criteria, review the same offline cases for both versions and decide what can move to the next round.",
   "安全运营值班收到一条远程登录告警。你需要把认证、权限和变更记录按时间对齐，判断是否升级调查，并留下接班人能继续查的事件链。": "A security operations shift receives a remote-login alert. Align authentication, privilege and change records, decide whether to escalate and leave an evidence trail for the next shift.",
   "边缘网关的规则更新正在小流量发布。候选组出现 502 和 CPU 异常。你负责判断是否暂停、如何回退，以及什么时候可以宣告恢复。": "A gateway rule update is being canaried. The candidate group shows 502 errors and abnormal CPU. Decide whether to pause, how to roll back and when recovery can be declared.",
-  "未提供": "Not supplied"
+  "未提供": "Not supplied",
+  "旧版任务已结束开放，可导出本人记录。": "This earlier version is closed. You can export your own record.",
+  "打开当前版本": "Open the current version",
+  "当前账户找不到这条任务。": "This task could not be found in your account.",
+  "查看项目": "View project",
+  "项目材料暂不可用。": "Project materials are unavailable.",
+  "交付版": "Delivery ready",
+  "解压后按 START-HERE.md 查看所需文件和运行命令。": "Extract the package and follow START-HERE.md for the files and commands.",
+  "按任务书完成产物，保留文件与核对结果。": "Complete the assignment and retain your files and check results.",
+  "运行步骤": "Run steps",
+  "项完成技术验收": "technically verified",
+  "项本地试用": "local trials",
+  "权限核对表 · 差异与复核说明": "Permission review table · Discrepancy and review notes",
+  "权限核对表 · 差异与复核说明 · 三步交接记录": "Permission review table · Discrepancy and review notes · Three handoff records",
+  "解压项目包后，按 START-HERE.md 操作并保留运行记录。": "Extract the project pack, follow START-HERE.md and keep your run records."
 }

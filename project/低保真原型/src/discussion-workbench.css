@@ -1,4 +1,16 @@
 /* Chat-first surface: warm paper, original Avemly character, task-focused actions. */
+.discussion-composer {transform-origin:top left;}
+.assistant-rich-reply strong {font-weight:700;color:#103f6b;}
+html body #root#root#root#root#root #main .assistant-rich-reply strong {font-weight:700;color:#103f6b;}
+html body #root#root#root#root#root #main .assistant-rich-reply>div>p:first-child strong:first-of-type {background:#fff0b3;padding:1px 3px;border-radius:3px;}
+.assistant-rich-reply mark {background:#fff0b3;color:#103f6b;padding:1px 3px;border-radius:3px;}
+.assistant-rich-reply ul {padding-left:22px;margin:12px 0;}
+.assistant-rich-reply li {line-height:1.8;margin:8px 0;}
+.assistant-pending-answer [role=status] {display:flex;align-items:center;gap:12px;padding:16px 0;color:#596e80;}
+.assistant-wait-dots {letter-spacing:4px;animation:assistant-wait 1.2s ease-in-out infinite;}
+.assistant-typing-caret {display:inline-block;width:2px;height:1em;background:#125885;vertical-align:middle;}
+@keyframes assistant-wait {50% {opacity:.35;}}
+@media(prefers-reduced-motion:reduce){.assistant-wait-dots {animation:none;}}
 html body #root#root#root #main {
  --discussion-ink:#103f6b; --discussion-muted:#596e80; --discussion-paper:#fffefa;
  --discussion-line:#e2dfd5; --discussion-tint:#edf5fb; --discussion-action:#ffc90a;
@@ -215,4 +227,17 @@ html body #root#root#root #main {
 @media(max-width:1450px){
  html body #root#root#root #main:has(>#learning-discussion-dock:not(:empty)) {grid-template-columns:minmax(0,1fr) 360px;column-gap:18px;}
  @layer type-system {html body #root#root#root #main .discussion-welcome h2 {font-size:44px!important;}}
+}
+
+.discussion-public-search { display:flex; align-items:flex-start; gap:8px; margin-block:12px; }
+.discussion-public-search input { flex:0 0 auto; }
+
+/* Explicit sizing keeps global form rules from stretching source checkboxes. */
+html body #root#root#root #main .chat-first {
+ & .discussion-sources label {min-width:0;}
+ & .discussion-source-list>label {display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;}
+ & .discussion-sources input[type="checkbox"] {appearance:auto;inline-size:16px;block-size:16px;min-inline-size:16px;max-inline-size:16px;flex:0 0 16px;}
+ & .discussion-send-confirmation {padding:16px 20px;border:1px solid #d7e4ee;border-radius:12px;background:#f3f8fc;margin:16px 0;}
+ & .discussion-send-confirmation ul {margin:10px 0;padding-left:20px;}
+ & .discussion-send-confirmation .discussion-inline-actions {margin-top:12px;}
 }

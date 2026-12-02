@@ -1,0 +1,215 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "guide-zh",
+      "passed": true,
+      "info": {
+        "steps": [
+          "explore.open",
+          "explore.requirements",
+          "explore.add",
+          "explore.compare",
+          "explore.save"
+        ],
+        "next": "materials",
+        "suggestedPair": true
+      }
+    },
+    {
+      "name": "guide-zh-single",
+      "passed": true,
+      "info": {
+        "steps": [
+          "explore.second",
+          "explore.save"
+        ],
+        "next": "materials",
+        "suggestedPair": false
+      }
+    },
+    {
+      "name": "guide-en",
+      "passed": true,
+      "info": {
+        "steps": [
+          "explore.open",
+          "explore.requirements",
+          "explore.add",
+          "explore.compare",
+          "explore.save"
+        ],
+        "next": "materials",
+        "suggestedPair": true
+      }
+    },
+    {
+      "name": "guide-en-single",
+      "passed": true,
+      "info": {
+        "steps": [
+          "explore.second",
+          "explore.save"
+        ],
+        "next": "materials",
+        "suggestedPair": false
+      }
+    },
+    {
+      "name": "practice-ai",
+      "passed": true,
+      "info": {
+        "savedReload": true,
+        "template": true
+      }
+    },
+    {
+      "name": "practice-data",
+      "passed": true,
+      "info": {
+        "savedReload": true,
+        "template": false
+      }
+    },
+    {
+      "name": "sources",
+      "passed": true,
+      "info": {
+        "section": "sources",
+        "hash": "#career-source-cn-business-data-analyst-2024",
+        "href": "https://osta.uestc.edu.cn/shangwushujufenxishiguojiazhiyejinengbiaozhun.pdf"
+      }
+    },
+    {
+      "name": "comparison",
+      "passed": true,
+      "info": {
+        "careers": [
+          "data",
+          "frontend"
+        ],
+        "savedReload": true
+      }
+    },
+    {
+      "name": "mobile-zh",
+      "passed": true,
+      "info": {
+        "columns": 3,
+        "rows": 2,
+        "tabs": [
+          {
+            "x": 18,
+            "y": 1074,
+            "height": 44,
+            "text": "职业详情",
+            "inside": true
+          },
+          {
+            "x": 138,
+            "y": 1074,
+            "height": 44,
+            "text": "工作案例",
+            "inside": true
+          },
+          {
+            "x": 258,
+            "y": 1074,
+            "height": 44,
+            "text": "技能准备",
+            "inside": true
+          },
+          {
+            "x": 18,
+            "y": 1122,
+            "height": 44,
+            "text": "成长与协作",
+            "inside": true
+          },
+          {
+            "x": 138,
+            "y": 1122,
+            "height": 44,
+            "text": "入门练习",
+            "inside": true
+          },
+          {
+            "x": 258,
+            "y": 1122,
+            "height": 44,
+            "text": "资料来源",
+            "inside": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "mobile-en",
+      "passed": true,
+      "info": {
+        "columns": 3,
+        "rows": 2,
+        "tabs": [
+          {
+            "x": 18,
+            "y": 1276,
+            "height": 59.59375,
+            "text": "Career details",
+            "inside": true
+          },
+          {
+            "x": 138,
+            "y": 1276,
+            "height": 59.59375,
+            "text": "Work case",
+            "inside": true
+          },
+          {
+            "x": 258,
+            "y": 1276,
+            "height": 59.59375,
+            "text": "Skills",
+            "inside": true
+          },
+          {
+            "x": 18,
+            "y": 1339,
+            "height": 59.59375,
+            "text": "Growth and collaboration",
+            "inside": true
+          },
+          {
+            "x": 138,
+            "y": 1339,
+            "height": 59.59375,
+            "text": "Introductory exercise",
+            "inside": true
+          },
+          {
+            "x": 258,
+            "y": 1339,
+            "height": 59.59375,
+            "text": "Sources",
+            "inside": true
+          }
+        ]
+      }
+    }
+  ],
+  "screenshots": [
+    "guide-zh-open.png",
+    "guide-zh-finished.png",
+    "guide-zh-single-finished.png",
+    "guide-en-open.png",
+    "guide-en-finished.png",
+    "guide-en-single-finished.png",
+    "practice-ai-saved.png",
+    "practice-data-saved.png",
+    "sources-disclosed.png",
+    "comparison-notes.png",
+    "mobile-zh-tabs.png",
+    "mobile-en-tabs.png"
+  ],
+  "errors": [],
+  "external": []
+}

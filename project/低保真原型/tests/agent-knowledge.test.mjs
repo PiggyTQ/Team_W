@@ -1,3 +1,4 @@
+import {loadGuidanceBaseline} from '../server/agent/library.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -138,4 +139,23 @@ test('invalid packs do not publish partially valid content', () => {
     const knowledge = createReviewedKnowledge({ loadPack: () => input });
     assert.deepEqual(knowledge.snapshot().chunks, []);
   }
+});
+
+test('the public index retrieves localized course evidence and cannot return a withdrawn snapshot',()=>{
+ const {pack}=loadGuidanceBaseline();
+ let live=pack;
+ const k=createReviewedKnowledge({loadPack:()=>live});
+ const before=k.snapshot();
+ const cn=k.searchPublic(before,{query:'CLS 布局偏移',career:'frontend',language:'zh'});
+ const en=k.searchPublic(before,{query:'SQL join duplicates / cardinality',career:'data',language:'en'});
+ assert.equal(cn[0].skill,'web-vitals');assert.match(cn[0].sourceUrl,/skill=web-vitals/);
+ assert.ok(en.some(row=>row.skill==='sql-joins'));
+ assert.ok(en.every(row=>row.language==='en'&&row.career==='data'));
+ const automatic=k.searchPublic(before,{query:'CLS 布局偏移',career:'*',language:'zh'});
+ assert.equal(automatic[0].career,'frontend');assert.equal(automatic[0].skill,'web-vitals');
+ assert.ok(automatic.every(row=>row.market==='CN'&&row.language==='zh'));
+ live={version:'withdrawn-public-pack',sources:[],chunks:[]};
+ const after=k.snapshot();
+ assert.deepEqual(k.searchPublic(before,{query:'CLS',career:'frontend'}),[]);
+ assert.deepEqual(k.searchPublic(after,{query:'CLS',career:'frontend'}),[]);
 });

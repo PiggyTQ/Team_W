@@ -1,4 +1,4 @@
-export const careerReadingSections=[['overview','职业全貌','Career overview'],['work','代表案例','Representative case'],['preparation','能力与准备','Preparation'],['growth','成长与协作','Growth and collaboration'],['practice','入门体验','First practice'],['sources','来源与范围','Sources and scope']];
+export const careerReadingSections=[['overview','职业详情','Career details'],['work','工作案例','Work case'],['preparation','技能准备','Skills'],['growth','成长与协作','Growth and collaboration'],['practice','入门练习','Introductory exercise'],['sources','资料来源','Sources']];
 const valid=id=>careerReadingSections.some(([key])=>key===id);
 export function readingAnchorSection(hash=''){
  const id=hash.replace(/^#/,'');

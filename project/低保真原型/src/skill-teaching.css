@@ -1,27 +1,75 @@
-/* Teaching uses one reading flow; sources never reserve a competing side column. */
+/* Course references and embedded practice share the reading panel. */
 #root #main .skill-scene.skill-depth.skill-follow:has(.branch-learning-rail) {
-  & > .journey-page-head, & .journey-layout[data-flow="lesson"] { max-width: 1280px; }
-  & .journey-layout[data-flow="lesson"] > .journey-study-panel { grid-template-columns: minmax(0,1fr); gap: 22px; }
-  & .branch-learning-rail { position: static; display: grid; grid-template-columns: 160px minmax(0,1fr) auto; align-items: center; gap: 18px; padding: 14px 18px; border-radius: 16px; background: #fffefa; }
-  & .branch-rail-intro { padding: 0; }
-  & .branch-rail-intro h3 { margin: 3px 0 4px; }
-  & .branch-rail-purpose { margin: 4px 0 8px; padding: 0; border: 0; background: transparent; font-size: 12px; }
-  & .branch-rail-purpose summary { cursor: pointer; min-height: 0; padding: 0; border: 0; }
-  & .branch-rail-purpose p { margin: 8px 0; }
-  & .branch-rail-progress { gap: 4px; }
-  & .branch-rail-skills { grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 8px; align-items: stretch; }
-  & .branch-rail-skills li { display: flex; min-width: 0; }
-  & .branch-rail-skills button { align-items: center; min-height: 64px; padding: 9px; }
-  & .branch-rail-overview { margin: 0; white-space: nowrap; }
-  & .branch-learning-hero { padding: 22px 26px; border-radius: 18px; gap: 24px; grid-template-columns: minmax(0,1.7fr) minmax(240px,1fr); }
-  & .branch-learning-hero h2 { margin-bottom: 10px; --ui-type-section: clamp(25px,3cqw,34px); }
-  & .branch-hero-output { padding: 12px 16px; }
-  & .branch-learning-main :is(.lesson-reading,.follow-course,.alert-course) { padding: clamp(18px,3cqw,34px); --ui-type-body: 17px; --ui-type-card: 22px; --ui-type-note: 13px; }
+  & .branch-learning-main :is(.lesson-reading,.follow-course,.alert-course) { --ui-type-body: 17px; --ui-type-card: 22px; --ui-type-note: 13px; }
   & .branch-learning-main :is(.follow-course-body,.alert-focus-grid) { display: grid; grid-template-columns: minmax(0,1fr); gap: 24px; }
-  & .branch-learning-main :is(.teaching-body,.teaching-self-check,.teaching-references,.teaching-extra-example,.teaching-prediction) { max-width: 960px; margin-inline: auto; }
   & .branch-learning-main .teaching-body p { max-width: none; }
+  & .branch-learning-main .teaching-explanation > p { max-inline-size: 48ic; }
+  & .branch-learning-main:lang(en) .teaching-explanation > p { max-inline-size: 76ch; }
   & .lesson-index button { display: flex; align-items: center; gap: 10px; }
-  & .lesson-index small { font-size: 12px; font-weight: 650; opacity: .65; }
+  & .lesson-index small { --ui-type-note: 12px; font-weight: 650; color: #546f85; }
+  & .branch-learning-main :is(.lesson-index, .follow-contents) small { flex: none; white-space: nowrap; }
+  & .lesson-initial-materials {
+    --ui-type-body: 15px;
+    --ui-type-note: 13px;
+    padding: clamp(14px, 2.2cqw, 22px);
+    margin: 0 0 22px;
+    border: 1px solid #d8e5ee;
+    border-radius: 12px;
+    background: #f3f8fc;
+    overflow-wrap: anywhere;
+  }
+  & .lesson-initial-materials h3 {
+    --ui-type-card: 20px;
+    color: #143f67;
+    margin: 0 0 14px;
+  }
+  & .lesson-initial-materials h4 {
+    --ui-type-card: 15px;
+    color: #244f73;
+    margin: 0 0 4px;
+  }
+  & .lesson-initial-materials p { margin: 0; line-height: 1.65 !important; }
+  & .lesson-initial-materials p + p { margin-top: 4px; }
+  & .lesson-initial-materials a { color: #105382; font-weight: 600; text-underline-offset: 3px; }
+  & .lesson-materials-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+  & .lesson-material-preparation h4:not(:first-child) { margin-top: 12px; }
+  & .lesson-material-resources { padding-inline-start: 20px; border-inline-start: 1px solid #d8e5ee; }
+  & .lesson-material-sources { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+  & .lesson-material-sources li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  & .lesson-material-sources small { color: #526e84; }
+  & :is(.lesson-material-projects, .lesson-material-notes) {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #d8e5ee;
+  }
+  & .branch-learning-main .lesson-hands-on :is(.practice-workbench, .follow-practice, .alert-practice) {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  & .lesson-hands-on p.lesson-hands-on-intro {
+    --ui-type-body: 14px;
+    margin: 0 0 10px;
+    color: #4d6981;
+  }
+  & .lesson-hands-on-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: 12px 0 20px;
+  }
+  & .lesson-hands-on-actions button { white-space: normal; }
+  & .teaching-recap {
+    margin: 0 0 18px;
+    padding: 0 12px;
+    border: 1px solid #dbe6ee;
+    border-radius: 9px;
+  }
+  & .teaching-recap summary { color: #275a7d; font-weight: 600; }
   & .teaching-body { padding: 8px 0 0; color: #234660; }
   & .teaching-body h3 { --ui-type-section: 24px; color: #123f67; line-height: 1.5; margin: 6px 0 20px; }
   & .teaching-body h4 { --ui-type-card: 18px; margin: 0 0 8px; color: #163f60; line-height: 1.6; }
@@ -47,7 +95,7 @@
   & .teaching-result { background: #fff8e4; border-inline-start: 4px solid #e8bd38; padding: 18px 22px; border-radius: 0 10px 10px 0; margin: 20px 0 26px; }
   & .teaching-result p { margin: 0; }
   & .teaching-prediction { display: grid; gap: 10px; margin-block: 24px; }
-  & :is(.teaching-prediction,.teaching-transfer) textarea { display: block; box-sizing: border-box; width: 100%; min-height: 110px; resize: vertical; border: 1px solid #b9ccda; border-radius: 10px; padding: 12px 14px; background: #fff; color: #234660; font: inherit; line-height: 1.7; }
+  & .teaching-prediction textarea { display: block; box-sizing: border-box; width: 100%; min-height: 110px; resize: vertical; border: 1px solid #b9ccda; border-radius: 10px; padding: 12px 14px; background: #fff; color: #234660; font: inherit; line-height: 1.7; }
   & .teaching-self-check { display: grid; gap: 32px; padding-block: 10px; }
   & .teaching-question fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
   & .teaching-question legend { line-height: 1.8; font-weight: 650; padding: 0; margin-bottom: 16px; }
@@ -63,24 +111,14 @@
   & .teaching-pitfall dl>div { display: grid; grid-template-columns: 90px minmax(0,1fr); gap: 16px; padding: 10px 0; line-height: 1.85; }
   & .teaching-pitfall dt { color: #6a7c85; font-size: 14px; }
   & .teaching-pitfall dd { margin: 0; }
-  & .teaching-transfer>label { display: block; margin: 18px 0 10px; font-weight: 650; }
-  & .teaching-compare { margin-top: 18px; padding: 14px 18px; border-radius: 10px; background: #f3f7fa; }
-  & .teaching-compare li { padding: 5px 0; line-height: 1.75; }
-  & .teaching-note { color: #6d7c83; --ui-type-body: 13px; }
-  & :is(.teaching-references,.teaching-extra-example) { border-top: 1px solid #e4e7e6; padding: 16px 0; margin-block: 22px 0; line-height: 1.8; }
-  & :is(.teaching-compare,.teaching-references,.teaching-extra-example) summary { cursor: pointer; color: #275a7d; font-weight: 600; }
-  & .teaching-references a { overflow-wrap: anywhere; }
-  & .lesson-reading .follow-course-actions { max-width: 960px; margin-inline: auto; }
-}
-@container branch-layout (max-width: 960px) {
- #root #main .skill-scene.skill-depth.skill-follow:has(.branch-learning-rail) .branch-learning-rail { grid-template-columns: minmax(0,1fr) auto; gap: 12px; }
- #root #main .skill-scene.skill-depth.skill-follow:has(.branch-learning-rail) .branch-rail-intro { grid-column: 1/-1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
- #root #main .skill-scene.skill-depth.skill-follow:has(.branch-learning-rail) .branch-rail-progress { width: 140px; margin-inline-start: auto; }
- #root #main .skill-scene.skill-depth.skill-follow:has(.branch-learning-rail) .branch-rail-purpose { margin: 0; }
+  & .teaching-extra-example { border-top: 1px solid #e4e7e6; padding: 16px 0; margin-block: 22px 0; line-height: 1.8; }
+  & .teaching-extra-example summary { cursor: pointer; color: #275a7d; font-weight: 600; }
 }
 @container branch-lesson (max-width: 650px) {
- #root #main .skill-scene.skill-depth.skill-follow:has(.branch-learning-rail) .branch-learning-hero { grid-template-columns: minmax(0,1fr); gap: 14px; padding: 20px; }
- #root #main .skill-scene.skill-depth.skill-follow:has(.branch-learning-rail) .branch-rail-skills { grid-template-columns: minmax(0,1fr); }
+ #root #main .skill-scene.skill-depth.skill-follow:has(.branch-learning-rail) {
+  & .lesson-materials-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  & .lesson-material-resources { padding: 12px 0 0; border-inline-start: 0; border-top: 1px solid #d8e5ee; }
+ }
  #root #main .skill-scene.skill-depth.skill-follow:has(.branch-learning-rail) .teaching-pitfall dl>div { grid-template-columns: minmax(0,1fr); gap: 2px; }
  #root #main .skill-scene.skill-depth.skill-follow:has(.branch-learning-rail) :is(.teaching-given,.teaching-case-preview,.teaching-result) { padding: 14px 16px; }
  #root #main .skill-scene.skill-depth.skill-follow:has(.branch-learning-rail) .teaching-flow ol { grid-template-columns: minmax(0,1fr); gap: 24px; }

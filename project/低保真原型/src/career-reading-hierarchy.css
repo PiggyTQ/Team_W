@@ -194,6 +194,29 @@ html body #root#root#root#root#root#root #main .career-reading {
   & .career-evidence-note{flex-wrap:wrap;}
   & .career-evidence-note > a{margin-left:48px;max-width:none;}
  }
+ @container career-chapter (max-width: 580px) {
+  & :is(.career-work-moments, .career-scope-layout, .career-case-stage,
+         .career-case-judgments, .career-practice-sheet) {
+   grid-template-columns: minmax(0, 1fr);
+  }
+  & .career-chapter-head {
+   flex-wrap: wrap;
+  }
+  & .career-chapter-action {
+   flex-basis: 100%;
+   max-width: none;
+  }
+  & .career-work-moments > li::after {
+   display: none;
+  }
+  & .career-case-preview, & .career-practice-sheet > .career-practice-outcome {
+   border-left: 0;
+   border-top: 1px solid var(--reading-blue-edge);
+  }
+  & :is(.career-delivery-title, .career-artifact), & #career-sources .career-reference {
+   scroll-margin-top: 120px;
+  }
+ }
 }
 /* The older global type layer forced every career paragraph and control to
    17px. Narrow overrides restore hierarchy only inside these six chapters. */

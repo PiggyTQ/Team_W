@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="633" viewBox="0 0 1160 633" role="img" aria-labelledby="title desc">
+  <title id="title">技能分支学习工作区修订线框</title>
+  <desc id="desc">左边约占四分之一，纵向色面贯穿工作区，技能标题和当前进度可一直查阅。右边为课程概要、讲解和练习。</desc>
+  <style>
+    text { font: 17px "Microsoft YaHei", system-ui, sans-serif; fill: #282828 }
+    .title { font-size: 27px; font-weight: 650 }
+    .caption { font-size: 14px; fill: #4d4d4d }
+    .line { stroke: #a9a9a9; stroke-width: 4; stroke-linecap: round }
+    .paper { fill: #fcfcfc; stroke: #c1c1c1 }
+  </style>
+  <rect width="1160" height="633" fill="#f5f5f5"/>
+  <rect x="28" y="34" width="272" height="560" rx="14" fill="#ebebeb" stroke="#b6b6b6"/>
+  <text x="53" y="76" class="caption">前端开发</text>
+  <text x="53" y="117" class="title">性能与上线</text>
+  <text x="53" y="147" class="caption">▸ 本分支目标</text>
+  <text x="53" y="190" class="caption">0/3 已通过</text>
+  <path class="line" d="M53 203h221"/>
+  <path d="M53 225h221M53 473h221" stroke="#b8b8b8"/>
+  <path d="M72 271v143" stroke="#aaa"/>
+  <rect x="46" y="379" width="236" height="76" rx="9" fill="#444"/>
+  <g fill="#f9f9f9" stroke="#9c9c9c"><circle cx="72" cy="262" r="16"/><circle cx="72" cy="336" r="16"/><circle cx="72" cy="412" r="16"/></g>
+  <text x="68" y="268" class="caption">1</text><text x="68" y="342" class="caption">2</text><text x="68" y="418" class="caption">3</text>
+  <text x="100" y="258">加载与交互体验</text><text x="100" y="282" class="caption">未开始</text>
+  <text x="100" y="332">浏览器内容安全</text><text x="100" y="356" class="caption">未开始</text>
+  <text x="100" y="408" style="fill:#fff">上线验收与回归</text><text x="100" y="432" class="caption" style="fill:#eee">阅读中</text>
+  <text x="53" y="511">整树总览</text>
+  <rect class="paper" x="322" y="34" width="810" height="142" rx="14"/>
+  <text x="349" y="83" class="title">上线验收与回归</text>
+  <text x="349" y="118" class="caption">学完能做什么</text>
+  <path class="line" d="M349 140h367"/>
+  <rect x="862" y="55" width="244" height="99" rx="10" fill="#eaeaea" stroke="#c1c1c1"/>
+  <text x="881" y="90">独立练习产物</text>
+  <path class="line" d="M881 117h199M881 133h162"/>
+  <text x="323" y="213">学习与示范　　　动手练习</text>
+  <rect class="paper" x="322" y="232" width="810" height="362" rx="14"/>
+  <rect x="349" y="256" width="757" height="41" rx="8" fill="#eaeaea"/>
+  <text x="373" y="282" class="caption">概念与原理　　　　　　　　　　　完整示范　　　　　　　　　　　自己试一遍</text>
+  <text x="349" y="348" class="title">上线验收与回归</text>
+  <path class="line" d="M349 382h577M349 404h553M349 426h437"/>
+  <rect x="349" y="471" width="757" height="92" rx="10" fill="#eee" stroke="#ccc"/>
+  <text x="370" y="509">接下来一起解决的案例</text>
+  <path class="line" d="M370 536h425"/>
+</svg>

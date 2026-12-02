@@ -1,0 +1,179 @@
+{
+  "checks": [
+    {
+      "mode": "compare-empty",
+      "g": {
+        "viewport": [
+          1600,
+          1050
+        ],
+        "bodyOverflow": 0,
+        "mainOverflow": 0,
+        "heading": {
+          "x": 324,
+          "y": 159,
+          "w": 391,
+          "h": 82.890625,
+          "b": 241.890625
+        },
+        "workbench": {
+          "x": 324,
+          "y": 257.890625,
+          "w": 1238,
+          "h": 847.703125,
+          "b": 1105.59375
+        },
+        "comparison": {
+          "x": 324,
+          "y": 257.890625,
+          "w": 1238,
+          "h": 334.640625,
+          "b": 592.53125
+        },
+        "controls": {
+          "x": 324,
+          "y": 257.890625,
+          "w": 1238,
+          "h": 82,
+          "b": 339.890625
+        },
+        "tabs": {
+          "x": 324,
+          "y": 357.890625,
+          "w": 1238,
+          "h": 80,
+          "b": 437.890625
+        },
+        "prompt": {
+          "x": 324,
+          "y": 460.890625,
+          "w": 1238,
+          "h": 131.640625,
+          "b": 592.53125
+        },
+        "left": null,
+        "right": {
+          "x": 423,
+          "y": 616.53125,
+          "w": 1040,
+          "h": 489.0625,
+          "b": 1105.59375
+        },
+        "form": {
+          "x": 448,
+          "y": 825.609375,
+          "w": 990,
+          "h": 219.890625,
+          "b": 1045.5
+        },
+        "textarea": {
+          "x": 471,
+          "y": 846.609375,
+          "w": 944,
+          "h": 119,
+          "b": 965.609375
+        },
+        "grid": "1238px",
+        "align": "start",
+        "formInside": true
+      }
+    },
+    {
+      "mode": "next-step-empty",
+      "g": {
+        "viewport": [
+          1600,
+          1050
+        ],
+        "bodyOverflow": 0,
+        "mainOverflow": 0,
+        "heading": {
+          "x": 324,
+          "y": 159,
+          "w": 391,
+          "h": 82.890625,
+          "b": 241.890625
+        },
+        "workbench": {
+          "x": 324,
+          "y": 257.890625,
+          "w": 1238,
+          "h": 845.25,
+          "b": 1103.140625
+        },
+        "comparison": null,
+        "controls": null,
+        "tabs": null,
+        "prompt": null,
+        "left": {
+          "x": 324,
+          "y": 257.890625,
+          "w": 320,
+          "h": 845.25,
+          "b": 1103.140625
+        },
+        "right": {
+          "x": 668,
+          "y": 257.890625,
+          "w": 894,
+          "h": 621.0625,
+          "b": 878.953125
+        },
+        "form": {
+          "x": 693,
+          "y": 598.96875,
+          "w": 844,
+          "h": 219.890625,
+          "b": 818.859375
+        },
+        "textarea": {
+          "x": 716,
+          "y": 619.96875,
+          "w": 798,
+          "h": 119,
+          "b": 738.96875
+        },
+        "grid": "320px 894px",
+        "align": "start",
+        "formInside": true
+      }
+    }
+  ],
+  "calls": [],
+  "responses": [
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "external": []
+}

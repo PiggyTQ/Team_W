@@ -1,0 +1,17 @@
+{
+  "scope": "static synthetic policy observations and documented follow-up",
+  "checks": {
+    "zh": [
+      "六条记录和策略编号完整",
+      "正确应用默认拒绝并据实给出结论"
+    ],
+    "en": [
+      "All six records reconcile to policy identifiers",
+      "Default denial and the final review status are applied consistently"
+    ]
+  },
+  "requiredFiles": [
+    "result.json",
+    "notes.md"
+  ]
+}

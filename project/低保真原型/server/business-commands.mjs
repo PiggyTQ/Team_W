@@ -1,3 +1,4 @@
+import {isWithdrawnPractice} from '../shared/practice-delivery.js';
 import {growthProject} from '../src/practice-registry.js';
 import {checkGrowthArtifact,artifactDigest} from './practice-growth/checker.mjs';
 import {createHash,randomUUID} from 'node:crypto';
@@ -130,6 +131,7 @@ export function createBusinessCommands({db,business,knowledge,now=Date.now}){
         requireValue(!checkStart(s,d),'TASK_PRECHECK_FAILED',409);
         const template=d.template||'external',course=business.courseLibrary.map().get(template);
         requireValue(template==='external'||course?.status==='published'||course?.canStart,'COURSE_NOT_READY',409);
+        requireValue(!isWithdrawnPractice(template,d.courseVersion??course?.content_version),'COURSE_RETIRED',409);
         if(d.courseVersion!==undefined)requireValue(Number.isInteger(d.courseVersion)&&course?.versions.some(row=>row.version===d.courseVersion),'COURSE_VERSION_UNAVAILABLE',409);
         requireValue(d.another===true||!s.tasks.some(t=>t.template===template&&t.purpose===d.purpose&&!['取消','跳过'].includes(t.status)),'DUPLICATE_TASK',409);
         if(d.jobId)requireValue(s.jobs.some(job=>job.id===d.jobId),'NOT_FOUND',404);
@@ -183,7 +185,7 @@ export function createBusinessCommands({db,business,knowledge,now=Date.now}){
         fields(payload,['taskId','taskVersion','attemptId','confirmation','language']);
         const task=s.tasks.find(row=>row.id===payload.taskId);requireValue(!!task,'NOT_FOUND',404);
         requireValue(task.version===payload.taskVersion,'VERSION_CONFLICT',409);
-        requireValue(business.courseLibrary.map().get(task.template)?.status!=='retired','COURSE_RETIRED',409);
+        requireValue(!isWithdrawnPractice(task.template,task.courseVersion)&&business.courseLibrary.map().get(task.template)?.status!=='retired','COURSE_RETIRED',409);
         requireValue(!stoppedTask(task),'TASK_PAUSED',409);
         requireValue(task.mode!=='recorded','INVALID_TASK_STATE',409);
         if(type!=='task.selfcheck')requireValue(!dependencyBlock(s,task),'INVALID_DEPENDENCY',409);

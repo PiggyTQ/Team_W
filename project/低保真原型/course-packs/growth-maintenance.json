@@ -800,6 +800,56 @@
         "packHash": "3ce02876246747448a9151c0276a2bbe94c51ee6d3e4bb093f969a287976e060",
         "at": "2026-11-26T04:31:38.334Z"
       }
+    },
+    "app-authorization-retest:2": {
+      "id": "app-authorization-retest",
+      "version": 2,
+      "state": "frozen_local_trial",
+      "packHash": "dddacf5465e7a3d4ac1b987ce03fbc1addb089b07716fe7d4a62584c878e373e",
+      "sources": {
+        "identity": "original-synthetic",
+        "localUse": true,
+        "redistributionCleared": false,
+        "reviewer": null,
+        "rightsEvidence": null,
+        "packHash": "dddacf5465e7a3d4ac1b987ce03fbc1addb089b07716fe7d4a62584c878e373e"
+      },
+      "technical": {
+        "packHash": "dddacf5465e7a3d4ac1b987ce03fbc1addb089b07716fe7d4a62584c878e373e",
+        "runtime": "v24.22.3",
+        "stdout": "{\"passed\":true,\"records\":6,\"review\":\"needs-review\"}\n",
+        "negativeExit": 1,
+        "executedAt": "2026-12-01T12:33:28.645Z"
+      },
+      "frozen": {
+        "packHash": "dddacf5465e7a3d4ac1b987ce03fbc1addb089b07716fe7d4a62584c878e373e",
+        "at": "2026-12-01T12:33:28.701Z"
+      }
+    },
+    "cross-security-remediation:2": {
+      "id": "cross-security-remediation",
+      "version": 2,
+      "state": "frozen_local_trial",
+      "packHash": "a77c487e2127bda79a7e8b701454b454510a87d2622bcf0b2af8e6b7719e848e",
+      "sources": {
+        "identity": "original-synthetic",
+        "localUse": true,
+        "redistributionCleared": false,
+        "reviewer": null,
+        "rightsEvidence": null,
+        "packHash": "a77c487e2127bda79a7e8b701454b454510a87d2622bcf0b2af8e6b7719e848e"
+      },
+      "technical": {
+        "packHash": "a77c487e2127bda79a7e8b701454b454510a87d2622bcf0b2af8e6b7719e848e",
+        "runtime": "v24.22.3",
+        "stdout": "{\"passed\":true,\"records\":6,\"review\":\"ready\"}\n",
+        "negativeExit": 1,
+        "executedAt": "2026-12-01T12:33:28.941Z"
+      },
+      "frozen": {
+        "packHash": "a77c487e2127bda79a7e8b701454b454510a87d2622bcf0b2af8e6b7719e848e",
+        "at": "2026-12-01T12:33:28.999Z"
+      }
     }
   },
   "audit": [
@@ -2092,6 +2142,66 @@
       "record": {},
       "previous": "56d8048a7cd436ad1d8c34cf6406da2a601851491c4698bf8392a0031668f8ce",
       "digest": "0a518b2587082136e3d873a8cd236329481dddbd28a0a5cbf07c044967a4f650"
+    },
+    {
+      "action": "source-review",
+      "id": "app-authorization-retest",
+      "version": 2,
+      "packHash": "dddacf5465e7a3d4ac1b987ce03fbc1addb089b07716fe7d4a62584c878e373e",
+      "at": "2026-12-01T12:33:28.486Z",
+      "record": {},
+      "previous": "0a518b2587082136e3d873a8cd236329481dddbd28a0a5cbf07c044967a4f650",
+      "digest": "7ad4718f79b2cc8a48db242f0ae45e3388103221f581d2ca1afe3f64455636cf"
+    },
+    {
+      "action": "technical",
+      "id": "app-authorization-retest",
+      "version": 2,
+      "packHash": "dddacf5465e7a3d4ac1b987ce03fbc1addb089b07716fe7d4a62584c878e373e",
+      "at": "2026-12-01T12:33:28.646Z",
+      "record": {},
+      "previous": "7ad4718f79b2cc8a48db242f0ae45e3388103221f581d2ca1afe3f64455636cf",
+      "digest": "ee5c35065b806caa0032ea9a77762bf8854e547bf2573115143fca943fb85817"
+    },
+    {
+      "action": "freeze",
+      "id": "app-authorization-retest",
+      "version": 2,
+      "packHash": "dddacf5465e7a3d4ac1b987ce03fbc1addb089b07716fe7d4a62584c878e373e",
+      "at": "2026-12-01T12:33:28.702Z",
+      "record": {},
+      "previous": "ee5c35065b806caa0032ea9a77762bf8854e547bf2573115143fca943fb85817",
+      "digest": "0c74fe0b758fd49d96b9b7ec2c18609f54ec9624e7b309599388393135a6d693"
+    },
+    {
+      "action": "source-review",
+      "id": "cross-security-remediation",
+      "version": 2,
+      "packHash": "a77c487e2127bda79a7e8b701454b454510a87d2622bcf0b2af8e6b7719e848e",
+      "at": "2026-12-01T12:33:28.772Z",
+      "record": {},
+      "previous": "0c74fe0b758fd49d96b9b7ec2c18609f54ec9624e7b309599388393135a6d693",
+      "digest": "85f5ca767954e6285c9818351047c55738008306536d83e91345291bbd03146c"
+    },
+    {
+      "action": "technical",
+      "id": "cross-security-remediation",
+      "version": 2,
+      "packHash": "a77c487e2127bda79a7e8b701454b454510a87d2622bcf0b2af8e6b7719e848e",
+      "at": "2026-12-01T12:33:28.942Z",
+      "record": {},
+      "previous": "85f5ca767954e6285c9818351047c55738008306536d83e91345291bbd03146c",
+      "digest": "5773afee5212d57e5e6b68e7b06cfaa0135cffb1d4dadbd928e25f6cfc1771c7"
+    },
+    {
+      "action": "freeze",
+      "id": "cross-security-remediation",
+      "version": 2,
+      "packHash": "a77c487e2127bda79a7e8b701454b454510a87d2622bcf0b2af8e6b7719e848e",
+      "at": "2026-12-01T12:33:29.000Z",
+      "record": {},
+      "previous": "5773afee5212d57e5e6b68e7b06cfaa0135cffb1d4dadbd928e25f6cfc1771c7",
+      "digest": "7a7bd6214f9448f3228af72d21c836d09aaa0035359e853d93a154427480ad1f"
     }
   ],
   "reviewQueue": []

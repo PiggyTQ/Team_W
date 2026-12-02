@@ -8,7 +8,7 @@ const fail=(code='AI_CONTEXT_CHANGED',status=409)=>{throw businessError(code,sta
 export function validDiscussionDraft(d){
  if(!record(d))return false;
  if(d.kind==='candidate')return keys(d,['kind','draft'])&&keys(d.draft,['title','text','contribution'])&&['title','text','contribution'].every(k=>typeof d.draft[k]==='string'&&d.draft[k].length<=(k==='title'?200:6000));
- return d.kind==='plan'&&keys(d,['kind','edits','budget'])&&Number.isFinite(d.budget)&&d.budget>0&&d.budget<=168&&Array.isArray(d.edits)&&d.edits.length>0&&d.edits.length<=30&&new Set(d.edits.map(e=>e.taskId)).size===d.edits.length&&d.edits.every(e=>keys(e,['taskId','hours','due','status','purpose'])&&typeof e.taskId==='string'&&Number.isFinite(e.hours)&&e.hours>0&&e.hours<=168&&typeof e.due==='string'&&(!e.due||/^\d{4}-\d{2}-\d{2}$/.test(e.due))&&['待开始','进行中','受阻','延期'].includes(e.status)&&typeof e.purpose==='string'&&e.purpose.trim()&&e.purpose.length<=4000);
+ return d.kind==='plan'&&keys(d,['kind','edits','budget'])&&Number.isFinite(d.budget)&&d.budget>0&&d.budget<=168&&Array.isArray(d.edits)&&d.edits.length>0&&d.edits.length<=30&&d.edits.every(e=>keys(e,['taskId','hours','due','status','purpose'])&&typeof e.taskId==='string'&&Number.isFinite(e.hours)&&e.hours>0&&e.hours<=168&&typeof e.due==='string'&&(!e.due||/^\d{4}-\d{2}-\d{2}$/.test(e.due))&&['待开始','进行中','受阻','延期'].includes(e.status)&&typeof e.purpose==='string'&&e.purpose.trim()&&e.purpose.length<=4000)&&new Set(d.edits.map(e=>e.taskId)).size===d.edits.length;
 }
 
 /** Drafts are immutable in provenance, editable in content, and never business facts. */

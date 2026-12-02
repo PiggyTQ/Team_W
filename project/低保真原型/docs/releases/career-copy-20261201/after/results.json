@@ -1,0 +1,1178 @@
+{
+  "stage": "after",
+  "passed": true,
+  "errors": [],
+  "external": [],
+  "matrix": [
+    {
+      "career": "data",
+      "id": "overview",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "工作内容",
+      "tab": "职业详情"
+    },
+    {
+      "career": "data",
+      "id": "work",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "报名量变化分析",
+      "tab": "工作案例"
+    },
+    {
+      "career": "data",
+      "id": "preparation",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "技能准备",
+      "tab": "技能准备"
+    },
+    {
+      "career": "data",
+      "id": "growth",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "沿“报名减少”案例，看分析责任怎样扩大",
+      "tab": "成长与协作"
+    },
+    {
+      "career": "data",
+      "id": "practice",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "用同一CSV做一份渠道变化小简报",
+      "tab": "入门练习"
+    },
+    {
+      "career": "data",
+      "id": "sources",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "资料来源",
+      "tab": "资料来源"
+    },
+    {
+      "career": "ai",
+      "id": "overview",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "工作内容",
+      "tab": "职业详情"
+    },
+    {
+      "career": "ai",
+      "id": "work",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "活动须知问答评估",
+      "tab": "工作案例"
+    },
+    {
+      "career": "ai",
+      "id": "preparation",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "技能准备",
+      "tab": "技能准备"
+    },
+    {
+      "career": "ai",
+      "id": "growth",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "沿活动问答案例，从核对回答到维护使用边界",
+      "tab": "成长与协作"
+    },
+    {
+      "career": "ai",
+      "id": "practice",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "标注三条回答是否有依据",
+      "tab": "入门练习"
+    },
+    {
+      "career": "ai",
+      "id": "sources",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "资料来源",
+      "tab": "资料来源"
+    },
+    {
+      "career": "security",
+      "id": "overview",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "工作内容",
+      "tab": "职业详情"
+    },
+    {
+      "career": "security",
+      "id": "work",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "异常登录告警研判",
+      "tab": "工作案例"
+    },
+    {
+      "career": "security",
+      "id": "preparation",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "技能准备",
+      "tab": "技能准备"
+    },
+    {
+      "career": "security",
+      "id": "growth",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "沿登录事件，看事实记录怎样变成有授权的响应",
+      "tab": "成长与协作"
+    },
+    {
+      "career": "security",
+      "id": "practice",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "写一份可接手的事件说明",
+      "tab": "入门练习"
+    },
+    {
+      "career": "security",
+      "id": "sources",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "资料来源",
+      "tab": "资料来源"
+    },
+    {
+      "career": "ops",
+      "id": "overview",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "工作内容",
+      "tab": "职业详情"
+    },
+    {
+      "career": "ops",
+      "id": "work",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "报名接口发布异常",
+      "tab": "工作案例"
+    },
+    {
+      "career": "ops",
+      "id": "preparation",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "技能准备",
+      "tab": "技能准备"
+    },
+    {
+      "career": "ops",
+      "id": "growth",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "沿发布后故障，看从执行预案到维护可靠性的变化",
+      "tab": "成长与协作"
+    },
+    {
+      "career": "ops",
+      "id": "practice",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "从三窗口写恢复验收",
+      "tab": "入门练习"
+    },
+    {
+      "career": "ops",
+      "id": "sources",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "资料来源",
+      "tab": "资料来源"
+    },
+    {
+      "career": "frontend",
+      "id": "overview",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "工作内容",
+      "tab": "职业详情"
+    },
+    {
+      "career": "frontend",
+      "id": "work",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "报名表错误恢复",
+      "tab": "工作案例"
+    },
+    {
+      "career": "frontend",
+      "id": "preparation",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "技能准备",
+      "tab": "技能准备"
+    },
+    {
+      "career": "frontend",
+      "id": "growth",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "沿报名表单，看从实现状态到维护交互约定",
+      "tab": "成长与协作"
+    },
+    {
+      "career": "frontend",
+      "id": "practice",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "只用键盘走完错误恢复",
+      "tab": "入门练习"
+    },
+    {
+      "career": "frontend",
+      "id": "sources",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "资料来源",
+      "tab": "资料来源"
+    },
+    {
+      "career": "backend",
+      "id": "overview",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "工作内容",
+      "tab": "职业详情"
+    },
+    {
+      "career": "backend",
+      "id": "work",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "报名记录访问控制",
+      "tab": "工作案例"
+    },
+    {
+      "career": "backend",
+      "id": "preparation",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "技能准备",
+      "tab": "技能准备"
+    },
+    {
+      "career": "backend",
+      "id": "growth",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "沿R42查询接口，看从正确响应到一致的权限契约",
+      "tab": "成长与协作"
+    },
+    {
+      "career": "backend",
+      "id": "practice",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "补全对象访问测试",
+      "tab": "入门练习"
+    },
+    {
+      "career": "backend",
+      "id": "sources",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "资料来源",
+      "tab": "资料来源"
+    },
+    {
+      "career": "engineering",
+      "id": "overview",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "工作内容",
+      "tab": "职业详情"
+    },
+    {
+      "career": "engineering",
+      "id": "work",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "报名数据分区重跑",
+      "tab": "工作案例"
+    },
+    {
+      "career": "engineering",
+      "id": "preparation",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "技能准备",
+      "tab": "技能准备"
+    },
+    {
+      "career": "engineering",
+      "id": "growth",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "沿b17分区重跑，看从交付一份数据到维护数据服务",
+      "tab": "成长与协作"
+    },
+    {
+      "career": "engineering",
+      "id": "practice",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "为一次重跑写检查规则",
+      "tab": "入门练习"
+    },
+    {
+      "career": "engineering",
+      "id": "sources",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "资料来源",
+      "tab": "资料来源"
+    },
+    {
+      "career": "testing",
+      "id": "overview",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "工作内容",
+      "tab": "职业详情"
+    },
+    {
+      "career": "testing",
+      "id": "work",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "订单折扣边界测试",
+      "tab": "工作案例"
+    },
+    {
+      "career": "testing",
+      "id": "preparation",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "技能准备",
+      "tab": "技能准备"
+    },
+    {
+      "career": "testing",
+      "id": "growth",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "沿100元门槛缺陷，看从复现到质量判断的变化",
+      "tab": "成长与协作"
+    },
+    {
+      "career": "testing",
+      "id": "practice",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "新门槛：先为满80减8写预期",
+      "tab": "入门练习"
+    },
+    {
+      "career": "testing",
+      "id": "sources",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "资料来源",
+      "tab": "资料来源"
+    },
+    {
+      "career": "software",
+      "id": "overview",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "工作内容",
+      "tab": "职业详情"
+    },
+    {
+      "career": "software",
+      "id": "work",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "订单折扣规则实现",
+      "tab": "工作案例"
+    },
+    {
+      "career": "software",
+      "id": "preparation",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "技能准备",
+      "tab": "技能准备"
+    },
+    {
+      "career": "software",
+      "id": "growth",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "沿整数分优惠函数，看从写对代码到让变更可维护",
+      "tab": "成长与协作"
+    },
+    {
+      "career": "software",
+      "id": "practice",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "给折扣函数写验收与错误用例",
+      "tab": "入门练习"
+    },
+    {
+      "career": "software",
+      "id": "sources",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "资料来源",
+      "tab": "资料来源"
+    },
+    {
+      "career": "delivery",
+      "id": "overview",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "工作内容",
+      "tab": "职业详情"
+    },
+    {
+      "career": "delivery",
+      "id": "work",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "报名系统迁移验收",
+      "tab": "工作案例"
+    },
+    {
+      "career": "delivery",
+      "id": "preparation",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "技能准备",
+      "tab": "技能准备"
+    },
+    {
+      "career": "delivery",
+      "id": "growth",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "沿600条报名迁移演练，看从完成配置到组织业务验收",
+      "tab": "成长与协作"
+    },
+    {
+      "career": "delivery",
+      "id": "practice",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "做一次Go/No-Go判断",
+      "tab": "入门练习"
+    },
+    {
+      "career": "delivery",
+      "id": "sources",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "资料来源",
+      "tab": "资料来源"
+    },
+    {
+      "career": "data",
+      "id": "overview",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Work activities",
+      "tab": "Career details"
+    },
+    {
+      "career": "data",
+      "id": "work",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Registration volume analysis",
+      "tab": "Work case"
+    },
+    {
+      "career": "data",
+      "id": "preparation",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Skills",
+      "tab": "Skills"
+    },
+    {
+      "career": "data",
+      "id": "growth",
+      "lang": "en",
+      "width": 1366,
+      "heading": "How responsibility grows in the registration-decline case",
+      "tab": "Growth and collaboration"
+    },
+    {
+      "career": "data",
+      "id": "practice",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Write a channel-change brief from the same CSV",
+      "tab": "Introductory exercise"
+    },
+    {
+      "career": "data",
+      "id": "sources",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Sources",
+      "tab": "Sources"
+    },
+    {
+      "career": "ai",
+      "id": "overview",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Work activities",
+      "tab": "Career details"
+    },
+    {
+      "career": "ai",
+      "id": "work",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Event FAQ evaluation",
+      "tab": "Work case"
+    },
+    {
+      "career": "ai",
+      "id": "preparation",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Skills",
+      "tab": "Skills"
+    },
+    {
+      "career": "ai",
+      "id": "growth",
+      "lang": "en",
+      "width": 1366,
+      "heading": "From reviewing answers to maintaining the event assistant’s scope",
+      "tab": "Growth and collaboration"
+    },
+    {
+      "career": "ai",
+      "id": "practice",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Review grounding in three answers",
+      "tab": "Introductory exercise"
+    },
+    {
+      "career": "ai",
+      "id": "sources",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Sources",
+      "tab": "Sources"
+    },
+    {
+      "career": "security",
+      "id": "overview",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Work activities",
+      "tab": "Career details"
+    },
+    {
+      "career": "security",
+      "id": "work",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Unusual sign-in alert review",
+      "tab": "Work case"
+    },
+    {
+      "career": "security",
+      "id": "preparation",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Skills",
+      "tab": "Skills"
+    },
+    {
+      "career": "security",
+      "id": "growth",
+      "lang": "en",
+      "width": 1366,
+      "heading": "From login evidence to an authorised response",
+      "tab": "Growth and collaboration"
+    },
+    {
+      "career": "security",
+      "id": "practice",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Write an actionable incident handoff",
+      "tab": "Introductory exercise"
+    },
+    {
+      "career": "security",
+      "id": "sources",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Sources",
+      "tab": "Sources"
+    },
+    {
+      "career": "ops",
+      "id": "overview",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Work activities",
+      "tab": "Career details"
+    },
+    {
+      "career": "ops",
+      "id": "work",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Registration API release incident",
+      "tab": "Work case"
+    },
+    {
+      "career": "ops",
+      "id": "preparation",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Skills",
+      "tab": "Skills"
+    },
+    {
+      "career": "ops",
+      "id": "growth",
+      "lang": "en",
+      "width": 1366,
+      "heading": "From running a recovery plan to maintaining service reliability",
+      "tab": "Growth and collaboration"
+    },
+    {
+      "career": "ops",
+      "id": "practice",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Write a recovery acceptance note",
+      "tab": "Introductory exercise"
+    },
+    {
+      "career": "ops",
+      "id": "sources",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Sources",
+      "tab": "Sources"
+    },
+    {
+      "career": "frontend",
+      "id": "overview",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Work activities",
+      "tab": "Career details"
+    },
+    {
+      "career": "frontend",
+      "id": "work",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Registration form error recovery",
+      "tab": "Work case"
+    },
+    {
+      "career": "frontend",
+      "id": "preparation",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Skills",
+      "tab": "Skills"
+    },
+    {
+      "career": "frontend",
+      "id": "growth",
+      "lang": "en",
+      "width": 1366,
+      "heading": "From implementing a registration form to maintaining interaction rules",
+      "tab": "Growth and collaboration"
+    },
+    {
+      "career": "frontend",
+      "id": "practice",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Complete error recovery with the keyboard",
+      "tab": "Introductory exercise"
+    },
+    {
+      "career": "frontend",
+      "id": "sources",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Sources",
+      "tab": "Sources"
+    },
+    {
+      "career": "backend",
+      "id": "overview",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Work activities",
+      "tab": "Career details"
+    },
+    {
+      "career": "backend",
+      "id": "work",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Registration record access control",
+      "tab": "Work case"
+    },
+    {
+      "career": "backend",
+      "id": "preparation",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Skills",
+      "tab": "Skills"
+    },
+    {
+      "career": "backend",
+      "id": "growth",
+      "lang": "en",
+      "width": 1366,
+      "heading": "From one correct response to a consistent authorisation contract",
+      "tab": "Growth and collaboration"
+    },
+    {
+      "career": "backend",
+      "id": "practice",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Complete object-access tests",
+      "tab": "Introductory exercise"
+    },
+    {
+      "career": "backend",
+      "id": "sources",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Sources",
+      "tab": "Sources"
+    },
+    {
+      "career": "engineering",
+      "id": "overview",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Work activities",
+      "tab": "Career details"
+    },
+    {
+      "career": "engineering",
+      "id": "work",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Registration data partition rerun",
+      "tab": "Work case"
+    },
+    {
+      "career": "engineering",
+      "id": "preparation",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Skills",
+      "tab": "Skills"
+    },
+    {
+      "career": "engineering",
+      "id": "growth",
+      "lang": "en",
+      "width": 1366,
+      "heading": "From publishing one partition to maintaining a data service",
+      "tab": "Growth and collaboration"
+    },
+    {
+      "career": "engineering",
+      "id": "practice",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Write retry checks",
+      "tab": "Introductory exercise"
+    },
+    {
+      "career": "engineering",
+      "id": "sources",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Sources",
+      "tab": "Sources"
+    },
+    {
+      "career": "testing",
+      "id": "overview",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Work activities",
+      "tab": "Career details"
+    },
+    {
+      "career": "testing",
+      "id": "work",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Order discount boundary tests",
+      "tab": "Work case"
+    },
+    {
+      "career": "testing",
+      "id": "preparation",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Skills",
+      "tab": "Skills"
+    },
+    {
+      "career": "testing",
+      "id": "growth",
+      "lang": "en",
+      "width": 1366,
+      "heading": "From reproducing the 100-yuan defect to judging release risk",
+      "tab": "Growth and collaboration"
+    },
+    {
+      "career": "testing",
+      "id": "practice",
+      "lang": "en",
+      "width": 1366,
+      "heading": "New threshold: predict an 80-minus-8 offer first",
+      "tab": "Introductory exercise"
+    },
+    {
+      "career": "testing",
+      "id": "sources",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Sources",
+      "tab": "Sources"
+    },
+    {
+      "career": "software",
+      "id": "overview",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Work activities",
+      "tab": "Career details"
+    },
+    {
+      "career": "software",
+      "id": "work",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Order discount rule implementation",
+      "tab": "Work case"
+    },
+    {
+      "career": "software",
+      "id": "preparation",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Skills",
+      "tab": "Skills"
+    },
+    {
+      "career": "software",
+      "id": "growth",
+      "lang": "en",
+      "width": 1366,
+      "heading": "From correct cents-based code to maintainable changes",
+      "tab": "Growth and collaboration"
+    },
+    {
+      "career": "software",
+      "id": "practice",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Write acceptance and error cases",
+      "tab": "Introductory exercise"
+    },
+    {
+      "career": "software",
+      "id": "sources",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Sources",
+      "tab": "Sources"
+    },
+    {
+      "career": "delivery",
+      "id": "overview",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Work activities",
+      "tab": "Career details"
+    },
+    {
+      "career": "delivery",
+      "id": "work",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Registration system migration acceptance",
+      "tab": "Work case"
+    },
+    {
+      "career": "delivery",
+      "id": "preparation",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Skills",
+      "tab": "Skills"
+    },
+    {
+      "career": "delivery",
+      "id": "growth",
+      "lang": "en",
+      "width": 1366,
+      "heading": "From configuration work to coordinating business acceptance",
+      "tab": "Growth and collaboration"
+    },
+    {
+      "career": "delivery",
+      "id": "practice",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Make a go/no-go decision",
+      "tab": "Introductory exercise"
+    },
+    {
+      "career": "delivery",
+      "id": "sources",
+      "lang": "en",
+      "width": 1366,
+      "heading": "Sources",
+      "tab": "Sources"
+    },
+    {
+      "career": "data",
+      "id": "overview",
+      "lang": "zh",
+      "width": 390,
+      "heading": "工作内容",
+      "tab": "职业详情"
+    },
+    {
+      "career": "data",
+      "id": "work",
+      "lang": "zh",
+      "width": 390,
+      "heading": "报名量变化分析",
+      "tab": "工作案例"
+    },
+    {
+      "career": "data",
+      "id": "preparation",
+      "lang": "zh",
+      "width": 390,
+      "heading": "技能准备",
+      "tab": "技能准备"
+    },
+    {
+      "career": "data",
+      "id": "growth",
+      "lang": "zh",
+      "width": 390,
+      "heading": "沿“报名减少”案例，看分析责任怎样扩大",
+      "tab": "成长与协作"
+    },
+    {
+      "career": "data",
+      "id": "practice",
+      "lang": "zh",
+      "width": 390,
+      "heading": "用同一CSV做一份渠道变化小简报",
+      "tab": "入门练习"
+    },
+    {
+      "career": "data",
+      "id": "sources",
+      "lang": "zh",
+      "width": 390,
+      "heading": "资料来源",
+      "tab": "资料来源"
+    },
+    {
+      "career": "frontend",
+      "id": "overview",
+      "lang": "zh",
+      "width": 390,
+      "heading": "工作内容",
+      "tab": "职业详情"
+    },
+    {
+      "career": "frontend",
+      "id": "work",
+      "lang": "zh",
+      "width": 390,
+      "heading": "报名表错误恢复",
+      "tab": "工作案例"
+    },
+    {
+      "career": "frontend",
+      "id": "preparation",
+      "lang": "zh",
+      "width": 390,
+      "heading": "技能准备",
+      "tab": "技能准备"
+    },
+    {
+      "career": "frontend",
+      "id": "growth",
+      "lang": "zh",
+      "width": 390,
+      "heading": "沿报名表单，看从实现状态到维护交互约定",
+      "tab": "成长与协作"
+    },
+    {
+      "career": "frontend",
+      "id": "practice",
+      "lang": "zh",
+      "width": 390,
+      "heading": "只用键盘走完错误恢复",
+      "tab": "入门练习"
+    },
+    {
+      "career": "frontend",
+      "id": "sources",
+      "lang": "zh",
+      "width": 390,
+      "heading": "资料来源",
+      "tab": "资料来源"
+    },
+    {
+      "career": "data",
+      "id": "overview",
+      "lang": "en",
+      "width": 390,
+      "heading": "Work activities",
+      "tab": "Career details"
+    },
+    {
+      "career": "data",
+      "id": "work",
+      "lang": "en",
+      "width": 390,
+      "heading": "Registration volume analysis",
+      "tab": "Work case"
+    },
+    {
+      "career": "data",
+      "id": "preparation",
+      "lang": "en",
+      "width": 390,
+      "heading": "Skills",
+      "tab": "Skills"
+    },
+    {
+      "career": "data",
+      "id": "growth",
+      "lang": "en",
+      "width": 390,
+      "heading": "How responsibility grows in the registration-decline case",
+      "tab": "Growth and collaboration"
+    },
+    {
+      "career": "data",
+      "id": "practice",
+      "lang": "en",
+      "width": 390,
+      "heading": "Write a channel-change brief from the same CSV",
+      "tab": "Introductory exercise"
+    },
+    {
+      "career": "data",
+      "id": "sources",
+      "lang": "en",
+      "width": 390,
+      "heading": "Sources",
+      "tab": "Sources"
+    },
+    {
+      "career": "frontend",
+      "id": "overview",
+      "lang": "en",
+      "width": 390,
+      "heading": "Work activities",
+      "tab": "Career details"
+    },
+    {
+      "career": "frontend",
+      "id": "work",
+      "lang": "en",
+      "width": 390,
+      "heading": "Registration form error recovery",
+      "tab": "Work case"
+    },
+    {
+      "career": "frontend",
+      "id": "preparation",
+      "lang": "en",
+      "width": 390,
+      "heading": "Skills",
+      "tab": "Skills"
+    },
+    {
+      "career": "frontend",
+      "id": "growth",
+      "lang": "en",
+      "width": 390,
+      "heading": "From implementing a registration form to maintaining interaction rules",
+      "tab": "Growth and collaboration"
+    },
+    {
+      "career": "frontend",
+      "id": "practice",
+      "lang": "en",
+      "width": 390,
+      "heading": "Complete error recovery with the keyboard",
+      "tab": "Introductory exercise"
+    },
+    {
+      "career": "frontend",
+      "id": "sources",
+      "lang": "en",
+      "width": 390,
+      "heading": "Sources",
+      "tab": "Sources"
+    }
+  ],
+  "screenshots": [
+    "after-zh-1366-list.png",
+    "after-zh-1366-overview.png",
+    "after-zh-1366-work.png",
+    "after-zh-1366-practice.png",
+    "after-en-1366-list.png",
+    "after-en-1366-overview.png",
+    "after-en-1366-work.png",
+    "after-en-1366-practice.png",
+    "after-zh-390-list.png",
+    "after-zh-390-overview.png",
+    "after-zh-390-work.png",
+    "after-zh-390-practice.png",
+    "after-en-390-list.png",
+    "after-en-390-overview.png",
+    "after-en-390-work.png",
+    "after-en-390-practice.png"
+  ]
+}

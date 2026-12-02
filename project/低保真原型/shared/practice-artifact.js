@@ -1,4 +1,5 @@
 import {runScenario} from '../server/practice-growth/scenarios.mjs';
+import {solve as reviewPolicy} from './practice-policy-review.js';
 
 export const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
 const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
@@ -17,7 +18,7 @@ export function validatePracticeArtifact(project,input,text,digest,frozenExpecte
  for(const filename of project.requiredFiles)add('file:'+filename,files[filename]?.trim(),filename);
  for(const [filename,body] of Object.entries(files))if(filename.endsWith('.json')){try{JSON.parse(body);add('format:'+filename,true,'JSON parsed');}catch{add('format:'+filename,false,'Malformed JSON');}}
  if(project.requiredFiles.includes('index.html'))add('format:index.html',/<(?:!doctype\s+html|html|main|form)\b/i.test(files['index.html']||''),'HTML structure only; browser behavior is not executed by this check');
- try{add('result-content',same(JSON.parse(files['result.json']),frozenExpected===undefined?runScenario(project.id,input):frozenExpected),'Complete IDs, business values, permissions and failure states against frozen inputs');}catch{add('result-content',false,'Missing, malformed or inconsistent result');}
+ try{add('result-content',same(JSON.parse(files['result.json']),frozenExpected??(project.adapter==='policy-review'?reviewPolicy(input):runScenario(project.id,input))),'Complete IDs, business values, permissions and failure states against frozen inputs');}catch{add('result-content',false,'Missing, malformed or inconsistent result');}
  if(project.requiredFiles.includes('rules.json')){try{const rule=JSON.parse(files['rules.json']);add('rule-contract',input.rule?same(rule,input.rule):rule.maxError===input.maxError&&rule.requiresBusinessProbe===true,'Fixed teaching rule parameters and business-probe gate');}catch{add('rule-contract',false,'Malformed configuration');}}
  if(project.requiredFiles.includes('config.json')){try{add('permission-configuration',same(JSON.parse(files['config.json']),input.permissions),'Complete allowed and denied role/action configuration');}catch{add('permission-configuration',false,'Malformed permission configuration');}}
  if(project.handoffs.length){

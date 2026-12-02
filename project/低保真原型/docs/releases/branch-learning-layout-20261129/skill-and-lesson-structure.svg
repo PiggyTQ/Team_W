@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="670" viewBox="0 0 1080 670" role="img" aria-labelledby="title description">
+  <title id="title">分支选择与当前课操作线框</title>
+  <desc id="description">左栏显示分支进度、各技能的学习目标以及当前技能的练习产物。当前课的三个章节置于右侧正文顶部。</desc>
+  <style>
+    text { font: 16px "Microsoft YaHei", sans-serif; fill: #303030 }
+    .title { font-size: 25px; font-weight: 650 }
+    .muted { font-size: 13px; fill: #565656 }
+    .paper { fill: #fcfcfc; stroke: #c2c2c2 }
+    .line { stroke: #b8b8b8; stroke-width: 4; stroke-linecap: round }
+  </style>
+  <rect width="1080" height="670" fill="#f5f5f5"/>
+  <rect class="paper" x="24" y="24" width="230" height="620" rx="12"/>
+  <text class="muted" x="43" y="57">前端开发</text>
+  <text class="title" x="43" y="90">组件与工程化</text>
+  <text class="muted" x="43" y="118">维护清晰的组件契约和可复现的构建</text>
+  <circle cx="58" cy="157" r="14" fill="none" stroke="#aaa" stroke-width="3"/>
+  <text x="83" y="163">0/3 已通过</text>
+  <path d="M41 184h196" stroke="#ccc"/>
+  <text x="43" y="221">1　组件状态归属</text>
+  <text class="muted" x="69" y="246">未开始 · 课程目标</text>
+  <path class="line" d="M69 268h147M69 283h115"/>
+  <text x="43" y="324">2　依赖锁定与构建</text>
+  <text class="muted" x="69" y="349">阅读中 · 课程目标</text>
+  <path class="line" d="M69 371h147M69 386h115"/>
+  <rect x="37" y="414" width="204" height="174" rx="9" fill="#ebebeb" stroke="#b8b8b8"/>
+  <text x="49" y="444">3　端到端交互检查</text>
+  <text class="muted" x="75" y="470">阅读中</text>
+  <path d="M49 486h180" stroke="#bdbdbd"/>
+  <text class="muted" x="49" y="512">独立练习产物</text>
+  <path class="line" d="M49 533h171M49 550h164M49 567h105"/>
+  <text x="43" y="621">整树总览</text>
+  <rect class="paper" x="274" y="24" width="782" height="126" rx="12"/>
+  <text class="title" x="298" y="67">端到端交互检查</text>
+  <text class="muted" x="298" y="101">学完能做什么</text>
+  <path class="line" d="M299 124h477"/>
+  <text x="276" y="188">学习与示范　　动手练习</text>
+  <rect class="paper" x="274" y="208" width="782" height="436" rx="12"/>
+  <rect x="298" y="229" width="734" height="46" rx="8" fill="#ededed"/>
+  <rect x="304" y="234" width="237" height="36" rx="6" fill="#fafafa" stroke="#c2c2c2"/>
+  <text class="muted" x="319" y="258">01　概念与原理</text>
+  <text class="muted" x="567" y="258">02　完整示范</text>
+  <text class="muted" x="814" y="258">03　自己试一遍</text>
+  <text class="title" x="298" y="333">端到端交互检查</text>
+  <path class="line" d="M299 369h525M299 390h565M299 412h384"/>
+  <rect x="298" y="463" width="734" height="135" rx="9" fill="#ebebeb"/>
+  <text x="321" y="504">当前章节的讲解、材料或作答</text>
+  <path class="line" d="M322 533h553M322 555h493"/>
+</svg>

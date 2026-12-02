@@ -984,8 +984,8 @@
             "id": "dom-events",
             "version": 1,
             "title": [
-              "JavaScript 与事件",
-              "JavaScript and events"
+              "事件委托与表单提交",
+              "Event delegation and form submission"
             ],
             "lesson": [
               "理解事件目标、传播、默认行为与状态更新。事件监听按元素生命周期清理。",
@@ -1218,8 +1218,8 @@
             "id": "service-structure",
             "version": 2,
             "title": [
-              "Java 服务分层",
-              "Java service boundaries"
+              "订单服务分层",
+              "Order-service boundaries"
             ],
             "lesson": [
               "以 Java 和 Spring MVC 为例，请求对象校验字段形状，服务层处理订单规则，持久层负责数据读写。将订单规则留在服务中，可以在批处理和 HTTP 请求中共用。",

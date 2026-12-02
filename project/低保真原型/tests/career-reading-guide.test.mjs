@@ -11,7 +11,7 @@ test('every career has concise distinct reading copy grounded in its current pub
   assert.ok(guide,id);assert.equal(guide.sourceVersion,role.version);
   assert.deepEqual(guide.sourceIds,role.occupation.sourceIds);
   assert.ok(guide.sourceIds.every(source=>sources.some(s=>s.id===source)));
-  for(const field of ['question','answer','boundary','firstMove']){
+  for(const field of ['question','answer','boundary','firstMove','caseTitle']){
    assert.ok(guide[field].length>5,id+' '+field);assert.ok(en[field].length>5);
    assert.notEqual(guide[field],en[field]);assert.equal(careerReadingGuideTranslations[guide[field]],en[field]);
   }

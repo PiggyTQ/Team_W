@@ -93,6 +93,9 @@ test('facts require existing evidence; invented sources, tools and write proposa
   const facts={statements:[{kind:'fact',text:'依据原文。',evidenceIds:['e1']}],limitations:[]};
   assert.equal(validateAgentOutput(facts,[{id:'e1',sourceType:'approved_knowledge',text:'依据原文。'}]).statements.length,1);
   assert.throws(()=>validateAgentOutput(facts,[]),{code:'AI_INVALID_RESPONSE'});
+  assert.throws(()=>validateAgentOutput({statements:[null],limitations:[]},[]),{code:'AI_INVALID_RESPONSE'});
+  const malformedDraft={kind:'plan',budget:3,edits:[null]};
+  assert.throws(()=>validateAgentOutput({statements:[{kind:'suggestion',text:'检查计划',evidenceIds:[],draft:malformedDraft}],limitations:[]},[]),{code:'AI_INVALID_RESPONSE'});
   assert.throws(()=>validateAgentOutput({...facts,proposal:{apply:true}},[{id:'e1'}]),{code:'AI_INVALID_RESPONSE'});
   assert.throws(()=>validateAgentOutput({statements:[{kind:'fact',text:'无引用事实',evidenceIds:[]}],limitations:[]},[]),{code:'AI_INVALID_RESPONSE'});
 });

@@ -1,8 +1,10 @@
 import LearningDiscussion from './LearningDiscussion';
-import {resolveLessonSection} from './skill-lesson-sequence';
+import {lessonSections,resolveLessonSection} from './skill-lesson-sequence';
 import {practiceKind} from './skill-practice-tasks';
 import {currentPracticeEvidence,practiceRecordMaterials} from './skill-practice-workbook';
 import SkillLearningAlignment from './SkillLearningAlignment';
+import SkillLessonMaterials from './SkillLessonMaterials';
+import {AlertReference,alertReferenceSources} from './ServiceAlertViews';
 import SkillProjectContinuation from './SkillProjectContinuation';
 import {alertRows} from './service-alert-model';
 import ServiceAlertCourse from './ServiceAlertCourse';
@@ -28,23 +30,34 @@ export default function SkillLearningPanel({tree,leaf,step,label,t,j,language,li
  const work=readLearningWork(record?.draft,leaf.version,practiceKind(tree.id+':'+leaf.id)),ready=skillPreparation(record,work,currentPracticeEvidence(tree.id+':'+leaf.id,work.tasks?.independent)),assessment=record?.assessment,shownAssessment=record?.currentAssessment||assessment;
  const skillKey=tree.id+':'+leaf.id;
  const [section,setSection]=useState(resolveLessonSection(skillKey,work.section,!!lesson.lab)),[question,setQuestion]=useState(0),[result,setResult]=useState(null),[newGrowth,setNewGrowth]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [focusedWorksheet,setFocusedWorksheet]=useState(null);
  const contentRef=useRef(null),workState=useRef(work);workState.current=work;
  const answers=work.answers||{};
  const change=fields=>commitWork(w=>({...w,...fields}));
+ const revealPanel=selector=>{
+  const panel=contentRef.current?.querySelector(selector);
+  const main=panel?.closest('#main');
+  if(panel&&main&&panel.getBoundingClientRect().top<Math.max(0,main.getBoundingClientRect().top)){
+   panel.scrollIntoView({block:'start'});
+  }
+ };
  const selectSection=value=>{
   const target=resolveLessonSection(skillKey,value,!!lesson.lab);
   setSection(target);
   change({section:target});
-  const course=contentRef.current?.querySelector('.lesson-reading, .follow-course, .alert-course');
-  const main=course?.closest('#main');
-  if(course&&main&&course.getBoundingClientRect().top<main.getBoundingClientRect().top){
-   course.scrollIntoView({block:'start'});
-  }
+  revealPanel('.lesson-reading, .follow-course, .alert-course');
  };
  const commitWork=transform=>{try{writeSkillWork(transform(workState.current));update(s=>{const next=transform(readLearningWork(s.skillStudy?.[studyKey]?.draft??record?.draft,leaf.version,practiceKind(tree.id+':'+leaf.id)));try{const draft=writeSkillWork(next);workState.current=next;return {...s,skillStudy:updateSkillStudy(s.skillStudy,studyKey,{read:s.skillStudy?.[studyKey]?.read??record?.read??false,draft})};}catch{return s;}});setNotice('');}catch(e){setError(e.code||'WORKSPACE_TOO_LARGE');}};
- const changeTask=(mode,patch,kind)=>commitWork(w=>updatePracticeTask(w,mode,patch,kind));
+ const changeTask=(mode,patch,kind,embedded)=>commitWork(w=>{
+  const updated=updatePracticeTask(w,mode,patch,kind);
+  if(!embedded)return updated;
+  return {...updated,practiceMode:w.practiceMode||(w.artifact?'independent':'guided')};
+ });
  const onLessonState=patch=>commitWork(w=>({...w,lessonState:{...w.lessonState,...patch}}));
- const changeMode=(mode,kind)=>commitWork(w=>({...ensurePracticeTasks(w,kind),practiceMode:mode}));
+ const changeMode=(mode,kind)=>{
+  commitWork(w=>({...ensurePracticeTasks(w,kind),practiceMode:mode}));
+  revealPanel('.practice-workbench, .follow-practice, .alert-practice');
+ };
  const openPractice=mode=>{if(['guided','debug','independent'].includes(mode))changeMode(mode,practiceKind(skillKey));onStep('practice');};
  const markRead=()=>update(s=>({...s,skillStudy:updateSkillStudy(s.skillStudy,studyKey,{read:true,...(!s.skillStudy?.[studyKey]?.draft&&record?.draft?{draft:record.draft}:{})})}));
  const flush=async()=>{if(live)await workspace.flush();};
@@ -59,10 +72,58 @@ export default function SkillLearningPanel({tree,leaf,step,label,t,j,language,li
  }
  async function recover(){setBusy(true);setError('');try{const receipt=await workspace.retry(),refs=receipt?.refs;if(receipt?.type==='skill.check'&&refs?.career===tree.id&&refs.skill===leaf.id&&refs.version===leaf.version){setNewGrowth(refs.grade.passed&&!assessment?.passedAt);if(refs.grade.passed&&!assessment?.passedAt)onConfirmedGrowth?.();setResult(refs.grade);}else setError('NETWORK_ERROR');}catch(e){setError(e.code||'NETWORK_ERROR');}finally{setBusy(false);}}
  function download(){const text=[...practiceRecordMaterials(skillKey,work,language),...(leaf.id==='four-signals'?['Synthetic interval counts / 合成分钟数据',JSON.stringify(Object.fromEntries(['lesson','guided','debug','independent'].map(m=>[m,alertRows(m)])),null,2)]:[]),label(leaf.title),label(lesson.goal),label(depth.concept),label(depth.method),label(depth.example).replaceAll('^','\n'),label(depth.verify),label(depth.limits),'\n'+tx('合成教学材料，不是真实用户记录','Synthetic teaching material, not real user records'),...lesson.examples.flatMap((example,i)=>['\n'+tx('材料','Material')+' '+(i+1),label(example.situation)]),...(lesson.lab?['\n'+lesson.lab.input,lesson.lab.code,label(lesson.lab.procedure)]:[]),'\n'+label(depth.practice.task),'\n'+label(depth.practice.reference),'\n'+tx('我的产物','My artifact'),work.artifact,'\n'+tx('复核说明','Review rationale'),work.reflection,...(work.tasks?['\n'+JSON.stringify({tasks:work.tasks,legacy:work.legacy},null,2)]:[])].join('\n');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=tree.id+'-'+leaf.id+'-practice.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
- return <LearningDiscussion context={{intent:'learning',career:tree.id,refs:[{kind:'skill',id:tree.id+':'+leaf.id,part:'context'}],returnStep:step,practiceMode:work.practiceMode||'guided'}} disabled={step==='check'}><article className="skill-learning" data-skill-study={leaf.id} data-study-step={step} aria-labelledby="skill-path-title" ref={contentRef}>
+ const isAlertLesson=leaf.id==='four-signals',primaryReference=followCourses[skillKey]?.source;
+ const isHandsOn=step==='learn'&&section===lessonSections(skillKey,!!lesson.lab).at(-1);
+ const nextRequirement=!ready.read?tx('先记录本课阅读。','Record lesson reading first.'):
+  !ready.artifact?tx('独立作答至少需 40 字符。','Add at least 40 characters to the independent response.'):
+  !ready.checked?tx('先核对独立任务。','Check the independent task first.'):
+  !ready.reflection||!ready.reviewed?tx('先确认独立任务已复核。','Confirm the independent task review first.'):'';
+ const taskMode=isHandsOn?'independent':work.practiceMode||'guided';
+ const worksheetContext=[skillKey,step,section,taskMode].join('/');
+ const tutorPosition={skillId:skillKey,...(step==='learn'?{section}:{}),
+  ...(focusedWorksheet?.context===worksheetContext?{worksheetStep:focusedWorksheet.step}:{})};
+ function noteWorksheetFocus(event){
+  const field=event.target.dataset?.workbookAnswer;
+  const area=field&&event.target.closest('[data-workbook]');
+  if(area?.dataset.workbook===skillKey&&area.dataset.workbookMode===taskMode){
+   const match=/^answer([1-9]|1[0-2])$/.exec(field);
+   const focusStep=match&&Number(match[1]);
+   if(focusStep)setFocusedWorksheet(current=>current?.context===worksheetContext&&current.step===focusStep
+    ?current:{context:worksheetContext,step:focusStep});
+  }
+ }
+ const practiceProps={skillKey,work,lesson,depth,label,language,onMode:changeMode,onTaskChange:changeTask,onDownload:download};
+ const handsOn=<section className="lesson-hands-on" data-lesson-hands-on aria-label={tx('本课实操','Hands-on practice')}>
+  <p className="lesson-hands-on-intro">{tx('独立任务，作答同步至「动手练习」。','Independent task. Responses are saved in Practice.')}</p>
+  <SkillPracticeWorkspace {...practiceProps} embedded/>
+  <div className="lesson-hands-on-actions">
+   <button type="button" className="skill-control skill-primary" data-continue-independent onClick={()=>{markRead();openPractice('independent');}}>
+    {tx('记录阅读，在动手练习续做','Record reading and continue in Practice')} →
+   </button>
+  </div>
+ </section>;
+ const materials=<SkillLessonMaterials {...{tree,leaf,lesson,depth,label,language}}
+  extraSources={isAlertLesson?alertReferenceSources:primaryReference?[primaryReference]:[]}
+  notes={isAlertLesson?<AlertReference language={language} notesOnly/>:null}>
+  {children}
+ </SkillLessonMaterials>;
+ return <LearningDiscussion context={{intent:'learning',career:tree.id,refs:[{kind:'skill',id:tree.id+':'+leaf.id,part:'context'}],returnStep:step,practiceMode:taskMode,...(step!=='check'?{tutor:tutorPosition}:{})}} disabled={step==='check'}><article className="skill-learning" onFocusCapture={noteWorksheetFocus} data-skill-study={leaf.id} data-study-step={step} aria-labelledby="skill-path-title" ref={contentRef}>
   {step!=='check'&&<nav className="lesson-stages" aria-label={tx('学习阶段','Learning stages')}><button type="button" aria-current={step==='learn'?'step':undefined} onClick={()=>onStep('learn')}>{tx('学习与示范','Learn & see examples')}</button><button type="button" aria-current={step==='practice'?'step':undefined} onClick={()=>onStep('practice')}>{tx('动手练习','Practice')}</button></nav>}
-  {step==='learn'&&(leaf.id==='four-signals'?<ServiceAlertCourse {...{section,setSection:selectSection,markRead,language,onLessonState}} lessonState={work.lessonState||{}} onPractice={openPractice}/>:hasFollowLesson(tree.id+':'+leaf.id)?<SkillFollowLesson skillKey={tree.id+':'+leaf.id} {...{lesson,depth,section,label,language,markRead,children,onLessonState}} lessonState={work.lessonState||{}} setSection={selectSection} onPractice={openPractice}/>:<SkillDeepLesson skillKey={tree.id+':'+leaf.id} {...{lesson,depth,section,label,language,markRead,children,onLessonState}} lessonState={work.lessonState||{}} setSection={selectSection} onPractice={openPractice}/>)}
-  {step==='practice'&&<><SkillPracticeWorkspace skillKey={tree.id+':'+leaf.id} {...{work,lesson,depth,label,language}} onMode={changeMode} onTaskChange={changeTask} onDownload={download}/>{work.tasks?.independent?.reviewed&&<SkillProjectContinuation skillKey={skillKey} language={language}/>}<div className="follow-practice-controls"><div className="preparation-list"><span data-ready={ready.read}>{ready.read?'✓':'○'} {tx('已记录阅读','Reading recorded')}</span><span data-ready={ready.artifact&&ready.reflection&&ready.reviewed&&ready.checked}>{ready.artifact&&ready.reflection&&ready.reviewed&&ready.checked?'✓':'○'} {tx('独立复核已记录','Independent review recorded')}</span></div><div className="skill-study-actions"><button type="button" className="skill-control" onClick={onPlan}>{t.plan}</button><button type="button" className="skill-control" onClick={save} disabled={busy}>{busy?t.saving:t.save}</button><button type="button" className="skill-control skill-primary" onClick={enter} disabled={busy||!ready.ready}>{tx('进入检验，与成长树相见','Enter the check beside your tree')} →</button></div>{record?.read&&!ready.ready&&<p className="follow-preparation-note">{!ready.artifact?tx('独立作答尚不完整：至少40字符仅用于确认有记录。','Independent response incomplete:40 characters only checks record presence.'):!ready.checked?tx('独立任务尚未完成本题核对。','The independent task check remains incomplete.'):tx('请补全独立任务的复核说明，并确认已复核。','Complete the independent review rationale and confirm it.')}</p>}{!record?.read&&<button type="button" className="scene-overview" onClick={()=>onStep('learn')}>{tx('先回学习完成本课','Complete this lesson first')}</button>}</div></>}
+  {step==='learn'&&(isAlertLesson?<ServiceAlertCourse {...{section,setSection:selectSection,language,onLessonState,materials,handsOn}} lessonState={work.lessonState||{}}/>:hasFollowLesson(skillKey)?<SkillFollowLesson {...{skillKey,depth,section,label,language,materials,handsOn,onLessonState}} lessonState={work.lessonState||{}} setSection={selectSection}/>:<SkillDeepLesson {...{skillKey,lesson,depth,section,label,language,materials,handsOn,onLessonState}} lessonState={work.lessonState||{}} setSection={selectSection}/>)}
+  {step==='practice'&&<>
+   <SkillPracticeWorkspace {...practiceProps}/>
+   {work.tasks?.independent?.reviewed&&<SkillProjectContinuation skillKey={skillKey} language={language}/>}
+   <div className="follow-practice-controls">
+    <div className="skill-study-actions">
+     <button type="button" className="skill-control" onClick={onPlan}>{t.plan}</button>
+     <button type="button" className="skill-control" onClick={save} disabled={busy}>{busy?t.saving:t.save}</button>
+     <button type="button" className="skill-control skill-primary" onClick={enter} disabled={busy||!ready.ready}
+      aria-describedby={nextRequirement?'practice-next-step':undefined}>{tx('进入检验','Enter the check')} →</button>
+    </div>
+    {nextRequirement&&<p id="practice-next-step" className="follow-preparation-note">{nextRequirement}</p>}
+    {!ready.read&&<button type="button" className="scene-overview" onClick={()=>onStep('learn')}>{tx('回到学习','Back to learning')}</button>}
+   </div>
+  </>}
   {step!=='check'&&<SkillLearningAlignment {...{leaf,depth,label,language}}/>}
   {step==='check'&&leaf.bank&&<SkillBankAssessment {...{tree,leaf,language,label,record,onStep,onNext,onPlan,bankApi,live,onConfirmedGrowth}} ready={ready.ready}/>}
   {step==='check'&&!leaf.bank&&<div className="assessment-paper" data-assessment-paper><div className="assessment-topline"><span>{tx('最终检验','Final check')} · {result?tx('本次结果','Result'):(question+1)+' / '+questions.length}</span><div><button type="button" onClick={()=>onStep('learn')}>{tx('回到学习','Return to lesson')}</button><button type="button" onClick={()=>onStep('practice')}>{tx('回到练习','Return to practice')}</button></div></div>

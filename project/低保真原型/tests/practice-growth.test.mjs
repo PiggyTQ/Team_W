@@ -9,6 +9,7 @@ import {createBusinessStore} from '../server/business-store.mjs';
 import {createBusinessCommands} from '../server/business-commands.mjs';
 import {importGrowthPack} from '../server/practice-growth/library.mjs';
 import {importCoursePack} from '../server/course-library.mjs';
+import {practiceDelivery} from '../shared/practice-delivery.js';
 import {checkGrowthArtifact} from '../server/practice-growth/checker.mjs';
 import {maintainContent,applyContentDecision} from '../scripts/practice-content.mjs';
 import {branchLegacyPractice} from '../scripts/branch-legacy-practice.mjs';
@@ -66,7 +67,7 @@ test('32 independent tasks: wrong, missing, corrected, stale, submit, review, ar
  const f=fixture(t);let state=f.business.read('learner').state;state.budget=168;state.skillStudy={'data:metric-definition:v1':{read:true,draft:'Retained independent learning draft'}};f.save(state);
  const oldLeaves=JSON.stringify(f.business.read('learner').state.skillStudy);
  for(const p of projects){
-  const input=await read(`${p.id}/1/input/fixture.json`),artifact=await read(`${p.id}/1/reference/artifact.json`),bad=await read(`${p.id}/1/reference/counterexample.json`);
+  const input=await read(`${p.id}/${p.version}/input/fixture.json`),artifact=await read(`${p.id}/${p.version}/reference/artifact.json`),bad=await read(`${p.id}/${p.version}/reference/counterexample.json`);
   const id=f.command('task.create',{draft:{title:p.title.zh,template:p.id,purpose:p.brief.zh,career:p.career,hours:1},confirmation:'CREATE_TASK'}).refs.taskId;
   f.draft(id,bad);f.act('project.evaluate',id);assert.equal(f.current(id).projectCheck.passed,false,p.id);
   assert.throws(()=>f.act('task.submit',id,{confirmation:'SUBMIT_ATTEMPT'}),{code:'PROJECT_STEPS_CHANGED'});
@@ -79,7 +80,7 @@ test('32 independent tasks: wrong, missing, corrected, stale, submit, review, ar
   const attempt=f.current(id).attempts.at(-1);f.act('task.selfcheck',id,{confirmation:'SELF_CHECK_ONLY',attemptId:attempt.id});f.act('task.complete',id,{confirmation:'COMPLETE_LIMITED_SCOPE'});
   assert.equal(f.current(id).completed,true);
   const candidate=f.act('evidence.candidates',id,{attemptId:attempt.id,entries:[{skill:p.skills[0],scope:'Bounded fixture; self-reported',location:'result.json'}],contribution:'Synthetic QA contribution',confirmation:'GENERATE_CANDIDATES'});
-  assert.ok(candidate.refs.claimIds.length);assert.equal(f.business.read('learner').state.claims.at(-1).status,'待确认');assert.equal(f.current(id).courseRef.version,1);assert.notEqual(f.current(id).projectCheck.artifactDigest,receipt.artifactDigest);
+  assert.ok(candidate.refs.claimIds.length);assert.equal(f.business.read('learner').state.claims.at(-1).status,'待确认');assert.equal(f.current(id).courseRef.version,p.version);assert.notEqual(f.current(id).projectCheck.artifactDigest,receipt.artifactDigest);
   assert.throws(()=>f.command('project.evaluate',{taskId:id,taskVersion:1},'other'),{code:'NOT_FOUND'});
  }
  assert.equal(f.business.read('learner').state.tasks.filter(t=>t.completed).length,32);assert.equal(f.business.read('other').state.tasks.length,0);
@@ -186,4 +187,36 @@ test('content maintenance operates locally and refuses publication without actua
  await assert.rejects(maintainContent({root,stateFile,action:'review',id,record:{reviewer:'invented'}}),/ACTUAL_HUMAN_RECORD_REQUIRED/);
  await maintainContent({root,stateFile,action:'source-change',id,record:{sourceId:'method-reference',newDigest:'changed'}});
  const state=JSON.parse(await fs.readFile(stateFile,'utf8'));assert.equal(state.items[id+':1'].state,'frozen_local_trial');assert.equal(state.reviewQueue[0].status,'pending');assert.equal(state.audit.length,5);
+});
+
+
+test('closed security material versions reject new starts and assets while offline reviews remain available',t=>{
+ const f=fixture(t);
+ for(const id of ['app-authorization-retest','cross-security-remediation']){
+  const held=f.business.courseLibrary.course(id,1);
+  assert.equal(held.status,'retired');
+  assert.equal(held.canStart,false);
+  assert.deepEqual(held.assets,[]);
+  assert.equal(f.business.courseLibrary.course(id).growth.adapter,'policy-review');
+  assert.equal(f.business.courseLibrary.course(id).content_version,2);
+  assert.throws(()=>f.business.courseLibrary.asset(id,1,'a'.repeat(24)),{code:'NOT_FOUND'});
+  assert.throws(()=>f.command('task.create',{draft:{title:'Closed material',template:id,courseVersion:1,purpose:'Check earlier version availability',hours:1},confirmation:'CREATE_TASK'}),{code:'COURSE_RETIRED'});
+ }
+});
+
+
+test('delivery status follows the verified material and download version in both local modes',async t=>{
+ const f=fixture(t),locked=fixture(t,false);
+ for(const project of projects){
+  const {id,version}=project;
+  const receipt=practiceDelivery(id,version);
+  const course=f.business.courseLibrary.course(id);
+  assert.equal(course.deliveryReady,true,id);
+  assert.equal(course.packHash,receipt.packHash,id);
+  const bundle=await fs.readFile(path.join('public/practice-bundles',id,String(version),'practice.zip'));
+  assert.equal(hash(bundle),receipt.bundleSha256,id);
+  assert.equal(practiceDelivery(id,version+1),null);
+ }
+ importGrowthPack(locked.db,root);
+ assert.ok(locked.business.catalog({summary:true}).courses.every(course=>!course.deliveryReady));
 });

@@ -1,0 +1,61 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "workbench",
+      "passed": true,
+      "modelCalls": 1
+    }
+  ],
+  "calls": [
+    {
+      "mode": "career_consultation",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 861,
+        "completion_tokens": 36,
+        "total_tokens": 897,
+        "prompt_cache_hit_tokens": 512,
+        "prompt_cache_miss_tokens": 349
+      },
+      "reservedCny": 0.483368,
+      "promptVersion": "career-readonly-v6"
+    }
+  ],
+  "responses": [
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "external": []
+}

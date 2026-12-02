@@ -2,7 +2,7 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import CheeseAvatar from './CheeseAvatar';
 import AgentMessage from './AgentMessage';
-import {hasExternalConsent} from './agent-contract';
+import {hasDiscussionExternalConsent,hasExternalConsent} from './agent-contract';
 import {useLanguage} from './i18n/render';
 import './ai-companion.css';
 
@@ -15,11 +15,14 @@ export default function AiCompanionPopover({phase, onClose, onClosed, onWorkspac
   const language=useLanguage(), text=words[language]||words.zh;
   const panel=useRef(null), input=useRef(null), stream=useRef(null), submitLock=useRef(false), animationFrame=useRef(null);
   const callbacks=useRef({onClosed,onClose});callbacks.current={onClosed,onClose};
-  const [position,setPosition]=useState({});
+  const [position,setPosition]=useState({}),[confirmation,setConfirmation]=useState(null);
   const live=!!liveAgent, pending=live&&liveAgent.pending;
   const supported=['职业咨询','评估解释','计划推演'].includes(conv.mode||'职业咨询');
-  const allowed=!live||(liveAgent.enabled&&hasExternalConsent(s)&&supported);
-  const canSend=allowed&&!pending&&!!s.aiDraft.trim();
+  const authorized=conv.discussion?hasDiscussionExternalConsent(s,conv.discussion):hasExternalConsent(s);
+  const allowed=!live||(liveAgent.enabled&&supported);
+  const draft=live?liveAgent.draft:s.aiDraft;
+  const setDraft=value=>live?liveAgent.setDraft(value):update({aiDraft:value});
+  const canSend=allowed&&!pending&&!!draft.trim();
   useLayoutEffect(()=>{
     const fit=()=>{
       const viewport=window.visualViewport, width=viewport?.width||innerWidth, height=viewport?.height||innerHeight;
@@ -47,22 +50,25 @@ export default function AiCompanionPopover({phase, onClose, onClosed, onWorkspac
     document.addEventListener('keydown',key);document.addEventListener('pointerdown',outside);
     return()=>{document.removeEventListener('keydown',key);document.removeEventListener('pointerdown',outside);};
   },[trigger]);
-  const submit=question=>{
+  const submit=(question,confirmedBasis)=>{
     if(!allowed||pending||submitLock.current||!question.trim()||phase==='closing')return;
-    submitLock.current=true;send(question);
+    submitLock.current=true;
+    if(live){setConfirmation(null);Promise.resolve(liveAgent.send(question,{surface:'sidebar',confirmedBasis})).then(result=>setConfirmation(result?.confirmation||null)).finally(()=>{submitLock.current=false;});}
+    else send(question);
     input.current?.focus({preventScroll:true});
   };
   return createPortal(<section ref={panel} id="ai-companion-popover" className="ai-companion-popover" data-phase={phase} style={position} role="dialog" inert={phase==='closing'} aria-modal="false" aria-labelledby="companion-title">
     <header className="companion-header"><CheeseAvatar size={48}/><div><h2 id="companion-title">{text.name}</h2><p>{text.subtitle}</p><small>{live?(liveAgent.loading?text.loading:liveAgent.enabled?text.live:text.unavailable):text.demo}</small></div><button type="button" className="companion-close" onClick={()=>onClose(true)} aria-label={text.close}>×</button></header>
     <div ref={stream} className="companion-stream" role="log" aria-label={text.messages} aria-live="polite" tabIndex={0}>
-      {conv.messages.length?conv.messages.map(message=><AgentMessage key={message.id} s={s} message={message}/>):<div className="companion-welcome"><span className="companion-eyebrow">AVENLY COMPANION</span><h3>{text.welcome}</h3><p>{text.intro}</p><small>{text.hint}</small><div className="companion-prompts">{text.prompts.map((question,index)=><button key={question} type="button" style={{'--prompt-index':index}} disabled={pending||phase==='closing'} onClick={()=>{if(allowed)submit(question);else {update({aiDraft:question});input.current?.focus({preventScroll:true});}}}>{question}</button>)}</div></div>}
+      {conv.messages.length?conv.messages.map(message=><AgentMessage key={message.id} s={s} message={message}/>):<div className="companion-welcome"><span className="companion-eyebrow">AVENLY COMPANION</span><h3>{text.welcome}</h3><p>{text.intro}</p><small>{text.hint}</small><div className="companion-prompts">{text.prompts.map((question,index)=><button key={question} type="button" style={{'--prompt-index':index}} disabled={pending||phase==='closing'} onClick={()=>{if(allowed)submit(question);else {setDraft(question);input.current?.focus({preventScroll:true});}}}>{question}</button>)}</div></div>}
       {pending&&<p className="companion-pending" role="status">{text.pending}</p>}
     </div>
-    <form className="companion-composer" onSubmit={e=>{e.preventDefault();submit(s.aiDraft);}}>
+    {confirmation&&<div className="companion-service-note"><p>{language==='en'?'Send these records to DeepSeek?':'将这些资料发送至 DeepSeek？'}</p><ul>{confirmation.sources.map((row,i)=><li key={i}>{language==='en'?(row.labelEn||row.label):row.label}</li>)}</ul><button onClick={()=>submit(draft,confirmation.basis)}>{language==='en'?'Confirm and send':'确认并发送'}</button><button onClick={()=>setConfirmation(null)}>{language==='en'?'Cancel':'取消'}</button></div>}
+    <form className="companion-composer" onSubmit={e=>{e.preventDefault();submit(draft);}}>
       {liveAgent?.error&&<p role="alert">{liveAgent.error}</p>}
-      {live&&!allowed&&<p className="companion-service-note">{!liveAgent.enabled?text.unavailable:!hasExternalConsent(s)?text.consent:text.mode}</p>}
+      {live&&!allowed&&<p className="companion-service-note">{!liveAgent.enabled?text.unavailable:!authorized?text.consent:text.mode}</p>}
       {live&&!liveAgent.enabled&&<button type="button" onClick={()=>liveAgent.reload()}>{text.retry}</button>}
-      <div className="companion-input-row"><textarea ref={input} rows={2} value={s.aiDraft} aria-label={text.placeholder} placeholder={text.placeholder} onChange={e=>update({aiDraft:e.target.value})} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();submit(s.aiDraft);}}}/><button type="submit" disabled={!canSend||phase==='closing'} aria-label={text.send}>↑</button></div><small>{text.keyboard}</small>
+      <div className="companion-input-row"><textarea ref={input} rows={2} maxLength={4000} value={draft} aria-label={text.placeholder} placeholder={text.placeholder} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229){e.preventDefault();submit(draft);}}}/><button type="submit" disabled={!canSend||phase==='closing'} aria-label={text.send}>↑</button></div><small>{live?(language==='en'?'DeepSeek receives your question and this conversation.':'DeepSeek 处理当前问题与本次对话。'):text.keyboard}</small>
     </form>
     <footer className="companion-footer"><button type="button" disabled={phase==='closing'} onClick={onWorkspace}>{text.workspace}</button><small>{text.detail}</small></footer>
   </section>,document.body);

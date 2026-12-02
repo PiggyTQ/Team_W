@@ -3,6 +3,7 @@ import {useLanguage} from './i18n/render';
 import CheeseAvatar, {CheesePose} from './CheeseAvatar';
 import './sidebar-companion.css';
 import AiCompanionPopover from './AiCompanionPopover';
+import {discussionRoute} from './assistant-task-model';
 
 const STORAGE_KEY = 'career-prototype-sidebar-companion-v1';
 const copy = {
@@ -138,5 +139,5 @@ export default function SidebarCompanion({collapsed = false, page = '', ai, go, 
         <button data-testid="companion-hide" type="button" onClick={hide} aria-label={text.hide}>{text.hideLabel}</button>
       </div>}
     </>}
-  </section>{phase!=='closed'&&ai&&<AiCompanionPopover {...ai} phase={phase} trigger={petButton} onClose={close} onWorkspace={()=>{ai.liveAgent?.prepareHandoff?.();closingIntent.current='workspace';setPhase('closing');}} onClosed={()=>{const intent=closingIntent.current;closingIntent.current=null;setPhase('closed');if(intent==='workspace')go('/assistant');else if(intent==='focus')petButton.current?.focus({preventScroll:true});}}/>}</>;
+  </section>{phase!=='closed'&&ai&&<AiCompanionPopover {...ai} phase={phase} trigger={petButton} onClose={close} onWorkspace={()=>{ai.liveAgent?.prepareHandoff?.();closingIntent.current='workspace';setPhase('closing');}} onClosed={()=>{const intent=closingIntent.current;closingIntent.current=null;setPhase('closed');if(intent==='workspace')go(discussionRoute(ai.conv));else if(intent==='focus')petButton.current?.focus({preventScroll:true});}}/>}</>;
 }

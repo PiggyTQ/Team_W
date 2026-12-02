@@ -1,3 +1,4 @@
+import {isWithdrawnPractice,practiceDelivery} from '../shared/practice-delivery.js';
 import {readFileSync,realpathSync,statSync} from 'node:fs';
 import {resolve,sep,extname,basename} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
@@ -114,19 +115,24 @@ export function createCourseLibrary(db,{allowLocalTrials=false}={}){
     const base=db.prepare('SELECT * FROM courses WHERE id=?').get(id);if(!base)throw fail('NOT_FOUND',404);
     const version=requestedVersion===undefined?base.content_version:Number(requestedVersion);
     if(!Number.isInteger(version)||version<1)throw fail('INVALID_COURSE_VERSION');
+    if(isWithdrawnPractice(id,version)){
+      return {id,title:base.title,career_id:base.career_id,content_version:version,status:'retired',canStart:false,withdrawn:true,chapters:[],assets:[]};
+    }
     const material=db.prepare('SELECT * FROM course_versions WHERE course_id=? AND version=?').get(id,version);
     if(!material){if(base.status==='published'||requestedVersion!==undefined)throw fail('COURSE_VERSION_UNAVAILABLE',404);return {...base,chapters:db.prepare('SELECT id,ordinal,title,status,body FROM course_chapters WHERE course_id=? ORDER BY ordinal').all(id),videos:db.prepare('SELECT id,kind,url,duration_seconds,status FROM course_media WHERE course_id=?').all(id),assets:[]};}
     const {project,growth,title,...metadata}=parse(material);
     const retainedLegacyVersion=['quality','ai-eval','log','restore'].includes(id)&&version<=2&&version<base.content_version;
     const state = base.status==='retired'?'retired':retainedLegacyVersion?'published':base.status==='published'?'published':metadata.localTrial?(allowLocalTrials?'local_trial':'draft'):base.status;
-    return {...base,title:title||base.title,status:state,canStart:state==='published'||state==='local_trial',...(growth?{growth}:{}),content_version:version,packHash:material.pack_hash,overview:material.overview_md,practice:material.task_md,rubric:material.rubric_md,reference:material.reference_md,metadata,...(project?{project}:{}),chapters:db.prepare('SELECT id,ordinal,title,body FROM course_chapter_versions WHERE course_id=? AND version=? ORDER BY ordinal').all(id,version).map(ch=>({...ch,status:'published'})),videos:db.prepare('SELECT metadata_json FROM course_video_versions WHERE course_id=? AND version=? ORDER BY id').all(id,version).map(row=>({...parse(row),kind:'video',status:'external_reference',url:parse(row).source_url})),assets:db.prepare('SELECT id,relative_path,filename,role,mime,sha256,bytes FROM course_assets WHERE course_id=? AND version=? ORDER BY role,relative_path').all(id,version).map(a=>({...a,url:`/api/catalog/courses/${id}/assets/${version}/${a.id}`}))};
+    const delivery=state==='local_trial'&&practiceDelivery(id,version);
+    const deliveryReady=Boolean(delivery&&delivery.packHash===material.pack_hash);
+    return {...base,title:title||base.title,status:state,deliveryReady,canStart:state==='published'||state==='local_trial',...(growth?{growth}:{}),content_version:version,packHash:material.pack_hash,overview:material.overview_md,practice:material.task_md,rubric:material.rubric_md,reference:material.reference_md,metadata,...(project?{project}:{}),chapters:db.prepare('SELECT id,ordinal,title,body FROM course_chapter_versions WHERE course_id=? AND version=? ORDER BY ordinal').all(id,version).map(ch=>({...ch,status:'published'})),videos:db.prepare('SELECT metadata_json FROM course_video_versions WHERE course_id=? AND version=? ORDER BY id').all(id,version).map(row=>({...parse(row),kind:'video',status:'external_reference',url:parse(row).source_url})),assets:db.prepare('SELECT id,relative_path,filename,role,mime,sha256,bytes FROM course_assets WHERE course_id=? AND version=? ORDER BY role,relative_path').all(id,version).map(a=>({...a,url:`/api/catalog/courses/${id}/assets/${version}/${a.id}`}))};
   }
   const catalog=({summary=false}={})=>({
     courses:db.prepare('SELECT id FROM courses ORDER BY position').all().map(row=>{
       const item=course(row.id);
       if(!summary)return item;
-      const {id,title,career_id,content_version,status,project,growth,canStart}=item;
-      return {id,title,career_id,content_version,status,canStart,...(growth?{growth}:{}),...(project?{
+      const {id,title,career_id,content_version,status,project,growth,canStart,deliveryReady}=item;
+      return {id,title,career_id,content_version,status,canStart,deliveryReady,...(growth?{growth}:{}),...(project?{
         projectSummary:{title:project.title,brief:project.brief,outcome:project.outcome,case:project.sources.find(source=>source.kind==='case')}
       }:{})};
     }),
@@ -140,7 +146,7 @@ export function createCourseLibrary(db,{allowLocalTrials=false}={}){
       FROM course_versions v WHERE course_id=?`).all(row.id)
   }]));
   function asset(courseId,version,id){
-    if(!/^[a-f0-9]{24}$/.test(id)||!Number.isInteger(Number(version)))throw fail('NOT_FOUND',404);
+    if(isWithdrawnPractice(courseId,Number(version))||!/^[a-f0-9]{24}$/.test(id)||!Number.isInteger(Number(version)))throw fail('NOT_FOUND',404);
     const row=db.prepare('SELECT * FROM course_assets WHERE course_id=? AND version=? AND id=?').get(courseId,Number(version),id);if(!row)throw fail('NOT_FOUND',404);return row;
   }
   return {catalog,course,map,asset,availability};

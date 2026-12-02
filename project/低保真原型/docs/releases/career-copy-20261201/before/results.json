@@ -1,0 +1,62 @@
+{
+  "stage": "before",
+  "passed": true,
+  "errors": [],
+  "external": [],
+  "matrix": [
+    {
+      "career": "data",
+      "id": "overview",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "这份工作，具体怎么做",
+      "tab": "职业全貌"
+    },
+    {
+      "career": "data",
+      "id": "work",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "一次典型工作：报名为什么减少了？",
+      "tab": "代表案例"
+    },
+    {
+      "career": "data",
+      "id": "preparation",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "可以展示哪些基础",
+      "tab": "能力与准备"
+    },
+    {
+      "career": "data",
+      "id": "growth",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "沿“报名减少”案例，看分析责任怎样扩大",
+      "tab": "成长与协作"
+    },
+    {
+      "career": "data",
+      "id": "practice",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "用同一CSV做一份渠道变化小简报",
+      "tab": "入门体验"
+    },
+    {
+      "career": "data",
+      "id": "sources",
+      "lang": "zh",
+      "width": 1366,
+      "heading": "来源与适用范围",
+      "tab": "来源与范围"
+    }
+  ],
+  "screenshots": [
+    "before-zh-1366-list.png",
+    "before-zh-1366-overview.png",
+    "before-zh-1366-work.png",
+    "before-zh-1366-practice.png"
+  ]
+}

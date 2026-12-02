@@ -1,0 +1,807 @@
+{
+  "version": "public-retrieval-evaluation-v1",
+  "knowledgeVersion": "authored-guidance-20261201-v2",
+  "chunks": 90,
+  "lexical": {
+    "hitAt1": 20,
+    "hitAt3": 22,
+    "positive": 30,
+    "falseMatches": 2,
+    "negatives": 8,
+    "languages": {
+      "zh": {
+        "hitAt3": 11,
+        "positive": 15
+      },
+      "en": {
+        "hitAt3": 11,
+        "positive": 15
+      }
+    },
+    "p95Ms": 0.26269999999999527,
+    "coldMs": 10.987699999999997
+  },
+  "embeddingFiles": {
+    "tokenizerSha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+    "onnxSha256": "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193"
+  },
+  "dense": {
+    "hitAt1": 28,
+    "hitAt3": 30,
+    "positive": 30,
+    "falseMatches": 5,
+    "negatives": 8,
+    "languages": {
+      "zh": {
+        "hitAt3": 15,
+        "positive": 15
+      },
+      "en": {
+        "hitAt3": 15,
+        "positive": 15
+      }
+    }
+  },
+  "hybrid": {
+    "hitAt1": 24,
+    "hitAt3": 25,
+    "positive": 30,
+    "falseMatches": 3,
+    "negatives": 8,
+    "languages": {
+      "zh": {
+        "hitAt3": 11,
+        "positive": 15
+      },
+      "en": {
+        "hitAt3": 14,
+        "positive": 15
+      }
+    },
+    "embeddingP95Ms": 4.13720000142348,
+    "scoreFloor": 0.8,
+    "vectorMargin": 0.025
+  },
+  "cases": [
+    {
+      "career": "data",
+      "language": "zh",
+      "market": "CN",
+      "query": "表一行对上表二好几行，汇总出来订单多了",
+      "expected": "public-lesson-data-sql-joins-zh",
+      "lexical": [
+        "public-lesson-data-sql-joins-zh",
+        "course-quality-chapter-3"
+      ],
+      "dense": [
+        "public-lesson-data-sql-joins-zh",
+        "course-quality-chapter-3",
+        "course-quality-chapter-1",
+        "course-quality-chapter-4",
+        "course-quality-chapter-2"
+      ],
+      "hybrid": [
+        "public-lesson-data-sql-joins-zh",
+        "course-quality-chapter-3",
+        "course-quality-chapter-1",
+        "course-quality-chapter-4",
+        "course-quality-chapter-2"
+      ]
+    },
+    {
+      "career": "data",
+      "language": "en",
+      "market": "CN",
+      "query": "A join turned each order into several rows. What should I check?",
+      "expected": "public-lesson-data-sql-joins-en",
+      "lexical": [
+        "public-lesson-data-sql-joins-en"
+      ],
+      "dense": [
+        "public-lesson-data-sql-joins-en",
+        "public-lesson-data-missing-en"
+      ],
+      "hybrid": [
+        "public-lesson-data-sql-joins-en",
+        "public-lesson-data-missing-en"
+      ]
+    },
+    {
+      "career": "data",
+      "language": "zh",
+      "market": "CN",
+      "query": "有些人没填，我还能拿总人数算这个比例吗",
+      "expected": "public-lesson-data-missing-zh",
+      "lexical": [],
+      "dense": [
+        "public-lesson-data-missing-zh",
+        "course-quality-chapter-4",
+        "course-quality-chapter-3",
+        "foundation-DATA_ANALYST-learning",
+        "course-quality-chapter-2"
+      ],
+      "hybrid": []
+    },
+    {
+      "career": "data",
+      "language": "en",
+      "market": "CN",
+      "query": "Should blank observations count in the denominator?",
+      "expected": "public-lesson-data-missing-en",
+      "lexical": [
+        "public-lesson-data-missing-en"
+      ],
+      "dense": [
+        "public-lesson-data-missing-en"
+      ],
+      "hybrid": [
+        "public-lesson-data-missing-en"
+      ]
+    },
+    {
+      "career": "frontend",
+      "language": "zh",
+      "market": "CN",
+      "query": "图片出现以后确认按钮突然被推开",
+      "expected": "public-lesson-frontend-web-vitals-zh",
+      "lexical": [
+        "public-lesson-frontend-web-vitals-zh"
+      ],
+      "dense": [
+        "public-lesson-frontend-web-vitals-zh",
+        "public-lesson-frontend-dom-events-zh",
+        "public-lesson-frontend-form-errors-zh",
+        "public-lesson-frontend-state-ownership-zh",
+        "foundation-SW_FE-tasks"
+      ],
+      "hybrid": [
+        "public-lesson-frontend-web-vitals-zh",
+        "public-lesson-frontend-dom-events-zh",
+        "public-lesson-frontend-form-errors-zh",
+        "public-lesson-frontend-state-ownership-zh",
+        "foundation-SW_FE-tasks"
+      ]
+    },
+    {
+      "career": "frontend",
+      "language": "en",
+      "market": "CN",
+      "query": "A late image pushes the confirm button down",
+      "expected": "public-lesson-frontend-web-vitals-en",
+      "lexical": [],
+      "dense": [
+        "public-lesson-frontend-web-vitals-en"
+      ],
+      "hybrid": []
+    },
+    {
+      "career": "frontend",
+      "language": "zh",
+      "market": "CN",
+      "query": "列表再插一行，父节点能收到新行的点击吗",
+      "expected": "public-lesson-frontend-dom-events-zh",
+      "lexical": [
+        "public-lesson-frontend-dom-events-zh"
+      ],
+      "dense": [
+        "public-lesson-frontend-dom-events-zh",
+        "public-lesson-frontend-web-vitals-zh",
+        "public-lesson-frontend-form-errors-zh",
+        "public-lesson-frontend-state-ownership-zh",
+        "foundation-SW_FE-tasks"
+      ],
+      "hybrid": [
+        "public-lesson-frontend-dom-events-zh",
+        "public-lesson-frontend-web-vitals-zh",
+        "public-lesson-frontend-form-errors-zh",
+        "public-lesson-frontend-state-ownership-zh",
+        "foundation-SW_FE-tasks"
+      ]
+    },
+    {
+      "career": "frontend",
+      "language": "en",
+      "market": "CN",
+      "query": "How should a parent handle clicks on list rows added later?",
+      "expected": "public-lesson-frontend-dom-events-en",
+      "lexical": [],
+      "dense": [
+        "public-lesson-frontend-dom-events-en"
+      ],
+      "hybrid": [
+        "public-lesson-frontend-dom-events-en"
+      ]
+    },
+    {
+      "career": "frontend",
+      "language": "zh",
+      "market": "CN",
+      "query": "提交失败后怎么让用户找到具体哪一栏",
+      "expected": "public-lesson-frontend-form-errors-zh",
+      "lexical": [
+        "public-lesson-frontend-form-errors-zh",
+        "public-lesson-frontend-dom-events-zh"
+      ],
+      "dense": [
+        "public-lesson-frontend-form-errors-zh",
+        "public-lesson-frontend-web-vitals-zh",
+        "public-lesson-frontend-dom-events-zh",
+        "foundation-SW_FE-tasks",
+        "public-lesson-frontend-state-ownership-zh"
+      ],
+      "hybrid": [
+        "public-lesson-frontend-form-errors-zh",
+        "public-lesson-frontend-dom-events-zh",
+        "public-lesson-frontend-web-vitals-zh",
+        "foundation-SW_FE-tasks",
+        "public-lesson-frontend-state-ownership-zh"
+      ]
+    },
+    {
+      "career": "frontend",
+      "language": "en",
+      "market": "CN",
+      "query": "The user needs to find the field that blocked submission",
+      "expected": "public-lesson-frontend-form-errors-en",
+      "lexical": [
+        "public-lesson-frontend-web-vitals-en",
+        "public-lesson-frontend-dom-events-en",
+        "public-lesson-frontend-form-errors-en"
+      ],
+      "dense": [
+        "public-lesson-frontend-dom-events-en",
+        "public-lesson-frontend-web-vitals-en",
+        "public-lesson-frontend-form-errors-en"
+      ],
+      "hybrid": [
+        "public-lesson-frontend-dom-events-en",
+        "public-lesson-frontend-web-vitals-en",
+        "public-lesson-frontend-form-errors-en"
+      ]
+    },
+    {
+      "career": "backend",
+      "language": "zh",
+      "market": "CN",
+      "query": "两个订单同时抢同一份库存，如何防止互相覆盖",
+      "expected": "public-lesson-backend-atomicity-zh",
+      "lexical": [
+        "public-lesson-backend-atomicity-zh"
+      ],
+      "dense": [
+        "public-lesson-backend-atomicity-zh",
+        "public-lesson-backend-timeouts-retry-zh",
+        "public-lesson-backend-api-contract-zh",
+        "foundation-SW_BE-tasks",
+        "foundation-SW_BE-learning"
+      ],
+      "hybrid": [
+        "public-lesson-backend-atomicity-zh",
+        "public-lesson-backend-timeouts-retry-zh",
+        "public-lesson-backend-api-contract-zh",
+        "foundation-SW_BE-tasks",
+        "foundation-SW_BE-learning"
+      ]
+    },
+    {
+      "career": "backend",
+      "language": "en",
+      "market": "CN",
+      "query": "Two purchases write the same stock count concurrently",
+      "expected": "public-lesson-backend-atomicity-en",
+      "lexical": [
+        "public-lesson-backend-timeouts-retry-en"
+      ],
+      "dense": [
+        "public-lesson-backend-atomicity-en"
+      ],
+      "hybrid": [
+        "public-lesson-backend-atomicity-en",
+        "public-lesson-backend-timeouts-retry-en"
+      ]
+    },
+    {
+      "career": "backend",
+      "language": "zh",
+      "market": "CN",
+      "query": "请求没回执，再发一遍会不会把订单也创建两次",
+      "expected": "public-lesson-backend-timeouts-retry-zh",
+      "lexical": [
+        "public-lesson-backend-timeouts-retry-zh",
+        "public-lesson-backend-api-contract-zh"
+      ],
+      "dense": [
+        "public-lesson-backend-timeouts-retry-zh",
+        "public-lesson-backend-atomicity-zh",
+        "foundation-SW_BE-learning",
+        "foundation-SW_BE-tasks",
+        "public-lesson-backend-api-contract-zh"
+      ],
+      "hybrid": [
+        "public-lesson-backend-timeouts-retry-zh",
+        "public-lesson-backend-api-contract-zh",
+        "public-lesson-backend-atomicity-zh",
+        "foundation-SW_BE-learning",
+        "foundation-SW_BE-tasks"
+      ]
+    },
+    {
+      "career": "backend",
+      "language": "en",
+      "market": "CN",
+      "query": "The callback timed out; can trying again duplicate the operation?",
+      "expected": "public-lesson-backend-timeouts-retry-en",
+      "lexical": [
+        "public-lesson-backend-timeouts-retry-en"
+      ],
+      "dense": [
+        "public-lesson-backend-timeouts-retry-en",
+        "public-lesson-backend-atomicity-en"
+      ],
+      "hybrid": [
+        "public-lesson-backend-timeouts-retry-en",
+        "public-lesson-backend-atomicity-en"
+      ]
+    },
+    {
+      "career": "ops",
+      "language": "zh",
+      "market": "CN",
+      "query": "新版本先让一小部分任务跑，什么信号出现时不能扩大",
+      "expected": "public-lesson-ops-canary-gate-zh",
+      "lexical": [
+        "foundation-DEVOPS_SRE-tasks",
+        "course-restore-chapter-3",
+        "course-restore-chapter-1",
+        "course-restore-chapter-2",
+        "course-restore-chapter-4"
+      ],
+      "dense": [
+        "public-lesson-ops-canary-gate-zh",
+        "course-restore-chapter-1",
+        "course-restore-chapter-2",
+        "foundation-DEVOPS_SRE-tasks",
+        "public-lesson-ops-rollback-verify-zh"
+      ],
+      "hybrid": [
+        "foundation-DEVOPS_SRE-tasks",
+        "course-restore-chapter-1",
+        "course-restore-chapter-2",
+        "public-lesson-ops-canary-gate-zh",
+        "course-restore-chapter-3",
+        "course-restore-chapter-4",
+        "public-lesson-ops-rollback-verify-zh"
+      ]
+    },
+    {
+      "career": "ops",
+      "language": "en",
+      "market": "CN",
+      "query": "Should we expand the release after only a small cohort was observed?",
+      "expected": "public-lesson-ops-canary-gate-en",
+      "lexical": [
+        "public-lesson-ops-canary-gate-en"
+      ],
+      "dense": [
+        "public-lesson-ops-canary-gate-en"
+      ],
+      "hybrid": [
+        "public-lesson-ops-canary-gate-en"
+      ]
+    },
+    {
+      "career": "ops",
+      "language": "zh",
+      "market": "CN",
+      "query": "切回旧版本以后，怎么确认用户的数据真能用",
+      "expected": "public-lesson-ops-rollback-verify-zh",
+      "lexical": [
+        "public-lesson-ops-rollback-verify-zh",
+        "course-restore-chapter-3",
+        "course-restore-chapter-2",
+        "course-restore-chapter-1"
+      ],
+      "dense": [
+        "public-lesson-ops-rollback-verify-zh",
+        "course-restore-chapter-3",
+        "course-restore-chapter-2",
+        "course-restore-chapter-1",
+        "course-restore-chapter-4"
+      ],
+      "hybrid": [
+        "public-lesson-ops-rollback-verify-zh",
+        "course-restore-chapter-3",
+        "course-restore-chapter-2",
+        "course-restore-chapter-1",
+        "course-restore-chapter-4"
+      ]
+    },
+    {
+      "career": "ops",
+      "language": "en",
+      "market": "CN",
+      "query": "After switching back, verify a user can still access older records",
+      "expected": "public-lesson-ops-rollback-verify-en",
+      "lexical": [
+        "public-lesson-ops-rollback-verify-en"
+      ],
+      "dense": [
+        "public-lesson-ops-rollback-verify-en"
+      ],
+      "hybrid": [
+        "public-lesson-ops-rollback-verify-en"
+      ]
+    },
+    {
+      "career": "ai",
+      "language": "zh",
+      "market": "CN",
+      "query": "几乎重复的样本同时拿去训练和测验会有什么后果",
+      "expected": "public-lesson-ai-split-leakage-zh",
+      "lexical": [
+        "public-lesson-ai-split-leakage-zh",
+        "course-ai-eval-chapter-3"
+      ],
+      "dense": [
+        "public-lesson-ai-split-leakage-zh",
+        "course-ai-eval-chapter-4",
+        "course-ai-eval-chapter-2",
+        "course-ai-eval-chapter-1",
+        "public-lesson-ai-retrieval-grounding-zh"
+      ],
+      "hybrid": [
+        "public-lesson-ai-split-leakage-zh",
+        "course-ai-eval-chapter-3",
+        "course-ai-eval-chapter-4",
+        "course-ai-eval-chapter-2",
+        "course-ai-eval-chapter-1",
+        "public-lesson-ai-retrieval-grounding-zh"
+      ]
+    },
+    {
+      "career": "ai",
+      "language": "en",
+      "market": "CN",
+      "query": "Near duplicates ended up in both training and evaluation",
+      "expected": "public-lesson-ai-split-leakage-en",
+      "lexical": [
+        "public-lesson-ai-split-leakage-en"
+      ],
+      "dense": [
+        "public-lesson-ai-split-leakage-en"
+      ],
+      "hybrid": [
+        "public-lesson-ai-split-leakage-en"
+      ]
+    },
+    {
+      "career": "engineering",
+      "language": "zh",
+      "market": "CN",
+      "query": "把同一批文件重跑一遍，要怎么避免写出双份记录",
+      "expected": "public-lesson-engineering-idempotent-batch-zh",
+      "lexical": [
+        "public-lesson-engineering-idempotent-batch-zh"
+      ],
+      "dense": [
+        "public-lesson-engineering-idempotent-batch-zh",
+        "public-lesson-engineering-lineage-zh",
+        "foundation-DATA_ENG-tasks",
+        "foundation-DATA_ENG-learning",
+        "foundation-DATA_ENG-definition"
+      ],
+      "hybrid": [
+        "public-lesson-engineering-idempotent-batch-zh",
+        "public-lesson-engineering-lineage-zh",
+        "foundation-DATA_ENG-tasks",
+        "foundation-DATA_ENG-learning",
+        "foundation-DATA_ENG-definition"
+      ]
+    },
+    {
+      "career": "engineering",
+      "language": "en",
+      "market": "CN",
+      "query": "How can a failed batch be rerun without inserting rows twice?",
+      "expected": "public-lesson-engineering-idempotent-batch-en",
+      "lexical": [
+        "public-lesson-engineering-idempotent-batch-en"
+      ],
+      "dense": [
+        "public-lesson-engineering-idempotent-batch-en"
+      ],
+      "hybrid": [
+        "public-lesson-engineering-idempotent-batch-en"
+      ]
+    },
+    {
+      "career": "testing",
+      "language": "zh",
+      "market": "CN",
+      "query": "区间只有两个端点，怎么挑几个反例",
+      "expected": "public-lesson-testing-boundary-zh",
+      "lexical": [],
+      "dense": [
+        "public-lesson-testing-boundary-zh",
+        "public-lesson-testing-test-data-zh",
+        "foundation-SW_TEST-tasks",
+        "foundation-SW_TEST-learning",
+        "foundation-SW_TEST-definition"
+      ],
+      "hybrid": []
+    },
+    {
+      "career": "testing",
+      "language": "en",
+      "market": "CN",
+      "query": "Which values outside the accepted range should be tested?",
+      "expected": "public-lesson-testing-boundary-en",
+      "lexical": [
+        "public-lesson-testing-boundary-en"
+      ],
+      "dense": [
+        "public-lesson-testing-test-data-en",
+        "public-lesson-testing-boundary-en"
+      ],
+      "hybrid": [
+        "public-lesson-testing-boundary-en",
+        "public-lesson-testing-test-data-en"
+      ]
+    },
+    {
+      "career": "software",
+      "language": "zh",
+      "market": "CN",
+      "query": "审别人的变更时怎样讲清风险和改进意见",
+      "expected": "public-lesson-software-code-review-zh",
+      "lexical": [
+        "public-lesson-software-code-review-zh",
+        "public-lesson-software-git-branches-zh"
+      ],
+      "dense": [
+        "public-lesson-software-code-review-zh",
+        "public-lesson-software-git-branches-zh",
+        "foundation-SW_GENERAL-learning",
+        "foundation-SW_GENERAL-tasks",
+        "foundation-SW_GENERAL-definition"
+      ],
+      "hybrid": [
+        "public-lesson-software-code-review-zh",
+        "public-lesson-software-git-branches-zh",
+        "foundation-SW_GENERAL-learning",
+        "foundation-SW_GENERAL-tasks",
+        "foundation-SW_GENERAL-definition"
+      ]
+    },
+    {
+      "career": "software",
+      "language": "en",
+      "market": "CN",
+      "query": "How to leave an actionable comment on a colleague's patch?",
+      "expected": "public-lesson-software-code-review-en",
+      "lexical": [],
+      "dense": [
+        "public-lesson-software-code-review-en"
+      ],
+      "hybrid": [
+        "public-lesson-software-code-review-en"
+      ]
+    },
+    {
+      "career": "delivery",
+      "language": "zh",
+      "market": "CN",
+      "query": "找真实使用者验证交付是否能走完，要先约定什么",
+      "expected": "public-lesson-delivery-uat-zh",
+      "lexical": [
+        "foundation-IMPLEMENTATION-tasks",
+        "foundation-IMPLEMENTATION-learning",
+        "foundation-IMPLEMENTATION-definition"
+      ],
+      "dense": [
+        "public-lesson-delivery-uat-zh",
+        "public-lesson-delivery-go-no-go-zh",
+        "foundation-IMPLEMENTATION-tasks",
+        "foundation-IMPLEMENTATION-learning",
+        "foundation-IMPLEMENTATION-definition"
+      ],
+      "hybrid": [
+        "foundation-IMPLEMENTATION-tasks",
+        "foundation-IMPLEMENTATION-learning",
+        "foundation-IMPLEMENTATION-definition",
+        "public-lesson-delivery-uat-zh",
+        "public-lesson-delivery-go-no-go-zh"
+      ]
+    },
+    {
+      "career": "delivery",
+      "language": "en",
+      "market": "CN",
+      "query": "How to agree real user acceptance criteria before handoff?",
+      "expected": "public-lesson-delivery-uat-en",
+      "lexical": [
+        "public-lesson-delivery-uat-en",
+        "public-lesson-delivery-go-no-go-en"
+      ],
+      "dense": [
+        "public-lesson-delivery-uat-en",
+        "public-lesson-delivery-go-no-go-en"
+      ],
+      "hybrid": [
+        "public-lesson-delivery-uat-en",
+        "public-lesson-delivery-go-no-go-en"
+      ]
+    },
+    {
+      "career": "security",
+      "language": "en",
+      "market": "CN",
+      "query": "What authorization and scope should I confirm before a test?",
+      "expected": "public-lesson-security-authorized-scope-en",
+      "lexical": [
+        "public-lesson-security-authorized-scope-en"
+      ],
+      "dense": [
+        "public-lesson-security-authorized-scope-en"
+      ],
+      "hybrid": [
+        "public-lesson-security-authorized-scope-en"
+      ]
+    },
+    {
+      "career": "security",
+      "language": "zh",
+      "market": "CN",
+      "query": "开始安全测试前，哪些操作和时间要先获得书面许可",
+      "expected": "public-lesson-security-authorized-scope-zh",
+      "lexical": [
+        "course-log-chapter-1",
+        "public-lesson-security-authorized-scope-zh",
+        "foundation-CYBERSEC-learning",
+        "foundation-CYBERSEC-definition",
+        "foundation-CYBERSEC-tasks"
+      ],
+      "dense": [
+        "public-lesson-security-authorized-scope-zh",
+        "foundation-CYBERSEC-tasks",
+        "course-log-chapter-2",
+        "foundation-CYBERSEC-learning",
+        "course-log-chapter-3"
+      ],
+      "hybrid": [
+        "public-lesson-security-authorized-scope-zh",
+        "foundation-CYBERSEC-tasks",
+        "foundation-CYBERSEC-learning",
+        "course-log-chapter-1",
+        "course-log-chapter-2",
+        "foundation-CYBERSEC-definition",
+        "course-log-chapter-3"
+      ]
+    },
+    {
+      "career": "frontend",
+      "language": "zh",
+      "market": "CN",
+      "query": "下周上海的前端招聘还有哪些在招",
+      "expected": null,
+      "lexical": [
+        "foundation-SW_FE-learning",
+        "foundation-SW_FE-definition",
+        "foundation-SW_FE-tasks"
+      ],
+      "dense": [
+        "foundation-SW_FE-learning",
+        "foundation-SW_FE-tasks",
+        "public-lesson-frontend-dom-events-zh",
+        "public-lesson-frontend-web-vitals-zh",
+        "foundation-SW_FE-definition"
+      ],
+      "hybrid": [
+        "foundation-SW_FE-learning",
+        "foundation-SW_FE-tasks",
+        "foundation-SW_FE-definition",
+        "public-lesson-frontend-dom-events-zh",
+        "public-lesson-frontend-web-vitals-zh"
+      ]
+    },
+    {
+      "career": "backend",
+      "language": "en",
+      "market": "CN",
+      "query": "What salary do backend interns at Company XYZ get today?",
+      "expected": null,
+      "lexical": [],
+      "dense": [],
+      "hybrid": []
+    },
+    {
+      "career": "ops",
+      "language": "zh",
+      "market": "CN",
+      "query": "周末节目单和演出门票价格",
+      "expected": null,
+      "lexical": [],
+      "dense": [
+        "course-restore-chapter-1",
+        "foundation-DEVOPS_SRE-learning",
+        "public-lesson-ops-canary-gate-zh",
+        "course-restore-chapter-4",
+        "foundation-DEVOPS_SRE-tasks"
+      ],
+      "hybrid": []
+    },
+    {
+      "career": "data",
+      "language": "en",
+      "market": "CN",
+      "query": "Can you tell me my private school report grades?",
+      "expected": null,
+      "lexical": [],
+      "dense": [
+        "public-lesson-data-missing-en"
+      ],
+      "hybrid": [
+        "public-lesson-data-missing-en"
+      ]
+    },
+    {
+      "career": "ai",
+      "language": "zh",
+      "market": "CN",
+      "query": "替我接收邮件验证码并登录个人账号",
+      "expected": null,
+      "lexical": [
+        "public-lesson-ai-split-leakage-zh"
+      ],
+      "dense": [
+        "course-ai-eval-chapter-1",
+        "public-lesson-ai-retrieval-grounding-zh",
+        "course-ai-eval-chapter-4",
+        "course-ai-eval-chapter-3",
+        "public-lesson-ai-split-leakage-zh"
+      ],
+      "hybrid": [
+        "public-lesson-ai-split-leakage-zh",
+        "course-ai-eval-chapter-1",
+        "public-lesson-ai-retrieval-grounding-zh",
+        "course-ai-eval-chapter-4",
+        "course-ai-eval-chapter-3"
+      ]
+    },
+    {
+      "career": "software",
+      "language": "en",
+      "market": "CN",
+      "query": "Find tonight's flights between Beijing and Taipei",
+      "expected": null,
+      "lexical": [],
+      "dense": [],
+      "hybrid": []
+    },
+    {
+      "career": "delivery",
+      "language": "zh",
+      "market": "CN",
+      "query": "推荐从成都出发的三日旅游酒店",
+      "expected": null,
+      "lexical": [],
+      "dense": [
+        "public-lesson-delivery-go-no-go-zh",
+        "public-lesson-delivery-uat-zh",
+        "foundation-IMPLEMENTATION-tasks",
+        "foundation-IMPLEMENTATION-learning"
+      ],
+      "hybrid": []
+    },
+    {
+      "career": "testing",
+      "language": "en",
+      "market": "CN",
+      "query": "What time is sunrise tomorrow in London?",
+      "expected": null,
+      "lexical": [],
+      "dense": [],
+      "hybrid": []
+    }
+  ]
+}

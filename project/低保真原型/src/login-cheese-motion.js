@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {createCheeseEyelids} from './login-cheese-eyelids.js';
+import {bindCheeseGaze} from './login-cheese-gaze.js';
 import {createCheeseChoreography} from './login-cheese-choreography.js';
 import {restoreCheeseMaterialDetails} from './login-cheese-materials.js';
 import {createSourceCheeseRig} from './login-cheese-source-rig.js';
@@ -15,7 +16,9 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
   host.dataset.studio = 'source-softbox-material-20261025';
   const scene = new THREE.Scene(), avatar = new THREE.Group(); scene.add(avatar);
   const eyelids = createCheeseEyelids();
-  const controller = createCheeseChoreography(initial);
+  const gaze = {value: new THREE.Vector2()};
+  const authSurface = host.closest('.auth-entry');
+  const controller = createCheeseChoreography(initial, {eyeTracking: Boolean(authSurface)});
   const book = createCheeseSourceBook(); avatar.add(book.object);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -23,7 +26,7 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
   let renderer, environment, resizeObserver, intersectionObserver, draw;
   let alive = true, ready = false, raf = 0, meshCount = 0;
   let visible = !document.hidden, intersecting = true, last = performance.now();
-  let state = {...initial}, rig, lastActivity;
+  let state = {...initial}, rig, lastActivity, pointer;
 
   function listen(target, type, fn) {
     target.addEventListener(type, fn); cleanups.push(() => target.removeEventListener(type, fn));
@@ -68,7 +71,8 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
     renderer.domElement.setAttribute('aria-hidden', 'true');
     Object.assign(renderer.domElement.style, {width: '100%', height: '100%', display: 'block'}); host.appendChild(renderer.domElement);
     const camera = new THREE.OrthographicCamera(-.6, .6, .6, -.6, .01, 20);
-    camera.position.set(1.48, 1.38, 3.7); camera.lookAt(0, .50, .015);
+    camera.position.set(1.48, 1.38, 3.7); camera.lookAt(0, .50, .015); camera.updateMatrixWorld();
+    const eyeMidpoint = new THREE.Vector3();
     const pmrem = new THREE.PMREMGenerator(renderer), studio = new THREE.Scene();
     // Native linear world colour and the three original circular softboxes,
     // centred on the character. No unrelated room/windows in the reflections.
@@ -116,7 +120,18 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
       raf = 0;
       if (!alive || !ready || !visible || !intersecting) return;
       const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now;
+      if (pointer) {
+        const bounds = host.getBoundingClientRect();
+        eyeMidpoint.set(.035, .56, .17).project(camera);
+        const x = bounds.left + bounds.width * (eyeMidpoint.x + 1) / 2;
+        const y = bounds.top + bounds.height * (1 - eyeMidpoint.y) / 2;
+        const travel = Math.max(64, bounds.height * .26);
+        controller.look((pointer.clientX - x) / travel, (y - pointer.clientY) / travel);
+        pointer = null;
+      }
       const pose = controller.step(dt, {reducedMotion: reduce.matches});
+      if (state.secret) gaze.value.set(0, 0);
+      else gaze.value.set(pose.gazeX, pose.gazeY);
       avatar.position.set(pose.rootX, pose.rootY, pose.rootZ);
       avatar.rotation.set(pose.tiltX, pose.turnY, pose.tiltZ);
       avatar.scale.set(1, 1, 1);
@@ -139,6 +154,7 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
         stepLeft: pose.stepLeft, stepRight: pose.stepRight, wave: pose.wave, think: pose.think, dance: pose.dance,
         rootX: pose.rootX, rootY: pose.rootY, rootZ: pose.rootZ, tiltX: pose.tiltX, turnY: pose.turnY, tiltZ: pose.tiltZ,
         eyesClosed: pose.eyesClosed, eyesClosedRight: pose.eyesClosedRight, errorPeek: pose.errorPeek,
+        gazeX: gaze.value.x, gazeY: gaze.value.y,
         authErrorPhase: pose.authErrorPhase, bookDrop: grip.dropProgress, bookOpen: grip.open, pageTurn: pose.pageTurn,
         armReachError: rigPose.armReachError, coreY: rigPose.coreY, bookPhase: pose.bookPhase,
       });
@@ -153,16 +169,28 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
       camera.left = -viewHeight * aspect / 2; camera.right = viewHeight * aspect / 2;
       camera.top = viewHeight / 2; camera.bottom = -viewHeight / 2; camera.updateProjectionMatrix(); schedule();
     }
-    const surface = host.closest('.auth-dialog, .auth-page, [role="dialog"]') || host.parentElement;
-    function resetLook() {controller.look(0, 0); last = performance.now(); schedule();}
+    const surface = authSurface || host.parentElement;
+    function resetLook() {
+      pointer = null;
+      controller.look(0, 0);
+      if (!raf) last = performance.now();
+      schedule();
+    }
     listen(surface, 'pointermove', event => {
       if (reduce.matches || !fine.matches || state.secret || state.activity === 'rest' || event.pointerType === 'touch') return;
-      const bounds = host.getBoundingClientRect();
-      controller.look((event.clientX - bounds.left - bounds.width / 2) / bounds.width,
-        -(event.clientY - bounds.top - bounds.height * .42) / bounds.height); schedule();
+      if (authSurface) {
+        if (state.focus === 'email' || event.pointerType !== 'mouse') return;
+        pointer = {clientX: event.clientX, clientY: event.clientY};
+      } else {
+        const bounds = host.getBoundingClientRect();
+        controller.look((event.clientX - bounds.left - bounds.width / 2) / bounds.width,
+          -(event.clientY - bounds.top - bounds.height * .42) / bounds.height);
+      }
+      schedule();
     });
     listen(surface, 'pointerleave', resetLook);
-    listen(document, 'visibilitychange', () => {visible = !document.hidden; syncVisibility();});
+    listen(window, 'blur', resetLook);
+    listen(document, 'visibilitychange', () => {visible = !document.hidden; resetLook(); syncVisibility();});
     listen(renderer.domElement, 'webglcontextlost', event => {event.preventDefault(); dispose(); onFailure?.(new Error('WebGL context lost'));});
     listen(reduce, 'change', resetLook); listen(fine, 'change', resetLook);
     resizeObserver = new ResizeObserver(resize); resizeObserver.observe(host);
@@ -186,7 +214,10 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
       gltf.scene.traverse(mesh => {
         if (!mesh.isMesh) return;
         meshCount++; mesh.castShadow = true; mesh.receiveShadow = true;
-        if (/Eyes analytic/.test(mesh.material?.name || '')) eyelids.captureEyeSurface(mesh);
+        if (/Eyes analytic/.test(mesh.material?.name || '')) {
+          eyelids.captureEyeSurface(mesh);
+          if (authSurface) bindCheeseGaze(mesh.material, gaze);
+        }
       });
       rig = createSourceCheeseRig(gltf.scene, metadata);
       rig.core.add(eyelids.object); avatar.add(rig.object); ready = true; last = performance.now();
@@ -199,7 +230,8 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
     }, undefined, error => {if (alive) {dispose(); onFailure?.(error);}});
     function update(next) {
       if (!alive) return;
-      state = {...next}; controller.update(state); controller.look(0, 0);
+      state = {...next}; controller.update(state);
+      if (!authSurface || state.secret || state.focus === 'email' || state.activity === 'rest') resetLook();
       // A newly requested frame after a static privacy/reduced-motion state
       // starts now; elapsed wall time must not become a giant simulation step.
       if (!raf) last = performance.now(); schedule();

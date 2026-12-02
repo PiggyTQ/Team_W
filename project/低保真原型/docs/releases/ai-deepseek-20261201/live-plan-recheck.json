@@ -1,0 +1,44 @@
+{
+  "origin": "local Auth HTTP, native DeepSeek HTTPS",
+  "syntheticOnly": true,
+  "cases": [
+    {
+      "mode": "plan_simulation",
+      "status": 200,
+      "code": null,
+      "responseOrigin": "model",
+      "called": true,
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 3904,
+        "completion_tokens": 100,
+        "total_tokens": 4004,
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 3776
+      },
+      "statements": 1,
+      "rejected": null,
+      "promptVersion": "career-readonly-v6",
+      "reservedCny": 0.424508,
+      "ms": 1771
+    }
+  ],
+  "readOnly": true,
+  "accessControl": true,
+  "ledger": {
+    "budgetId": "local-verification-20261201",
+    "currency": "CNY",
+    "limitMicroCny": 500000,
+    "reservedMicroCny": 424508,
+    "remainingMicroCny": 75492,
+    "reservations": 4,
+    "unreportedReservations": 0,
+    "model": "deepseek-flash",
+    "priceVersion": "deepseek-cn-peak-20261028-x2",
+    "priceValidUntil": "2027-01-01T00:00:00+08:00",
+    "inputMicroCnyPerToken": 4,
+    "outputMicroCnyPerToken": 16,
+    "inputTokenOverhead": 4096,
+    "policy": "cumulative_nonrefundable_reservations"
+  }
+}

@@ -1,4 +1,4 @@
-.vitals-practice{grid-column:1/-1;box-sizing:border-box;width:100%;min-width:0;max-width:1120px;margin-inline:auto;counter-reset:vitals-step}
+.vitals-practice{grid-column:1/-1;box-sizing:border-box;width:100%;min-width:0;counter-reset:vitals-step}
 .vitals-practice .vitals-task-heading{padding:22px 26px;border:1px solid #d7e5ee;border-radius:18px;background:linear-gradient(115deg,#edf6fd,#fffaf0);margin-bottom:22px}
 .vitals-practice :is(p,li){line-height:1.7}
 .vitals-practice h3{margin:0 0 12px;color:#153f67}
@@ -46,5 +46,5 @@
 .vitals-practice .vitals-real-page{border-top:1px solid #dce5e9;padding:16px 0}
 .vitals-practice .vitals-real-page summary{color:#315a7b;cursor:pointer}
 .vitals-practice .vitals-real-page ol{padding-left:24px}
-@container workspace (max-width:850px){.vitals-practice .vitals-experiment{grid-template-columns:minmax(0,1fr)}.vitals-practice .vitals-preview{min-height:380px}.vitals-practice .vitals-task-heading{padding:18px 20px}}
+@container branch-lesson (max-width:760px){.vitals-practice .vitals-experiment{grid-template-columns:minmax(0,1fr)}.vitals-practice .vitals-preview{min-height:380px}.vitals-practice .vitals-task-heading{padding:18px 20px}}
 @media(max-width:720px){.vitals-practice .vitals-experiment{grid-template-columns:minmax(0,1fr);gap:16px}.vitals-practice .vitals-metric-picker label{flex-basis:100%}.vitals-practice .vitals-task-heading{padding:16px}.vitals-practice .vitals-step{padding-block:20px}}

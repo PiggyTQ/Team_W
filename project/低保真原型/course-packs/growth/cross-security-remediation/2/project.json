@@ -1,0 +1,217 @@
+{
+  "id": "cross-security-remediation",
+  "version": 2,
+  "legacy": false,
+  "career": "security",
+  "relatedCareers": [
+    "backend",
+    "frontend",
+    "testing"
+  ],
+  "level": "integrated",
+  "kind": "cross-career",
+  "title": {
+    "zh": "应用安全整改闭环",
+    "en": "Security remediation collaboration"
+  },
+  "next": [],
+  "prior": null,
+  "adapter": "policy-review",
+  "estimatedHours": [
+    2,
+    4
+  ],
+  "effortMeasured": false,
+  "status": "local_trial",
+  "maintainer": {
+    "role": "practice-content-editor",
+    "person": null
+  },
+  "skills": [
+    "authorization"
+  ],
+  "brief": {
+    "zh": "轮换安全、开发和复核角色，核对权限表、记录更正及回归范围。",
+    "en": "Rotate through security, implementation and review roles to reconcile policy, correction records and regression scope."
+  },
+  "outputs": {
+    "zh": [
+      "权限核对表",
+      "差异与复核说明",
+      "三步交接记录"
+    ],
+    "en": [
+      "Permission review table",
+      "Discrepancy and review notes",
+      "Three handoff records"
+    ]
+  },
+  "checks": {
+    "zh": [
+      "六条记录和策略编号完整",
+      "正确应用默认拒绝并据实给出结论"
+    ],
+    "en": [
+      "All six records reconcile to policy identifiers",
+      "Default denial and the final review status are applied consistently"
+    ]
+  },
+  "failure": {
+    "zh": "漏掉任何记录或把尚未核对的范围写成通过，需要修订。",
+    "en": "Revise any omitted record or claim that exceeds the review scope."
+  },
+  "review": {
+    "zh": [
+      "保留记录编号和预期策略。",
+      "写明结果能支持的结论与保留事项。"
+    ],
+    "en": [
+      "Keep observation IDs and expected policy.",
+      "Document supported conclusions and unresolved scope."
+    ]
+  },
+  "environment": {
+    "runtime": "Node.js 24 / modern desktop browser",
+    "installNetwork": false,
+    "runtimeNetwork": false,
+    "accountsRequired": false,
+    "paidServicesRequired": false,
+    "memoryMeasuredMB": null,
+    "diskMeasuredMB": null,
+    "scope": "An offline policy review of six original synthetic records."
+  },
+  "hints": {
+    "zh": [
+      "先找适用的策略编号，没有适用条目时写 default-deny。",
+      "逐项比较预期与合成观察。",
+      "在说明中列出需复核的差异和覆盖边界。"
+    ],
+    "en": [
+      "Identify the policy ID or default-deny.",
+      "Compare each expected result with the synthetic observation.",
+      "Record discrepancies and coverage limits."
+    ]
+  },
+  "variants": {
+    "ruleVersion": 2,
+    "scope": "Fixed offline policy review records",
+    "allowed": [
+      "reviewed-base"
+    ],
+    "status": "fixed-base"
+  },
+  "handoffs": [
+    {
+      "role": "安全",
+      "produces": "stage-1.json",
+      "consumedBy": "开发",
+      "requiredOutput": "stage-1.json",
+      "inputDigest": "370b64b3c017add9f9d8ae37aceb4837883c743ca61894db0d2694329bb45c1a",
+      "expectedOutputDigest": "10b81a9ba25536a72d8eb9dac1d915c96d189c4af113d374e4a969fcd617e085",
+      "canonicalOutputDigest": "10b81a9ba25536a72d8eb9dac1d915c96d189c4af113d374e4a969fcd617e085",
+      "feedbackCode": "REVIEW-01",
+      "roleLabel": {
+        "zh": "安全",
+        "en": "Security"
+      },
+      "receiverLabel": {
+        "zh": "开发",
+        "en": "Implementation"
+      }
+    },
+    {
+      "role": "开发",
+      "produces": "stage-2.json",
+      "consumedBy": "测试/安全",
+      "requiredOutput": "stage-2.json",
+      "inputDigest": "1d4c74b46de7e3d8fd6d55fc5ddf722cd7967daf07e2ac7f06b91c458fc27736",
+      "expectedOutputDigest": "48fa174cdec9ce537bc2d79c761efb3c7218166ed22d3b91c3f70cbdac072b04",
+      "canonicalOutputDigest": "48fa174cdec9ce537bc2d79c761efb3c7218166ed22d3b91c3f70cbdac072b04",
+      "feedbackCode": "REVIEW-02",
+      "roleLabel": {
+        "zh": "开发",
+        "en": "Implementation"
+      },
+      "receiverLabel": {
+        "zh": "复核",
+        "en": "Review"
+      }
+    },
+    {
+      "role": "测试/安全",
+      "produces": "stage-3.json",
+      "consumedBy": "业务负责人",
+      "requiredOutput": "stage-3.json",
+      "inputDigest": "01a44ef63c59bcafa103b3c7a48ef6de3f808a41e2b4a55c61efc620d9c3f653",
+      "expectedOutputDigest": "a6f16bcb426eab66b2fbdcf450fa683637141f6c1420f6bb8db5c54ab98ae42c",
+      "canonicalOutputDigest": "a6f16bcb426eab66b2fbdcf450fa683637141f6c1420f6bb8db5c54ab98ae42c",
+      "feedbackCode": "REVIEW-03",
+      "roleLabel": {
+        "zh": "复核",
+        "en": "Review"
+      },
+      "receiverLabel": {
+        "zh": "业务负责人",
+        "en": "Business owner"
+      }
+    }
+  ],
+  "requiredFiles": [
+    "result.json",
+    "notes.md",
+    "stage-1.json",
+    "stage-2.json",
+    "stage-3.json",
+    "handoff.json"
+  ],
+  "materialIdentity": "original-synthetic",
+  "sourceDescription": {
+    "zh": "使用固定原创样本做离线策略审查，结论只覆盖六条输入。",
+    "en": "An offline policy review of six original synthetic records."
+  },
+  "skillLinks": [
+    {
+      "career": "security",
+      "branch": "identity",
+      "skill": "authorization",
+      "state": "learning-link",
+      "evidence": [
+        "result.json",
+        "notes.md"
+      ],
+      "scope": "Related task practice only; no completion or mastery award"
+    },
+    {
+      "career": "backend",
+      "branch": "api",
+      "skill": "api-contract",
+      "state": "learning-link",
+      "evidence": [
+        "result.json",
+        "notes.md"
+      ],
+      "scope": "Related task practice only; no completion or mastery award"
+    },
+    {
+      "career": "testing",
+      "branch": "defects",
+      "skill": "retest-regression",
+      "state": "learning-link",
+      "evidence": [
+        "result.json",
+        "notes.md"
+      ],
+      "scope": "Related task practice only; no completion or mastery award"
+    },
+    {
+      "career": "frontend",
+      "skill": null,
+      "state": "unknown",
+      "reason": "A related role is present, but this bounded fixture does not provide a reliable precise skill mapping.",
+      "evidence": [
+        "result.json",
+        "notes.md"
+      ]
+    }
+  ]
+}

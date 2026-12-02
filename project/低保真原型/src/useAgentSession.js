@@ -1,4 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
+import {flushSync} from 'react-dom';
+import {createDiscussionSender} from './discussion-send';
 import {apiRequest,SERVER_AUTH} from './auth-client';
 import {authMessage} from './auth-contract';
 import {createAgentSession,agentMode} from './agent-session';
@@ -8,6 +10,9 @@ import {getAgentKnowledgeDigest,setAgentKnowledgeDigest} from './agent-knowledge
 export function useAgentSession({user,state,workspace,context,update,language}){
   const [capability,setCapability]=useState({owner:null,loading:false,enabled:false,error:null});
   const [status,setStatus]=useState({pending:false,error:null});
+  const [outgoing,setOutgoing]=useState(null),[revealMessageId,setRevealMessageId]=useState(null);
+  const [preparing,setPreparing]=useState(false),[prepareError,setPrepareError]=useState('');
+  const sender=useRef(null),cancelledReply=useRef(false);
   const [capabilityEpoch,setCapabilityEpoch]=useState(0);
   const current=useRef(null),session=useRef(null),handoffContext=useRef(null);
   current.current={user,state,workspace,context:handoffContext.current||context,update,language};
@@ -20,7 +25,8 @@ export function useAgentSession({user,state,workspace,context,update,language}){
     request:(input,{signal})=>apiRequest('/api/agent/respond',{data:input,signal}),
     onStatus:next=>{if(!next.pending)handoffContext.current=null;setStatus(next);},
     onResult:({userMessage,assistantMessage,conversationId,ownerId})=>{
-      if(current.current.user?.id!==ownerId)return;
+      if(current.current.user?.id!==ownerId||cancelledReply.current)return;
+      setRevealMessageId(assistantMessage.id);
       if(assistantMessage.agentResponse?.meta?.knowledgeUsed&&assistantMessage.agentResponse.knowledgeDigest!==getAgentKnowledgeDigest())setCapabilityEpoch(value=>value+1);
       current.current.update(previous=>{
         if(!previous.logged||previous.conversationId!==conversationId||!agentMessageAvailable(previous,assistantMessage))return previous;
@@ -29,6 +35,14 @@ export function useAgentSession({user,state,workspace,context,update,language}){
           aiDraft:previous.aiDraft===userMessage.text?'':previous.aiDraft,proposal:null};
       });
     }
+  });
+  if(!sender.current)sender.current=createDiscussionSender({
+    getCurrent:()=>{const c=current.current;return {ownerId:c.user?.id,state:c.state,context:c.context,workspaceRevision:c.workspace.current().revision};},
+    commit:transform=>flushSync(()=>current.current.update(transform)),
+    flush:()=>current.current.workspace.flush(),
+    review:(data,options)=>apiRequest('/api/agent/discussion-review',{data,...options}),
+    send:(message,{surface})=>{const c=current.current,conv=c.state.conversations.find(v=>v.id===c.state.conversationId);return session.current.send({message,mode:conv?.mode||'职业咨询',context:{...c.context,...(surface?{surface}:{})}});},
+    onPreparing:setPreparing
   });
   useEffect(()=>{
     if(!SERVER_AUTH||!user?.id){setAgentKnowledgeDigest(null);setCapability({owner:null,loading:false,enabled:false,error:null});return;}
@@ -40,7 +54,7 @@ export function useAgentSession({user,state,workspace,context,update,language}){
       if(document.visibilityState==='hidden')return;
       const currentSequence=++sequence;
       Promise.all([apiRequest('/api/system/capabilities',{signal:request.signal}),apiRequest('/api/agent/knowledge-status',{signal:request.signal})]).then(([result,knowledge])=>{
-        if(!request.signal.aborted&&sequence===currentSequence&&current.current.user?.id===owner){setAgentKnowledgeDigest(knowledge.knowledgeDigest);setCapability({owner,loading:false,enabled:result.agent?.enabled===true,error:null});}
+        if(!request.signal.aborted&&sequence===currentSequence&&current.current.user?.id===owner){setAgentKnowledgeDigest(knowledge.knowledgeDigest);setCapability({owner,loading:false,enabled:result.agent?.enabled===true,error:result.agent?.unavailableReason||result.agent?.configurationError||null});}
       }).catch(error=>{if(!request.signal.aborted&&sequence===currentSequence){setAgentKnowledgeDigest(null);setCapability({owner,loading:false,enabled:false,error:error.code});}});
     };
     const focus=()=>{setAgentKnowledgeDigest(null);refresh();};
@@ -48,21 +62,31 @@ export function useAgentSession({user,state,workspace,context,update,language}){
     return()=>{request.abort();clearInterval(interval);window.removeEventListener('focus',focus);document.removeEventListener('visibilitychange',focus);};
   },[user?.id,capabilityEpoch]);
   useEffect(()=>{session.current.revalidate?.();});
-  useEffect(()=>()=>session.current.destroy(),[]);
+  useEffect(()=>()=>{sender.current.cancel();session.current.destroy();},[]);
   const enabled=capability.owner===user?.id&&capability.enabled&&workspace.ready;
+  const conversation=state.conversations.find(c=>c.id===state.conversationId);
+  const draft=conversation?.discussion?(conversation.discussion.question||''):(state.aiDraft||'');
+  const setDraft=value=>update(previous=>{
+    if(previous.conversationId!==state.conversationId)return previous;
+    const active=previous.conversations.find(c=>c.id===previous.conversationId);
+    if(!active?.discussion)return {...previous,aiDraft:value};
+    return {...previous,conversations:previous.conversations.map(c=>c===active?{...c,discussion:{...c.discussion,question:value}}:c)};
+  });
   return {
-    enabled,loading:capability.loading,pending:status.pending,
-    error:status.error?authMessage(status.error,language):capability.error?authMessage(capability.error,language):'',
-    draft:state.aiDraft,setDraft:value=>update({aiDraft:value}),
-    // Preserve the request origin only for an explicit companion → workspace handoff.
-    prepareHandoff:()=>{if(status.pending)handoffContext.current=current.current.context;},
-    send:(message=state.aiDraft)=>{
+    enabled,loading:capability.loading,pending:status.pending||preparing,
+    outgoing:outgoing?.conversationId===state.conversationId?outgoing:null,revealMessageId,
+    error:prepareError?authMessage(prepareError,language):status.error?authMessage(status.error,language):capability.error?authMessage(capability.error,language):'',
+    draft,setDraft,
+    // Keep the original context when expanding the same conversation into the workspace.
+    prepareHandoff:()=>{if(session.current.current().pending)handoffContext.current=current.current.context;},
+    send:(message=draft,options={})=>{
       if(!enabled)return;
-      // Quick prompts use the same recoverable draft as typed questions.
-      if(message!==state.aiDraft)update({aiDraft:message});
-      const mode=state.conversations.find(c=>c.id===state.conversationId)?.mode||'职业咨询';
-      session.current.send({message,mode,context}).catch(()=>{});
-    },cancel:()=>session.current.cancel(),reload:()=>setCapabilityEpoch(value=>value+1),
+      if(message!==draft)setDraft(message);
+      cancelledReply.current=false;
+      setPrepareError('');
+      setOutgoing({conversationId:state.conversationId,text:message});
+      return sender.current.send(message,options).catch(error=>{if(error.code!=='AI_CANCELLED')setPrepareError(error.code||'SERVICE_UNAVAILABLE');}).finally(()=>setOutgoing(null));
+    },cancel:()=>{cancelledReply.current=true;sender.current.cancel();session.current.cancel();setOutgoing(null);setPrepareError('');},reload:()=>setCapabilityEpoch(value=>value+1),
     report:async data=>{const owner=current.current.user?.id;await current.current.workspace.flush();if(!owner||current.current.user?.id!==owner)throw {code:'ACCOUNT_CHANGED'};return apiRequest('/api/agent/feedback',{data});}
   };
 }

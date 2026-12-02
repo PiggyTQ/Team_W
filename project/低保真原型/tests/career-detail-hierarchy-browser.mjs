@@ -89,7 +89,7 @@ try{
   await visit(career,'practice');const draft=`ISOLATED ${career} / 本轮层级改版验证稿，不是已确认经历`;
   const field=page.getByLabel('本例体验草稿',{exact:true});await field.fill(draft);await choose('growth');await choose('practice');assert.equal(await field.inputValue(),draft);
   await page.reload({waitUntil:'domcontentloaded'});await active('practice');assert.equal(await field.inputValue(),draft);
-  await page.getByRole('button',{name:'保存体验草稿',exact:true}).click();await page.waitForFunction(({key,career,text})=>JSON.parse(localStorage.getItem(key)).careerTrials?.[career]?.text===text,{key:KEY,career,text:draft});
+  await page.getByRole('button',{name:'保存草稿',exact:true}).click();await page.waitForFunction(({key,career,text})=>JSON.parse(localStorage.getItem(key)).careerTrials?.[career]?.text===text,{key:KEY,career,text:draft});
   await page.locator('.career-trial [data-trial-status="local"]').waitFor();await page.reload({waitUntil:'domcontentloaded'});await active('practice');assert.equal(await field.inputValue(),draft);
   if(career==='ai')await shot('ai-practice-draft-zh-1616','.career-trial-writing');
   await page.getByRole('button',{name:'预览目标选择',exact:true}).click();await page.locator('dialog[open]').waitFor();await page.keyboard.press('Escape');await page.locator('dialog[open]').waitFor({state:'hidden'});assert.equal((await saved()).goal,'data');

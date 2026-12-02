@@ -1,0 +1,17 @@
+{
+  "projectId": "cross-security-remediation",
+  "version": 2,
+  "deliveryVersion": 2,
+  "materialManifestSha256": "a77c487e2127bda79a7e8b701454b454510a87d2622bcf0b2af8e6b7719e848e",
+  "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+  "scope": "Frozen material and runnable local learning files.",
+  "sha256": "9e3f4f900f47dd1d1a161a26be23c832ddec59b6d9e11ec5b7b46237f841317c",
+  "bytes": 24504,
+  "files": 24,
+  "allExtractedMaterialHashesVerified": true,
+  "actualExtractedReference": {
+    "exit": 0,
+    "stdout": "{\"passed\":true,\"records\":6,\"review\":\"ready\"}\n"
+  },
+  "originalMaterialVersionUnchanged": true
+}

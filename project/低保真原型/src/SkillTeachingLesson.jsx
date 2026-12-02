@@ -1,7 +1,5 @@
 import React,{useId,useState} from 'react';
 import {skillTeaching,teachingFeedback,teachingRevision} from './skill-teaching';
-import {practiceWorksheet} from './skill-practice-workbook';
-import {skillLearningBrief} from './skill-learning-brief';
 
 export function TeachingWorkedExample({skillKey,packet,label,language}){
  const tx=(z,e)=>language==='en'?e:z;
@@ -26,21 +24,24 @@ function UploadTrustFlow({language}){
  </figure>;
 }
 
-export function TeachingSelfCheck({skillKey,label,language,lessonState={},onLessonState=()=>{},onPractice,markRead}){
+export function TeachingSelfCheck({skillKey,label,language,lessonState={},onLessonState=()=>{}}){
  const packet=skillTeaching[skillKey],id=useId(),tx=(z,e)=>language==='en'?e:z;
+ const [needsChoice,setNeedsChoice]=useState(false);
  if(!packet)return null;
  const feedback=teachingFeedback(packet,lessonState);
  const choice=lessonState.teachingRevision===teachingRevision(packet)?lessonState.teachingChoice:'';
- const specialized=['data:sql-joins','testing:decision-tables','security:incident-handoff','ops:four-signals','frontend:web-vitals'].includes(skillKey);
- const independent=specialized?null:practiceWorksheet(skillKey,'independent'),brief=skillLearningBrief(skillKey);
- return <div className="teaching-self-check" data-teaching-check={skillKey}>
+ return <details className="teaching-recap" data-teaching-check={skillKey}>
+  <summary>{tx('知识自查与常见错误','Knowledge check and common mistakes')}</summary>
+  <div className="teaching-self-check">
   <section className="teaching-question">
-   <p className="teaching-eyebrow">{tx('换个情境，看看是否理解','Check your understanding in a new situation')}</p>
-   <h3>{tx('先自己做一个判断','Make your own decision')}</h3>
-   <fieldset><legend>{label(packet.check.prompt)}</legend>{packet.check.options.map(o=><label key={o.id} className="teaching-option" data-selected={choice===o.id}>
-    <input type="radio" name={id} value={o.id} checked={choice===o.id} onChange={()=>onLessonState({teachingChoice:o.id,teachingChecked:false,teachingRevision:teachingRevision(packet)})}/><span>{label(o.text)}</span>
+   <fieldset aria-describedby={needsChoice?id+'-hint':undefined}><legend>{label(packet.check.prompt)}</legend>{packet.check.options.map(o=><label key={o.id} className="teaching-option" data-selected={choice===o.id}>
+    <input type="radio" name={id} value={o.id} checked={choice===o.id} onChange={()=>{setNeedsChoice(false);onLessonState({teachingChoice:o.id,teachingChecked:false,teachingRevision:teachingRevision(packet)});}}/><span>{label(o.text)}</span>
    </label>)}</fieldset>
-   <button type="button" className="skill-control skill-primary" disabled={!choice} onClick={()=>onLessonState({teachingChecked:true,teachingRevision:teachingRevision(packet)})}>{tx('核对判断与理由','Check the decision and rationale')}</button>
+   <button type="button" className="skill-control skill-primary" onClick={()=>{
+    if(!choice){setNeedsChoice(true);return;}
+    onLessonState({teachingChecked:true,teachingRevision:teachingRevision(packet)});
+   }}>{tx('核对判断与理由','Check the decision and rationale')}</button>
+   {needsChoice&&<p id={id+'-hint'} className="follow-fault" role="status">{tx('请先选择一项。','Choose an answer first.')}</p>}
    {feedback&&<div className="teaching-feedback" role="status" data-correct={feedback.correct}><strong>{feedback.correct?tx('这个判断有依据','This decision is supported'):tx('这里需要修正','Revise this decision')}</strong><p>{label(feedback.feedback)}</p></div>}
   </section>
   <section className="teaching-pitfall"><h3>{tx('把一个常见错误改对','Correct a common mistake')}</h3><dl>
@@ -48,22 +49,7 @@ export function TeachingSelfCheck({skillKey,label,language,lessonState={},onLess
    <div><dt>{tx('错在哪里','Why it fails')}</dt><dd>{label(packet.pitfall.why)}</dd></div>
    <div><dt>{tx('怎样修正','Correction')}</dt><dd>{label(packet.pitfall.correct)}</dd></div>
   </dl></section>
-  <section className="teaching-transfer" data-transfer-continuation><h3>{tx('把方法用于独立任务','Apply the method in the independent task')}</h3><p>{independent?label(independent.given):brief?label(brief.deliverable):label(packet.transfer.prompt)}</p>
-   <p>{tx('接下来在练习区制作并核对这份产物。三种任务分别保存，可回看跟随与排错；本处不再要求另写一份相近作答。','Create and verify this artifact in the practice area. The three tasks save separately, with guided and debugging work available to revisit; no second near-duplicate response is required here.')}</p>
-   {onPractice&&<button type="button" className="skill-control skill-primary" onClick={()=>{markRead?.();onPractice('independent');}}>{tx('记录阅读，继续独立任务','Record reading and continue the independent task')} →</button>}
-   {lessonState.teachingTransfer&&<details className="teaching-compare"><summary>{tx('此前的随堂作答（保留原文）','Previous classroom response (original retained)')}</summary><p data-i18n="off">{lessonState.teachingTransfer}</p></details>}
-   <p className="teaching-note">{tx('随堂判断帮助检查理解；独立任务留下产物，最终检验仍单独提交。','Classroom decisions check understanding; the independent task retains the artifact, and the final assessment is submitted separately.')}</p>
-  </section>
- </div>;
-}
-
-export function TeachingReferences({packet,depth,lesson,label,language,children}){
- const tx=(z,e)=>language==='en'?e:z;
- const sources=new Map((depth.sources||[]).map(s=>[s.url,s]));
- for(const url of packet.sourceUrls||[])if(!sources.has(url))sources.set(url,{url,title:new URL(url).hostname+' · '+decodeURIComponent(new URL(url).pathname).replaceAll('/',' › ').replace(/^ › | › $/g,'')});
- return <details className="teaching-references"><summary>{tx('方法来源、课前准备与适用范围','Method sources, prerequisites and scope')}</summary>
-  <p>{label(lesson.prerequisite)}</p><p>{label(lesson.context)}</p><p>{label(lesson.scope)}</p><p>{label(depth.limits)}</p>
-  <ul className="lesson-citations">{[...sources.values()].map(s=><li key={s.url}>{s.publisher&&<strong>{s.publisher}{s.version?' · '+s.version:''}</strong>}<a href={s.url} target="_blank" rel="noreferrer">{s.title} ↗</a></li>)}</ul>
-  <details><summary>{tx('关联项目与扩展','Related projects and further study')}</summary>{children}</details>
+  {lessonState.teachingTransfer&&<section><h3>{tx('此前的随堂作答（保留原文）','Previous classroom response (original retained)')}</h3><p data-i18n="off">{lessonState.teachingTransfer}</p></section>}
+  </div>
  </details>;
 }

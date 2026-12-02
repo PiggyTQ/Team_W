@@ -13,7 +13,7 @@ const RECOIL_SECONDS = 1.78;
 const PAGE_SECONDS = .8;
 const AUTH_ERROR_SECONDS = 2.25;
 const CHANNELS = ['read', 'sit', 'leftSupport', 'cover', 'clutch', 'greeting', 'wave', 'think', 'dance',
-  'stepLeft', 'stepRight', 'rootX', 'rootY', 'rootZ', 'tiltX', 'turnY', 'tiltZ', 'eyesClosed', 'errorPeek'];
+  'stepLeft', 'stepRight', 'rootX', 'rootY', 'rootZ', 'tiltX', 'turnY', 'tiltZ', 'eyesClosed', 'errorPeek', 'gazeX', 'gazeY'];
 const credentialFeedback = event => event?.type === 'invalid-credentials' && event.id != null;
 
 /**
@@ -27,7 +27,7 @@ const credentialFeedback = event => event?.type === 'invalid-credentials' && eve
  * The renderer must use the actual `sit` output for both book and source limbs.
  * rootY intentionally contains no seated-body lowering (the original rig owns it).
  */
-export function createCheeseChoreography(initial = {}, {random = Math.random} = {}) {
+export function createCheeseChoreography(initial = {}, {random = Math.random, eyeTracking = false} = {}) {
   let state = {secret: false, focus: '', activity: 'idle', reaction: 0, error: false, ...initial};
   let clock = 0, accumulator = 0, idleStart = 0, previousMode = '';
   let welcome = state.secret || state.focus === 'email' ? null : {start: 0, end: WELCOME_SECONDS};
@@ -88,8 +88,14 @@ export function createCheeseChoreography(initial = {}, {random = Math.random} = 
   }
 
   function look(x = 0, y = 0) {
-    pointerX = clamp(finite(x), -.6, .6);
-    pointerY = clamp(finite(y), -.4, .4);
+    if (!eyeTracking) {
+      pointerX = clamp(finite(x), -.6, .6);
+      pointerY = clamp(finite(y), -.4, .4);
+      return;
+    }
+    const length = Math.max(1, Math.hypot(finite(x), finite(y)));
+    pointerX = finite(x) / length;
+    pointerY = finite(y) / length;
   }
 
   function integrate(dt, reduced) {
@@ -203,7 +209,14 @@ export function createCheeseChoreography(initial = {}, {random = Math.random} = 
     }
 
     const mayLook = currentMode === 'idle' || currentMode === 'welcome' || currentMode === 'think';
-    if (mayLook && !reduced) {
+    if (eyeTracking) {
+      targets.gazeX = mayLook && !reduced ? pointerX : 0;
+      targets.gazeY = mayLook && !reduced ? pointerY : 0;
+      if (!mayLook) {
+        pointerX = pointerY = 0;
+        position.gazeX = position.gazeY = velocity.gazeX = velocity.gazeY = 0;
+      }
+    } else if (mayLook && !reduced) {
       targets.turnY += pointerX * .045;
       targets.tiltX -= pointerY * .025;
     }
@@ -226,7 +239,7 @@ export function createCheeseChoreography(initial = {}, {random = Math.random} = 
       else {
         // The short original arms travel round the body before meeting the
         // face. Give that full gesture time; eye privacy still closes first.
-        const frequency = key === 'eyesClosed' ? 46 : key === 'cover' ? 4 : key.startsWith('step') ? 20 : 11;
+        const frequency = key === 'eyesClosed' ? 46 : key === 'cover' ? 4 : /^(gaze|step)/.test(key) ? 20 : 11;
         const advance = advanceCheeseSpring(position[key], velocity[key], targets[key], dt, frequency);
         position[key] = advance.position; velocity[key] = advance.velocity;
       }

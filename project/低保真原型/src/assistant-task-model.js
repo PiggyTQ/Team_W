@@ -17,13 +17,42 @@ export function newTaskConversation(state,page){
  const config=assistantTasks[page];if(!config)throw new TypeError('Unknown assistant task');
  return {id:'conv-'+crypto.randomUUID(),title:config.title[0],mode:'职业咨询',messages:[],discussion:{intent:config.intent,career:state.goal||state.assessmentCareer||'data',refs:[],question:'',task:{page}}};
 }
+const matchesPage=(conversation,page)=>!conversation.archived&&(conversation.discussion?.task?.page||null)===page;
+const newFreeConversation=()=>({id:'conv-'+crypto.randomUUID(),title:'新的职业规划讨论',mode:'职业咨询',messages:[]});
+
+export function findAssistantConversation(state,page,id){
+ return state.conversations.find(c=>c.id===id&&matchesPage(c,page));
+}
+
+function activateConversation(state,conversation,homeDraft){
+ const included=state.conversations.includes(conversation),switched=state.conversationId!==conversation.id;
+ const previous=switched?state.conversations.find(c=>c.id===state.conversationId):null;
+ // Demo and legacy discussions use the active composer field. Store its value on departure.
+ const saveDraft=previous&&previous.discussion?.question===undefined&&(previous.draft??'')!==state.aiDraft;
+ const active=homeDraft===undefined||conversation.assistantHomeDraft===homeDraft?conversation:{...conversation,assistantHomeDraft:homeDraft};
+ const bindProposal=previous&&state.proposal&&!state.proposal.conversationId;
+ if(!switched&&included&&active===conversation)return {state,conversation};
+
+ const conversations=state.conversations.map(c=>c===conversation?active:c===previous&&saveDraft?{...c,draft:state.aiDraft}:c);
+ if(!included)conversations.push(active);
+ return {conversation:active,state:{...state,conversations,conversationId:active.id,
+  aiDraft:switched?(active.discussion?.question??active.draft??''):state.aiDraft,
+  proposal:bindProposal?{...state.proposal,conversationId:previous.id}:state.proposal}};
+}
+
+export function ensureAssistantHomeConversation(state){
+ const home=state.conversations.find(c=>matchesPage(c,null)&&c.assistantHomeDraft===true&&!c.messages.length);
+ const seed=state.conversations.find(c=>matchesPage(c,null)&&c.id==='conv-1'&&c.assistantHomeDraft===undefined&&!c.messages.length&&!c.discussion);
+ return activateConversation(state,home||seed||newFreeConversation(),true);
+}
+
 export function ensureAssistantConversation(state,page,id){
- const matches=c=>!c.archived&&(c.discussion?.task?.page||null)===page;
- if(id){const conv=state.conversations.find(c=>c.id===id&&matches(c));return conv?{state:{...state,conversationId:conv.id},conversation:conv}:{state,error:'NOT_FOUND'};}
- const conv=state.conversations.find(c=>c.id===state.conversationId&&matches(c))||[...state.conversations].reverse().find(matches);
- if(conv)return {state:{...state,conversationId:conv.id},conversation:conv};
- const item=page?newTaskConversation(state,page):{id:'conv-'+crypto.randomUUID(),title:'新的职业规划讨论',mode:'职业咨询',messages:[]};
- return {state:{...state,conversationId:item.id,conversations:[...state.conversations,item]},conversation:item};
+ if(id){
+  const conversation=findAssistantConversation(state,page,id);
+  return conversation?activateConversation(state,conversation,page?undefined:false):{state,error:'NOT_FOUND'};
+ }
+ const conversation=findAssistantConversation(state,page,state.conversationId)||[...state.conversations].reverse().find(c=>matchesPage(c,page));
+ return activateConversation(state,conversation||(page?newTaskConversation(state,page):newFreeConversation()));
 }
 export function chooseTaskObject(state,conversationId,object){
  const prior=state.conversations.find(c=>c.id===conversationId);if(!prior?.discussion?.task)return state;

@@ -1,0 +1,431 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "workbench",
+      "passed": true,
+      "modelCalls": 1
+    },
+    {
+      "name": "public-search",
+      "passed": true,
+      "modelCalls": 1
+    },
+    {
+      "name": "mascot",
+      "passed": true,
+      "modelCalls": 1
+    },
+    {
+      "name": "drawer",
+      "passed": true,
+      "modelCalls": 1
+    },
+    {
+      "name": "tutor",
+      "passed": true,
+      "modelCalls": 1
+    },
+    {
+      "name": "next-step",
+      "passed": true,
+      "modelCalls": 1
+    },
+    {
+      "name": "compare",
+      "passed": true,
+      "modelCalls": 1
+    },
+    {
+      "name": "expression",
+      "passed": true,
+      "modelCalls": 1
+    }
+  ],
+  "calls": [
+    {
+      "marker": "合成接入测试回复 1",
+      "mode": "career_consultation",
+      "evidence": [
+        "approved_knowledge"
+      ],
+      "ids": [
+        "discussion:6a33444a762a7fed141fbba6ea5ec3cde46fec23af2210986841dea6cdde46ac"
+      ],
+      "projected": [
+        {}
+      ]
+    },
+    {
+      "marker": "合成接入测试回复 2",
+      "mode": "career_consultation",
+      "evidence": [
+        "approved_knowledge"
+      ],
+      "ids": [
+        "knowledge:public-lesson-frontend-web-vitals-zh"
+      ],
+      "projected": []
+    },
+    {
+      "marker": "合成接入测试回复 3",
+      "mode": "career_consultation",
+      "evidence": [
+        "approved_knowledge"
+      ],
+      "ids": [
+        "discussion:15235d4dfa17c0d69fd53ed5d09a5454ff5998e7794de7de95161ffc0c923fb4"
+      ],
+      "projected": [
+        {
+          "focus": "业务指标与渠道变化"
+        }
+      ]
+    },
+    {
+      "marker": "合成接入测试回复 4",
+      "mode": "career_consultation",
+      "evidence": [
+        "approved_knowledge"
+      ],
+      "ids": [
+        "discussion:15235d4dfa17c0d69fd53ed5d09a5454ff5998e7794de7de95161ffc0c923fb4"
+      ],
+      "projected": [
+        {
+          "focus": "业务指标与渠道变化"
+        }
+      ]
+    },
+    {
+      "marker": "合成接入测试回复 5",
+      "mode": "career_consultation",
+      "evidence": [
+        "approved_knowledge"
+      ],
+      "ids": [
+        "discussion:651dfd66d2b19d5fe8c4c10cec8665e62d6e3a3416e71229090a87e8f4cb719f"
+      ],
+      "projected": [
+        {
+          "study": {
+            "section": "concept"
+          }
+        }
+      ]
+    },
+    {
+      "marker": "合成接入测试回复 6",
+      "mode": "career_consultation",
+      "evidence": [
+        "selected_discussion_record"
+      ],
+      "ids": [
+        "discussion:8e679b366d97ff500bc4f1b67573ae91b975a163b1af4e4ba06450067df5574e"
+      ],
+      "projected": [
+        {}
+      ]
+    },
+    {
+      "marker": "合成接入测试回复 7",
+      "mode": "career_consultation",
+      "evidence": [
+        "approved_knowledge",
+        "approved_knowledge",
+        "selected_discussion_record"
+      ],
+      "ids": [
+        "discussion:15235d4dfa17c0d69fd53ed5d09a5454ff5998e7794de7de95161ffc0c923fb4",
+        "discussion:2d09be4d216bc33f82898e47589ef1755b93fe613feeb984929c76a7203de55e",
+        "discussion:86bd1ce3cf8750a6ab46426bc4d710e405384f5a8346b46b32b8534973ffe1d0"
+      ],
+      "projected": [
+        {
+          "focus": "work",
+          "careerId": "data"
+        },
+        {
+          "focus": "work",
+          "careerId": "frontend"
+        },
+        {
+          "focus": "work"
+        }
+      ]
+    },
+    {
+      "marker": "合成接入测试回复 8",
+      "mode": "career_consultation",
+      "evidence": [
+        "selected_discussion_record"
+      ],
+      "ids": [
+        "discussion:74370235938e357d981f396c7a1ecbfb4ecd410472d1c198b596679424376e13"
+      ],
+      "projected": [
+        {}
+      ]
+    }
+  ],
+  "responses": [
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "external": []
+}

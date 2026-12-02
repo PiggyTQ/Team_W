@@ -18,7 +18,8 @@ test('guide target text is a searchable list for every workflow, including caree
   if(step.target.text&&!['submit-attempt','assistant-send'].includes(step.targetKey)){assert.ok(Array.isArray(step.target.text),step.id);assert.ok(step.target.text.every(value=>typeof value==='string'&&value.length>0),step.id);}
  }
  const requirements=operationSteps('explore',c).find(step=>step.id==='explore.requirements');
- assert.deepEqual(requirements.target.text,['能力与准备']);
+ assert.equal(requirements.target.selector,'#career-reading-tab-preparation');
+ assert.deepEqual(requirements.target.text,['技能准备']);
 });
 test('feature entry points map to actual workflows, practice and resume stay distinct',()=>{assert.equal(operationFlow('/reports','岗位简历'),'resume');assert.equal(operationFlow('/reports/saved'),'report');assert.equal(operationFlow('/plan','执行','?practice=task'),'external');assert.equal(operationFlow('/work/task-a'),'work');assert.equal(operationFlow('/careers','我的机会'),'jobs');assert.equal(operationFlow('/admin/data'),null);});
 test('each workflow has unique actionable steps, readable button guidance and no business mutations',()=>{const c=context(),before=structuredClone(c.s);for(const flow of Object.keys(operationLabels)){const steps=operationSteps(flow,c);assert.ok(steps.length>=1&&steps.length<=7,flow);assert.equal(new Set(steps.map(x=>x.id)).size,steps.length,flow);for(const s of steps){assert.ok(s.title&&s.copy&&s.target.selector&&typeof s.done==='function',s.id);}}assert.deepEqual(c.s,before);});

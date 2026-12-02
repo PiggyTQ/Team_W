@@ -45,11 +45,25 @@ export function createPlatformAdmin({db,now=Date.now}){
    const receipt={...result,commandId:input.mutationId,type};db.prepare('INSERT INTO platform_receipts VALUES(?,?,?,?,?)').run(input.mutationId,uid,digest,JSON.stringify(receipt),now());db.prepare('INSERT INTO platform_audit VALUES(?,?,?,?,?)').run(randomUUID(),uid,type,objectId,now());db.exec('COMMIT');return receipt;
   }catch(e){db.exec('ROLLBACK');throw e;}
  }
- function seedBaseline(pack){
-  if(db.prepare('SELECT 1 FROM managed_knowledge_head WHERE id=1').get())return;
-  const digest=hash(pack),id='baseline-'+digest.slice(0,24);db.exec('BEGIN IMMEDIATE');try{
+ function seedBaseline(pack,{replaces}={}){
+  const digest=hash(pack),id='baseline-'+digest.slice(0,24);
+  db.exec('BEGIN IMMEDIATE');try{
+   const head=db.prepare(`SELECT h.pack_id,h.withdrawn,k.pack_hash,k.status,k.revision,k.created_by,k.reviewed_by
+    FROM managed_knowledge_head h LEFT JOIN managed_knowledge k ON k.id=h.pack_id WHERE h.id=1`).get();
+   if(head){
+    // Only replace an untouched package-seeded baseline. A reviewed,
+    // published or withdrawn administrator head stays authoritative.
+    const previous=replaces&&hash(replaces);
+    if(!previous||head.withdrawn||head.pack_id!=='baseline-'+previous.slice(0,24)
+      ||head.pack_hash!==previous||head.status!=='published'||head.revision!==1
+      ||head.created_by!==null||head.reviewed_by!==null){db.exec('COMMIT');return;}
+   }
    db.prepare("INSERT OR IGNORE INTO managed_knowledge VALUES(?,'published',1,?,?,NULL,NULL,?)").run(id,JSON.stringify(pack),digest,now());
-   db.prepare('INSERT OR IGNORE INTO managed_knowledge_head VALUES(1,?,0)').run(id);db.exec('COMMIT');
+   const row=db.prepare('SELECT pack_hash,status FROM managed_knowledge WHERE id=?').get(id);
+   if(row.pack_hash!==digest||row.status!=='published'){db.exec('COMMIT');return;}
+   db.prepare('INSERT INTO managed_knowledge_head VALUES(1,?,0) ON CONFLICT(id) DO UPDATE SET pack_id=excluded.pack_id').run(id);
+   if(head)db.prepare('INSERT INTO platform_audit VALUES(?,NULL,?,?,?)').run(randomUUID(),'knowledge.baseline_upgrade',id,now());
+   db.exec('COMMIT');
   }catch(e){db.exec('ROLLBACK');throw e;}
  }
  function cleanup(){db.prepare('DELETE FROM platform_receipts WHERE created_at<?').run(now()-30*86400000);db.prepare('DELETE FROM platform_audit WHERE created_at<?').run(now()-90*86400000);}

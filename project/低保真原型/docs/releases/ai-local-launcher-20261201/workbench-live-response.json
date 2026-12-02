@@ -1,0 +1,50 @@
+{
+  "passed": false,
+  "checks": [
+    {
+      "name": "workbench",
+      "passed": false,
+      "error": "expect(locator).toBeVisible() failed\n\nLocator: locator('[role=log]').getByText('今天花20分钟，选两三个感兴趣的职业方向，分别写下你设想的一天工作内容和最不确定的点。', { exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" locator('[role=log]').getByText('今天花20分钟，选两三个感兴趣的职业方向，分别写下你设想的一天工作内容和最不确定的点。', { exact: true }) with timeout 5000ms\n  - waiting for locator('[role=log]').getByText('今天花20分钟，选两三个感兴趣的职业方向，分别写下你设想的一天工作内容和最不确定的点。', { exact: true })\n",
+      "modelCalls": 1
+    }
+  ],
+  "calls": [
+    {
+      "mode": "career_consultation",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 502,
+        "completion_tokens": 153,
+        "total_tokens": 655,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 502
+      },
+      "reservedCny": 0.535112,
+      "promptVersion": "career-readonly-v7"
+    }
+  ],
+  "responses": [
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "external": []
+}

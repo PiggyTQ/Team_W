@@ -4,7 +4,7 @@ import {clearDemoSkillBank} from './skill-bank-api';
 import CareerMaterialLinks from './CareerMaterialLinks';
 import CareerComparisonPage from './CareerComparisonPage';
 import AssistantTaskPage from './AssistantTaskPage';
-import {assistantTaskPage,assistantTasks,discussionRoute,ensureAssistantConversation} from './assistant-task-model';
+import {assistantTaskPage,assistantTasks,discussionRoute,ensureAssistantConversation,ensureAssistantHomeConversation,findAssistantConversation} from './assistant-task-model';
 import {DiscussionEnvironment} from './LearningDiscussion';
 import DiscussionDraftReview from './DiscussionDraftReview';
 import {MailTokenForm,readMailLink} from './AccountMailActions';
@@ -15,7 +15,6 @@ import BrandLogo from './BrandLogo';
 import HomeCompanion from './HomeCompanion';
 import {useServerWorkspace} from './useServerWorkspace';
 import {useAgentSession} from './useAgentSession';
-import AgentWorkflow from './AgentWorkflow';
 import DiscussionWorkbench from './DiscussionWorkbench';
 import {startDiscussion} from './discussion-contract';
 import {agentMessageAvailable,hasExternalConsent} from './agent-contract';
@@ -267,10 +266,15 @@ function App() {
   const mbtiPage=path==='/assessment/mbti';
   const resumePage=path==='/assessment'&&tab===hubSections.resume.tab;
   const taskPage=assistantTaskPage(path),assistantPath=path==='/assistant'||!!taskPage;
-  const [assistantRouteError,setAssistantRouteError]=useState(null);
+  const freeAssistantPage=path==='/assistant'&&(!tab||tab==='咨询与方案');
+  const assistantDiscussionId=urlObj.searchParams.get('discussion');
+  const discussionView=freeAssistantPage&&!!assistantDiscussionId;
   const page = pages.find((p) => p[1] === (mbtiPage ? "/assessment" : projectPage ? "/learning" : taskPage ? "/assistant" : ["/plan/goals","/plan/schedule"].includes(path) ? "/plan" : path.startsWith("/work") ? "/work" : path.startsWith("/reports") ? "/reports" : path)) || pages[2];
   const goalEditing=path==='/plan/goals',scheduling=path==='/plan/schedule',planSubpage=goalEditing||scheduling,pageTitle=mbtiPage?'MBTI 兴趣偏好测评':goalEditing?'目标编辑':scheduling?'计划排期':taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:page[2];
   const publicRoute=path==='/'||path==='/companion';
+  const authPage=path==='/auth';
+  const onAuthPage=useRef(authPage);
+  onAuthPage.current=authPage;
   const sidebarLayout=useSidebarLayout(path,Boolean(modal)||transitionBusy);
   const update = (fn) => setS((prev) => SERVER_AUTH&&(!authUser?.id||authUser.id!==authSubject.current)?prev:typeof fn === "function" ? fn(prev) : { ...prev, ...fn });
   const [toastRevision,setToastRevision]=useState(0);
@@ -298,14 +302,19 @@ function App() {
   if(activeDiscussion)agentContext.career=activeDiscussion.career;
   const liveAgent=useAgentSession({user:SERVER_AUTH?authUser:null,state:s,workspace,context:agentContext,update,language});
   useEffect(()=>{
-   if(!assistantPath||(SERVER_AUTH&&(!authReady||!authUser||!workspace.ready))||!s.logged||tab==='自然语言检索')return;
-   const result=ensureAssistantConversation(s,taskPage,urlObj.searchParams.get('discussion'));
-   setAssistantRouteError(result.error||null);if(result.error)return;
-   const c=result.conversation;
-   if(!s.conversations.some(v=>v.id===c.id))update(prev=>({...prev,conversationId:c.id,conversations:prev.conversations.some(v=>v.id===c.id)?prev.conversations:[...prev.conversations,c]}));
-   else if(s.conversationId!==c.id)update({conversationId:c.id});
-   if(taskPage&&!urlObj.searchParams.has('discussion')){const to=discussionRoute(c);history.replaceState({},'',to);setUrl(to);}
-  },[path,urlObj.searchParams.get('discussion'),authReady,authUser?.id,workspace.ready,s.logged]);
+   if((!taskPage&&!freeAssistantPage)||(SERVER_AUTH&&(!authReady||!authUser||!workspace.ready))||!s.logged)return;
+   if(taskPage&&!assistantDiscussionId){
+    const {state,conversation}=ensureAssistantConversation(s,taskPage);
+    if(state!==s)update(prev=>{
+     const next=prev.conversations.some(c=>c.id===conversation.id)?prev:{...prev,conversations:[...prev.conversations,conversation]};
+     return ensureAssistantConversation(next,taskPage,conversation.id).state;
+    });
+    const to=discussionRoute(conversation);
+    history.replaceState({},'',to);setUrl(to);
+    return;
+   }
+   update(prev=>assistantDiscussionId?ensureAssistantConversation(prev,taskPage,assistantDiscussionId).state:ensureAssistantHomeConversation(prev).state);
+  },[taskPage,freeAssistantPage,assistantDiscussionId,authReady,authUser?.id,workspace.ready,s.logged]);
 
   useEffect(()=>{const handoff=event=>{const {question,...discussion}=event.detail;liveAgent.cancel();update(prev=>startDiscussion(prev,discussion,question));};window.addEventListener('avemly-discussion-handoff',handoff);return()=>window.removeEventListener('avemly-discussion-handoff',handoff);},[authUser?.id]);
   const authController=useRef(null),authSubject=useRef(null);
@@ -353,14 +362,14 @@ function App() {
       const result=await authRequest(mode,{data,signal:controller.signal});
       if(controller.signal.aborted)return;
       if(mode==='recover'){setAuthMode('登录');tell(language==='en'?'Request accepted. If this address has an account, check your inbox.':'请求已受理。如果该邮箱有关联账户，请稍后查收邮件。');return;}
-      const target=safeAuthTarget(form.intent||sessionStorage.getItem('intent')||'/app');
+      const target=safeAuthTarget(form.intent||urlObj.searchParams.get('intent')||sessionStorage.getItem('intent')||'/app');
       authSubject.current=result.user.id;setAuthUser(result.user);livePageRecords.clear();
       setS({...fresh(),logged:true});setForm({});setModal(null);setAiSide(false);
       sessionStorage.setItem('intent',target);
       const guideSession=beginOperationGuideSession(localStorage);
       window.dispatchEvent(new CustomEvent('operation-guide-session',{detail:guideSession}));
       const password=formElement.elements.namedItem('password');if(password)password.value='';
-      move(target);tell(language==='en'?'Signed in. Loading your account records.':'登录成功，正在恢复你的账户记录。');
+      move(target,true);tell(language==='en'?'Signed in. Loading your account records.':'登录成功，正在恢复你的账户记录。');
     }catch(error){if(!controller.signal.aborted){setAuthFields(error.fields||{});reportAuthFailure({code:error.code,message:authMessage(error.code,language)});}}
     finally{if(authController.current===controller){authController.current=null;setAuthBusy(false);}}
   };
@@ -368,7 +377,27 @@ function App() {
     try{await workspace.flush();await authRequest('logout',{data:{}});clearTimeout(timer.current);authSubject.current=null;setAuthUser(null);livePageRecords.clear();setS(fresh());setForm({});setAiSide(false);setModal(null);sessionStorage.removeItem('intent');move('/');}
     catch(error){tell(authMessage(error.code,language));}
   };
+  const cancelAuthRequest = () => {
+    authController.current?.abort();
+    authController.current = null;
+    setAuthBusy(false);
+  };
+  const openAuth = (intent, replace = false) => {
+    const target = intent && intent !== '/auth' ? intent : '/app';
+    finishTransition();
+    clearAuthFeedback();
+    setAuthMode('登录');
+    setForm({intent:target});
+    setModal(null);
+    setAiSide(false);
+    sessionStorage.setItem('intent',target);
+    if(path !== '/auth') move('/auth',replace);
+  };
   const open = (type, data = {}) => {
+    if (type === 'auth') {
+      openAuth(data.intent);
+      return;
+    }
     if (type === 'skill') {
       go(legacySkillLink(data.career || s.goal, data.skill));
       return;
@@ -382,14 +411,11 @@ function App() {
     }
     finishTransition();
     setError("");
-    if(type==='auth')setAuthFeedback(null);
     setForm(data);
     setModal({ ...data, type });
     setAiSide(false);
   };
   const close = () => {
-    if(modal?.type==='auth'){authController.current?.abort();authController.current=null;setAuthBusy(false);}
-    if (modal?.type === "auth" && path !== "/" && (!s.logged || path === '/auth')) move("/");
     if (modal?.type === "import") {
       clearTimeout(timer.current);
       setImportState("cancelled");
@@ -446,6 +472,12 @@ function App() {
     const pop = () => {
       if(readMailLink())return;
       const current=readBrowserRoute(),canonical=normalizeWorkspaceRoute(current);
+      if(onAuthPage.current && new URL(canonical.to,location.origin).pathname!=='/auth'){
+        cancelAuthRequest();
+        clearAuthFeedback();
+        setAuthMode('登录');
+        setForm({});
+      }
       if(canonical.to!==current)history.replaceState({},"",canonical.to);
       sidebarLayout.settle();
       transitionTo(canonical.to,()=>{
@@ -463,14 +495,23 @@ function App() {
     };
   }, []);
   useEffect(() => {
-    if (authReady&&(path === '/auth' || !publicRoute && !s.logged) && !storageBlocked.current) open("auth", { intent: path === "/auth" ? sessionStorage.getItem("intent") || "/app" : url });
-  }, [path, s.logged,authReady]);
+    if (authReady && path !== '/auth' && !publicRoute && !s.logged && !mailLink && !storageBlocked.current) openAuth(url,true);
+  }, [url, s.logged, authReady, mailLink]);
   useEffect(() => {
     if (s.logged && urlObj.searchParams.get("precheck") === "1") precheck();
   }, [url, s.logged]);
   useEffect(() => {
-    document.title = path==='/companion'?(language==='en'?'Meet Cheese Scholar · Avemly':'认识芝识分子 · Avemly'):language==='en'?`${displayText(pageTitle)} · Avemly`:`${pageTitle} · Avemly`;
-  }, [pageTitle,language,path]);
+    let title;
+    if(authPage){
+      const titles=language==='en'?['Sign in','Sign up','Reset your password']:['登录','注册','找回密码'];
+      title=titles[authMode==='注册'?1:authMode==='找回'?2:0];
+    }else if(path==='/companion'){
+      title=displayText('认识芝识分子');
+    }else{
+      title=language==='en'?displayText(pageTitle):pageTitle;
+    }
+    document.title=`${title} · chee`;
+  }, [pageTitle,language,path,authPage,authMode]);
   const setTask = (tid, patch) => update((x) => ({ ...x, tasks: x.tasks.map((t) => t.id === tid ? { ...t, ...typeof patch === "function" ? patch(t) : patch } : t) }));
   const confirmAction = (title, impact, action) => open("confirm", { title, impact, action });
   const clearLocalResourceFiles=async()=>{try{await clearResourceProjects();return true;}catch(error){tell(resourceProjectErrorMessage(error));return false;}};
@@ -651,8 +692,8 @@ function App() {
   function careerPage() {
     const modes=tabs(['职业方向','比较','企业与岗位','我的机会']);
     const layout=(heading,body)=><CareerWorkspace heading={heading} navigation={modes}>{body}</CareerWorkspace>;
-    if(!tab||tab==='职业方向')return layout(!careers.some(c=>c.id===urlObj.searchParams.get('career'))&&<PageHead persistentDescription title="职业探索与比较" description="通过具体任务、产物与协作认识职业。"/>,<CareerBrowser s={s} url={url} filter={careerFilter} onFilter={setCareerFilter} move={move} link={link} open={open} toggleCompare={toggleCompare} update={update} ownerKey={authUser?.id||'local'} sync={workspace}/>);
-    if(tab==='比较')return layout(<PageHead persistentDescription title="看清工作差别，再选尝试方向" description="从具体问题和交付物比较，不用工具名称替你作决定。"/>,<CareerComparisonPage hideHeading url={url} move={move} s={s} link={link} toggleCompare={toggleCompare} open={open} update={update} precheck={precheck} tell={tell} ownerKey={authUser?.id||'local'} sync={workspace}/>);
+    if(!tab||tab==='职业方向')return layout(!careers.some(c=>c.id===urlObj.searchParams.get('career'))&&<PageHead title="职业探索"/>,<CareerBrowser s={s} url={url} filter={careerFilter} onFilter={setCareerFilter} move={move} link={link} open={open} toggleCompare={toggleCompare} update={update} ownerKey={authUser?.id||'local'} sync={workspace}/>);
+    if(tab==='比较')return layout(<PageHead title="职业比较"/>,<CareerComparisonPage hideHeading url={url} move={move} s={s} link={link} toggleCompare={toggleCompare} open={open} update={update} precheck={precheck} tell={tell} ownerKey={authUser?.id||'local'} sync={workspace}/>);
     if(['企业与岗位','我的机会'].includes(tab))return layout(<PageHead title={tab==='我的机会'?'我的机会与求职进展':'企业与目标岗位研究'} description={tab==='企业与岗位'?'查找来源、了解企业与具体岗位要求；主动加入后再进入个人机会管理。':'这里只管理本人保存或导入的机会。私人笔记、准备任务、材料版本与求职事件分别记录。'}/>,tab==='企业与岗位'?<><JobDiscovery s={s} update={update} link={link} url={url}/>{s.presets.length>0&&<SavedSearches s={s} update={update} go={go} confirmAction={confirmAction}/>}</>:<OpportunitiesView s={s} tab={tab} url={url} link={link} move={go} open={open} precheck={precheck} startTask={startTask} update={update} confirmAction={confirmAction}/>);
     return <Empty title="页面不存在">{link('/careers','返回职业列表')}</Empty>;
   }
@@ -791,49 +832,62 @@ function App() {
     tell(result === "\u670D\u52A1\u6545\u969C" ? "\u68C0\u67E5\u670D\u52A1\u6545\u969C\uFF08\u6A21\u62DF\uFF09\uFF0C\u53EF\u5BF9\u540C\u4E00\u7248\u672C\u91CD\u8BD5\uFF1B\u672A\u6539\u53D8\u80FD\u529B\u5224\u65AD\u3002" : "\u5DF2\u4FDD\u5B58\u6B64\u7248\u672C\u5BF9\u5E94\u7684\u793A\u4F8B\u53CD\u9988 / \u81EA\u68C0\u8BB0\u5F55\u3002");
   }
   const conv = s.conversations.find((c) => c.id === s.conversationId) || s.conversations[0];
-  const sendAI = (question = s.aiDraft) => {
+  const discussionOrigin=useRef(null);
+  discussionOrigin.current={url,conversationId:conv?.id,ownerId:authUser?.id};
+  const openDiscussion=()=>{
+    const origin=discussionOrigin.current;
+    if(!discussionView&&origin.url===url&&origin.conversationId===conv.id&&origin.ownerId===authUser?.id)go(discussionRoute(conv));
+  };
+  const sendAI = (question = s.aiDraft, {direct=false} = {}) => {
       if(SERVER_AUTH){liveAgent.send(question);return;}
       if (!question.trim()) {
         tell("\u8BF7\u5148\u8F93\u5165\u95EE\u9898\u3002");
         return;
       }
-      const refs=validScopeRefs(s),scope=refs.length?s.aiScope:s.aiScope.filter(x=>x!=='本人确认片段');
+      const refs=direct?[]:validScopeRefs(s);
+      const scope=direct?['职业原创知识']:refs.length?s.aiScope:s.aiScope.filter(x=>x!=='本人确认片段');
       const msg = [{ id:uid('msg'),role:'user',text:question,scope,claimRefs:refs }, { id:uid('msg'),role:'assistant',text:'模拟回答：先确认要回答的问题，再比较有限范围的行动。预算、先修和已有材料需在业务页预览确认；未知仍保持未知。',scope,claimRefs:refs }];
-      update({ conversations: s.conversations.map((c) => c.id === conv.id ? { ...c, messages: [...c.messages, ...msg] } : c), aiDraft: "", aiClaimRefs:refs, aiScope:scope, authorized:refs.length>0, proposal: { id: uid("proposal"), base: s.planVersion, context: s.profileVersion } });
+      update(prev=>({...prev,conversations:prev.conversations.map(c=>c.id===conv.id?{...c,draft:'',messages:[...c.messages,...msg]}:c),aiDraft:'',...(direct?{}:{aiClaimRefs:refs,aiScope:scope,authorized:refs.length>0}),proposal:{id:uid('proposal'),conversationId:conv.id,base:s.planVersion,context:s.profileVersion}}));
+      if(freeAssistantPage)openDiscussion();
   };
-  const proposalContent = () => (s.proposal && <article className="result-card"><h3>可确认的行动卡（模拟提议）</h3><p>基线计划 v{s.proposal.base}；本人材料 v{s.proposal.context}。尚未应用。</p><div className="actions"><B onClick={() => {
+  const proposalContent = () => (s.proposal && (!s.proposal.conversationId||s.proposal.conversationId===conv.id) && <article className="result-card assistant-proposal"><h2>{language==='en'?'Suggested actions':'行动建议'}</h2><p className="assistant-proposal-status">{language==='en'?'Simulated proposal · Awaiting confirmation':'模拟提议 · 待本人确认'}</p><p>{language==='en'?`Plan v${s.proposal.base} · Materials v${s.proposal.context}`:`计划 v${s.proposal.base} · 材料 v${s.proposal.context}`}</p><div className="actions"><B onClick={() => {
       if (s.proposal.base !== s.planVersion || s.proposal.context !== s.profileVersion) {
         tell("\u63D0\u8BAE\u8FC7\u671F\uFF0C\u5DF2\u91CD\u65B0\u7ED1\u5B9A\u5F53\u524D\u7248\u672C\uFF0C\u8BF7\u518D\u6B21\u9884\u89C8\u3002");
         update({ proposal: { ...s.proposal, base: s.planVersion, context: s.profileVersion } });
         return;
       }
-      go("/plan?tab=\u65B9\u6848\u8C03\u6574");
       open("scenario", { budget: s.budget ?? 0, goal: s.goal || "", base: s.planVersion, policy: "\u5EF6\u540E\u8D85\u989D\u4EFB\u52A1" });
     }}>预览计划方案</B><B onClick={() => go("/careers?tab=\u6BD4\u8F83")}>打开职业比较</B><B onClick={() => precheck({ title: "AI \u63D0\u8BAE\u9A8C\u8BC1\u884C\u52A8", purpose: "\u6F84\u6E05\u5F53\u524D\u672A\u77E5\u95EE\u9898" })}>预检任务草稿</B><B onClick={() => {
       update({ proposal: null });
       tell("\u5DF2\u53D6\u6D88\u63D0\u8BAE\uFF0C\u4E8B\u5B9E\u4E0E\u8BA1\u5212\u672A\u6539\u53D8\u3002");
     }}>取消提议，继续讨论</B></div></article>);
   function aiContent(side = false) {
-    if(SERVER_AUTH)return <DiscussionWorkbench state={s} conv={conv} workspace={workspace} user={authUser} update={update} link={link} open={open} liveAgent={liveAgent}/>;
-    if (!side||SERVER_AUTH) return <>{side&&<div className="agent-side-actions"><B onClick={()=>{liveAgent.cancel();update({aiReturn:url});setAiSide(false);go('/assistant');}}>展开同一会话</B></div>}{SERVER_AUTH&&!side&&<AgentWorkflow key={authUser?.id} user={authUser} state={s} workspace={workspace}/>}<AssistantChat s={s} conv={conv} update={update} open={open} send={sendAI} proposal={SERVER_AUTH?null:proposalContent()} liveAgent={SERVER_AUTH?liveAgent:null} /></>;
+    if(SERVER_AUTH)return <DiscussionWorkbench key={conv.id} state={s} conv={conv} workspace={workspace} user={authUser} update={update} link={link} open={open} liveAgent={liveAgent} replySurface={side?'sidebar':undefined} discussionView={side?undefined:discussionView} onOpenDiscussion={side?undefined:openDiscussion}/>;
+    if(!side)return <AssistantChat key={conv.id} s={s} conv={conv} update={update} open={open} send={()=>sendAI(s.aiDraft,{direct:true})} proposal={proposalContent()} discussionView={discussionView}/>;
     return <><Notice>模拟 AI · 未连接模型。会话 {conv?.id || "\u65E0"}；计划 v{s.planVersion}；本人资料 {s.authorized ? "\u4EC5\u9009\u4E2D\u786E\u8BA4\u7247\u6BB5" : "\u672A\u6388\u6743\uFF0C\u4EC5\u901A\u7528\u77E5\u8BC6"}。私人反思默认排除。</Notice><Field label="意图 / 六种咨询模式"><select value={conv?.mode || "\u804C\u4E1A\u54A8\u8BE2"} onChange={(e) => update({ conversations: s.conversations.map((c) => c.id === conv.id ? { ...c, mode: e.target.value } : c) })}>{["\u804C\u4E1A\u54A8\u8BE2", "\u8BC4\u4F30\u89E3\u91CA", "\u8BA1\u5212\u63A8\u6F14", "\u5B66\u4E60\u8F85\u5BFC", "\u6210\u679C\u53CD\u9988", "\u62A5\u544A\u7F16\u8F91"].map((x) => <option key={x}>{x}</option>)}</select></Field><div className="actions"><B onClick={() => open("scope")}>选择本次可用资料</B>{side ? <B onClick={() => {
       update({ aiReturn: url });
       setAiSide(false);
-      go("/assistant");
+      go(discussionRoute(conv));
     }}>展开同一会话</B> : link(s.aiReturn || "/app", "\u8FD4\u56DE\u539F\u5DE5\u4F5C\u533A\u4E0E\u6807\u7B7E")}</div><div className="messages" aria-live="polite">{conv?.messages.length ? conv.messages.map((m) => <article key={m.id} className={m.role === "user" ? "user-message" : "assistant-message"}><span className="muted">{m.role === "user" ? "\u672C\u4EBA\u95EE\u9898" : "\u9884\u5F55\u6A21\u62DF\u56DE\u7B54"}</span><p>{m.text}</p>{m.role !== "user" && <small>引用：原创职业示例 v1；不生成个人能力结论。范围：{m.scope.join("\u3001")}</small>}</article>) : <p>会话尚无内容。关闭侧栏不删除会话；展开后保留相同会话 ID。</p>}</div><Field label="当前问题（本机自动保留）"><textarea value={s.aiDraft} onChange={(e) => update({ aiDraft: e.target.value })} placeholder="例如：每周只有三小时，怎么安排…" /></Field><div className="actions"><B primary onClick={() => {
       sendAI();
     }}>发送并显示模拟结果</B><B onClick={() => tell("\u6A21\u62DF AI \u65AD\u6D41 / \u4E0D\u53EF\u7528\uFF1A\u95EE\u9898\u8349\u7A3F\u5DF2\u4FDD\u7559\uFF0C\u53EF\u91CD\u8BD5\u6216\u8D70\u624B\u52A8\u4E3B\u7EBF\u3002")}>模拟 AI 失败</B></div>{proposalContent()}</>;
   }
   function assistantPage() {
-    if(assistantRouteError)return <section><h1>{taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:'AI 工作台'}</h1><p role="alert">找不到这次讨论，或它已归档。已有记录保留，请从历史恢复或新建讨论。</p>{link(taskPage?assistantTasks[taskPage].path:'/assistant','新建本页讨论')}{link('/assistant','返回 AI 工作台')}</section>;
+    if((taskPage||discussionView)&&assistantDiscussionId){
+      if(!findAssistantConversation(s,taskPage,assistantDiscussionId))return <section><h1>{taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:'AI 工作台'}</h1><p role="alert">找不到这次讨论，或它已归档。已有记录保留，请从历史恢复或新建讨论。</p>{taskPage&&link(assistantTasks[taskPage].path,'新建本页讨论')}{link('/assistant','返回 AI 工作台')}</section>;
+      if(s.conversationId!==assistantDiscussionId)return <p role="status">正在恢复本次讨论…</p>;
+    }
     if(taskPage){if(conv?.discussion?.task?.page!==taskPage)return <p role="status">正在恢复本次讨论…</p>;return <AssistantTaskPage taskPage={taskPage} state={s} conv={conv} workspace={workspace} user={authUser} update={update} link={link} open={open} liveAgent={liveAgent} navigate={go} confirmAction={confirmAction}/>;}
-    if (!tab || tab === "咨询与方案") return <AssistantWorkbench navigate={go} s={s} conv={conv} link={link} update={update} open={open} aiContent={aiContent} tabs={tabs} confirmAction={confirmAction} />;
+    if(freeAssistantPage){
+      if(!discussionView&&(!conv?.assistantHomeDraft||conv.id!==s.conversationId||conv.archived||conv.discussion?.task))return <p role="status">正在恢复本次讨论…</p>;
+      return <AssistantWorkbench navigate={go} s={s} conv={conv} link={link} update={update} open={open} aiContent={aiContent} tabs={tabs} confirmAction={confirmAction} discussionView={discussionView}/>;
+    }
     return <><AssistantPageHeader s={s} tab={tab} link={link}/>{tabs(['咨询与方案','岗位与资料查找'])}<SearchWorkbench s={s} update={update} link={link} tell={tell}/>{s.presets.length>0&&<SavedSearches s={s} update={update} go={go} confirmAction={confirmAction}/>}</>;
   }
 
   function settingsPage() {
     return <AccountWorkspace s={s} user={authUser} update={update} link={link} live={SERVER_AUTH}><KnowledgeIndex accountRole="knowledge" link={link}/><PageHead accountRole="heading" title="个人设置与资料管理" description="管理个人背景、站内提醒、授权范围与本机资料。修改偏好后，可先预览对计划的影响。" />{tabs(["\u504F\u597D\u4E0E\u901A\u77E5", "资料与隐私"])}{SERVER_AUTH&&<AccountSecurityPanel accountRole="security" onNotice={tell} user={authUser} sync={workspace} download={download} onDeleted={()=>{clearTimeout(timer.current);authSubject.current=null;setAuthUser(null);setS(fresh());setForm({});setModal(null);setAiSide(false);sessionStorage.removeItem("intent");move("/");tell("账户及在线业务记录已删除；备份按 14 天保留策略到期清除。");}}/>}{activeTab("\u504F\u597D\u4E0E\u901A\u77E5", "\u504F\u597D\u4E0E\u901A\u77E5") && <SettingsPreferences live={SERVER_AUTH} onReceipt={async()=>{try{await workspace.flush();tell("偏好已保存至账户。");}catch(error){tell(authMessage(error.code,language));}}} s={s} update={update} tell={tell} link={link}/>}{tab === "资料与隐私" && <Panel id="settings-authorization" title="按用途选择范围"><p>目前：{SERVER_AUTH?(hasExternalConsent(s)?"已确认 DeepSeek 外发范围":"尚未同意外部模型处理"):(s.authorized?"允许模拟读取选中确认片段":"未授权个人片段，仅通用知识")}。{SERVER_AUTH?"确认外发授权后，问题及所选范围将发送至 DeepSeek。":"没有真实外部传输。"}</p><B onClick={() => open("scope")}>修改资料范围</B><B onClick={() => confirmAction("\u64A4\u56DE\u8D44\u6599\u5904\u7406\u6388\u6743\uFF1F", "停止后续外发，相关消息与笔记停止展示，未应用提议失效。已发送给外部模型的内容无法通过本地撤回追溯收回。", () => {
-      update((x) => ({ ...x, aiExternalConsent:null, authorized: false, aiClaimRefs: [], aiScope: ["\u804C\u4E1A\u539F\u521B\u77E5\u8BC6"], proposal: null, aiDraft: "", conversations: x.conversations.map((c) => ({ ...c, messages: c.messages.filter((m) => !m.scope?.includes("\u672C\u4EBA\u786E\u8BA4\u7247\u6BB5")) })) }));
+      update((x) => ({ ...x, aiExternalConsent:null, authorized: false, aiClaimRefs: [], aiScope: ["\u804C\u4E1A\u539F\u521B\u77E5\u8BC6"], proposal: null, aiDraft: "", conversations: x.conversations.map((c) => ({ ...c, ...(c.discussion?{discussion:{...c.discussion,externalBasis:undefined,externalGrantId:undefined}}:{}), messages: c.messages.filter((m) => !m.scope?.includes("\u672C\u4EBA\u786E\u8BA4\u7247\u6BB5")) })) }));
       tell("\u6388\u6743\u5DF2\u64A4\u56DE\uFF0C\u4E2A\u4EBA\u4E0A\u4E0B\u6587\u5DF2\u505C\u6B62\u4F7F\u7528\u3002");
     })}>撤回授权</B></Panel>}{tab === "资料与隐私" && <><Panel id="settings-data" title="资料与相关分析、报告"><p>材料 {s.claims.length} 项、任务 {s.tasks.length} 项、报告 {s.reports.length} 份。{SERVER_AUTH?"记录保存至当前账户，其他账户无法访问。":"示例保存在当前浏览器，不具备真实账户隔离。"}</p><B onClick={() => download("\u672C\u4EBA\u6570\u636E_\u539F\u578B\u793A\u4F8B.json", JSON.stringify({ ...s, logged: void 0 }, null, 2), "application/json")}>导出本地示例 JSON</B><B onClick={() => confirmAction("\u5220\u9664\u672C\u4EBA\u6750\u6599\u4E0E\u6D3E\u751F\u5185\u5BB9\uFF1F", "\u6750\u6599\u3001\u5206\u6790\u3001\u4F1A\u8BDD\u6B63\u6587\u53CA\u62A5\u544A / \u7B80\u5386\u5F15\u7528\u505C\u6B62\u8BBF\u95EE\uFF1B\u4EFB\u52A1\u5386\u53F2\u4FDD\u7559\u8131\u654F\u72B6\u6001\u3002\u8FD9\u91CC\u53EA\u80FD\u5220\u9664\u672C\u6D4F\u89C8\u5668\u793A\u4F8B\uFF0C\u4E0D\u4EE3\u8868\u771F\u5B9E\u540E\u7AEF\u6216\u5907\u4EFD\u5DF2\u5220\u9664\u3002", async () => {
       clearTimeout(timer.current);
@@ -895,7 +949,7 @@ function App() {
   }
   function dialogContent() {
     if (!modal) return null;
-    const f = form, set = (key, val) => {setForm((x) => ({ ...x, [key]: val }));setError("");if(modal.type==='auth')setAuthFeedback(null);};
+    const f = form, set = (key, val) => {setForm((x) => ({ ...x, [key]: val }));setError("");};
     const fieldValue = key => (modal.type === "precheck" ? taskCopy(f,key) : f[key]) ?? "";
     const input = (label, key, type = "text") => <Field label={label}><input name={key} type={type} autoComplete={type === "email" ? "email" : "off"} value={fieldValue(key)} onChange={(e) => set(key, e.target.value)} /></Field>;
     const area = (label, key) => <Field label={label}><textarea name={key} value={fieldValue(key)} onChange={(e) => set(key, e.target.value)} /></Field>;
@@ -940,26 +994,6 @@ function App() {
           f.action();
           close();
         }}>确认操作</B><B onClick={close}>取消，保持原状态</B></div></>;
-        break;
-      case "auth":
-        title = '登录 · Avemly';
-        body = <LoginPage mode={authMode} live={SERVER_AUTH} busy={authBusy||!authReady} fieldErrors={authFields} onModeChange={value=>{setAuthMode(value);setError('');setAuthFeedback(null);setAuthFields({});setForm(previous=>({...previous,agree:false}));}} form={f} setField={set} error={error} authFeedback={authFeedback} languageSwitch={<LanguageSwitch/>}
-          onSubmit={SERVER_AUTH?submitServerAuth:e=>{
-            e.preventDefault();
-            setAuthFeedback(null);setError('');
-            if(authMode==='找回'){setError('');tell('模拟找回请求已受理，没有发送邮件。');return;}
-            if(authMode==='注册'&&!f.agree){fail('请阅读并主动确认原型使用说明。');return;}
-            const target=f.intent||'/app';
-            sessionStorage.setItem('intent',target);
-            const guideSession=beginOperationGuideSession(localStorage);
-            window.dispatchEvent(new CustomEvent('operation-guide-session',{detail:guideSession}));
-            update({logged:true});close();move(s.onboard?target:'/onboarding');tell('已进入模拟本人会话。');
-          }}
-          onCancel={()=>{authController.current?.abort();authController.current=null;setAuthBusy(false);setModal(null);setError('');setAuthFeedback(null);setAuthFields({});if(path!=='/')move('/');}}
-          onFailure={()=>reportAuthFailure({code:'SERVICE_UNAVAILABLE',message:'模拟会话服务失败：邮箱保留，可重新提交或取消。'})}
-          onPasswordFailure={()=>reportAuthFailure({code:'INVALID_CREDENTIALS',message:language==='en'?'Incorrect demo password. Try again; your input is still here.':'模拟密码不正确：请检查后重试，输入已保留。'})}
-          onAuthFeedbackClear={clearAuthFeedback}
-          onRestore={()=>{setAuthFeedback(null);sessionStorage.setItem('intent',f.intent||'/app');move('/auth');}}/>;
         break;
       case "legal":
         title = "\u6570\u636E\u3001\u4F7F\u7528\u4E0E\u9690\u79C1\u8BF4\u660E";
@@ -1085,7 +1119,7 @@ function App() {
         }}>本人确认并应用</B><B onClick={() => {
           setForm({ ...f, base: s.planVersion, stale: false });
           tell("\u5DF2\u6309\u5F53\u524D\u57FA\u7EBF\u91CD\u5EFA\u9884\u89C8\uFF0C\u8BF7\u518D\u6B21\u6838\u5BF9\u3002");
-        }}>重新预览当前基线</B><B onClick={close}>取消，回原计划</B></div></>;
+        }}>重新预览当前基线</B><B onClick={close}>{discussionView?'返回讨论':'取消，回原计划'}</B></div></>;
         break;
       }
       case "taskEdit":
@@ -1317,13 +1351,37 @@ function App() {
         title = "\u539F\u578B\u8F85\u52A9\u89C6\u56FE";
         body = <p>请返回原页面继续。</p>;
     }
-    return <Modal key={modal.type} title={title} onClose={close} drawer={drawer} className={modal.type==='auth'?'auth-dialog':modal.type==='reading'?'course-dialog':''} companion={modal.type==='aiNotes'?'read':modal.type==='aiNoteEdit'?'note':null}>{modal.type!=='auth'&&error && <p className="error" role="alert">{error}</p>}{body}</Modal>;
+    return <Modal key={modal.type} title={title} onClose={close} drawer={drawer} className={modal.type==='reading'?'course-dialog':''} companion={modal.type==='aiNotes'?'read':modal.type==='aiNoteEdit'?'note':null}>{error && <p className="error" role="alert">{error}</p>}{body}</Modal>;
+  }
+  function renderAuthPage(){
+    const intent=form.intent||urlObj.searchParams.get('intent')||sessionStorage.getItem('intent')||'/app';
+    return <LoginPage mode={authMode} live={SERVER_AUTH} busy={authBusy||!authReady} fieldErrors={authFields}
+      onModeChange={value=>{setAuthMode(value);clearAuthFeedback();setForm(previous=>({...previous,agree:false}));}}
+      form={form} setField={(key,value)=>setForm(previous=>({...previous,[key]:value}))}
+      error={error} authFeedback={authFeedback} languageSwitch={<LanguageSwitch/>}
+      onSubmit={SERVER_AUTH?submitServerAuth:event=>{
+        event.preventDefault();
+        clearAuthFeedback();
+        if(authMode==='找回'){tell('模拟找回请求已受理，没有发送邮件。');return;}
+        if(authMode==='注册'&&!form.agree){setError('请阅读并主动确认原型使用说明。');return;}
+        const target=form.intent||safeAuthTarget(intent);
+        sessionStorage.setItem('intent',target);
+        const guideSession=beginOperationGuideSession(localStorage);
+        window.dispatchEvent(new CustomEvent('operation-guide-session',{detail:guideSession}));
+        update({logged:true});setForm({});move(s.onboard?target:'/onboarding',true);tell('已进入模拟本人会话。');
+      }}
+      onCancel={()=>{cancelAuthRequest();clearAuthFeedback();setForm({});setAuthMode('登录');move('/',true);}}
+      onFailure={()=>reportAuthFailure({code:'SERVICE_UNAVAILABLE',message:'模拟会话服务失败：邮箱保留，可重新提交或取消。'})}
+      onPasswordFailure={()=>reportAuthFailure({code:'INVALID_CREDENTIALS',message:language==='en'?'Incorrect demo password. Try again; your input is still here.':'模拟密码不正确：请检查后重试，输入已保留。'})}
+      onAuthFeedbackClear={clearAuthFeedback}
+      onRestore={()=>{sessionStorage.setItem('intent',safeAuthTarget(intent));window.location.replace('/auth');}}/>;
   }
   const content = () => path === "/" ? publicPage() : path === "/companion" ? <HomeCompanion standalone onBack={()=>go("/")} onExplore={()=>go("/careers")}/> : SERVER_AUTH&&!authReady ? <p role="status">正在验证账户会话…</p> : SERVER_AUTH&&s.logged&&!workspace.ready ? <p role="status">正在读取账户记录，请稍候。读取失败时可使用上方重试。</p> : !s.logged ? <Empty title={SERVER_AUTH?"登录后继续":"登录演示工作区后继续"}><B onClick={() => open("auth", { intent: url })}>{SERVER_AUTH?"打开登录":"打开演示登录"}</B></Empty> : path === "/onboarding" ? onboarding() : path === "/app" ? dashboard() : path === "/assessment" ? assessment() : mbtiPage ? mbtiAssessment() : path === "/careers" ? careerPage() : path === "/career-map" ? mapPage() : (path === "/plan" || planSubpage) ? planPage() : path === "/learning" ? learningPage() : projectPage ? learningProject() : path.startsWith("/work") ? workPage() : path.startsWith("/reports") ? reportPage() : assistantPath ? assistantPage() : path === "/settings" ? settingsPage() : path.startsWith("/admin/") ? SERVER_AUTH?<AdminConsole/>:adminPage() : <Empty title="页面不存在">{link("/app", "\u8FD4\u56DE\u5DE5\u4F5C\u533A")}</Empty>;
   const admin = path.startsWith("/admin/");
   const groups = [["工作区", ["U03"]], ["职业成长", ["U05", "U04", "U07", "U08", "U10"]], ["辅助工具", ["U06", "U11"]]];
   if(mailLink)return <MailTokenForm key={mailLink.token} link={mailLink} onBack={()=>{setMailLink(null);setAuthMode('登录');open('auth',{intent:'/app'});}}/>;
-  return <>{transitionOverlay}{(publicRoute || admin)&&<LanguageSwitch floating/>}<a className="skip" href="#main">跳到主要内容</a><div className="prototype-bar"><span>{SERVER_AUTH?'小组展示 · 历史职业数据 · AI 只读服务按配置开放':'交互低保真 · 合成示例 / 模拟服务 · 本机保存'}</span><div><B onClick={() => open("coverage")}>覆盖索引</B>{!SERVER_AUTH&&<B onClick={() => open("fixture")}>演示设置 / 场景</B>}</div></div>{!publicRoute && (!SERVER_AUTH||authReady&&s.logged&&workspace.ready) && <><header className="app-header">{React.cloneElement(link("/", <BrandLogo/>, "brand"),{"aria-label":"Avemly",title:"Avemly"})}<B onClick={() => setMobile(!mobile)} aria-expanded={mobile} aria-controls="workspace-sidebar">{mobile?"收起导航":"导航"}</B><WorkspaceSearch s={s} query={search} setQuery={setSearch} scope={form.globalScope || "职业知识"} setScope={value=>setForm(x=>({...x,globalScope:value}))} go={go} open={open} startTask={startTask}/>{!admin&&<><span className="workspace-local-label">{SERVER_AUTH?"账户存储":"本机演示"}</span><button type="button" className="workspace-alert-button" aria-label={displayText('站内提醒')} onClick={()=>open('notifications')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button><LanguageSwitch/></>}<details className="workspace-utilities" key={url} onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary").focus();}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false;}}><summary aria-label={displayText("账户与工具")} title={displayText("账户与工具")}><span className="workspace-account-avatar"><AccountAvatar preferences={s.preferences} size={32}/></span><span className="workspace-account-label">账户与工具</span></summary><div className="header-right">{!admin&&<><p className="workspace-demo-note">{SERVER_AUTH?authUser?.email:"本机演示 · 合成示例，数据保存在本机。"}</p><B onClick={()=>open("coverage")}>覆盖索引</B>{!SERVER_AUTH&&<B onClick={()=>open("fixture")}>演示设置 / 场景</B>}</>}<B onClick={() => open("notifications")}>站内提醒</B>{path !== "/assistant" && <B onClick={() => {
+  if(authPage&&!storageBlocked.current)return <>{renderAuthPage()}<StatusToast message={toast} revision={toastRevision} onDismiss={()=>setToast("")}/></>;
+  return <>{transitionOverlay}{(publicRoute || admin)&&<LanguageSwitch floating/>}<a className="skip" href="#main">跳到主要内容</a><div className="prototype-bar"><span>{SERVER_AUTH?'小组展示 · 历史职业数据 · AI 只读服务按配置开放':'交互低保真 · 合成示例 / 模拟服务 · 本机保存'}</span><div><B onClick={() => open("coverage")}>覆盖索引</B>{!SERVER_AUTH&&<B onClick={() => open("fixture")}>演示设置 / 场景</B>}</div></div>{!publicRoute && (!SERVER_AUTH||authReady&&s.logged&&workspace.ready) && <><header className="app-header">{React.cloneElement(link("/", <BrandLogo/>, "brand"),{"aria-label":"chee",title:"chee"})}<B onClick={() => setMobile(!mobile)} aria-expanded={mobile} aria-controls="workspace-sidebar">{mobile?"收起导航":"导航"}</B><WorkspaceSearch s={s} query={search} setQuery={setSearch} scope={form.globalScope || "职业知识"} setScope={value=>setForm(x=>({...x,globalScope:value}))} go={go} open={open} startTask={startTask}/>{!admin&&<><span className="workspace-local-label">{SERVER_AUTH?"账户存储":"本机演示"}</span><button type="button" className="workspace-alert-button" aria-label={displayText('站内提醒')} onClick={()=>open('notifications')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button><LanguageSwitch/></>}<details className="workspace-utilities" key={url} onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary").focus();}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false;}}><summary aria-label={displayText("账户与工具")} title={displayText("账户与工具")}><span className="workspace-account-avatar"><AccountAvatar preferences={s.preferences} size={32}/></span><span className="workspace-account-label">账户与工具</span></summary><div className="header-right">{!admin&&<><p className="workspace-demo-note">{SERVER_AUTH?authUser?.email:"本机演示 · 合成示例，数据保存在本机。"}</p><B onClick={()=>open("coverage")}>覆盖索引</B>{!SERVER_AUTH&&<B onClick={()=>open("fixture")}>演示设置 / 场景</B>}</>}<B onClick={() => open("notifications")}>站内提醒</B>{path !== "/assistant" && <B onClick={() => {
     const tutor=document.querySelector("[data-learning-discussion-trigger]");if(tutor){tutor.click();return;}
     update({ aiReturn: url });
     setAiSide(!aiSide);

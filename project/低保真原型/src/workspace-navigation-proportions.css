@@ -16,16 +16,15 @@
   & .sidebar-goal p {margin:4px 0 0;line-height:1.5;}
   & .sidebar-switch {justify-content:flex-start;gap:12px;min-height:48px;padding:11px 12px;margin:0;line-height:1.45;}
  }
- /* Reserve a brand slot for the wider rail; the image itself stays 154px. */
+ /* Keep search aligned with the expanded rail. */
  html body #root:has(>#workspace-sidebar[data-collapsed="false"])>.app-header {
   column-gap:18px;
   &>.brand {width:calc(var(--sidebar-size) - 42px);flex:0 0 calc(var(--sidebar-size) - 42px);min-width:0;}
  }
- /* The current supplied lockup remains full-width when the rail collapses.
-    The legacy 24px icon slot otherwise lets search cover the 154px logo. */
+ /* Give the compact brand icon a full-size link target. */
  html body #root:has(>#workspace-sidebar[data-collapsed="true"])>.app-header {
   column-gap:18px;
-  &>.brand {width:154px;flex:0 0 154px;min-width:0;}
+  &>.brand {width:44px;flex:0 0 44px;min-width:0;min-height:44px;justify-content:center;}
  }
 }
 @media(min-width:1024px) {html body #root:has(>#workspace-sidebar.sidebar) {--sidebar-expanded:256px;}}

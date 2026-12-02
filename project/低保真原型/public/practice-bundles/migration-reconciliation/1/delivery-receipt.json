@@ -1,17 +1,21 @@
 {
   "projectId": "migration-reconciliation",
   "version": 1,
-  "deliveryVersion": 1,
+  "deliveryVersion": 2,
   "materialManifestSha256": "eb0cdd1f553ac67f575669ee25bfc311176dfa63ddd709062c9b23069562088e",
   "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
-  "scope": "Complete local teaching delivery retaining immutable material files. No human review or independent learner mastery is implied.",
-  "sha256": "13cf69ce23254e6696e04b85979571acb68834171f16452fe2062728ac6de5be",
-  "bytes": 42261,
+  "scope": "Frozen material and runnable local learning files.",
+  "replaces": {
+    "deliveryVersion": 1,
+    "sha256": "13cf69ce23254e6696e04b85979571acb68834171f16452fe2062728ac6de5be"
+  },
+  "sha256": "90b5d61e7f8e4ce82a0cfcc944f350e4b54a5f1865fffb48d5aee3e38b851350",
+  "bytes": 42067,
   "files": 28,
   "allExtractedMaterialHashesVerified": true,
   "actualExtractedReference": {
     "exit": 0,
-    "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.1\",\"project\":\"migration-reconciliation\",\"version\":1,\"executedAt\":\"2026-11-26T06:43:52.690Z\"}\n"
+    "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"migration-reconciliation\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:11.443Z\"}\n"
   },
   "originalMaterialVersionUnchanged": true
 }

@@ -16,7 +16,7 @@ try{
   await page.goto(base+'/learning/projects/'+p.id);
   if(p.legacy){await page.locator('[data-project="'+p.id+'"]').waitFor();report.projects.push({id:p.id,overview:true,retained:true});continue;}
   await page.locator('.growth-heading h1').waitFor();await page.getByRole('button',{name:'预览预算并安排实践',exact:true}).click();await page.getByRole('button',{name:'确认预算并创建任务',exact:true}).click();await page.locator('#growth-editor').waitFor();
-  const artifact=JSON.parse(await fs.readFile('course-packs/growth/'+p.id+'/1/reference/artifact.json','utf8'));
+  const artifact=JSON.parse(await fs.readFile('course-packs/growth/'+p.id+'/'+p.version+'/reference/artifact.json','utf8'));
   for(const [name,body] of Object.entries(artifact.files)){await page.locator('.growth-workspace .growth-file-tabs button').filter({hasText:name}).click();await page.locator('#growth-editor').fill(body);}
   await page.getByLabel('本人贡献',{exact:true}).fill('Synthetic local demo reproduction; no real learner or employment claim.');
   await page.getByRole('button',{name:'检查文件与结果',exact:true}).click();await page.getByRole('heading',{name:'文件与结果核对通过',exact:true}).waitFor();

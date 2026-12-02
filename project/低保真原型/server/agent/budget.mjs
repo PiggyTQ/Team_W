@@ -6,10 +6,11 @@ import {dirname,resolve} from 'node:path';
 export const DEFAULT_BUDGET_ID='initial-ai-test-20261028';
 export const BUDGET_MODEL='deepseek-flash';
 export const BUDGET_PRICE_VERSION='deepseek-cn-peak-20261028-x2';
-export const BUDGET_PRICE_VALID_UNTIL='2026-11-04T00:00:00+08:00';
+export const BUDGET_PRICE_VALID_UNTIL='2027-01-01T00:00:00+08:00';
 export const BUDGET_INPUT_OVERHEAD=4096;
-// CNY per million tokens equals micro-CNY per token. Both rates are twice
-// the official peak, cache-miss prices checked on 2026-10-28 (input 2/output 8).
+// CNY per million tokens equals micro-CNY per token. DeepSeek’s published peak
+// cache-miss rates (input 2/output 8) were rechecked on 2026-12-01 and are unchanged.
+// Keep the existing pricing identifier so current ledgers retain all reservations.
 const INPUT_MICRO_PER_TOKEN=4,OUTPUT_MICRO_PER_TOKEN=16;
 const MAX_LIMIT_MICRO_CNY=8_000_000;
 const fields=['prompt_tokens','completion_tokens','total_tokens','prompt_cache_hit_tokens','prompt_cache_miss_tokens'];

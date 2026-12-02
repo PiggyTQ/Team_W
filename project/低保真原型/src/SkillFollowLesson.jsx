@@ -37,9 +37,53 @@ function LessonTry({kind,language,lessonState:s,onLessonState:set}){
  const correct=sql?answer.trim()==='3':decision?answer.trim()==='0':/^(不能|no)$/i.test(answer.trim());
  return <div className="learning-observation follow-try"><h4>{tx('停一下，自己判断','Pause and predict')}</h4><label>{prompt}<input value={answer} onChange={e=>{setAnswer(e.target.value);setChecked(false);}}/></label><button className="skill-control" type="button" onClick={()=>setChecked(true)}>{tx('核对这个示例','Check this example')}</button>{checked&&<p role="status" data-check-pass={correct}>{correct?tx('这个判断正确。','This prediction is correct.'):tx('再看一次：','Revisit: ')}{sql?tx('P贡献2行，Q仍贡献1条保留行。','P contributes2 rows and Q1 preserved row.'):decision?tx('会员条件已足够，不需要同时满额。','Membership alone is sufficient.'):tx('未检查必须保持未知，不能直接归为安全。','Unexamined must remain unknown rather than safe.')}</p>}<p className="depth-scope">{tx('这是随堂检查，不计入最终检验，也不触发生长。','This example check is separate from the final check and awards no leaves.')}</p></div>;
 }
-export default function SkillFollowLesson({skillKey,section,setSection,label,language,depth,lesson,markRead,onPractice,children,lessonState={},onLessonState=()=>{}}){
+export default function SkillFollowLesson({skillKey,section,setSection,label,language,depth,materials,handsOn,lessonState={},onLessonState=()=>{}}){
  const course=courses[skillKey];if(!course)return null;
- const current=course.stages.find(s=>s.id===resolveLessonSection(skillKey,section))||course.stages[0],index=course.stages.indexOf(current),en=language==='en',tx=(z,e)=>en?e:z;
- return <div className="follow-course" data-follow-course={skillKey}><nav className="follow-contents" aria-label={tx('本课问题','Questions in this lesson')}>{course.stages.map((s,i)=><button type="button" key={s.id} aria-current={s.id===current.id?'step':undefined} onClick={()=>setSection(s.id)}><small>{String(i+1).padStart(2,'0')}</small>{label(s.title)}</button>)}</nav><div className="follow-course-body"><div className="follow-explanation"><p className="lesson-kicker">{index+1} / {course.stages.length} · {tx('合成教学情境','Synthetic teaching scenario')}</p><h3>{label(index===0?course.opening:current.lead)}</h3>{index===0&&<p className="follow-intro-lead">{label(current.lead)}</p>}{current.paragraphs.map((p,i)=><p key={i}>{label(p)}</p>)}{current.afterCheck&&lessonState.decisionChecked&&<details><summary>{tx('合并规则与冲突处理','Merging rules and resolving conflicts')}</summary>{current.afterCheck.map((p,i)=><p key={i}>{label(p)}</p>)}</details>}<div className="follow-source-line"><a href={course.source.url} target="_blank" rel="noreferrer">{course.source.title} ↗</a></div></div><div className="follow-visual">{current.visual.endsWith('-try')?<LessonTry kind={current.visual} language={language} {...{lessonState,onLessonState}}/>:current.visual.startsWith('sql-')?<SqlVisual kind={current.visual} language={language} {...{lessonState,onLessonState}}/>:current.visual.startsWith('decision-')?<DecisionVisual kind={current.visual} language={language} {...{lessonState,onLessonState}}/>:<HandoffVisual kind={current.visual} language={language} {...{lessonState,onLessonState}}/>}</div></div>{current.id==='sources'&&<details className="follow-further"><summary>{tx('保留的进阶说明与资料','Retained explanations and further reading')}</summary><p>{label(depth.concept)}</p><p>{label(depth.method)}</p><p>{label(depth.verify)}</p><p>{label(depth.limits)}</p>{depth.sources.map(s=><p key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title} ↗</a></p>)}{children}</details>}<>{index===course.stages.length-1&&<TeachingSelfCheck {...{skillKey,label,language,lessonState,onLessonState,onPractice,markRead}}/>}</><footer className="follow-course-actions">{index>0&&<button type="button" className="skill-control" onClick={()=>setSection(course.stages[index-1].id)}>{tx('上一节','Previous section')}</button>}{index<course.stages.length-1?<button type="button" className="skill-control skill-primary" onClick={()=>setSection(course.stages[index+1].id)}>{label(course.stages[index+1].title)} →</button>:<button type="button" className="skill-control skill-primary" onClick={()=>{markRead();onPractice();}}>{tx('记录阅读，进入练习','Record reading and practice')} →</button>}</footer></div>;
+ const current=course.stages.find(s=>s.id===resolveLessonSection(skillKey,section))||course.stages[0];
+ const index=course.stages.indexOf(current),last=course.stages.length-1,isTrial=index===last;
+ const tx=(z,e)=>language==='en'?e:z;
+ const chapterTitle=i=>i===last?tx('自己试一遍','Try it yourself'):label(course.stages[i].title);
+ const explanation=<div className="follow-course-body">
+  <div className="follow-explanation">
+   <p className="lesson-kicker">{index+1} / {course.stages.length} · {tx('合成教学情境','Synthetic teaching scenario')}</p>
+   <h3>{label(index===0?course.opening:current.lead)}</h3>
+   {index===0&&<p className="follow-intro-lead">{label(current.lead)}</p>}
+   {current.paragraphs.map((p,i)=><p key={i}>{label(p)}</p>)}
+   {current.afterCheck&&lessonState.decisionChecked&&<details>
+    <summary>{tx('合并规则与冲突处理','Merging rules and resolving conflicts')}</summary>
+    {current.afterCheck.map((p,i)=><p key={i}>{label(p)}</p>)}
+   </details>}
+  </div>
+  <div className="follow-visual">
+   {current.visual.endsWith('-try')?<LessonTry kind={current.visual} language={language} {...{lessonState,onLessonState}}/>:
+    current.visual.startsWith('sql-')?<SqlVisual kind={current.visual} language={language} {...{lessonState,onLessonState}}/>:
+    current.visual.startsWith('decision-')?<DecisionVisual kind={current.visual} language={language} {...{lessonState,onLessonState}}/>:
+    <HandoffVisual kind={current.visual} language={language} {...{lessonState,onLessonState}}/>}
+  </div>
+ </div>;
+ return <div className="follow-course" data-follow-course={skillKey}>
+  <nav className="follow-contents" aria-label={tx('本课问题','Questions in this lesson')}>
+   {course.stages.map((s,i)=><button type="button" key={s.id} aria-current={s.id===current.id?'step':undefined} onClick={()=>setSection(s.id)}>
+    <small>{String(i+1).padStart(2,'0')}</small>{chapterTitle(i)}
+   </button>)}
+  </nav>
+  {isTrial ? <>
+   {handsOn}
+   <details className="teaching-recap">
+    <summary>{tx('回看示范核对','Revisit the worked checks')}</summary>
+    {explanation}
+    {current.id==='sources'&&<section className="follow-further">
+     <h4>{tx('方法与核对依据','Method and verification evidence')}</h4>
+     <p>{label(depth.concept)}</p><p>{label(depth.method)}</p><p>{label(depth.verify)}</p>
+    </section>}
+   </details>
+   <TeachingSelfCheck {...{skillKey,label,language,lessonState,onLessonState}}/>
+   {materials}
+  </> : <>{materials}{explanation}</>}
+  <footer className="follow-course-actions">
+   {index>0&&<button type="button" className="skill-control" onClick={()=>setSection(course.stages[index-1].id)}>{tx('上一节','Previous')}</button>}
+   {!isTrial&&<button type="button" className="skill-control skill-primary" onClick={()=>setSection(course.stages[index+1].id)}>{chapterTitle(index+1)} →</button>}
+  </footer>
+ </div>;
 }
 export const hasFollowLesson=key=>!!courses[key];

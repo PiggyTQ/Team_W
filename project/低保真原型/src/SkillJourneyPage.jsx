@@ -147,10 +147,13 @@ function JourneyBody({tree,mode,saved,state,params,label,t,j,language,live,works
           <div className="scene-branch-meta"><span>{current.done}/{current.total} {t.passed}</span></div>
         </header>);
   const en=language==='en';
+  const passedCount=current.done+'/'+current.total;
+  const artifactLabel=en?'Independent task artifact':'独立练习产物';
   const learningPanel=<SkillLearningPanel key={key} {...{tree,leaf,step,label,t,language,live,workspace,update,onReload,j,bankApi}} record={record} studyKey={key}
     onStep={active=>navigate(branch,leaf,active)} onNext={next?()=>navigate(tree.branches.find(item=>item.leaves.includes(next)),next):null} onCheck={check} onPlan={plan}
     onConfirmedGrowth={()=>enqueueGrowth(leaf.id)} branchComplete={current.done===current.total}>
-    <SkillSources sources={leaf.sources}/><SkillProjectContinuation skillKey={tree.id+':'+leaf.id} language={language}/>{branch.project&&!hasSkillProject(tree.id+':'+leaf.id)&&<div className="skill-related"><h4>{t.work}</h4>{link(projectRoute(branch.project),t.startWork)}</div>}
+    <SkillProjectContinuation skillKey={tree.id+':'+leaf.id} language={language} compact/>
+    {branch.project&&!hasSkillProject(tree.id+':'+leaf.id)&&<div className="lesson-material-projects"><h4>{t.work}</h4>{link(projectRoute(branch.project),t.startWork)}</div>}
   </SkillLearningPanel>;
   return <>
     {mode==='overview'&&<div className="journey-overview-intro">
@@ -176,14 +179,21 @@ function JourneyBody({tree,mode,saved,state,params,label,t,j,language,live,works
         {mode==='overview'&&<details className="journey-growth-details"><summary>{j.aboutGrowth}</summary><p>{j.growthNote}</p><p>{t.sourceNote}</p><SkillSources sources={tree.frameworks}/></details>}
       </aside>}
       {mode==='study'&&<section className="skill-path journey-study-panel" id="skill-branch-path" aria-labelledby="skill-path-title" data-skill-path={branch.id}>
-        {scene==='lesson'&&<nav className="branch-learning-rail" aria-label={j.branchSkills}>
+        {scene==='lesson'&&<div className="branch-learning-route"><nav className="branch-learning-rail" aria-label={j.branchSkills}>
           <div className="branch-rail-intro">
             <span>{careerName}</span>
             <h3>{label(branch.title)}</h3>
+            <p className="branch-rail-goal">{label(branch.purpose)}</p>
             <details className="branch-rail-purpose"><summary>{en?'Branch goal':'本分支目标'}</summary><p>{label(branch.purpose)}</p></details>
             <div className="branch-rail-progress">
-              <span>{current.done}/{current.total} {t.passed}</span>
-              <progress value={current.done} max={current.total} aria-label={en?'Skills passed in this branch':'本分支技能通过数量'}/>
+              <span className="branch-progress-ring" style={{'--branch-progress-fill':current.percent+'%'}} aria-hidden="true">
+                <ProductIcon name={current.done===current.total?'check':'learning'} size={17}/>
+              </span>
+              <div className="branch-progress-copy" aria-hidden="true">
+                <small>{en?'Branch progress':'分支进度'}</small>
+                <span><strong>{passedCount}</strong> {t.passed}</span>
+              </div>
+              <progress className="sr-only" value={current.done} max={current.total} aria-label={en?'Skills passed in this branch':'本分支技能通过数量'} aria-valuetext={passedCount+' '+t.passed}/>
             </div>
           </div>
           <ol className="branch-rail-skills">{branch.leaves.map((item,index)=>{
@@ -192,17 +202,25 @@ function JourneyBody({tree,mode,saved,state,params,label,t,j,language,live,works
             const hasWork=savedWork.artifact.trim()||Object.values(savedWork.tasks||{}).some(task=>
               task.artifact.trim()||Object.values(task.fields).some(value=>value.trim()));
             const currentSkill=item.id===leaf.id;
+            const outcome=!currentSkill&&skillLearningBrief(tree.id+':'+item.id)?.outcome;
             const labelForStatus=passed?t.passed:hasWork?t.drafted:rec?.read?t.read:
               currentSkill?status:rec?.draft?j.reading:en?'Not started':'未开始';
-            return <li key={item.id} data-passed={passed}>
+            return <li key={item.id} data-passed={passed} data-current={currentSkill}>
               <button type="button" aria-current={currentSkill?'step':undefined} onClick={()=>{if(!currentSkill||step!=='learn')navigate(branch,item);}} data-path-leaf={item.id}>
                 <span className="branch-rail-number" aria-hidden="true">{passed?<ProductIcon name="check" size={16}/>:index+1}</span>
-                <span><strong>{label(item.title)}</strong><small>{labelForStatus}</small></span>
+                <span>
+                  <strong>{label(item.title)}</strong><small>{labelForStatus}</small>
+                  {outcome&&<span className="branch-skill-summary">{label(outcome)}</span>}
+                </span>
               </button>
+              {currentSkill&&brief&&<div className="branch-rail-deliverable">
+                <div className="branch-hero-label"><ProductIcon name="briefcase" accent={false} size={16}/>{artifactLabel}</div>
+                <p>{label(brief.deliverable)}</p>
+              </div>}
             </li>;
           })}</ol>
           <button type="button" className="branch-rail-overview" onClick={overview}><ProductIcon name="map" size={17}/>{j.sceneOverview}</button>
-        </nav>}
+        </nav></div>}
         <div className={scene==='lesson'?'branch-learning-main':undefined}>
           {scene==='lesson'&&<header className="branch-learning-hero" data-current-skill={leaf.id}>
             <div className="branch-hero-goal">
@@ -211,7 +229,7 @@ function JourneyBody({tree,mode,saved,state,params,label,t,j,language,live,works
               <p>{label(brief?.outcome||leaf.exercise)}</p>
             </div>
             {brief&&<div className="branch-hero-output">
-              <div className="branch-hero-label"><ProductIcon name="briefcase" accent={false} size={17}/>{en?'Independent task artifact':'独立练习产物'}</div>
+              <div className="branch-hero-label"><ProductIcon name="briefcase" accent={false} size={17}/>{artifactLabel}</div>
               <p>{label(brief.deliverable)}</p>
             </div>}
           </header>}

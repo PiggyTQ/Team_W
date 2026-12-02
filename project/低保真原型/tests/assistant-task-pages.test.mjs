@@ -8,9 +8,10 @@ import {createAgentWorkflow} from '../server/agent/workflow.mjs';
 import {createDiscussionWorkflow} from '../server/agent/discussion-workflow.mjs';
 import {discussionSources,resolveDiscussion} from '../server/agent/discussion-context.mjs';
 import {normalizeDiscussion,discussionLocalKey,startDiscussion} from '../src/discussion-contract.js';
-import {assistantTaskPage,ensureAssistantConversation,chooseComparison,chooseTaskObject,taskInputDiscussion,discussionRoute} from '../src/assistant-task-model.js';
+import {assistantTaskPage,ensureAssistantConversation,ensureAssistantHomeConversation,chooseComparison,chooseTaskObject,taskInputDiscussion,discussionRoute} from '../src/assistant-task-model.js';
 import {careerComparison} from '../src/career-comparison.js';
 import {normalizeWorkspaceRoute} from '../src/route-model.js';
+import {normalizePrototypeState} from '../src/storage-recovery-model.js';
 function fixture(t,page='next-step'){
  const db=new DatabaseSync(':memory:');db.exec("CREATE TABLE users(id TEXT PRIMARY KEY);INSERT INTO users VALUES('a'),('b')");
  const business=createBusinessStore(db);createAgentWorkflow({db,business});const workflow=createDiscussionWorkflow({db,business});t.after(()=>db.close());
@@ -29,6 +30,46 @@ test('three private task identities and legacy links preserve their own routes',
  assert.equal(s.conversations.filter(c=>c.discussion?.task).length,3);
  for(const page of ['next-step','compare','expression']){const r=ensureAssistantConversation(s,page);assert.equal(r.conversation.discussion.question,'own-'+page);assert.ok(discussionRoute(r.conversation).startsWith('/assistant/'+page+'?discussion='));}
  assert.equal(ensureAssistantConversation(s,'compare',s.conversationId).error,'NOT_FOUND');
+});
+test('the AI home and explicit discussion routes preserve separate local drafts',()=>{
+ const legacy=fresh();
+ legacy.conversations[0].messages=[{id:'answer',role:'assistant',text:'First answer'}];
+ legacy.aiDraft='Legacy follow-up';
+ legacy.proposal={id:'legacy-proposal',base:1,context:1};
+
+ const home=ensureAssistantHomeConversation(legacy);
+ assert.notEqual(home.conversation.id,legacy.conversationId);
+ assert.equal(home.state.aiDraft,'');
+ assert.equal(home.state.proposal.conversationId,legacy.conversationId);
+ const prior=ensureAssistantConversation({...home.state,aiDraft:'An unsent home question'},null,legacy.conversationId);
+ assert.equal(prior.state.aiDraft,'Legacy follow-up');
+ assert.equal(prior.conversation.messages[0].text,'First answer');
+ const returned=ensureAssistantHomeConversation(prior.state);
+ assert.equal(returned.conversation.id,home.conversation.id);
+ assert.equal(returned.state.aiDraft,'An unsent home question');
+
+ const started=ensureAssistantConversation(returned.state,null,home.conversation.id);
+ assert.equal(started.conversation.assistantHomeDraft,false);
+ assert.equal(discussionRoute(started.conversation),'/assistant?discussion='+home.conversation.id);
+ assert.equal(started.state.aiDraft,'An unsent home question');
+ const reloaded=normalizePrototypeState(JSON.parse(JSON.stringify(started.state)));
+ const nextHome=ensureAssistantHomeConversation(reloaded);
+ assert.notEqual(nextHome.conversation.id,home.conversation.id);
+ assert.equal(nextHome.state.aiDraft,'');
+ assert.equal(ensureAssistantConversation(nextHome.state,null,home.conversation.id).state.aiDraft,'An unsent home question');
+});
+test('an account can return home after saving a question and reopen the same discussion',t=>{
+ const f=fixture(t);
+ const home=ensureAssistantHomeConversation(f.state);
+ home.conversation.discussion={intent:'plan',career:'data',refs:[{kind:'task',id:'a-task',part:'plan'}],question:'My saved account question'};
+ const started=ensureAssistantConversation(home.state,null,home.conversation.id);
+ const returned=ensureAssistantHomeConversation(started.state);
+ f.set(returned.state);f.save();
+ const saved=f.business.read('a').state;
+ assert.equal(ensureAssistantHomeConversation(saved).conversation.id,returned.conversation.id);
+ const restored=ensureAssistantConversation(saved,null,started.conversation.id);
+ assert.deepEqual(restored.conversation.discussion,started.conversation.discussion);
+ assert.equal(restored.conversation.assistantHomeDraft,false);
 });
 test('career pairs and expression objects restore separate questions rather than borrowing old drafts',t=>{
  const f=fixture(t,'compare');f.set(chooseComparison(f.state,f.conv().id,'data','engineering'));const pair=f.conv().id;f.conv().discussion.question='A versus B';

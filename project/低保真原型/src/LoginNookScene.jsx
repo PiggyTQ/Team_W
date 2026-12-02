@@ -47,7 +47,7 @@ export default function LoginNookScene({secret = false, focus, greeting = false,
     data-renderer={status} data-model="source-articulated-cheese-glb" data-pose={pose} data-secret={secret}>
     <span className="auth-nook-canvas" ref={mount} aria-hidden="true" />
     {status !== 'ready' && <span className="cheese-scene-fallback" aria-hidden="true">
-      <img src="/mascot/cheese-source-poster.png" alt="" draggable="false" />
+      <img src={status==='fallback'&&secret?'/mascot/privacy.png':'/mascot/cheese-source-poster.png'} alt="" draggable="false" />
     </span>}
   </button>;
 }

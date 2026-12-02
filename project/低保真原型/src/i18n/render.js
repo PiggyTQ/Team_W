@@ -21,8 +21,9 @@ import skillTeachingCopy from './skill-teaching-en.json' with {type:'json'};
 import skillPracticeActionCopy from './skill-practice-action-en.json' with {type:'json'};
 import skillCareerValueCopy from './skill-career-value-en.json' with {type:'json'};
 import skillBankCopy from './skill-bank-en.json' with {type:'json'};
+import canaryGatePracticeCopy from './canary-gate-practice-en.json' with {type:'json'};
 import careerGrowthJobsCopy from './career-growth-jobs-en.json' with {type:'json'};
-Object.assign(catalog,careerJobsExperienceCopy,careerReadingGuideTranslations,careerExperienceCopy,growthCopy,careerExplorationCopy,discussionCopy,agentCopy,stageCopy,goalManagerCopy,schedulerCopy,reviewedCopy,dailyExecutionCopy,resourceCentreCopy,careerReportCopy,practiceProjectCopy,skillTreeCopy,skillLearningCopy,skillTeachingCopy,careerGrowthJobsCopy,skillPracticeActionCopy,skillCareerValueCopy,skillBankCopy);
+Object.assign(catalog,careerJobsExperienceCopy,careerReadingGuideTranslations,careerExperienceCopy,growthCopy,careerExplorationCopy,discussionCopy,agentCopy,stageCopy,goalManagerCopy,schedulerCopy,reviewedCopy,dailyExecutionCopy,resourceCentreCopy,careerReportCopy,practiceProjectCopy,skillTreeCopy,skillLearningCopy,skillTeachingCopy,careerGrowthJobsCopy,skillPracticeActionCopy,skillCareerValueCopy,skillBankCopy,canaryGatePracticeCopy);
 export const LANGUAGE_KEY='career-prototype-language';
 const initialLanguage=()=>{try{return globalThis.localStorage?.getItem(LANGUAGE_KEY)==='en'?'en':'zh';}catch{return 'zh';}};
 let language=initialLanguage();
@@ -52,7 +53,6 @@ export function setLanguage(next){
 export function applyDocumentLanguage(){
   if(typeof document==='undefined')return;
   document.documentElement.lang=getFormattingLocale();
-  document.title=language==='en'?'Career Growth — IT Career Planning (Demo)':'职业成长 · 大学生 IT 职业规划与求职准备（演示）';
 }
 applyDocumentLanguage();
 

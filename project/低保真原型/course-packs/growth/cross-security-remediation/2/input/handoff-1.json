@@ -1,0 +1,18 @@
+{
+  "payload": {
+    "reviewScope": [
+      "R-01",
+      "R-02",
+      "R-03",
+      "R-04",
+      "R-05",
+      "R-06"
+    ]
+  },
+  "consumerFeedback": {
+    "issue": {
+      "zh": "将交接输入的记录编号对应到本步输出。",
+      "en": "Reconcile the incoming record identifiers in this stage output."
+    }
+  }
+}

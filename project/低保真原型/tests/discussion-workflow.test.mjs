@@ -8,6 +8,7 @@ import {createAgentWorkflow} from '../server/agent/workflow.mjs';
 import {createDiscussionWorkflow} from '../server/agent/discussion-workflow.mjs';
 import {resolveDiscussion,discussionSources,recentDiscussion} from '../server/agent/discussion-context.mjs';
 import {createAgentService} from '../server/agent/service.mjs';
+import {reviewedLibrary} from '../server/agent/library.mjs';
 import {scopeKey,AI_CONSENT_VERSION,agentMessageAvailable} from '../src/agent-contract.js';
 import {discussionLocalKey} from '../src/discussion-contract.js';
 import {writeSkillWork} from '../src/skill-learning-model.js';
@@ -21,6 +22,13 @@ function fixture(t,intent='plan'){
  state.conversations=[{id:'topic',title:'Weekly scope',mode:'职业咨询',messages:[],discussion:{intent,career:'data',refs:[{kind:'plan',id:'current'},{kind:'task',id:'task-one',part:'plan'},{kind:'task',id:'task-two',part:'plan'}]}}];state.conversationId='topic';
  const save=()=>business.save('alice',{state,baseVersion:business.read('alice').revision,mutationId:randomUUID()});save();
  t.after(()=>db.close());return {db,business,workflow,state,save,rawPreview};
+}
+function authorizeTopic(state,courseLibrary){
+ const conversation=state.conversations.find(conv=>conv.id===state.conversationId);
+ const basis=resolveDiscussion(state,conversation.discussion,courseLibrary).basis;
+ conversation.discussion.externalBasis=basis;
+ conversation.discussion.externalGrantId=state.aiExternalConsent.grantId;
+ return basis;
 }
 test('three-hour preview updates original tasks atomically, keeps IDs and persists an idempotent receipt',t=>{
  const f=fixture(t),edits=f.state.tasks.map(t=>({taskId:t.id,hours:1.5,due:'2026-12-01',status:'待开始',purpose:t.purpose}));
@@ -58,13 +66,23 @@ test('comparison requires both chosen career sources; invalid context is rejecte
 });
 test('controlled provider receives bounded unconfirmed recent turns and selected scope; legacy consent does not authorize new sources',async t=>{
  const f=fixture(t,'plan');f.state.aiScope=['职业原创知识'];f.state.aiExternalConsent={version:AI_CONSENT_VERSION,provider:'DeepSeek',accepted:true,scopeKey:scopeKey(f.state),grantId:'local-test-consent-0001'};
- const conv=f.state.conversations[0],resolved=resolveDiscussion(f.state,conv.discussion);conv.messages=Array.from({length:12},(_,i)=>({id:'m'+i,role:i%2?'assistant':'user',text:i===11?'Option two is smaller.':'old '+i,discussionBasis:resolved.basis}));
+ const conv=f.state.conversations[0],resolved=resolveDiscussion(f.state,conv.discussion);conv.messages=Array.from({length:12},(_,i)=>({id:'m'+i,role:i%2?'assistant':'user',text:i===11?'Option two is smaller.':'old '+i,discussionBasis:resolved.basis,provider:'deepseek',sourceScopeKey:scopeKey(f.state),sourceConsentId:f.state.aiExternalConsent.grantId}));
  let content,calls=0;const service=createAgentService({business:f.business,enabled:true,provider:{respond:async input=>{calls++;content=JSON.parse(input.messages[1].content);return {output:{statements:[{kind:'suggestion',text:'Review option two.',evidenceIds:[]}],limitations:[]}};}}});
  f.save();const request={baseVersion:2,conversationId:'topic',mode:'career_consultation',message:'Adjust the second option',scope:{confirmedClaims:false,currentPlan:false},context:{workspace:'U11',career:'data'}};
  await assert.rejects(service.respond('alice',request),{code:'AI_CONSENT_REQUIRED'});assert.equal(calls,0);
- conv.discussion.externalBasis=resolved.basis;f.save();await service.respond('alice',{...request,baseVersion:3});
+ conv.discussion.externalBasis=resolved.basis;f.save();
+ await assert.rejects(service.respond('alice',{...request,baseVersion:3}),{code:'AI_CONSENT_REQUIRED'});
+ authorizeTopic(f.state);f.save();await service.respond('alice',{...request,baseVersion:4});
  assert.equal(content.recentDiscussion.length,6);assert.equal(content.recentDiscussion.at(-1).kind,'unconfirmed_advice');assert.match(content.recentDiscussion.at(-1).text,/Option two/);assert.equal(content.evidence.length,3);assert.equal(calls,1);
- assert.equal(recentDiscussion(conv,'different-topic').length,0);
+ assert.equal(recentDiscussion(f.state,conv,'different-topic').length,0);
+ assert.deepEqual(content.contextSignals.selectedPlan,{budgetHours:4,usedHours:4,remainingHours:0,basis:'server_calculated'});
+ // A new global grant cannot reuse a topic approval or its saved turns.
+ f.state.aiExternalConsent.grantId='new-local-grant-0002';f.save();
+ await assert.rejects(service.respond('alice',{...request,baseVersion:5}),{code:'AI_CONSENT_REQUIRED'});
+ assert.equal(calls,1);
+ authorizeTopic(f.state);f.save();await service.respond('alice',{...request,baseVersion:6});
+ assert.deepEqual(content.recentDiscussion,[]);
+ assert.equal(calls,2);
 });
 test('returning from the same skill keeps one conversation and discards old scope authorization',t=>{
  const f=fixture(t,'learning'),context={intent:'learning',career:'data',refs:[{kind:'skill',id:'data:sql-joins',part:'context'}]};
@@ -75,6 +93,7 @@ test('returning from the same skill keeps one conversation and discards old scop
 });
 test('discussion model requests exclude legacy broad scopes and reject late results after a selected task changes',async t=>{
  const f=fixture(t);f.state.aiScope=['职业原创知识','当前目标与计划'];f.state.aiExternalConsent={version:AI_CONSENT_VERSION,provider:'DeepSeek',accepted:true,scopeKey:scopeKey(f.state),grantId:'local-session-consent-0001'};
+ authorizeTopic(f.state);
  let resolve,payload;const current={ownerId:'alice',state:f.state,workspaceRevision:1,context:{workspace:'U11',career:'data'}};
  const session=createAgentSession({getCurrent:()=>current,flush:()=>{},request:p=>{payload=p;return new Promise(r=>resolve=r);}});
  const pending=session.send({message:'Explain the smaller option',mode:'职业咨询',context:current.context});await new Promise(r=>setTimeout(r,0));
@@ -138,11 +157,56 @@ test('free discussion without attachments calls only the controlled provider, ca
  let content;const service=createAgentService({business:f.business,enabled:true,provider:{respond:async input=>{content=JSON.parse(input.messages[1].content);return {output:{statements:[{kind:'question',text:'Which part would you like to clarify first?',evidenceIds:[]}],limitations:[]}};}}});
  f.save();const input={baseVersion:2,conversationId:'topic',mode:'career_consultation',message:'I am unsure how to start.',scope:{confirmedClaims:false,currentPlan:false},context:{workspace:'U11',career:'data'}};
  await assert.rejects(service.respond('alice',input),{code:'AI_CONSENT_REQUIRED'});
- f.state.conversations[0].discussion.externalBasis=resolveDiscussion(f.state,f.state.conversations[0].discussion).basis;f.save();
+ authorizeTopic(f.state);f.save();
  const r=await service.respond('alice',{...input,baseVersion:3});assert.deepEqual(content.evidence,[]);assert.equal(r.meta.providerCalled,true);assert.equal(r.statements[0].kind,'question');assert.equal(r.suggestionRefs,undefined);
+});
+
+test('public search is topic-specific, traces sent and cited evidence, and reports gaps locally',async t=>{
+ const f=fixture(t,'direction');
+ f.state.conversations[0].discussion={intent:'direction',career:'frontend',refs:[]};
+ f.state.aiScope=['职业原创知识'];
+ f.state.aiExternalConsent={version:AI_CONSENT_VERSION,provider:'DeepSeek',accepted:true,scopeKey:scopeKey(f.state),grantId:'public-corpus-fixture-0001'};
+ authorizeTopic(f.state);f.save();
+ const captures=[];
+ const service=createAgentService({business:f.business,knowledge:reviewedLibrary(),enabled:true,provider:{respond:async ({messages})=>{
+  const input=JSON.parse(messages[1].content);
+  captures.push(input);
+  return {output:{statements:[{kind:'suggestion',text:'核对布局稳定性。',evidenceIds:input.evidence.slice(0,1).map(row=>row.id)}],limitations:[]}};
+ }}});
+ const request={baseVersion:2,conversationId:'topic',mode:'career_consultation',message:'CLS 布局偏移',scope:{confirmedClaims:false,currentPlan:false},context:{workspace:'U11',career:'frontend'}};
+ const off=await service.respond('alice',request);
+ assert.deepEqual(captures[0].evidence,[]);
+ assert.deepEqual(off.meta.evidence,{retrievedCount:0,retrievedSentCount:0,sentIds:[],citedIds:[]});
+ assert.equal(off.meta.knowledgeUsed,false);
+ f.state.conversations[0].discussion.publicSearch=true;f.save();
+ await assert.rejects(service.respond('alice',{...request,baseVersion:3}),{code:'AI_CONSENT_REQUIRED'});
+ authorizeTopic(f.state);f.save();
+ const on=await service.respond('alice',{...request,baseVersion:4});
+ assert.match(captures[1].evidence[0].sourceId,/web-vitals/);
+ assert.deepEqual(on.meta.evidence.sentIds,captures[1].evidence.map(row=>row.id));
+ assert.deepEqual(on.meta.evidence.citedIds,on.citations.map(row=>row.id));
+ assert.equal(on.meta.knowledgeUsed,true);
+ const gap=await service.respond('alice',{...request,baseVersion:4,message:'qzxxvrw'});
+ assert.equal(gap.meta.responseOrigin,'model');
+ assert.equal(gap.meta.providerCalled,true);
+ assert.equal(captures.length,3);
+ assert.deepEqual(captures[2].evidence,[]);
 });
 
 test('non-SQL course guidance stays at clues and methods; assessment answers remain private',t=>{
  const f=fixture(t,'learning');f.state.conversations[0].discussion={intent:'learning',career:'testing',refs:[{kind:'skill',id:'testing:decision-tables',part:'context'}]};f.save();
  const r=f.workflow.review('alice',{baseVersion:2,conversationId:'topic',hintLevel:2});assert.equal(r.hintLevel,2);assert.match(r.statements[0].text,/条件/);assert.equal(r.statements.length,2);assert.doesNotMatch(r.statements.map(s=>s.text).join(' '),/0、0、0|基本运费/);
+});
+
+
+test('ordinary questions still reach the model when no public material matches',async t=>{
+ const f=fixture(t,'direction');
+ f.state.conversations[0].discussion={intent:'direction',career:'data',refs:[],publicSearch:true};
+ f.state.aiScope=['职业原创知识'];
+ f.state.aiExternalConsent={version:AI_CONSENT_VERSION,provider:'DeepSeek',accepted:true,scopeKey:scopeKey(f.state),grantId:'direct-question-fixture'};
+ authorizeTopic(f.state,f.business.courseLibrary);f.save();
+ let calls=0;
+ const service=createAgentService({business:f.business,enabled:true,knowledge:{snapshot:()=>({version:'empty',digest:'empty',chunks:[]}),search:()=>[],searchPublic:()=>[]},provider:{configuredModel:'fixture',respond:async({messages})=>{calls++;const request=JSON.parse(messages.at(-1).content);assert.deepEqual(request.evidence,[]);return {output:{statements:[{kind:'suggestion',text:'可以先试做一份界面草图。',evidenceIds:[]}],limitations:[]}};}}});
+ const result=await service.respond('alice',{mode:'career_consultation',message:'我喜欢设计，有哪些就业方向？',baseVersion:f.business.read('alice').revision,conversationId:'topic',scope:{confirmedClaims:false,currentPlan:false},context:{workspace:'U11',career:'data'}});
+ assert.equal(calls,1);assert.equal(result.meta.responseOrigin,'model');assert.equal(result.citations.length,0);
 });

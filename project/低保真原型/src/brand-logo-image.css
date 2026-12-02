@@ -1,3 +1,23 @@
-html body #root#root#root#root#root .avemly-image-lockup {display:block;width:154px!important;height:42px!important;max-width:none;flex:none;overflow:hidden;mix-blend-mode:multiply}
-@media(max-width:520px){html body #root#root#root#root#root .avemly-image-lockup {width:134px!important;height:37px!important}}
-@media print{html body #root .avemly-image-lockup{print-color-adjust:exact}}
+#root .chee-wordmark {
+  display: block;
+  width: 108px;
+  height: auto;
+  flex: none;
+}
+
+@media (max-width: 520px) {
+  #root .chee-wordmark { width: 92px; }
+}
+
+@media (min-width: 721px) {
+  #root:has(> #workspace-sidebar[data-collapsed="true"]) > .app-header .chee-wordmark {
+    display: none;
+  }
+
+  #root:has(> #workspace-sidebar[data-collapsed="true"]) > .app-header .avemly-lockup::after {
+    content: "";
+    width: 24px;
+    height: 24px;
+    background: url('/brand/chee-favicon.png') center / contain no-repeat;
+  }
+}

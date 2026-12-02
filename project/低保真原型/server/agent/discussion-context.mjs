@@ -9,6 +9,8 @@ import {careers} from '../../src/model.js';
 import {taskRoute} from '../../src/flow-navigation.js';
 import {PRACTICE_STEPS,guidedTask} from '../../src/practice-project-model.js';
 import {businessError} from '../business-error.mjs';
+import {agentMessageAvailable,agentKnowledgeAvailable} from '../../src/agent-contract.js';
+import {projectTutorSkillContext} from './tutor-context.mjs';
 import {materialCareerLinks} from '../../src/career-material-links.js';
 export function discussionClaimLinks(claim,careerIds){
  return materialCareerLinks(claim).filter(row=>careerIds.includes(row.career)&&getSkillTree(row.career)?.branches.some(b=>!row.skill||b.leaves.some(l=>l.id===row.skill)));
@@ -26,7 +28,7 @@ export function discussionSources(state,context,courseLibrary=null){
   add('career',career,'profile',careers.find(c=>c.id===career).name,careerComparison(career),'/careers?career='+career,false);
   for(const b of tree.branches)for(const leaf of b.leaves){
    const id=career+':'+leaf.id,record=skillRecord(state.skillStudy,career,leaf),work=readSkillWork(record?.draft||'');
-   add('skill',id,'context',leaf.title[0],{career,branch:b.id,skill:leaf.id,title:leaf.title,lesson:leaf.lesson},'/career-map?career='+career+'&branch='+b.id+'&skill='+leaf.id+'&step=practice',false);
+   add('skill',id,'context',leaf.title[0],projectTutorSkillContext({career,branch:b.id,leaf,discussion:d}),'/career-map?career='+career+'&branch='+b.id+'&skill='+leaf.id+'&step=practice',false);
    for(const [mode,task]of Object.entries(work.tasks||{})){
     add('skill',id,mode+'-attempt',leaf.title[0]+' · '+mode,{artifact:cut(task.artifact),fields:task.fields},'/career-map?career='+career+'&skill='+leaf.id+'&step=practice');
     if(task.output)add('skill',id,mode+'-output',leaf.title[0]+' · output',task.output,'/career-map?career='+career+'&skill='+leaf.id+'&step=practice');
@@ -73,12 +75,16 @@ export function resolveDiscussion(state,context,courseLibrary=null){
  if(d.task?.page==='compare'&&(!d.task.left||!d.task.right||d.task.left===d.task.right||d.career!==d.task.left||d.compareCareer!==d.task.right||![d.task.left,d.task.right].every(id=>selected.some(s=>s.ref.kind==='career'&&s.ref.id===id&&s.ref.part==='profile'))))throw businessError('AI_SCOPE_REJECTED',403);
  if(d.intent==='direction'&&d.compareCareer&&(!selected.some(r=>r.ref.kind==='career'&&r.ref.id===d.career)||!selected.some(r=>r.ref.kind==='career'&&r.ref.id===d.compareCareer)))throw businessError('AI_SCOPE_REJECTED',403);
  if(d.contextNote)selected.push({ref:{kind:'review',id:'coach-context',stamp:discussionHash(d.contextNote)},label:'本步先前问答（待核对）',labelEn:'Earlier step discussion (unconfirmed)',content:{unconfirmedContext:d.contextNote},personal:true,to:selected[0]?.to||'/learning'});
- const basis=discussionHash({intent:d.intent,career:d.career,compareCareer:d.compareCareer,returnStep:d.returnStep,practiceMode:d.practiceMode,task:d.task,refs:selected.map(s=>s.ref)});
+ const basis=discussionHash({intent:d.intent,career:d.career,compareCareer:d.compareCareer,returnStep:d.returnStep,practiceMode:d.practiceMode,tutor:d.tutor,publicSearch:d.publicSearch,task:d.task,refs:selected.map(s=>s.ref)});
  const primary=selected.find(s=>s.ref.kind==='skill');
  const returnRoute=primary&&d.returnStep?primary.to.replace(/step=\w+/,'step='+d.returnStep):null;
  return {discussion:d,selected,basis,returnTo:returnRoute||selected.find(s=>s.ref.kind==='skill'||s.ref.kind==='task'||s.ref.kind==='report'||s.ref.kind==='resume')?.to||'/careers'};
 }
-export function recentDiscussion(conversation,basis){
- // Saved roles are untrusted data, never provider system/assistant messages.
- return (conversation?.messages||[]).filter(m=>m.discussionBasis===basis&&['user','assistant'].includes(m.role)&&typeof m.text==='string').slice(-6).map(m=>({kind:m.role==='user'?'user_question':'unconfirmed_advice',text:m.text.slice(0,1800)}));
+export function recentDiscussion(state,conversation,basis,knowledgeDigest){
+ // Forward only messages still visible under the current grant and source versions.
+ // Saved roles remain quoted data, never provider system/assistant instructions.
+ return (conversation?.messages||[]).filter(m=>m.discussionBasis===basis&&m.provider==='deepseek'
+  &&['user','assistant'].includes(m.role)&&typeof m.text==='string'
+  &&agentMessageAvailable(state,m)&&agentKnowledgeAvailable(m,knowledgeDigest))
+  .slice(-6).map(m=>({kind:m.role==='user'?'user_question':'unconfirmed_advice',text:m.text.slice(0,1800)}));
 }

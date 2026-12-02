@@ -16,6 +16,41 @@ html body #root#root#root#root#root #main .career-reading {
  & .career-reading-panel > .career-reading-section{border-bottom:0;padding-top:0;margin-top:0;}
  & .career-reading-panel :is(p,li,dd){overflow-wrap:anywhere;}
 }
+@media (max-width: 620px) {
+ html body #root#root#root#root#root #main .career-reading {
+  & .career-section-nav.report-runway-nav {
+   grid-template-columns: repeat(3, minmax(0, 1fr));
+   gap: 4px 6px;
+   min-height: 0;
+   padding: 5px 0;
+   border-bottom: 1px solid #cadce9;
+  }
+  & .career-section-nav > button {
+   align-items: center;
+   min-height: 44px;
+   padding: 6px 3px;
+  }
+  & .career-section-nav .report-runway-label {
+   overflow-wrap: normal;
+   word-break: normal;
+   text-wrap: balance;
+  }
+  & .career-section-nav > button[aria-selected=true] {
+   background: #edf6fc;
+   border-radius: 7px;
+   box-shadow: inset 0 -2px #126a9f;
+  }
+  & .career-section-nav > button:focus-visible .report-runway-label {
+   outline-offset: 1px;
+  }
+  & .career-section-nav :is(.report-runway-track, .report-runway-plane) {
+   display: none;
+  }
+  & .career-reading-panel {
+   scroll-margin-top: 120px;
+  }
+ }
+}
 @media(prefers-reduced-motion:reduce){
  html body #root#root#root#root#root #main .career-reading .career-section-nav .report-runway-label{transition:none;}
 }

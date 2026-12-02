@@ -1,6 +1,6 @@
 import {discussionLocalKey} from './discussion-contract.js';
 import {careers,usedHours} from './model.js';
-import {hasExternalConsent,scopeKey} from './agent-contract.js';
+import {hasDiscussionExternalConsent,hasExternalConsent,scopeKey} from './agent-contract.js';
 
 export const AGENT_MODE_MAP=Object.freeze({
   '职业咨询':'career_consultation','评估解释':'assessment_explanation','计划推演':'plan_simulation'
@@ -21,8 +21,8 @@ export function agentMode(value){
 
 function contextValue(value){
   if(!record(value)||typeof value.workspace!=='string'||!/^U(0[3-9]|1[01])$/.test(value.workspace)
-    ||!careers.some(c=>c.id===value.career))fail('AI_INVALID_REQUEST');
-  return {workspace:value.workspace,career:value.career};
+    ||!careers.some(c=>c.id===value.career)||value.surface!==undefined&&value.surface!=='sidebar')fail('AI_INVALID_REQUEST');
+  return {workspace:value.workspace,career:value.career,...(value.surface?{surface:value.surface}:{})};
 }
 
 function capture(current,requestedMode,context){
@@ -31,8 +31,8 @@ function capture(current,requestedMode,context){
   if(!record(state)||typeof state.conversationId!=='string'||!Array.isArray(state.conversations))fail('AI_CONTEXT_CHANGED');
   const conversation=state.conversations.find(c=>c.id===state.conversationId);
   if(!conversation||agentMode(conversation.mode||'职业咨询')!==requestedMode)fail('AI_CONTEXT_CHANGED');
-  if(current.context&&!same(contextValue(current.context),context))fail('AI_CONTEXT_CHANGED');
-  if(!hasExternalConsent(state))fail('AI_CONSENT_REQUIRED');
+  if(current.context&&(current.context.workspace!==context.workspace||current.context.career!==context.career))fail('AI_CONTEXT_CHANGED');
+  if(!hasExternalConsent(state)||conversation.discussion&&!hasDiscussionExternalConsent(state,conversation.discussion))fail('AI_CONSENT_REQUIRED');
   const selectedScope=conversation.discussion?[]:[...(state.aiScope||[])],confirmedClaims=selectedScope.includes('本人确认片段'),currentPlan=selectedScope.includes('当前目标与计划');
   const claimRefs=confirmedClaims?(state.aiClaimRefs||[]).map(ref=>({id:ref.id,version:ref.version})).sort((a,b)=>a.id.localeCompare(b.id)):[];
   if(confirmedClaims&&(!state.authorized||claimRefs.length<1||claimRefs.length>12||new Set(claimRefs.map(ref=>ref.id)).size!==claimRefs.length))fail('AI_SCOPE_REJECTED');

@@ -23,7 +23,6 @@
  & p { line-height:1.85; color:#365a73; }
  & .growth-current-work { max-width:1000px; }
  & .growth-current-work h3 { --ui-type-card:24px; margin:4px 0 14px; }
- & .growth-eyebrow { --ui-type-body:13px; color:#668293; margin-bottom:7px; }
  & .growth-artifact-paper { margin:24px 0; border:1px solid #d5e3ef; border-radius:12px; background:#f1f7fc; overflow:hidden; }
  & .growth-artifact-paper>header { display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:13px 18px; border-bottom:1px solid #d5e3ef; color:#215c86; }
  & .growth-artifact-paper h4 { --ui-type-card:17px; margin:0; }

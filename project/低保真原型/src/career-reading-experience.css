@@ -6,7 +6,6 @@ html body #root#root#root#root#root #main {
  & .career-reading .career-hero-title>img{width:100px;height:102px;}
  & .career-reading .career-hero-title h1{font-size:32px;line-height:1.25;}
  & .career-reading .career-hero-title .career-english-name{font-size:14px;color:#526a80;margin:5px 0 12px;}
- & .career-reading .career-reading-question{font-size:21px;font-weight:650;margin:8px 0;line-height:1.5;max-width:45ch;}
  & .career-reading .career-occupation-intro{font-size:15px;max-width:66ch;line-height:1.8;padding:0;}
  & .career-reading .career-hero-actions{gap:8px;padding-top:0;}
  & .career-reading .career-hero-actions button{font-size:14px;padding:9px 12px;}
@@ -60,6 +59,19 @@ html body #root#root#root#root#root #main {
  & .career-reading .career-artifact{border-radius:15px;}
  & .career-reading .career-artifact .career-artifact-body{gap:25px;}
  & .career-reading .career-artifact .career-artifact-use{background:#eef5fa;}
+ @media (max-width: 620px) {
+  & .career-first-look {
+   grid-template-columns: minmax(0, 1fr);
+   gap: 12px;
+  }
+  & .career-first-look dt {
+   margin-bottom: 3px;
+   overflow-wrap: normal;
+  }
+  & .career-first-look dt > svg {
+   flex: none;
+  }
+ }
  @media(max-width:1180px){
   & .career-reading-hero{grid-template-columns:minmax(0,1fr);}
   & .career-reading .career-hero-actions{justify-content:flex-end;}

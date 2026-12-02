@@ -54,7 +54,14 @@ html body #root #main .growth-family :is(.growth-family-heading,summary) p{font-
 .growth-project-state.is-published{background:#edf4ed;color:#41664e}
 html body #root #main .growth-project-row h3{font-size:21px;margin:0 0 10px}
 html body #root #main .growth-project-row h3>a{color:#0b3d70;text-decoration:none}
-html body #root #main .growth-project-row h3>a:hover{text-decoration:underline;text-underline-offset:5px}
+/* The card remains the containing block when the project link is pressed. */
+html body #root #main .growth-project-row .growth-project-link{position:static;transform:none}
+.growth-project-row .growth-project-link::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit}
+/* Keep task-specific actions above the project link's full-card hit area. */
+.growth-project-row>.growth-actions>:is(button,a:not(.growth-project-link)){position:relative;z-index:2}
+.growth-project-row:has(.growth-project-link:hover){border-color:#a8c9e0;box-shadow:0 5px 20px #28618c17}
+.growth-project-row:has(.growth-project-link:focus-visible){outline:3px solid #2979af;outline-offset:3px}
+html body #root #main .growth-project-row a.growth-project-link:focus-visible{outline:none}
 html body #root #main .growth-project-row .growth-card-brief{margin:0 0 18px;max-width:66ch;font-size:14px;color:#5c7592;line-height:1.85}
 .growth-card-output{display:flex;gap:9px;padding:13px;background:#f1f7fb;border-radius:12px;color:#346382;margin-top:auto}
 .growth-card-output>.product-icon{margin-top:3px}

@@ -34,14 +34,14 @@ try{
   const catalog=await raw('/api/catalog/courses/'+p.id);assert.equal(catalog.body.course.canStart,true);assert.equal(catalog.body.course.status,'local_trial');
   const zip=catalog.body.course.assets.find(a=>a.relative_path==='project.zip');assert.ok(zip);
   const downloaded=await context.request.get(harness.base+zip.url),bytes=await downloaded.body();assert.equal(downloaded.status(),200);assert.ok(downloaded.headers()['content-type'].includes('application/zip'));assert.equal(createHash('sha256').update(bytes).digest('hex'),zip.sha256);
-  const deliveryReceipt=JSON.parse(await fs.readFile(path.resolve('public/practice-bundles',p.id,'1/delivery-receipt.json'),'utf8'));
-  const deliveryUrl=await page.locator('.growth-download-main').getAttribute('href');assert.equal(deliveryUrl,'/practice-bundles/'+p.id+'/1/practice.zip');
+  const deliveryReceipt=JSON.parse(await fs.readFile(path.resolve('public/practice-bundles',p.id,String(p.version),'delivery-receipt.json'),'utf8'));
+  const deliveryUrl=await page.locator('.growth-download-main').getAttribute('href');assert.equal(deliveryUrl,'/practice-bundles/'+p.id+'/'+p.version+'/practice.zip');
   const delivery=await context.request.get(harness.base+deliveryUrl);assert.equal(delivery.status(),200);assert.equal(createHash('sha256').update(await delivery.body()).digest('hex'),deliveryReceipt.sha256);assert.equal(deliveryReceipt.materialManifestSha256,catalog.body.course.packHash);assert.equal(deliveryReceipt.actualExtractedReference.exit,0);
   await page.getByRole('button',{name:'预览预算并安排实践',exact:true}).click();
   await page.getByRole('button',{name:'确认预算并创建任务',exact:true}).click();await page.locator('#growth-editor').waitFor();await stable();
   const id=new URL(page.url()).searchParams.get('task');assert.ok(id);
-  const artifact=JSON.parse(await fs.readFile(path.join(root,p.id,'1/reference/artifact.json'),'utf8'));
-  const bad=JSON.parse(await fs.readFile(path.join(root,p.id,'1/reference/counterexample.json'),'utf8'));
+  const artifact=JSON.parse(await fs.readFile(path.join(root,p.id,String(p.version),'reference/artifact.json'),'utf8'));
+  const bad=JSON.parse(await fs.readFile(path.join(root,p.id,String(p.version),'reference/counterexample.json'),'utf8'));
   for(const filename of p.requiredFiles){
    const wait=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/workspace'&&r.request().method()==='PUT');
    await page.locator('.growth-workspace input[type=file]').setInputFiles({name:filename,mimeType:filename.endsWith('.json')?'application/json':'text/plain',buffer:Buffer.from(bad.files[filename])});await wait;await stable();
