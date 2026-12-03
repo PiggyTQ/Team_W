@@ -45,7 +45,8 @@ html body #root#root#root#root #main:is(.workbench-home,:has(.surface-U04)) {
  & .capacity-plot{background:#f6f1e6;border-radius:20px;overflow:hidden}
  & .home-capability-layout{grid-template-columns:minmax(0,1.82fr) minmax(340px,1fr);gap:16px}
  & .home-capability-grid{gap:12px}
- & .home-capability{padding:17px 16px;border:1px solid #f0e9dc;border-radius:16px;background:#fffdf8b3;align-items:start;gap:15px}
+ & .home-capability{padding:17px 16px;border:1px solid #f0e9dc;border-radius:16px;background:#fffdf8b3;align-items:center;gap:15px}
+ & a.home-capability:hover{border-color:#a8c8e8;background:#f5faff;text-decoration:none}
  & .home-capability .capability-art{background:#edf6ff;border-radius:12px;color:#075294}
  & .home-capability h3{font-size:18px;color:#08386e}
  & .capability-actions :is(a,button){font-size:14px}
@@ -155,15 +156,20 @@ html body:has(#main.workbench-home,.surface-U04) #root#root#root#root {
   & .profile-insight-dimensions{grid-template-columns:1fr}
  }
 }
+@container workspace (max-width:560px){
+ html body #root#root#root#root #main.workbench-home {
+  & .workspace-complete .workbench-grid,& .home-capability-layout{grid-template-columns:minmax(0,1fr)}
+  & .workspace-complete .workbench-focus{grid-template-columns:minmax(0,1fr);padding:22px;min-height:0;background-size:auto 100%!important}
+  & .workspace-complete .home-focus-main{padding:4px 0 40px}
+  & .workspace-complete .home-action-context{grid-column:1;grid-row:auto;border-left:0;border-top:1px solid #d4ab3b7d;padding:16px 0 0;background:#ffdf65cc;border-radius:12px;backdrop-filter:blur(4px)}
+  & .workspace-complete .home-section-title h2{font-size:28px!important}
+ }
+}
 @media(max-width:600px){
  html body #root#root#root#root #main:is(.workbench-home,:has(.surface-U04)) {
   & h1{font-size:26px!important}
   & .home-available-index{grid-template-columns:1fr;gap:10px}
   & .home-available-index>a{min-height:80px;padding:14px 18px}
-  & .workspace-complete .workbench-focus{grid-template-columns:1fr;padding:22px;min-height:0;background-size:auto 100%!important}
-  & .workspace-complete .home-focus-main{padding:4px 0 40px}
-  & .workspace-complete .home-action-context{grid-column:1;grid-row:auto;border-left:0;border-top:1px solid #d4ab3b7d;padding:16px 0 0;background:#ffdf65cc;border-radius:12px;backdrop-filter:blur(4px)}
-  & .workspace-complete .home-section-title h2{font-size:28px!important}
   & .home-capability-grid,& .home-output-lanes{grid-template-columns:1fr}
   & .home-output-lanes>section{border:1px solid #f1e6ce}
   & .hub-next{padding:22px;display:flex;flex-direction:column;align-items:start;gap:16px}

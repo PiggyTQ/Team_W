@@ -1,7 +1,7 @@
 import React,{useState,useEffect} from 'react';
 import {SERVER_AUTH} from './auth-client';
 import {careers} from './model';
-import {assessmentHub,hubSections,hubSectionForTab,assessmentEntryLink} from './assessment-hub-model';
+import {assessmentCards,assessmentHub,hubSections,hubSectionForTab,assessmentEntryLink,assessmentSectionLink} from './assessment-hub-model';
 import {ProfileEvidenceArchive} from './ProfileInsights';
 import InterestAssessment from './InterestAssessment';
 import {getInterestGroup,getInterestType} from './interest-assessment-model';
@@ -50,7 +50,7 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,a
  },[target,targetExpanded,hash,jumpRequest]);
  useEffect(()=>{if(!archiveRequested||!expanded.profile)return;let inner;const frame=requestAnimationFrame(()=>{inner=requestAnimationFrame(()=>{const el=document.getElementById('profile-evidence');if(el){el.tabIndex=-1;el.scrollIntoView({block:'start'});el.focus({preventScroll:true});}setArchiveRequested(false);});});return()=>{cancelAnimationFrame(frame);cancelAnimationFrame(inner);};},[archiveRequested,expanded.profile]);
  const jump=(key,label,cls)=>{
-  const section=hubSections[key],anchor=link('/assessment?tab='+section.tab+'#'+section.id,label,cls);
+  const anchor=link(assessmentSectionLink(key),label,cls);
   return React.cloneElement(anchor,{onClick:event=>{
    if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&event.button===0){
     setJumpRequest(value=>value+1);
@@ -59,15 +59,20 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,a
    anchor.props.onClick(event);
   }});
  };
- const jumpCard=(key,icon,title,detail)=>jump(key,<><span className="hub-jump-icon" aria-hidden="true"><HomeCapabilityIcon name={icon} size={28}/></span><span>{title}</span><small>{detail}</small></>);
+ const jumpDetails={
+  review:<>{p.pending.length} 项待核对 · {p.facts.length} 项已确认</>,
+  profile:interest?<>已选偏好 · {personality?.id||interest.id}</>:'待选择偏好',
+  analysis:ability.recordedCount?<>已自评技能 · {ability.recordedCount}</>:ability.ready?'已有可用的能力对照':'待记录技能自评',
+  recommendation:recommendation.status==='ready'?'查看推荐职业':'查看评估进度',
+ };
  const localLink=(to,label,cls)=>link(assessmentEntryLink(to),label,cls);
  const toggle=(key)=>setExpanded(value=>({...value,[key]:!value[key]}));
  return <div className="assessment-hub"><section className="hub-next" aria-label="本次优先行动"><div><h2>{data.next.title}</h2></div><img className="hub-peeking-cheese" src="/illustrations/workbench/peeking-cheese.png" alt="" aria-hidden="true"/>{link(data.next.to,data.next.action,'button primary')}</section>
  <nav className="assessment-hub-jumps" aria-label="准备总览区块">
- {jumpCard('review','preparation','背景评估',<>{p.pending.length} 项待核对 · {p.facts.length} 项已确认</>)}
- {jumpCard('profile','reports','爱好评估',interest?<>已选偏好 · {personality?.id||interest.id}</>:'待选择偏好')}
- {jumpCard('analysis','plan','能力评估',ability.recordedCount?<>已自评技能 · {ability.recordedCount}</>:ability.ready?'已有可用的能力对照':'待记录技能自评')}
- {jumpCard('recommendation','opportunities','综合评估',recommendation.status==='ready'?'查看推荐职业':'查看评估进度')}
+ {assessmentCards.map(({key,icon,title})=>React.cloneElement(jump(key,<>
+  <span className="hub-jump-icon" aria-hidden="true"><HomeCapabilityIcon name={icon} size={28}/></span>
+  <span>{title}</span><small>{jumpDetails[key]}</small>
+ </>),{key}))}
  </nav>
  <section className="hub-section hub-review background-assessment" id="assessment-review" tabIndex={-1} aria-labelledby="hub-review-title">
  <header><h2 id="hub-review-title">背景评估</h2></header>

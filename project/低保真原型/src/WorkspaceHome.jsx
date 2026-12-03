@@ -66,10 +66,19 @@ export default function WorkspaceHome({s,link,open,startTask,update,tell,action,
     </div>
     <HomeActionContext s={s} task={next.task} fresh={fresh}/>
    </section>
-   <aside className="workbench-panel workbench-week" aria-labelledby="home-week-title"><header className="workbench-panel-heading"><h2 id="home-week-title" className="workbench-panel-title">本周安排</h2><div className="workbench-goal"><Icon name="compass" size={18}/><span>{s.goal?cname(s.goal):'方向尚未确定'}</span>{link('/plan','调整')}</div></header><BudgetCapacity s={s} compact/><p className="capacity-note">预计投入，不代表实际学习时长。</p><HomeWeekSummary s={s} link={link}/>{link('/plan?tab=执行&view=calendar','查看本周日程 →','workbench-week-link')}</aside>
+   <aside className="workbench-panel workbench-week" aria-labelledby="home-week-title">
+    <header className="workbench-panel-heading"><h2 id="home-week-title" className="workbench-panel-title">本周安排</h2><div className="workbench-goal"><Icon name="compass" size={18}/><span>{s.goal?cname(s.goal):'方向尚未确定'}</span>{link('/plan','调整')}</div></header>
+    <BudgetCapacity s={s} compact/>
+    <p className="capacity-note">预计投入，不代表实际学习时长。</p>
+    <HomeWeekSummary s={s} link={link}/>
+    <div className="capability-actions">
+     {link('/plan?tab=执行&view=calendar','查看本周日程 →','workbench-week-link')}
+     <button type="button" data-workspace-detail="actions" aria-haspopup="dialog" onClick={()=>setDetail('actions')}>行动状态</button>
+    </div>
+   </aside>
   </div>
   {suggestions}
-  <WorkspaceModules s={s} link={link} open={open} showDetail={setDetail}/>
+  <WorkspaceModules s={s} link={link} showDetail={setDetail}/>
   <details className="home-catalogue workbench-all-tools"><summary><span>全部功能</span><Icon name="chevron" size={20}/></summary><div>
    <SegmentedControl as="div" className="home-catalogue-tabs" role="group" aria-label="功能分组">{groups.map(([id,title])=><button key={id} aria-pressed={section===id} onClick={()=>setSection(id)}>{title}</button>)}</SegmentedControl>
    <div className="home-entry-grid" id="home-catalogue-items">{catalogue[section].map(([icon,title,desc,to,cta])=>React.cloneElement(link(to,<><Icon name={icon} size={20}/><span className="home-entry-copy"><span className="home-entry-heading">{title}</span><span className="home-entry-description">{desc}</span><span className="home-entry-cta">{cta} →</span></span></>,'home-entry'),{key:title}))}</div>
