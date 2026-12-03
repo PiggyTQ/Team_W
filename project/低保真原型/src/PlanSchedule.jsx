@@ -70,12 +70,12 @@ export default function PlanSchedule({s,update,link,open,precheck,records,store,
        {taskEditor}{goalEditor}{goalMessage&&<p className="day-panel-note" role="status">{goalMessage}</p>}
        <section id="schedule-selected-day" role="tabpanel" aria-labelledby="schedule-tab-day" tabIndex={0} hidden={tab!=='day'} className="day-task-panel"><div className="schedule-task-list">{dayTasks.length?dayTasks.map(card):<div className="day-panel-empty"><p>当天还没有安排。</p>{undated.length?<button onClick={()=>selectTab('undated',true)}>从 {undated.length} 项待安排任务中选择 →</button>:<button onClick={()=>precheck()}>安排一次行动 →</button>}</div>}</div></section>
        <section id="schedule-undated" role="tabpanel" aria-labelledby="schedule-tab-undated" tabIndex={0} hidden={tab!=='undated'} className="day-task-panel"><p className="day-panel-note">选择任务后可安排到 {Number(selectedDay.slice(5,7))} 月 {Number(selectedDay.slice(8))} 日，保存后生效。</p><div className="schedule-task-list">{undated.length?undated.map(card):<div className="day-panel-empty"><p>暂无未排期任务。</p><button onClick={()=>precheck()}>安排一次行动 →</button></div>}</div></section>
-       <section id="schedule-overdue" role="tabpanel" aria-labelledby="schedule-tab-review" tabIndex={0} hidden={tab!=='review'} className="day-task-panel"><div className="schedule-task-list">{overdue.length>0&&<><p>计划日期已过</p>{overdue.map(taskCard)}</>}{blocked.length>0&&<><p>行动受阻，查看任务说明</p>{blocked.map(taskCard)}</>}{!overdue.length&&!blocked.length&&<div className="day-panel-empty"><p>暂无已过日期或受阻的活动任务。</p></div>}{overdue.length>0&&<small>日期已过只提示复查，不自动改变任务状态。</small>}</div></section>
+       <section id="schedule-overdue" role="tabpanel" aria-labelledby="schedule-tab-review" tabIndex={0} hidden={tab!=='review'} className="day-task-panel"><div className="schedule-task-list">{overdue.length>0&&<><p>计划日期已过</p>{overdue.map(taskCard)}</>}{blocked.length>0&&<><p>行动受阻，查看任务说明</p>{blocked.map(taskCard)}</>}{!overdue.length&&!blocked.length&&<div className="day-panel-empty"><p>暂无已过日期或受阻的活动任务。</p></div>}</div></section>
       </div>
      </div>
     </div>
     {!dayOnly&&<div className="week-task-shortcuts"><span>{weekTasks.length?'选中一天，集中查看和安排任务。':'本周还没有排期，选中一天开始安排。'}</span><button onClick={e=>showDay(selectedDay,e,'undated')}>未排期 {undated.length} 项 →</button><button onClick={e=>showDay(selectedDay,e,'review')}>需复查 {overdue.length+blocked.length} 项 →</button></div>}
-    <footer className="calendar-footnote"><label className="check"><input type="checkbox" checked={includeClosed} onChange={e=>setClosed(e.target.checked)}/>显示已完成与暂缓记录</label><small>预计投入不代表实际耗时，改期不改变预算占用。</small></footer>
+    <footer className="calendar-footnote"><label className="check"><input type="checkbox" checked={includeClosed} onChange={e=>setClosed(e.target.checked)}/>显示已完成与暂缓记录</label></footer>
    </section>
   </div>
  </section>;

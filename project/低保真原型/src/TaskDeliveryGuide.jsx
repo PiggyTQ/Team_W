@@ -7,5 +7,5 @@ export function TaskDeliveryGuide({task,link}){
 }
 export function TaskReadiness({s,task,link}){
  const rows=completionReadiness(s,task),missing=rows.filter(r=>!r.done);
- return <section className="quality-surface task-readiness" aria-label="本次完成条件"><header><h3>{task.completed?'本次任务范围已记录完成':missing.length?'待完成条件':'所需记录已齐，可确认完成'}</h3><p>只核对本次任务记录。自检与完成都不代表独立能力认证。</p></header><ul>{rows.map(r=><li key={r.id}><div><h4>{r.title}</h4><p>{r.detail}</p></div><span className="status-chip">{r.done?'已有记录':'待处理'}</span>{!r.done&&(r.local?<button onClick={()=>{const el=document.getElementById('task-standard-confirmation');el?.scrollIntoView({block:'center'});el?.focus({preventScroll:true});}}>去核对标准</button>:link(r.to,'补充记录 →','button'))}</li>)}</ul></section>;
+ return <section className="quality-surface task-readiness" aria-label="本次完成条件"><header><h3>{task.completed?'本次任务范围已记录完成':missing.length?'待完成条件':'所需记录已齐，可确认完成'}</h3></header><ul>{rows.map(r=><li key={r.id}><div><h4>{r.title}</h4><p>{r.detail}</p></div><span className="status-chip">{r.done?'已有记录':'待处理'}</span>{!r.done&&(r.local?<button onClick={()=>{const el=document.getElementById('task-standard-confirmation');el?.scrollIntoView({block:'center'});el?.focus({preventScroll:true});}}>去核对标准</button>:link(r.to,'补充记录 →','button'))}</li>)}</ul></section>;
 }

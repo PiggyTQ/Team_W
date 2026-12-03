@@ -63,7 +63,7 @@
 #root #main.publicmain.publicmain .home-companion .companion-top a {display:inline-flex;gap:12px;align-items:center;min-height:44px;color:var(--companion-ink);text-decoration:none;}
 #root #main.publicmain.publicmain .home-companion .companion-top>span {color:var(--companion-sage);}
 #root #main.publicmain.publicmain .home-companion-standalone {padding:24px clamp(20px,6vw,100px) 64px;}
-#root #main.publicmain.publicmain .home-companion-standalone .companion-layout {min-height:calc(100svh - 172px);max-width:1440px;margin:0 auto;}
+#root #main.publicmain.publicmain .home-companion-standalone .companion-layout {min-height:0;max-width:1440px;margin:0 auto;}
 #root #main.publicmain.publicmain .home-companion-standalone .companion-top {max-width:1440px;margin-inline:auto;}
 @media(hover:hover) and (pointer:fine) {
   #root #main.publicmain.publicmain .home-companion .companion-text-link:hover {color:#56735a;text-decoration-color:currentColor;}
@@ -88,7 +88,7 @@
   #root #main.publicmain.publicmain .home-companion .companion-actions.segmented-control {width:100%;}
   #root #main.publicmain.publicmain .home-companion .companion-actions.segmented-control>button {padding-inline:18px;}
   #root #main.publicmain.publicmain .home-companion-standalone {padding-top:20px;}
-  #root #main.publicmain.publicmain .home-companion-standalone .companion-top {margin-bottom:40px;}
+  #root #main.publicmain.publicmain .home-companion-standalone .companion-top {margin-bottom:24px;}
 }
 @media(max-width:520px) {
   #root #main.publicmain.publicmain .home-companion {padding-block:44px;--ui-type-page:34px;--ui-type-section:34px;--ui-type-body:15px;}
@@ -99,16 +99,12 @@
   #root #main.publicmain.publicmain .home-companion .companion-stage {height:330px;border-radius:18px;}
   #root #main.publicmain.publicmain .home-companion .companion-stage-name {left:18px;bottom:16px;}
   #root #main.publicmain.publicmain .home-companion .companion-cheese-note {right:18px;top:18px;}
-  #root #main.publicmain.publicmain .home-companion .companion-actions.segmented-control {--ui-type-body:13px;width:100%;justify-content:space-between;gap:1px;padding:4px;border-radius:12px;}
-  #root #main.publicmain.publicmain .home-companion .companion-actions.segmented-control>button {min-width:0;flex:1 1 0;padding-inline:8px;font-size:13px;}
-  #root #main.publicmain.publicmain .home-companion[data-language=en] .companion-actions.segmented-control>button {flex:0 0 auto;min-width:max-content;}
+  #root #main.publicmain.publicmain .home-companion .companion-actions.segmented-control {--ui-type-body:13px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:100%;padding:4px;border-radius:12px;}
+  #root #main.publicmain.publicmain .home-companion .companion-actions.segmented-control>button {grid-column:span 2;min-width:0;padding-inline:5px;font-size:13px;white-space:normal;text-wrap:balance;}
+  #root #main.publicmain.publicmain .home-companion .companion-actions.segmented-control>button:nth-child(n+4) {grid-column:span 3;}
   #root #main.publicmain.publicmain .home-companion .companion-caption {min-height:100px;margin-top:22px;}
   #root #main.publicmain.publicmain .home-companion .companion-hint {margin-top:8px;}
   #root #main.publicmain.publicmain .home-companion-standalone {padding-top:16px;}
-  #root #main.publicmain.publicmain .home-companion .companion-top>span {display:none;}
-}
-@media(max-width:360px) {
-  #root #main.publicmain.publicmain .home-companion .companion-actions.segmented-control>button {flex:0 0 auto;min-width:max-content;}
 }
 @media(prefers-reduced-motion:reduce) {
   #root #main.publicmain.publicmain .home-companion *, #root #main.publicmain.publicmain .home-companion *::before, #root #main.publicmain.publicmain .home-companion *::after {scroll-behavior:auto;transition:none!important;animation:none!important;}

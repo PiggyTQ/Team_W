@@ -95,6 +95,29 @@ html body #root#root#root#root#root #main .career-comparison-experience{
   & .career-compare-selection-scope{display:none;}
   & .count-3 .career-difference-row>div,& .count-3 .career-compare-detail-columns,& .count-3.career-compare-next{gap:15px;}
  }
+ @container workspace (max-width:940px){
+  & .count-3.career-compare-portraits,& .count-3.career-compare-next,
+  & .count-3 .career-difference-row>div,& .count-3 .career-compare-detail-columns{
+   grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));
+  }
+ }
+ @container workspace (max-width:640px){
+  & .career-compare-picker{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 14px;overflow-wrap:anywhere;min-inline-size:0}
+  & .career-compare-portraits,& .count-3.career-compare-portraits,
+  & .career-compare-next,& .count-3.career-compare-next,
+  & .career-difference-row>div,& .count-3 .career-difference-row>div,
+  & .career-compare-detail-columns,& .count-3 .career-compare-detail-columns,
+  & .career-comparison-suggestion{grid-template-columns:minmax(0,1fr);gap:14px}
+  & .career-compare-portrait>header{gap:10px}
+  & .career-compare-portrait>header>span{width:37px;height:37px;border-radius:8px}
+  & .career-compare-portrait h2{text-wrap:balance}
+  & .career-compare-portrait>header small{overflow-wrap:anywhere}
+  & .career-comparison-heading,& .career-comparison-footer{flex-wrap:wrap;gap:12px}
+  & .career-compare-selection-strip{padding-bottom:12px}
+  & :is(.career-difference-row,.career-compare-detail-columns,.career-comparison-suggestion,.career-decision-notes){padding:16px}
+  & .career-compare-detail-heading{padding:16px 16px 0}
+  & .career-difference-row article+article,& .career-compare-detail-columns>article+article{border-top:1px solid #e3e5df;padding-top:14px}
+ }
  @media(prefers-reduced-motion:no-preference){
   & .career-comparison-insights{animation:career-compare-reveal 180ms ease-out;}
  }

@@ -24,7 +24,7 @@ export default function LandingIntro({go}) {
       <h1 id="intro-title">{en?'Find a direction to explore,':'找到想探索的方向，'}<br/><span className="hero-cheese-emphasis">{en?'take an informed next step.':'走出有依据的下一步。'}</span></h1>
       <p className="hero-import-description">{en?'Start by exploring careers and organizing your experience.':'从了解职业、整理已有经历开始，'}<br/>{en?'Turn questions into an actionable plan.':'把疑问变成可执行的计划。'}</p>
       <div className="hero-import-actions"><button className="primary" onClick={()=>go('/careers')}>{en?'Start career planning':'开始职业规划'} <span aria-hidden="true">→</span></button><a href="#how">{en?'See how it works':'了解使用流程'}</a></div>
-      <div className="hero-import-footnote">{en?'An undecided direction is fine · Start from scratch · Come back anytime':'方向可以未定 · 经历可以从零整理 · 随时回来继续'}</div></div>
+      </div>
       <div className="hero-import-photo"><img src="/illustrations/cheese-hero/exploration.png" alt="" width="1536" height="1024" fetchPriority="high"/></div>
     </section>
     <nav className="hero-feature-strip" aria-label={en?'Four starting points for career planning':'职业规划的四个起点'} data-i18n="off">{features.map(([icon,zh,title,description,english,to])=><a key={icon} href={to} onClick={event=>follow(event,to)}><span className="hero-feature-icon" aria-hidden="true"><HomeCapabilityIcon name={icon} size={36}/></span><span><strong>{en?title:zh}</strong><span className="hero-feature-description">{en?english:description}</span></span></a>)}</nav>

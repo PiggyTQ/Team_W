@@ -1,0 +1,126 @@
+#root .publicmain .publicnav.publicnav-v5 {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "brand links language account";
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 22px);
+  min-height: 68px;
+  padding-block: 10px;
+}
+
+#root .publicmain .publicnav-v5 > .brand {
+  grid-area: brand;
+  justify-self: start;
+  min-height: 44px;
+}
+
+.publicmain .publicnav-v5 > .public-links {
+  grid-area: links;
+  justify-content: end;
+}
+
+#root .publicmain .publicnav-v5 > .language-switch {
+  display: inline-flex;
+  gap: 2px;
+  grid-area: language;
+  justify-self: end;
+}
+
+#root .publicmain .publicnav-v5 > button {
+  grid-area: account;
+  justify-self: end;
+  min-height: 44px;
+  max-width: none;
+}
+
+#root .publicmain .publicnav-v5 > .public-mobile-menu {
+  grid-area: menu;
+  margin: 0;
+}
+
+.publicmain .public-mobile-menu > summary {
+  min-height: 44px;
+  gap: 6px;
+}
+
+.publicmain .public-mobile-menu > div a {
+  min-height: 44px;
+  gap: 8px;
+}
+
+#main.publicmain > footer {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
+#main.publicmain .public-demo-tools {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+#main.publicmain .public-demo-tools button {
+  min-height: 44px;
+  padding: 6px 12px;
+}
+
+@media (max-width: 1100px) {
+  #root .publicmain .publicnav.publicnav-v5 {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "brand language menu account";
+  }
+
+  #root .publicmain .publicnav-v5 > .public-links { display: none; }
+  #root .publicmain .publicnav-v5 > .public-mobile-menu { display: block; }
+}
+
+@media (max-width: 420px) {
+  #root .publicmain .publicnav.publicnav-v5 {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand language" "menu account";
+    column-gap: 10px;
+    row-gap: 4px;
+  }
+
+  #root .publicmain .publicnav-v5 > .public-mobile-menu { justify-self: start; }
+  #root .publicmain .public-mobile-menu > div { inset-inline: 0 auto; }
+}
+
+#root .auth-page.auth-nook-page.auth-entry .auth-nook-stage:has(.cheese-scene-fallback) {
+  mix-blend-mode: multiply;
+}
+
+#root .auth-page.auth-nook-page.auth-entry .auth-modes button { min-height: 44px; }
+
+#root .auth-page.auth-mail-page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(18px, 6vw, 64px);
+}
+
+.auth-mail-page > .workbench-panel {
+  width: min(100%, 32rem);
+  display: grid;
+  gap: 20px;
+  padding: clamp(18px, 5vw, 36px);
+}
+
+.auth-mail-page form {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.auth-mail-page form label {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.auth-mail-page :is(button, input) { min-height: 44px; }
+.auth-mail-page > .workbench-panel > button { justify-self: start; }
+.auth-mail-page [role="status"] { margin: 0; }
+.auth-mail-page [role="status"]:empty { position: absolute; }

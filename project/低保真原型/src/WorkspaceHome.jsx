@@ -69,7 +69,6 @@ export default function WorkspaceHome({s,link,open,startTask,update,tell,action,
    <aside className="workbench-panel workbench-week" aria-labelledby="home-week-title">
     <header className="workbench-panel-heading"><h2 id="home-week-title" className="workbench-panel-title">本周安排</h2><div className="workbench-goal"><Icon name="compass" size={18}/><span>{s.goal?cname(s.goal):'方向尚未确定'}</span>{link('/plan','调整')}</div></header>
     <BudgetCapacity s={s} compact/>
-    <p className="capacity-note">预计投入，不代表实际学习时长。</p>
     <HomeWeekSummary s={s} link={link}/>
     <div className="capability-actions">
      {link('/plan?tab=执行&view=calendar','查看本周日程 →','workbench-week-link')}

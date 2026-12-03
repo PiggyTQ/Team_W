@@ -16,7 +16,7 @@ import ReportRunwayNavigation from './ReportRunwayNavigation';
 export function ReportSnapshotBrief({report,blocked}){
  if(blocked)return <div className="notice">引用已不可访问，停止展示缓存摘要与正文。请使用有效依据建立新草稿。</div>;
  const entries=report.format==='career-report-v1'?reportRows(report.body).filter(row=>row.title!=='引用与局限').map(row=>({title:row.title,text:row.text.slice(row.text.indexOf('：')+1)})):savedReportBrief(report);
- return <details className="output-snapshot-summary" aria-label="保存报告摘要"><summary>查看这份报告的摘要</summary><p>以下内容取自这份保存快照，后续资料不会自动改写它。</p><dl>{entries.map(row=><div key={row.title}><dt>{row.title}</dt><dd>{row.text}</dd></div>)}</dl></details>;
+ return <details className="output-snapshot-summary" aria-label="保存报告摘要"><summary>查看这份报告的摘要</summary><dl>{entries.map(row=><div key={row.title}><dt>{row.title}</dt><dd>{row.text}</dd></div>)}</dl></details>;
 }
 
 const chapters=['profile','recommendations','requirements','projects'];

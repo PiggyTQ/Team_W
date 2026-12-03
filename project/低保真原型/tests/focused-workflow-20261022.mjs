@@ -21,10 +21,10 @@ try{
   await load('/careers?tab=我的机会');await p.getByRole('button',{name:'手动添加岗位',exact:true}).click();assert.equal(await visibleFields(),4);
   await p.getByRole('button',{name:'保存本人研究卡',exact:true}).click();assert.equal((await stored()).jobs.length,0);assert.match(await p.getByRole('dialog').innerText(),/请填写标题/);
   await p.getByLabel('岗位研究标题',{exact:true}).fill('本人前端岗位研究（合成验收）');await p.getByLabel('本人允许处理的要求原文',{exact:true}).fill('熟悉HTML和CSS，相关经验优先（合成原文）');await p.getByLabel('对应职业方向',{exact:true}).selectOption('frontend');
-  const source=p.locator('details').filter({has:p.locator('summary').getByText('企业、地点与来源',{exact:false})});await source.locator('summary').click();await p.getByLabel('企业 / 组织（未知可留空，不自动合并）',{exact:true}).fill('本人允许处理的合成组织');await source.locator('summary').click();
+  const source=p.locator('details').filter({has:p.locator('summary').getByText('企业、地点与来源',{exact:false})});await source.locator('summary').click();await p.getByLabel('企业 / 组织',{exact:true}).fill('本人允许处理的合成组织');await source.locator('summary').click();
   await p.getByRole('checkbox',{name:'仅保存到本人本地研究卡，不进入公开库、AI 或薪酬聚合。',exact:true}).check();await shot('1440-岗位录入-收起后');await p.getByRole('button',{name:'保存本人研究卡',exact:true}).click();
   const s=await stored();assert.equal(s.jobs.length,1);assert.equal(s.jobs[0].company,'本人允许处理的合成组织');assert.equal(s.goal,null);assert.equal(s.events.length,0);assert.equal(s.tasks.length,0);
-  await p.getByRole('button',{name:'编辑研究与笔记',exact:true}).click();await p.getByText('企业、地点与来源',{exact:false}).first().click();assert.equal(await p.getByLabel('企业 / 组织（未知可留空，不自动合并）',{exact:true}).inputValue(),'本人允许处理的合成组织');
+  await p.getByRole('button',{name:'编辑研究与笔记',exact:true}).click();await p.getByText('企业、地点与来源',{exact:false}).first().click();assert.equal(await p.getByLabel('企业 / 组织',{exact:true}).inputValue(),'本人允许处理的合成组织');
  });
  await test('任务预检：核心4字段先显示，超预算阻断、展开设置保留、存草稿不创建、恢复后只建一个任务',async()=>{
   await load('/plan?precheck=1');assert.equal(await visibleFields(),4);await p.getByLabel('为什么做 / 要回答的问题',{exact:true}).fill('验证本人是否理解布局边界');await p.getByLabel('预计投入（本周期小时）',{exact:true}).fill('6');

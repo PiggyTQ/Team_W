@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 455" role="img" aria-labelledby="title description">
+  <title id="title">工作区窄屏布局</title>
+  <desc id="description">手机的导航与输入占满各自一行，比较卡、待办和排期内容逐行排列。平板保留较窄侧栏，流程操作在下方跨两列。宽屏保留并列的排期列表和详情。</desc>
+  <style>
+    text {fill:#252a31;font:15px system-ui,"Microsoft YaHei",sans-serif}
+    .label {font-weight:700;font-size:19px}
+    .frame {fill:#fff;stroke:#adb3ba;stroke-width:1.5}
+    .card {fill:#f3f4f5;stroke:#ccd0d5}
+    .main {fill:#e3e6e9;stroke:#b6bbc2}
+  </style>
+  <text class="label" x="22" y="34">手机</text>
+  <rect class="frame" x="22" y="49" width="260" height="373" rx="14"/>
+  <rect class="card" x="34" y="61" width="236" height="34" rx="6"/>
+  <text x="44" y="84">品牌　导航　提醒　语言　账户</text>
+  <rect class="card" x="34" y="101" width="236" height="62" rx="6"/>
+  <text x="44" y="125">工作区搜索输入</text>
+  <text x="44" y="151">搜索范围　　　　　　提交</text>
+  <rect class="main" x="34" y="177" width="236" height="48" rx="6"/>
+  <text x="44" y="207">当页标题与操作</text>
+  <rect class="card" x="34" y="233" width="236" height="57" rx="6"/>
+  <text x="44" y="266">列表或第一张卡</text>
+  <rect class="card" x="34" y="297" width="236" height="57" rx="6"/>
+  <text x="44" y="330">详情或下一张卡</text>
+  <rect class="main" x="34" y="364" width="112" height="43" rx="6"/>
+  <rect class="main" x="156" y="364" width="114" height="43" rx="6"/>
+  <text x="44" y="391">上一步</text><text x="169" y="391">下一步</text>
+
+  <text class="label" x="303" y="34">平板</text>
+  <rect class="frame" x="303" y="49" width="335" height="373" rx="14"/>
+  <rect class="card" x="314" y="62" width="313" height="53" rx="6"/>
+  <text x="325" y="93">工作区搜索</text>
+  <rect class="card" x="314" y="123" width="86" height="284" rx="6"/>
+  <text x="327" y="154">侧栏</text>
+  <rect class="main" x="408" y="123" width="219" height="48" rx="6"/>
+  <text x="420" y="153">当页标题与操作</text>
+  <rect class="card" x="408" y="179" width="219" height="67" rx="6"/>
+  <text x="420" y="218">列表</text>
+  <rect class="card" x="408" y="254" width="219" height="97" rx="6"/>
+  <text x="420" y="290">详情</text>
+  <rect class="main" x="408" y="364" width="105" height="43" rx="6"/>
+  <rect class="main" x="522" y="364" width="105" height="43" rx="6"/>
+  <text x="418" y="391">上一步</text><text x="535" y="391">下一步</text>
+
+  <text class="label" x="660" y="34">宽屏</text>
+  <rect class="frame" x="660" y="49" width="417" height="373" rx="14"/>
+  <rect class="card" x="671" y="62" width="395" height="53" rx="6"/>
+  <text x="682" y="93">工作区搜索</text>
+  <rect class="card" x="671" y="123" width="92" height="284" rx="6"/>
+  <text x="684" y="154">侧栏</text>
+  <rect class="main" x="771" y="123" width="295" height="48" rx="6"/>
+  <text x="783" y="153">当页标题与操作</text>
+  <rect class="card" x="771" y="179" width="106" height="174" rx="6"/>
+  <text x="783" y="212">列表</text>
+  <rect class="card" x="884" y="179" width="182" height="174" rx="6"/>
+  <text x="897" y="212">详情</text>
+  <rect class="main" x="771" y="364" width="295" height="43" rx="6"/>
+  <text x="784" y="391">上一步　　　　辅助入口　　　下一步</text>
+</svg>
