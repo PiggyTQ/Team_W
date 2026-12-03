@@ -146,20 +146,20 @@
  & .plan-structure-disclosure{margin:20px 0 0}
 }
 @layer type-system{
- #root #main.student-workspace .surface-U07>.screen-heading h1{font-size:32px!important;font-weight:750!important}
- #root #main.student-workspace .unified-plan .plan-context-heading h2{font-size:26px!important;font-weight:700!important}
- #root #main.student-workspace .unified-plan .plan-wave-label{font-size:16px!important;font-weight:500!important}
- #root #main.student-workspace .unified-plan .plan-wave-action{font-size:16px!important;font-weight:650!important}
- #root #main.student-workspace .unified-plan .plan-summary-count strong{font-size:24px!important;font-weight:650!important}
- #root #main.student-workspace .unified-plan .plan-summary-count>span{font-size:13px!important}
- #root #main.student-workspace .unified-plan .plan-context-button{font-size:14px!important;font-weight:500!important}
+ #root #main.student-workspace .surface-U07>.screen-heading h1{font-size:var(--ui-type-page)!important;font-weight:750!important}
+ #root #main.student-workspace .unified-plan .plan-context-heading h2{font-size:var(--ui-type-section)!important;font-weight:700!important}
+ #root #main.student-workspace .unified-plan .plan-wave-label{font-size:var(--ui-type-control)!important;font-weight:500!important}
+ #root #main.student-workspace .unified-plan .plan-wave-action{font-size:var(--ui-type-control)!important;font-weight:650!important}
+ #root #main.student-workspace .unified-plan .plan-summary-count strong{font-size:var(--ui-type-section)!important;font-weight:650!important}
+ #root #main.student-workspace .unified-plan .plan-summary-count>span{font-size:var(--ui-type-note)!important}
+ #root #main.student-workspace .unified-plan .plan-context-button{font-size:var(--ui-type-secondary)!important;font-weight:500!important}
  #root #main.student-workspace .unified-plan .calendar-day strong{font-size:22px!important}
- #root #main.student-workspace .unified-plan .capacity-header strong{font-size:24px!important}
- #root #main.student-workspace .unified-plan .capacity-header strong small{font-size:12px!important}
- #root #main.student-workspace .unified-plan :is(.schedule-budget,.schedule-task-lists,.schedule-editor) h3{font-size:16px!important}
+ #root #main.student-workspace .unified-plan .capacity-header strong{font-size:var(--ui-type-section)!important}
+ #root #main.student-workspace .unified-plan .capacity-header strong small{font-size:var(--ui-type-note)!important}
+ #root #main.student-workspace .unified-plan :is(.schedule-budget,.schedule-task-lists,.schedule-editor) h3{font-size:var(--ui-type-control)!important}
 }
 @media(max-width:600px){@layer type-system{
- #root #main.student-workspace .surface-U07>.screen-heading h1{font-size:26px!important}
+ #root #main.student-workspace .surface-U07>.screen-heading h1{font-size:var(--ui-type-page)!important}
 }}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){#root #main.student-workspace .unified-plan{
  & .plan-context-illustration-goal:hover>.product-icon{transform:translateY(-6px) scale(1.08) rotate(-7deg)}

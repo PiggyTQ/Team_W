@@ -12,6 +12,7 @@ import {createDeepSeekClient} from './deepseek.mjs';
 import {createBudgetLedger} from './budget.mjs';
 import {AI_CONSENT_VERSION,scopeKey,hasDiscussionExternalConsent,hasExternalConsent,agentMessageAvailable,agentKnowledgeAvailable} from '../../src/agent-contract.js';
 import {guidedTask,PRACTICE_STEPS} from '../../src/practice-project-model.js';
+import {validChatAttachments} from '../../src/chat-attachments-contract.js';
 
 export {PROMPT_VERSION};
 export const MODES=Object.freeze(['career_consultation','assessment_explanation','plan_simulation']);
@@ -23,7 +24,7 @@ const exactKeys=(value,keys)=>plain(value)&&Object.keys(value).every(k=>keys.inc
 const stringList=(value,max=10)=>Array.isArray(value)&&value.length<=max&&value.every(x=>typeof x==='string'&&x.length>0&&x.length<=1200);
 
 export function validateAgentRequest(input) {
-  if(!exactKeys(input,['mode','message','baseVersion','scope','context','conversationId','practice']))fail('AI_INVALID_REQUEST');
+  if(!exactKeys(input,['mode','message','baseVersion','scope','context','conversationId','practice','attachments']))fail('AI_INVALID_REQUEST');
   if(!MODES.includes(input.mode)||typeof input.message!=='string'||!input.message.trim()||input.message.length>4000)fail('AI_INVALID_REQUEST');
   if(!Number.isInteger(input.baseVersion)||input.baseVersion<0)fail('AI_INVALID_REQUEST');
   if(!exactKeys(input.scope,['confirmedClaims','currentPlan','claimRefs'])||['confirmedClaims','currentPlan'].some(k=>typeof input.scope[k]!=='boolean'))fail('AI_SCOPE_REJECTED',403);
@@ -32,6 +33,8 @@ export function validateAgentRequest(input) {
   if(input.scope.confirmedClaims&&(!refs?.length||new Set(refs.map(r=>r.id)).size!==refs.length)||!input.scope.confirmedClaims&&refs?.length)fail('AI_SCOPE_REJECTED',403);
   if(!exactKeys(input.context,['workspace','career','surface'])||typeof input.context.workspace!=='string'||!/^U(0[3-9]|1[01])$/.test(input.context.workspace)||!careers.some(c=>c.id===input.context.career)||input.context.surface!==undefined&&input.context.surface!=='sidebar')fail('AI_INVALID_REQUEST');
   if(input.conversationId!==undefined&&(typeof input.conversationId!=='string'||input.conversationId.length>120))fail('AI_INVALID_REQUEST');
+  if(input.attachments!==undefined&&(!input.conversationId||input.practice!==undefined||
+    input.context.workspace!=='U11'&&input.context.surface!=='sidebar'||!validChatAttachments(input.attachments)))fail('AI_INVALID_REQUEST');
   if(input.mode==='assessment_explanation'&&!input.scope.confirmedClaims||input.mode==='plan_simulation'&&!input.scope.currentPlan)fail('AI_SCOPE_REJECTED',403);
   if(input.practice!==undefined){
     const practice=input.practice;
@@ -126,11 +129,18 @@ export function scopedContextSignals(rows){
 }
 function boundEvidence(rows,request,selectedPlan){
   const included=[];let bytes=2;
-  const content=evidence=>JSON.stringify({mode:request.mode,context:request.context,message:request.message,recentDiscussion:request.recentDiscussion||[],hintLevel:request.hintLevel||1,discussionIntent:request.discussionIntent||null,learningStage:request.learningStage||null,practiceMode:request.practiceMode||null,responseLanguage:request.responseLanguage||'zh',contextSignals:{...scopedContextSignals(evidence),...(selectedPlan&&evidence.some(row=>row.id===selectedPlan.id)?{selectedPlan:selectedPlan.budget}:{})},evidence,
+  let recentDiscussion=request.recentDiscussion||[];
+  const content=evidence=>JSON.stringify({mode:request.mode,context:request.context,message:request.message,recentDiscussion,hintLevel:request.hintLevel||1,discussionIntent:request.discussionIntent||null,learningStage:request.learningStage||null,practiceMode:request.practiceMode||null,responseLanguage:request.responseLanguage||'zh',contextSignals:{...scopedContextSignals(evidence),...(selectedPlan&&evidence.some(row=>row.id===selectedPlan.id)?{selectedPlan:selectedPlan.budget}:{})},evidence,
+    ...(request.attachments?{uploadedFiles:request.attachments}:{}),
     ...(request.practice?{practiceStep:request.practice.step,responseLanguage:request.practice.language}:{})});
+  const fits=value=>value.length<=36000&&Buffer.byteLength(value,'utf8')<=70000;
+  if(request.attachments){
+    while(recentDiscussion.length&&!fits(content([])))recentDiscussion=recentDiscussion.slice(1);
+    if(!fits(content([])))fail('AI_INVALID_REQUEST');
+  }
   for(const row of rows){
     const size=Buffer.byteLength(JSON.stringify(row),'utf8')+1,candidate=content([...included,row]);
-    if(bytes+size<=45000&&candidate.length<=36000&&Buffer.byteLength(candidate,'utf8')<=70000){included.push(row);bytes+=size;}
+    if(bytes+size<=45000&&fits(candidate)){included.push(row);bytes+=size;}
   }
   return {included,omitted:rows.length-included.length,content:content(included)};
 }
@@ -221,7 +231,7 @@ export function createAgentService({business,provider=null,knowledge=createRevie
         {tool:'search_reviewed_occupations',count:retrievedSent.length,retrieved:chunks.length},...(discussion?[]:tools.trace)
       ];
       let result,meta={providerCalled:false,responseOrigin:'insufficient_evidence'};
-      if(!evidence.length&&!discussion){
+      if(!evidence.length&&!discussion&&!request.attachments){
         const en=request.responseLanguage==='en';
         result={statements:[{kind:'question',text:en?'No approved material matched. Which skill or task would you like to clarify?':'没有匹配到已批准资料。你想了解哪项技能或具体任务？',evidenceIds:[]}],
           limitations:[en?'This source-gap message was generated locally.':'这条资料缺口提示由站内规则生成。']};

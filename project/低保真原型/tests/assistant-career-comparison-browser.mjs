@@ -11,7 +11,7 @@ import {careerComparison} from '../src/career-comparison.js';
 
 // Both modes use disposable synthetic records. Public-source fault fixtures only
 // replace the local source HTTP response; they never modify production content.
-const tag='assistant-career-comparison-20261127',out=`checks/${tag}`,images=`docs/releases/images/${tag}/actual`;
+const tag='career-case-placement-20261203',out=`checks/${tag}`,images=`${out}/browser-screenshots`;
 await Promise.all([fs.mkdir(out,{recursive:true}),fs.mkdir(images,{recursive:true})]);
 const demoOnly=process.argv.includes('--demo-only'),serverOnly=process.argv.includes('--server-only');
 assert.ok(!(demoOnly&&serverOnly));
@@ -54,53 +54,128 @@ async function runMode(mode){
   const goto=async path=>{await page.goto(base+path,{waitUntil:'domcontentloaded',timeout:60000});await page.locator('.task-comparison').waitFor({timeout:60000});await settle();};
   const lang=async value=>{if((await page.locator('html').getAttribute('lang')).startsWith(value))return;await page.getByRole('button',{name:value==='en'?'Use English':'使用中文',exact:true}).first().click();await page.waitForFunction(value=>document.documentElement.lang.startsWith(value),value);await settle();};
   const fit=async label=>{const b=await page.evaluate(()=>({width:innerWidth,page:document.documentElement.scrollWidth,main:document.getElementById('main').scrollWidth,mainWidth:document.getElementById('main').clientWidth}));assert.ok(b.page<=b.width+1&&b.main<=b.mainWidth+1,`${mode}/${label}: ${JSON.stringify(b)}`);};
-  const active=async focus=>{await page.locator(`#assistant-compare-tab-${focus}[aria-selected="true"]`).waitFor();await page.locator(`#assistant-compare-panel-${focus}`).waitFor({state:'visible'});assert.equal(await page.locator('[id^="assistant-compare-panel-"]:visible').count(),1);};
-  const choose=async focus=>{await page.locator('#assistant-compare-tab-'+focus).click();await active(focus);await settle();};
-  const pair=async(left,right)=>{await page.getByLabel(/^(职业 A|Career A)$/).selectOption(left);await page.getByLabel(/^(职业 B|Career B)$/).selectOption(right);await settle();await page.waitForFunction(({left,right,key,demo})=>{if(!demo)return true;const s=JSON.parse(localStorage.getItem(key)),c=s.conversations.find(v=>v.id===s.conversationId);return c?.discussion?.task?.left===left&&c?.discussion?.task?.right===right;},{left,right,key:KEY,demo:mode==='demo'});};
-  const shot=async name=>{await page.locator('.task-comparison').evaluate(element=>element.scrollIntoView({block:'start'}));await settle();const path=`${images}/${mode}-${name}.png`;await page.screenshot({path});report.screenshots.push(path);};
-  await goto('/assistant/compare?discussion='+seed.conversationId);await active('work');
+  const activeCase=async focus=>{
+    await page.locator(`#assistant-compare-tab-${focus}[aria-selected="true"]`).waitFor();
+    await page.locator(`#assistant-compare-panel-${focus}`).waitFor({state:'visible'});
+    assert.equal(await page.locator('[id^="assistant-compare-panel-"]:visible').count(),1);
+  };
+  const choose=async focus=>{
+    const settings=page.locator('.assistant-compare-setup');
+    await settings.locator('button[aria-pressed]').nth(focuses.indexOf(focus)).click();
+    await settings.locator('button[aria-pressed=true]').waitFor();
+    await settle();
+    assert.equal((await current()).discussion.task.focus,focus);
+  };
+  const caseLink=()=>page.locator('.assistant-compare-case-link a');
+  const visitCase=async focus=>{
+    const href=new URL(await caseLink().getAttribute('href'),base);
+    assert.equal(href.pathname,'/careers');
+    assert.equal(href.searchParams.get('case'),focus);
+    const original=(await current()).discussion.task;
+    assert.equal(href.searchParams.get('set'),[original.left,original.right].join(','));
+    assert.deepEqual([...href.searchParams.keys()],['tab','set','case']);
+    await caseLink().click();
+    await activeCase(focus);
+    await settle();
+    assert.equal(await page.locator('.discussion-composer').count(),0);
+  };
+  const backToAi=async()=>{
+    await page.goBack({waitUntil:'domcontentloaded'});
+    await page.locator('.task-comparison').waitFor();
+    await settle();
+    assert.equal(await page.locator('.assistant-compare-matrix').count(),0);
+  };
+  const pair=async(left,right)=>{
+    await page.getByLabel(/^(职业 A|Career A)$/).selectOption(left);
+    await page.getByLabel(/^(职业 B|Career B)$/).selectOption(right);
+    await settle();
+    const task=(await current()).discussion.task;
+    assert.equal(task.left||'',left);
+    assert.equal(task.right||'',right);
+  };
+  const shot=async name=>{
+    const path=`${images}/${mode}-${name}.png`;
+    await page.screenshot({path});
+    report.screenshots.push(path);
+  };
+  await goto('/assistant/compare?discussion='+seed.conversationId);
   assert.equal((await current()).id,seed.conversationId);
-  const initialPublic=await page.locator('.task-comparison').innerText();assert.doesNotMatch(initialPublic,/PRIVATE QUESTION|PRIVATE NOTE/);
+  assert.equal(await page.locator('.assistant-compare-matrix').count(),0);
+  assert.doesNotMatch(await page.locator('.task-comparison').innerText(),/PRIVATE QUESTION|PRIVATE NOTE/);
+  const savedPair=(await state()).compare;
+  await shot('ai-discussion');
   const texts={};
-  for(const focus of focuses){await choose(focus);texts[focus]=await page.locator('#assistant-compare-panel-'+focus).innerText();assert.ok(texts[focus].length>100);await fit(focus);await shot(`${focus}-zh-1366`);assert.equal((await current()).discussion.task.focus,focus);assert.equal((await current()).discussion.question,question);assert.equal((await current()).discussion.task.note,note);}
-  assert.notEqual(texts.work,texts.outputs);assert.notEqual(texts.outputs,texts.starting);assert.notEqual(texts.work,texts.starting);
-  for(const id of ['ai','security']){
-   const practice=careerComparison(id).practice,publicInstructions=[practice.input,practice.deliverable,...practice.steps,...practice.checks].join(' '),normalize=value=>value.replace(/\s+/g,' ').trim();
-   for(const review of practice.review||[])if(!normalize(publicInstructions).includes(normalize(review)))assert.ok(!normalize(texts.starting).includes(normalize(review)),'Unrequested teaching-review text is not shown: '+id);
+  for(const focus of focuses){
+    await choose(focus);
+    await visitCase(focus);
+    texts[focus]=await page.locator('#assistant-compare-panel-'+focus).innerText();
+    assert.ok(texts[focus].length>100);
+    assert.doesNotMatch(texts[focus],/PRIVATE QUESTION|PRIVATE NOTE/);
+    await fit(focus);
+    if(focus==='outputs')assert.equal(await page.locator('#assistant-compare-panel-outputs .assistant-compare-preview').count(),2);
+    if(focus==='starting'){
+      await shot('cases-starting');
+      const links=await page.locator('#assistant-compare-panel-starting a').evaluateAll(items=>items.map(link=>link.getAttribute('href')));
+      for(const id of ['ai','security']){
+        assert.ok(links.some(href=>{const u=new URL(href,base);return u.pathname==='/careers'&&u.searchParams.get('career')===id&&u.searchParams.get('section')==='practice';}));
+        const practice=careerComparison(id).practice,publicInstructions=[practice.input,practice.deliverable,...practice.steps,...practice.checks].join(' '),normalize=text=>text.replace(/\s+/g,' ').trim();
+        for(const review of practice.review||[])if(!normalize(publicInstructions).includes(normalize(review)))assert.ok(!normalize(texts.starting).includes(normalize(review)));
+      }
+      await page.locator('#assistant-compare-tab-starting').press('Home');
+      await activeCase('work');
+      await page.locator('#assistant-compare-tab-work').press('ArrowRight');
+      await activeCase('outputs');
+      assert.equal(await page.locator('#assistant-compare-tab-outputs').evaluate(element=>document.activeElement===element),true);
+    }
+    await backToAi();
+    const discussion=(await current()).discussion;
+    assert.equal(discussion.question,question);
+    assert.equal(discussion.task.note,note);
+    assert.equal(discussion.task.focus,focus);
+    assert.deepEqual((await state()).compare,savedPair);
   }
-  assert.ok(await page.locator('#assistant-compare-panel-outputs .assistant-compare-preview').count()>=2,'Both careers need concrete output previews');
-  const trialLinks=await page.locator('#assistant-compare-panel-starting a').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
-  for(const id of ['ai','security'])assert.ok(trialLinks.some(href=>{const u=new URL(href,base);return u.pathname==='/careers'&&u.searchParams.get('career')===id&&u.searchParams.get('section')==='practice';}),`Same-case trial link for ${id}`);
-  await page.reload({waitUntil:'domcontentloaded'});await active('starting');assert.equal((await current()).discussion.question,question);
-  await page.locator('#assistant-compare-tab-starting').focus();await page.keyboard.press('Home');await active('work');await page.keyboard.press('ArrowRight');await active('outputs');await page.keyboard.press('End');await active('starting');await page.keyboard.press('ArrowLeft');await active('outputs');assert.equal(await page.locator('#assistant-compare-tab-outputs').evaluate(element=>document.activeElement===element),true);
-  report.checks.push(`${mode}: three distinct panels, two concrete outputs, exact same-case links, keyboard, focus and private discussion input survive refresh.`);
+  assert.equal(new Set(Object.values(texts)).size,3);
+  report.checks.push(`${mode}: conversation controls, three public case views, two output previews, same-case exercises, keyboard tabs and private draft restoration.`);
   if(mode==='demo'){
-   await page.setViewportSize({width:1616,height:1000});await lang('en');
-   for(const focus of focuses){await choose(focus);await fit('en/'+focus);await shot(`${focus}-en-1616`);}
-   assert.doesNotMatch(await page.locator('#assistant-compare-panel-outputs').innerText(),/资料问答应用评测|认证事件离线研判/);
-   await lang('zh');await page.setViewportSize({width:2560,height:1100});await choose('work');await fit('zh/2560');await shot('work-zh-2560');
+    await page.setViewportSize({width:390,height:844});
+    await lang('en');await choose('outputs');await visitCase('outputs');
+    assert.doesNotMatch(await page.locator('#assistant-compare-panel-outputs').innerText(),/资料问答应用评测|认证事件离线研判/);
+    await fit('en/mobile');await shot('cases-mobile-en');await backToAi();
+    report.mobileChecked=true;
+    await lang('zh');await page.setViewportSize({width:1366,height:900});
   }
-  // Changing a pair uses the original separate-discussion identity model.
-  await pair('data','ai');const other=await current();assert.notEqual(other.id,seed.conversationId);assert.equal(other.discussion.question,'');
-  await choose('outputs');await fit('data/ai');
-  const actualTables=await page.locator('#assistant-compare-panel-outputs .assistant-compare-preview .career-example-table').all();
-  for(const table of actualTables){const geometry=await table.evaluate(wrapper=>{const b=wrapper.getBoundingClientRect();return {left:b.left,right:b.right,cells:[...wrapper.querySelectorAll('td')].filter(cell=>/^[-+]?\d+(?:\.\d+)?$/.test(cell.textContent.trim())).map(cell=>{const range=document.createRange();range.selectNodeContents(cell);const t=range.getBoundingClientRect();return {text:cell.textContent,left:t.left,right:t.right};})};});for(const cell of geometry.cells)assert.ok(cell.left>=geometry.left-1&&cell.right<=geometry.right+1,`Preview numeric value visible: ${JSON.stringify(cell)}`);}
-  if(mode==='demo'){await page.setViewportSize({width:1366,height:900});await shot('data-ai-outputs-zh-1366');}
-  await pair('ai','security');assert.equal((await current()).id,seed.conversationId);assert.equal((await current()).discussion.question,question);assert.equal((await current()).discussion.task.note,note);
-  await page.getByRole('button',{name:/^(交换两方|Swap careers)$/}).click();await settle();assert.notEqual((await current()).id,seed.conversationId);await page.getByRole('button',{name:/^(交换两方|Swap careers)$/}).click();await settle();assert.equal((await current()).id,seed.conversationId);
-  await pair('ai','ai');assert.equal(await page.locator('.assistant-compare-matrix:visible').count(),0,'Identical careers must not render a bilateral comparison');
-  await pair('ai','');assert.equal(await page.locator('.assistant-compare-matrix:visible').count(),0,'A missing career must not render a bilateral comparison');
-  await pair('ai','security');await active((await current()).discussion.task.focus||'work');
+  await pair('data','ai');
+  const other=await current();
+  assert.notEqual(other.id,seed.conversationId);
+  assert.equal(other.discussion.question,'');
+  await choose('outputs');await visitCase('outputs');await fit('data/ai');
+  for(const table of await page.locator('#assistant-compare-panel-outputs .career-example-table').all()){
+    const geometry=await table.evaluate(wrapper=>{const b=wrapper.getBoundingClientRect();return {left:b.left,right:b.right,cells:[...wrapper.querySelectorAll('td')].filter(cell=>/^[-+]?\d+(?:\.\d+)?$/.test(cell.textContent.trim())).map(cell=>{const range=document.createRange();range.selectNodeContents(cell);const t=range.getBoundingClientRect();return {text:cell.textContent,left:t.left,right:t.right};})};});
+    for(const cell of geometry.cells)assert.ok(cell.left>=geometry.left-1&&cell.right<=geometry.right+1,`Preview numeric value visible: ${JSON.stringify(cell)}`);
+  }
+  await backToAi();await pair('ai','security');
+  assert.equal((await current()).id,seed.conversationId);
+  assert.equal((await current()).discussion.question,question);
+  await page.getByRole('button',{name:/^(交换两方|Swap careers)$/}).click();await settle();
+  assert.notEqual((await current()).id,seed.conversationId);
+  await page.getByRole('button',{name:/^(交换两方|Swap careers)$/}).click();await settle();
+  assert.equal((await current()).id,seed.conversationId);
+  await pair('ai','ai');assert.equal(await caseLink().count(),0);
+  await pair('ai','');assert.equal(await caseLink().count(),0);
+  await pair('ai','security');
   if(mode==='server'){
-   // Read-only controlled source-catalog fixtures: no public record is persisted.
-   let missingReplacements=0;
-   await page.route('**/api/agent/discussion-sources',async route=>{const response=await route.fetch();const payload=await response.json();payload.items=payload.items.map(row=>{if(row.ref.kind==='career'&&row.ref.id==='security'&&row.ref.part==='profile'){missingReplacements++;return {...row,publicContent:undefined};}return row;});await route.fulfill({response,json:payload});});
-   const missingResponse=page.waitForResponse(response=>response.url().endsWith('/api/agent/discussion-sources')&&response.request().method()==='POST');
-   await page.reload({waitUntil:'domcontentloaded'});await missingResponse;await page.locator('.task-comparison').waitFor();await settle();assert.ok(missingReplacements>0);assert.equal(await page.locator('.assistant-compare-matrix:visible').count(),0,'Missing public profile is not a complete comparison');await page.unroute('**/api/agent/discussion-sources');
-   let legacyReplacements=0;
-   await page.route('**/api/agent/discussion-sources',async route=>{const response=await route.fetch();const payload=await response.json();payload.items=payload.items.map(row=>{if(row.ref.kind!=='career'||row.ref.id!=='ai'||row.ref.part!=='profile')return row;const content=structuredClone(careerComparison('ai','career-detail-20261024'));content.focus='LEGACY_PUBLIC_SNAPSHOT';legacyReplacements++;return {...row,publicContent:content};});await route.fulfill({response,json:payload});});
-   await page.reload({waitUntil:'domcontentloaded'});await active((await current()).discussion.task.focus||'work');await page.locator('[id^="assistant-compare-panel-"]:visible').getByText(/LEGACY_PUBLIC_SNAPSHOT/).first().waitFor();assert.ok(legacyReplacements>0);assert.doesNotMatch(await page.locator('.task-comparison').innerText(),new RegExp(careerComparison('ai').focus));assert.match(await page.locator('.task-comparison').innerText(),/这份资料版本没有此项详细实例/);await page.unroute('**/api/agent/discussion-sources');
-   report.checks.push('server: controlled missing-profile and supplied legacy-public snapshot fixtures prevent invented/current-fallback comparisons. This is not a real historic-service result.');
+    // The current public case view remains available even when a discussion snapshot is missing.
+    await page.route('**/api/agent/discussion-sources',async route=>{
+      const response=await route.fetch();const payload=await response.json();
+      payload.items=payload.items.map(row=>row.ref.kind==='career'&&row.ref.id==='security'&&row.ref.part==='profile'?{...row,publicContent:undefined}:row);
+      await route.fulfill({response,json:payload});
+    });
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('.assistant-compare-empty').getByText('当前有职业资料未载入，保留你的选择；请使用本次资料入口核对或重试。',{exact:true}).waitFor();
+    const focus=(await current()).discussion.task.focus||'work';
+    await visitCase(focus);await backToAi();
+    await page.unroute('**/api/agent/discussion-sources');
+    report.checks.push('server: missing discussion snapshot is disclosed and the current public case view is still reachable.');
   }
   const final=await state();assert.equal(final.goal,'frontend');assert.equal(final.budget,8);assert.equal(final.jobs.length,0);assert.equal(final.events.length,0);assert.equal(final.claims.length,seed.claims.length);report.modes.push(mode);
   report.checks.push(`${mode}: pair and swap restore the original discussion; same/missing careers do not produce a full comparison; goal, budget, records and private original text stay unchanged.`);

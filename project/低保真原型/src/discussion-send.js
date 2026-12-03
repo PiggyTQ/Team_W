@@ -7,7 +7,7 @@ export function createDiscussionSender({getCurrent,commit,flush,review,send,onPr
  let pending=null;
  const fail=code=>{throw Object.assign(new Error(code),{code});};
  const cancel=()=>{pending?.abort();pending=null;onPreparing(false);};
- async function submit(message,{surface,confirmedBasis}={}) {
+ async function submit(message,{surface,confirmedBasis,attachments}={}) {
   if(pending)return;
   const operation=new AbortController();pending=operation;onPreparing(true);
   const first=getCurrent(),owner=first.ownerId,id=first.state.conversationId;
@@ -19,7 +19,8 @@ export function createDiscussionSender({getCurrent,commit,flush,review,send,onPr
   };
   try {
    const original=first.state.conversations.find(c=>c.id===id);
-   if(!original?.discussion)return await send(message,{surface});
+   const options={surface,...(attachments?.length?{attachments}:{})};
+   if(!original?.discussion)return await send(message,options);
    const general=original.discussion.intent==='direction'&&!original.discussion.task&&!original.discussion.compareCareer;
    // Keep the source basis of existing replies so their history remains visible.
    if(general&&!original.messages.length&&!original.discussion.publicSearch&&(!hasExternalConsent(first.state)||first.state.aiScope.includes('职业原创知识'))) {
@@ -41,7 +42,7 @@ export function createDiscussionSender({getCurrent,commit,flush,review,send,onPr
     return {...scoped,aiExternalConsent:consent,conversations:scoped.conversations.map(c=>c.id===id?{...c,discussion:{...c.discussion,externalBasis:result.basis,externalGrantId:consent.grantId}}:c)};
    });
    valid();
-   return await send(message,{surface});
+   return await send(message,options);
   } finally {if(pending===operation){pending=null;onPreparing(false);}}
  }
  return {send:submit,cancel};

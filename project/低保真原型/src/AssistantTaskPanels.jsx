@@ -3,7 +3,7 @@ import {careers,usedHours} from './model';
 import {refKey} from './discussion-contract';
 import {taskInputDiscussion} from './assistant-task-model';
 import {displayPublicText} from './i18n/render';
-import AssistantCareerComparison from './AssistantCareerComparison';
+import {AssistantCareerComparison} from './AssistantCareerComparison';
 
 const refSelected=(d,row)=>d.refs.some(r=>refKey(r)===refKey(row.ref));
 export function TaskPreparation(p){

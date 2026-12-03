@@ -222,28 +222,28 @@ html body #root#root#root#root#root#root #main .career-reading {
    17px. Narrow overrides restore hierarchy only inside these six chapters. */
 @layer type-system {
  html body #root#root#root#root#root#root #main .career-reading .career-reading-panel {
-  font-size:15.5px!important;
-  & :is(p,li,dd){font-size:15.5px!important;}
-  & h2{font-size:26px!important;}
-  & h3{font-size:19px!important;}
-  & h4{font-size:14px!important;}
-  & :is(button,.button,a,label,input,textarea,select){font-size:14px!important;}
-  & :is(td,th){font-size:14px!important;}
-  & .career-chapter-head p{font-size:15px!important;}
-  & .career-case-question{font-size:23px!important;}
-  & .career-synthetic-label,& .career-case-lens > p,& .career-responsibility-note{font-size:13px!important;}
-  & .career-synthetic-label,& .career-case-sender,& .career-source-version{font-size:13px!important;}
-  & .career-case-sender strong{font-size:15px!important;}
-  & .career-case-lens > span{font-size:13px!important;}
-  & .career-artifact > header h3{font-size:20px!important;}
-  & .career-artifact > header p{font-size:13px!important;}
-  & .career-artifact-use dt{font-size:13px!important;}
+  font-size:var(--ui-type-body)!important;
+  & :is(p,li,dd){font-size:var(--ui-type-body)!important;}
+  & h2{font-size:var(--ui-type-section)!important;}
+  & h3{font-size:var(--ui-type-card)!important;}
+  & h4{font-size:var(--ui-type-detail)!important;}
+  & :is(button,.button,a,label,input,textarea,select){font-size:var(--ui-type-control)!important;}
+  & :is(td,th){font-size:var(--ui-type-secondary)!important;}
+  & .career-chapter-head p{font-size:var(--ui-type-body)!important;}
+  & .career-case-question{font-size:var(--ui-type-section)!important;}
+  & .career-synthetic-label,& .career-case-lens > p,& .career-responsibility-note{font-size:var(--ui-type-note)!important;}
+  & .career-synthetic-label,& .career-case-sender,& .career-source-version{font-size:var(--ui-type-note)!important;}
+  & .career-case-sender strong{font-size:var(--ui-type-body)!important;}
+  & .career-case-lens > span{font-size:var(--ui-type-note)!important;}
+  & .career-artifact > header h3{font-size:var(--ui-type-card)!important;}
+  & .career-artifact > header p{font-size:var(--ui-type-note)!important;}
+  & .career-artifact-use dt{font-size:var(--ui-type-note)!important;}
   & .career-artifact-body > aside :is(dd,li){font-size:14px!important;}
-  & .career-trial-writing > label{font-size:19px!important;}
-  & .career-trial-writing :is(textarea,input){font-size:16px!important;}
-  & .career-reference > summary strong{font-size:16px!important;}
-  & .career-reference-publisher{font-size:12px!important;}
-  & .career-reference-body dt{font-size:12px!important;}
+  & .career-trial-writing > label{font-size:var(--ui-type-card)!important;}
+  & .career-trial-writing :is(textarea,input){font-size:var(--ui-type-control)!important;}
+  & .career-reference > summary strong{font-size:var(--ui-type-control)!important;}
+  & .career-reference-publisher{font-size:var(--ui-type-note)!important;}
+  & .career-reference-body dt{font-size:var(--ui-type-note)!important;}
   & .career-reference-body dd{font-size:14px!important;}
  }
 }

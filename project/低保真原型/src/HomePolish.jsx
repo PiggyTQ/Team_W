@@ -10,7 +10,7 @@ export default function HomePolish(){
   if(!root)return;
   const page=document.documentElement,preference=matchMedia('(prefers-reduced-motion: reduce)');
   const hero=root.querySelector('.hero-import'),photo=hero?.querySelector('.hero-import-photo img');
-  const animations=new Set();let frame=0,heroVisible=false,anchorTimer=0,anchorActive=false;
+  const animations=new Set();let frame=0,initialAnchorFrame=0,heroVisible=false,anchorTimer=0,anchorActive=false;
   const cleanupAnimations=()=>{for(const animation of animations)animation.cancel();animations.clear();};
   const animateOpening=()=>{
    cleanupAnimations();
@@ -74,13 +74,18 @@ export default function HomePolish(){
   const onVisibility=()=>{if(document.hidden){cleanupAnimations();cancelAnimationFrame(frame);frame=0;}else schedule();};
   const observer=new IntersectionObserver(entries=>{heroVisible=entries.some(entry=>entry.isIntersecting);if(heroVisible)schedule();},{threshold:0});
   if(hero)observer.observe(hero);
-  animateOpening();schedule();
+  const initialSection=sections.find(section=>'#'+section.id===location.hash);
+  if(initialSection)initialAnchorFrame=requestAnimationFrame(()=>{
+   if('#'+initialSection.id===location.hash)initialSection.scrollIntoView({block:'start',behavior:'instant'});
+  });
+  else animateOpening();
+  schedule();
   root.addEventListener('click',onAnchor);
   window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',schedule);
   for(const type of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(type,interruptAnchor,{passive:true});
   window.addEventListener('scrollend',scrollEnd);preference.addEventListener('change',onPreference);document.addEventListener('visibilitychange',onVisibility);
   return()=>{
-   cleanupAnimations();releaseAnchor();cancelAnimationFrame(frame);observer.disconnect();
+   cleanupAnimations();releaseAnchor();cancelAnimationFrame(frame);cancelAnimationFrame(initialAnchorFrame);observer.disconnect();
    root.removeEventListener('click',onAnchor);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',schedule);
    for(const type of ['wheel','touchstart','pointerdown','keydown'])window.removeEventListener(type,interruptAnchor);
    window.removeEventListener('scrollend',scrollEnd);preference.removeEventListener('change',onPreference);document.removeEventListener('visibilitychange',onVisibility);

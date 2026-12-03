@@ -55,10 +55,9 @@
  }
 }
 @layer type-system {
- @media(min-width:721px) {
-  html body #root:has(>#workspace-sidebar)>#workspace-sidebar.sidebar[data-collapsed="false"] {
-   & .nav-group>a,& .sidebar-switch {font-size:15px!important;}
-   & :is(.nav-label,.sidebar-toolbar) {font-size:13px!important;}
-  }
+ html body #root>#workspace-sidebar.sidebar {
+  & :is(.nav-group>a,.sidebar-switch) {font-size:var(--ui-type-nav)!important;}
+  & :is(.nav-label,.sidebar-toolbar) {font-size:var(--ui-type-secondary)!important;}
  }
+ .sidebar-tooltip {font-size:var(--ui-type-secondary)!important;}
 }

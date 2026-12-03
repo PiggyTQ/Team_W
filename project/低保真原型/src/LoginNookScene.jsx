@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 
 /** The login companion is local decoration; it never receives field values. */
-export default function LoginNookScene({secret = false, focus, greeting = false, reaction = 0, reactionActive = false, language, onReact, onMotionState, label, activity = 'idle', error = false, authFeedback = null}) {
+export default function LoginNookScene({secret = false, focus, greeting = false, reaction = 0, reactionActive = false, language, onReact, onMotionState, label, activity = 'idle', error = false, authFeedback = null, showLoadingPoster = true}) {
   const mount = useRef(null);
   const engine = useRef(null);
   const latest = useRef(null);
@@ -43,11 +43,12 @@ export default function LoginNookScene({secret = false, focus, greeting = false,
     if (event.button === 0 && document.activeElement?.matches('.auth-form input')) event.preventDefault();
   }
 
-  return <button className="auth-nook-scene" type="button" onPointerDown={retainInputFocus} onClick={onReact} aria-label={label}
+  const loadingWithoutPoster = status === 'loading' && !showLoadingPoster;
+  return <button className="auth-nook-scene" type="button" disabled={loadingWithoutPoster} onPointerDown={retainInputFocus} onClick={onReact} aria-label={label}
     data-renderer={status} data-model="source-articulated-cheese-glb" data-pose={pose} data-secret={secret}>
     <span className="auth-nook-canvas" ref={mount} aria-hidden="true" />
-    {status !== 'ready' && <span className="cheese-scene-fallback" aria-hidden="true">
-      <img src={status==='fallback'&&secret?'/mascot/privacy.png':'/mascot/cheese-source-poster.png'} alt="" draggable="false" />
+    {status !== 'ready' && !loadingWithoutPoster && <span className="cheese-scene-fallback" aria-hidden="true">
+      <img src={secret?'/mascot/privacy.png':'/mascot/cheese-source-poster.png'} alt="" draggable="false" />
     </span>}
   </button>;
 }

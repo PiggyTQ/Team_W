@@ -3,27 +3,68 @@ import {careers} from './model';
 import ProductIcon from './ProductIcon';
 import Example from './CareerArtifactExamples';
 import {displayPublicText} from './i18n/render';
-import {assistantComparisonModes,comparisonMode,discussionCareerProfile,sameCasePracticeRoute,hasDetailedComparison} from './assistant-career-comparison-model';
+import {assistantComparisonModes,comparisonMode,careerCaseComparisonRoute,discussionCareerProfile,sameCasePracticeRoute,hasDetailedComparison} from './assistant-career-comparison-model';
 import './assistant-career-comparison.css';
 
-export default function AssistantCareerComparison({d,items,tx,en,onPair,onFocus,link,error}){
- const left=d.task.left||'',right=d.task.right||'',focus=comparisonMode(d.task.focus),tabs=useRef({}),language=en?'en':'zh';
+const compareModes=[
+ ['work','briefcase','工作方式','Ways of working'],
+ ['outputs','file','交付成果','Deliverables'],
+ ['starting','graduation','入门实践','First practice'],
+];
+
+export function AssistantCareerComparison({d,items,tx,en,onPair,onFocus,link,error}){
+ const left=d.task.left||'',right=d.task.right||'',focus=comparisonMode(d.task.focus);
  const name=id=>displayPublicText(careers.find(c=>c.id===id)?.name||tx('尚未选择','Not selected'));
- const roles=[left,right].map(id=>discussionCareerProfile(items,id,language));
- const both=Boolean(left&&right&&left!==right),ready=both&&roles.every(Boolean);
- const modes=[['work','briefcase',tx('工作方式','Ways of working')],['outputs','file',tx('交付成果','Deliverables')],['starting','graduation',tx('入门实践','First practice')]];
+ const both=Boolean(left&&right&&left!==right);
+ const ready=both&&[left,right].every(id=>discussionCareerProfile(items,id,en?'en':'zh'));
+ return <section className="task-comparison assistant-career-comparison" data-compare-focus={focus} aria-label={tx('职业对照','Career comparison')}>
+  <div className="assistant-compare-setup">
+   <div className="task-pair">
+    <label><span>{tx('职业 A','Career A')}</span>
+     <select aria-label={tx('职业 A','Career A')} value={left} onChange={event=>onPair(event.target.value,right)}>
+      <option value="">{tx('选择一个职业','Choose a career')}</option>
+      {careers.map(c=><option key={c.id} value={c.id}>{name(c.id)}</option>)}
+     </select>
+    </label>
+    <button type="button" disabled={!left||!right} onClick={()=>onPair(right,left)} aria-label={tx('交换两方','Swap careers')}>
+     <ProductIcon name="compare" size={22}/>
+    </button>
+    <label><span>{tx('职业 B','Career B')}</span>
+     <select aria-label={tx('职业 B','Career B')} value={right} onChange={event=>onPair(left,event.target.value)}>
+      <option value="">{tx('选择另一职业','Choose another career')}</option>
+      {careers.map(c=><option key={c.id} value={c.id}>{name(c.id)}</option>)}
+     </select>
+    </label>
+   </div>
+   <div className="assistant-compare-discussion-focus">
+    <div className="assistant-compare-focus-heading">
+     <strong>{tx('本次关注','This discussion')}</strong>
+     {both&&<div className="assistant-compare-case-link">{link(careerCaseComparisonRoute([left,right],focus),tx('查看案例对照','View case comparison'))}</div>}
+    </div>
+    <div className="assistant-compare-tabs" role="group" aria-label={tx('本次关注','This discussion')}>
+     {compareModes.map(([id,icon,zh,english])=><button type="button" key={id} aria-pressed={focus===id} onClick={()=>onFocus(id)}><ProductIcon name={icon} size={20}/><strong>{tx(zh,english)}</strong></button>)}
+    </div>
+   </div>
+   {!ready&&<div className="assistant-compare-empty" role={left===right&&left?'alert':'status'}>
+    <ProductIcon name="balance" size={19}/>
+    <p>{left===right&&left?tx('请选择两个不同职业。','Choose two different careers.'):both?tx('当前有职业资料未载入，保留你的选择；请使用本次资料入口核对或重试。','A source profile is unavailable. Your choices are retained; review or retry through the sources control.'):tx('先明确本次比较的两个方向','Choose two careers for this discussion')}</p>
+   </div>}
+  </div>
+  {error&&<p role="alert">{error}</p>}
+ </section>;
+}
+
+export default function CareerCaseComparison({roles,focus,tx,onFocus,link}){
+ const tabs=useRef({}),[left,right]=roles.map(role=>role.id);
+ const name=id=>roles.find(role=>role.id===id)?.name;
+ const modes=compareModes.map(([id,icon,zh,english])=>[id,icon,tx(zh,english)]);
  const keys=(event,index)=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?2:(index+(event.key==='ArrowRight'?1:-1)+3)%3;tabs.current[assistantComparisonModes[next]]?.focus();onFocus(assistantComparisonModes[next]);};
- const row=(mode,id,label,icon,render)=><div className="assistant-compare-row" role="row" key={id}><div className="assistant-compare-row-label" role="rowheader"><ProductIcon name={icon} size={20}/><strong>{label}</strong></div>{roles.map((role,index)=><div className="assistant-compare-cell" role="cell" key={[left,right][index]}>{hasDetailedComparison(role,mode)?render(role,[left,right][index]):<LegacyProfile role={role} focus={mode} tx={tx} language={language}/>}</div>)}</div>;
+ const row=(mode,id,label,icon,render)=><div className="assistant-compare-row" role="row" key={id}><div className="assistant-compare-row-label" role="rowheader"><ProductIcon name={icon} size={20}/><strong>{label}</strong></div>{roles.map((role,index)=><div className="assistant-compare-cell" role="cell" key={[left,right][index]}>{hasDetailedComparison(role,mode)?render(role,[left,right][index]):<LegacyProfile role={role} focus={mode} tx={tx}/>}</div>)}</div>;
  const header=mode=><div className={'assistant-compare-head mode-'+mode} role="row"><span className="assistant-compare-heading-key" role="columnheader">{tx('对照内容','Compare')}</span>{roles.map((role,index)=><div role="columnheader" key={index}><span className="assistant-compare-career-icon"><ProductIcon name={[left,right][index]} size={27}/></span><div><small>{tx('职业','Career')} {index===0?'A':'B'}</small><h3>{name([left,right][index])}</h3><p>{tx('本例','This case')} · {role.focus||role.title}</p></div></div>)}</div>;
  const matrix=(mode,children)=><div className="assistant-compare-matrix" role="table" aria-label={modes.find(([key])=>key===mode)[2]}>{header(mode)}{children}</div>;
- return <section className="task-comparison assistant-career-comparison" data-compare-focus={focus} aria-label={tx('职业对照','Career comparison')}>
-  <div className="task-comparison-controls"><div className="task-pair"><label>{tx('职业 A','Career A')}<select aria-label={tx('职业 A','Career A')} value={left} onChange={event=>onPair(event.target.value,right)}><option value="">{tx('选择一个职业','Choose a career')}</option>{careers.map(c=><option key={c.id} value={c.id}>{name(c.id)}</option>)}</select></label><button type="button" disabled={!left||!right} onClick={()=>onPair(right,left)} aria-label={tx('交换两方','Swap careers')}><ProductIcon name="compare" size={20}/></button><label>{tx('职业 B','Career B')}<select aria-label={tx('职业 B','Career B')} value={right} onChange={event=>onPair(left,event.target.value)}><option value="">{tx('选择另一职业','Choose another career')}</option>{careers.map(c=><option key={c.id} value={c.id}>{name(c.id)}</option>)}</select></label></div></div>
-  <div className="task-focus assistant-compare-tabs" role="tablist" aria-label={tx('这次重点看','Focus on')}>{modes.map(([id,icon,label],index)=><button type="button" role="tab" key={id} id={'assistant-compare-tab-'+id} ref={element=>{tabs.current[id]=element;}} aria-controls={ready?'assistant-compare-panel-'+id:undefined} aria-selected={focus===id} tabIndex={focus===id?0:-1} onClick={()=>onFocus(id)} onKeyDown={event=>keys(event,index)}><ProductIcon name={icon} size={19}/><strong>{label}</strong></button>)}</div>
-  {!ready&&<div className="assistant-compare-empty" role={left===right&&left?'alert':'status'}>
-   <ProductIcon name="balance" size={19}/>
-   <p>{left===right&&left?tx('请选择两个不同职业。','Choose two different careers.'):both?tx('当前有职业资料未载入，保留你的选择；请使用本次资料入口核对或重试。','A source profile is unavailable. Your choices are retained; review or retry through the sources control.'):tx('先明确本次比较的两个方向','Choose two careers for this discussion')}</p>
-  </div>}
-  {ready&&<div className="assistant-compare-panels">
+ return <div className="career-case-comparison assistant-career-comparison" data-compare-focus={focus}>
+   <div className="task-focus assistant-compare-tabs" role="tablist" aria-label={tx('这次重点看','Focus on')}>{modes.map(([id,icon,label],index)=><button type="button" role="tab" key={id} id={'assistant-compare-tab-'+id} ref={element=>{tabs.current[id]=element;}} aria-controls={'assistant-compare-panel-'+id} aria-selected={focus===id} tabIndex={focus===id?0:-1} onClick={()=>onFocus(id)} onKeyDown={event=>keys(event,index)}><ProductIcon name={icon} size={20}/><strong>{label}</strong></button>)}</div>
+  <div className="assistant-compare-panels">
    <section className="assistant-compare-panel" role="tabpanel" id="assistant-compare-panel-work" aria-labelledby="assistant-compare-tab-work" tabIndex={0} hidden={focus!=='work'}>
     <div className="assistant-compare-section-title"><h2>{tx('在工作中，具体怎么做','What the work involves')}</h2><p>{tx('沿代表案例，对照问题、处理步骤与判断。','Compare the problem, process and judgments in each representative case.')}</p></div>
     {matrix('work',<>
@@ -51,10 +92,12 @@ export default function AssistantCareerComparison({d,items,tx,en,onPair,onFocus,
      {row('starting','start',tx('打开同例体验','Try the same case'),'graduation',(_role,id)=><>{link(sameCasePracticeRoute(id),name(id)+' · '+tx('开始本例体验','Try this case'),'button primary')}<small className="assistant-compare-trial-boundary">{tx('体验稿由本人完成与保存，不直接记为技能掌握。','You write and save the trial draft. This does not mark skill mastery.')}</small></>)}
     </>)}
    </section>
-  </div>}
-  {ready&&<details className="assistant-compare-provenance"><summary>{tx('职业范围、来源与版本','Career scope, sources and versions')}</summary><div>{roles.map((role,index)=><section key={index}><h3>{name([left,right][index])}</h3><p>{role.occupation?.boundary||role.provenance?.referenceNote}</p><small>{role.provenance?.version||role.version}</small><div>{link('/careers?career='+[left,right][index],tx('职业介绍','Career details'))}{link('/career-map?career='+[left,right][index],tx('查看技能树','Skill tree'))}{role.provenance?.reference?.url&&<a href={role.provenance.reference.url} target="_blank" rel="noreferrer">{role.provenance.reference.label}</a>}</div></section>)}</div></details>}
-  {error&&<p role="alert">{error}</p>}
- </section>;
+  </div>
+  <details className="assistant-compare-provenance"><summary>{tx('职业范围、来源与版本','Career scope, sources and versions')}</summary><div>{roles.map(role=>{
+   const reference=role.sourceRecords.find(item=>item.id===role.occupation.sourceIds[0]);
+   return <section key={role.id}><h3>{role.name}</h3><p>{role.occupation.boundary}</p><small>{role.version}</small><div>{link('/careers?career='+role.id,tx('职业介绍','Career details'))}{link('/career-map?career='+role.id,tx('查看技能树','Skill tree'))}{reference&&<a href={reference.url} target="_blank" rel="noreferrer">{reference.title}</a>}</div></section>;
+  })}</div></details>
+ </div>;
 }
 
 function LegacyProfile({role,focus,tx}){

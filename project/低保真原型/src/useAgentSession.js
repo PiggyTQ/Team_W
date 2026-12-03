@@ -41,7 +41,7 @@ export function useAgentSession({user,state,workspace,context,update,language}){
     commit:transform=>flushSync(()=>current.current.update(transform)),
     flush:()=>current.current.workspace.flush(),
     review:(data,options)=>apiRequest('/api/agent/discussion-review',{data,...options}),
-    send:(message,{surface})=>{const c=current.current,conv=c.state.conversations.find(v=>v.id===c.state.conversationId);return session.current.send({message,mode:conv?.mode||'职业咨询',context:{...c.context,...(surface?{surface}:{})}});},
+    send:(message,{surface,attachments})=>{const c=current.current,conv=c.state.conversations.find(v=>v.id===c.state.conversationId);return session.current.send({message,mode:conv?.mode||'职业咨询',context:{...c.context,...(surface?{surface}:{})},attachments});},
     onPreparing:setPreparing
   });
   useEffect(()=>{
@@ -84,7 +84,7 @@ export function useAgentSession({user,state,workspace,context,update,language}){
       if(message!==draft)setDraft(message);
       cancelledReply.current=false;
       setPrepareError('');
-      setOutgoing({conversationId:state.conversationId,text:message});
+      setOutgoing({conversationId:state.conversationId,text:message,attachmentNames:options.attachments?.map(file=>file.name)});
       return sender.current.send(message,options).catch(error=>{if(error.code!=='AI_CANCELLED')setPrepareError(error.code||'SERVICE_UNAVAILABLE');}).finally(()=>setOutgoing(null));
     },cancel:()=>{cancelledReply.current=true;sender.current.cancel();session.current.cancel();setOutgoing(null);setPrepareError('');},reload:()=>setCapabilityEpoch(value=>value+1),
     report:async data=>{const owner=current.current.user?.id;await current.current.workspace.flush();if(!owner||current.current.user?.id!==owner)throw {code:'ACCOUNT_CHANGED'};return apiRequest('/api/agent/feedback',{data});}

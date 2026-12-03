@@ -1,47 +1,26 @@
 /* These local roles participate in the existing important type layer.
    Unlayered font-size overrides cannot outrank the shared type-system rules. */
 @layer type-system {
- #root #main :is(.career-jobs-experience,.opportunity-start,.opportunities-layout,.opportunity-research-toolbar,.personal-opportunity-summary) {
-  --ui-type-body:16px;--ui-type-note:13px;--ui-type-section:24px;--ui-type-card:22px;
- }
- #root #main .career-jobs-experience .jobs-research-card h3 {--ui-type-card:23px;}
- #root #main .career-jobs-experience :is(.jobs-research-excerpt,.jobs-open-questions) h4 {--ui-type-card:16px;}
- #root #main .career-jobs-experience :is(.jobs-card-facts dt,.jobs-query-count,.jobs-result-total,.catalog-job-location,.discovery-source-note,.jobs-draft-note,.catalog-draft-note) {--ui-type-body:13px;}
- #root #main .career-jobs-experience :is(.jobs-card-facts dd,.jobs-card-compare,.jobs-research-card>header p) {--ui-type-body:14px;}
- #root #main .career-jobs-experience :is(.status-chip,.jobs-querybar .field>span,.jobs-query-count,.jobs-result-total) {font-size:13px!important;}
+ #root #main .career-jobs-experience :is(.jobs-card-facts dt,.jobs-query-count,.jobs-result-total,.catalog-job-location,.discovery-source-note,.jobs-draft-note,.catalog-draft-note) {--ui-type-body:var(--ui-type-note);}
+ #root #main .career-jobs-experience :is(.jobs-card-facts dd,.jobs-research-card>header p) {--ui-type-body:var(--ui-type-secondary);}
+ #root #main .career-jobs-experience :is(.status-chip,.jobs-query-count,.jobs-result-total) {font-size:var(--ui-type-note)!important;}
+ #root #main .career-jobs-experience .jobs-querybar .field>span {font-size:var(--ui-type-secondary)!important;}
  #root #main .career-jobs-experience .jobs-research-card h3 a {font-size:inherit!important;}
- #root #main .career-jobs-experience .job-field-comparison :is(th,td) {--ui-type-body:16px;}
- #root #main .career-jobs-experience .job-field-comparison :is(.job-compare-group th,thead th:first-child,tbody th[scope="row"]) {--ui-type-body:13px;}
- #root #main .opportunity-start h2 {--ui-type-section:28px;}
- #root #main .opportunity-start h3 {--ui-type-card:22px;}
- #root #main .opportunity-start h4 {--ui-type-card:18px;}
- #root #main .opportunity-start :is(.opportunity-example-label,.opportunity-start-inputs,.opportunity-start-note) {--ui-type-body:13px;}
- #root #main .opportunity-research-example blockquote>span {font-size:13px!important;}
- #root #main .opportunity-list {--ui-type-body:14px;--ui-type-card:17px;--ui-type-section:20px;}
- #root #main .opportunity-detail>header h2 {--ui-type-section:26px;}
- #root #main .opportunity-content h3 {--ui-type-card:22px;}
- #root #main .opportunity-content h4 {--ui-type-card:18px;}
- #root #main .opportunity-content .facts dt {--ui-type-body:13px;}
- #root #main .opportunity-progress {--ui-type-body:15px;--ui-type-note:13px;}
- #root #main .opportunity-progress strong {font-size:15px!important;}
- #root #main .opportunity-counts strong {font-size:26px!important;font-variant-numeric:tabular-nums;}
- #root #main .opportunity-counts span {font-size:14px!important;}
- #root #main .opportunities-layout .status-chip {font-size:13px!important;}
- #root #main .application-timeline h3 {--ui-type-card:18px;}
- #root #main .jobs-official-directory h2 {--ui-type-section:21px;}
- #root #main .jobs-official-directory .jobs-official-links strong {font-size:18px!important;}
- #root #main .jobs-official-directory footer>a {font-size:14px!important;}
- #root #main .jobs-official-toggle>span>strong {font-size:18px!important;}
+ #root #main .career-jobs-experience .job-field-comparison :is(.job-compare-group th,thead th:first-child,tbody th[scope="row"]) {--ui-type-body:var(--ui-type-note);}
+ #root #main .opportunity-start :is(.opportunity-example-label,.opportunity-start-inputs,.opportunity-start-note) {--ui-type-body:var(--ui-type-note);}
+ #root #main :is(.opportunity-research-example blockquote>span,.opportunities-layout .status-chip) {font-size:var(--ui-type-note)!important;}
+ #root #main .opportunity-list {--ui-type-body:var(--ui-type-secondary);--ui-type-section:var(--ui-type-card);}
+ #root #main .opportunity-content .facts dt {--ui-type-body:var(--ui-type-note);}
+ #root #main .opportunity-counts strong {font-size:var(--ui-type-section)!important;font-variant-numeric:tabular-nums;}
+ #root #main :is(.opportunity-counts span,.jobs-official-directory footer>a) {font-size:var(--ui-type-secondary)!important;}
+ #root #main :is(.jobs-official-links strong,.jobs-official-toggle>span>strong) {font-size:var(--ui-type-detail)!important;}
  /* Inspection is portalled to body, outside #root and #main. */
- body>.job-discovery-drawer {--ui-type-body:16px;--ui-type-note:13px;--ui-type-card:18px;--ui-type-section:24px;}
  body>.job-discovery-drawer :is(p,li,td,th,label,input,textarea,select,button,summary,blockquote,dt,dd,a) {font-size:var(--ui-type-body)!important;}
  body>.job-discovery-drawer .information-drawer-heading h2 {font-size:var(--ui-type-section)!important;}
- body>.job-discovery-drawer :is(h3,h4) {font-size:var(--ui-type-card)!important;}
- body>.job-discovery-drawer :is(.caption,small,.status-chip) {font-size:13px!important;}
- body>.job-discovery-drawer .facts dt {font-size:13px!important;}
- /* Only the two forms on this route inherit these form roles. */
- #root dialog:has(.job-research-fields,.job-event-editor) {--ui-type-body:16px;--ui-type-note:13px;--ui-type-section:24px;--ui-type-card:19px;}
- #root dialog:has(.job-research-fields,.job-event-editor) :is(.caption,.quality-note,.writing-hint) {--ui-type-body:13px;}
+ body>.job-discovery-drawer h3 {font-size:var(--ui-type-card)!important;}
+ body>.job-discovery-drawer h4 {font-size:var(--ui-type-detail)!important;}
+ body>.job-discovery-drawer :is(.caption,small,.status-chip,.facts dt) {font-size:var(--ui-type-note)!important;}
+ #root dialog:has(.job-research-fields,.job-event-editor) :is(.caption,.quality-note,.writing-hint) {--ui-type-body:var(--ui-type-note);}
 }
 
 html body #root#root#root#root#root #main {

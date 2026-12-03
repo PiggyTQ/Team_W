@@ -5,9 +5,14 @@ import {useLanguage} from './i18n/render';
 import LoginNookScene from './LoginNookScene';
 import {authMessage} from './auth-contract';
 
+const publicAnchors=['how','directions','case-study','trust','questions'];
+
 const copy = {
   zh: {
-    login:'登录', signup:'注册', recovery:'找回密码', back:'返回首页', backToLogin:'返回登录', action:'账户操作',
+    login:'登录 chee', signup:'创建 chee 账户', recovery:'找回密码', back:'返回首页', backToLogin:'返回登录',
+    loginIntro:'继续探索职业方向，保存你的实践记录。', taskIntro:'登录后，继续刚才的操作。', signupIntro:'兴趣和经历可以在进入后慢慢补充。',
+    newAccount:'还没有账户？', existingAccount:'已有账户？',
+    navigation:'首页导航', publicLinks:['如何使用','了解 IT 职业','项目示例','数据与隐私','使用疑问'],
     email:'邮箱', password:'密码', forgot:'忘记密码？', show:'显示密码', hide:'隐藏密码',
     signIn:'登录', create:'创建账户', reset:'申请重置密码', checking:'正在验证…',
     recoverIntro:'输入你的账户邮箱，申请密码重置。',
@@ -18,12 +23,15 @@ const copy = {
     demoReset:'模拟找回（不发邮件）', demoRecovery:'模拟找回请求已受理，没有发送邮件。',
     demoAgree:'我已阅读并同意下方原型使用说明', demoLegal:'原型使用与隐私说明', demoLegalText:'记录仅保存在当前浏览器。演示未接入真实认证、AI 或后台，请勿输入真实密码或敏感资料。',
     demoFail:'模拟认证失败', demoPasswordFailure:'模拟密码错误', demoRestore:'通过账户地址重新打开',
-    companion:'芝识分子', tap:'轻碰芝识分子', actions:'伙伴互动', greet:'打个招呼', think:'想一想', rest:'休息 / 唤醒',
+    companion:'芝识分子', tap:'轻碰芝识分子', actions:'和芝识分子互动', greet:'打个招呼', think:'想一想', rest:'休息 / 唤醒',
     welcome:'嗨！很高兴见到你。', reading:'我在旁边读会儿书。', stow:'等我收好书。', recoil:'哎哟，揉揉脑袋。',
     privacy:'我先闭上眼睛。', thinking:'让我想一想。', resting:'我休息一会儿。', error:'可以再试一次。'
   },
   en: {
-    login:'Sign in', signup:'Sign up', recovery:'Reset your password', back:'Back to home', backToLogin:'Back to sign in', action:'Account action',
+    login:'Sign in to chee', signup:'Create a chee account', recovery:'Reset your password', back:'Back to home', backToLogin:'Back to sign in',
+    loginIntro:'Explore careers and keep a record of your practice.', taskIntro:'Sign in to pick up where you left off.', signupIntro:'You can add interests and experience after you join.',
+    newAccount:'New to chee?', existingAccount:'Already have an account?',
+    navigation:'Home navigation', publicLinks:['How it works','Explore IT careers','Project example','Data and privacy','Using the site'],
     email:'Email', password:'Password', forgot:'Forgot password?', show:'Show password', hide:'Hide password',
     signIn:'Sign in', create:'Create account', reset:'Request password reset', checking:'Verifying…',
     recoverIntro:'Enter your account email to request a password reset.',
@@ -34,13 +42,13 @@ const copy = {
     demoReset:'Simulate recovery (no email sent)', demoRecovery:'Demo recovery request received. No email was sent.',
     demoAgree:'I have read and agree to the prototype notes below', demoLegal:'Prototype usage and privacy', demoLegalText:'Records stay in this browser. Authentication, AI and backend services are simulated. Do not enter real passwords or sensitive information.',
     demoFail:'Simulate authentication failure', demoPasswordFailure:'Simulate incorrect password', demoRestore:'Reopen the account page',
-    companion:'Cheese Scholar', tap:'Give Cheese Scholar a gentle tap', actions:'Companion interactions', greet:'Say hello', think:'Think together', rest:'Rest / wake',
+    companion:'Cheese Scholar', tap:'Give Cheese Scholar a gentle tap', actions:'Interact with Cheese Scholar', greet:'Say hello', think:'Think together', rest:'Rest / wake',
     welcome:'Hi! It’s lovely to meet you.', reading:'I’ll read a little while you type.', stow:'Let me put my book away.', recoil:'Oh! A little head rub.',
     privacy:'Eyes closed.', thinking:'Let me think.', resting:'Taking a little rest.', error:'You can try again.'
   }
 };
 
-export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCancel,onFailure,onPasswordFailure,onAuthFeedbackClear,onRestore,error,authFeedback,languageSwitch,live=false,busy=false,fieldErrors={}}) {
+export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCancel,onFailure,onPasswordFailure,onAuthFeedbackClear,onRestore,error,authFeedback,languageSwitch,returningToTask,live=false,busy=false,fieldErrors={}}) {
   const language=useLanguage(), c=copy[language], register=mode==='注册', recovery=mode==='找回';
   const [showPassword,setShowPassword]=useState(false), [focus,setFocus]=useState(''), [recoverySent,setRecoverySent]=useState(false);
   const [greeting,setGreeting]=useState(false);
@@ -120,12 +128,18 @@ export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCa
   const caption=error?c.error:hiding?c.privacy:sceneIsActive?(sceneText[sceneActivity]||actionText):fallbackText;
   const passwordDescription=[fieldErrors.password&&'auth-password-error',error&&'auth-error',live&&register&&'auth-password-policy'].filter(Boolean).join(' ');
   const submitText=recovery?(live?c.reset:c.demoReset):register?c.create:c.signIn;
+  const intro=recovery?c.recoverIntro:register?c.signupIntro:returningToTask?c.taskIntro:c.loginIntro;
 
   return <div className="auth-page auth-nook-page auth-entry" data-i18n="off" data-secret={hiding} data-focus={focus} data-mode={recovery?'recovery':register?'register':'login'}>
     <header className="auth-masthead">
-      <a className="auth-brand" href="/" onClick={handleHome}><BrandLogo/></a>
+      <a className="auth-brand" href="/" onClick={handleHome} title={c.back}><BrandLogo/></a>
+      <nav className="auth-site-links" aria-label={c.navigation}>
+        {publicAnchors.map((id,index)=><a href={'/#'+id} key={id}>{c.publicLinks[index]}</a>)}
+      </nav>
       <div className="auth-top-actions">
-        <a className="auth-home-link" href="/" onClick={handleHome}><ProductIcon name="arrowBack" size={18}/>{c.back}</a>
+        <a className="auth-home-link" href="/" onClick={handleHome}>
+          <ProductIcon name="arrowBack" size={18}/>{c.back}
+        </a>
         {languageSwitch}
       </div>
     </header>
@@ -133,27 +147,26 @@ export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCa
       <section className="auth-form-region" aria-labelledby="auth-heading">
         <div className="auth-form-content">
           <h1 id="auth-heading" tabIndex={-1} ref={heading}>{recovery?c.recovery:register?c.signup:c.login}</h1>
-          {recovery
-            ? <p className="auth-recover-intro">{live?c.recoverIntro:c.demoNote}</p>
-            : <div className="auth-modes" role="group" aria-label={c.action}>
-              {[['登录',c.login],['注册',c.signup]].map(([value,label])=>
-                <button key={value} type="button" disabled={busy} aria-pressed={mode===value} onClick={()=>changeMode(value)}>{label}</button>)}
-            </div>}
+          <p className="auth-intro">{intro}</p>
           <form className="auth-form" noValidate={live} aria-busy={busy} onSubmit={handleSubmit}
             onFocus={handleFocus} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocus('');}}>
             <div className="auth-field">
               <label htmlFor="auth-email">{c.email}</label>
-              <input id="auth-email" name="email" aria-label={live?c.email:c.demoEmail} type="email" autoComplete="email"
-                autoCapitalize="none" spellCheck={false} readOnly={busy} required maxLength={254} placeholder="you@example.com"
-                value={form.email||''} onChange={event=>{setRecoverySent(false);setField('email',event.target.value);onAuthFeedbackClear?.();}}
-                aria-invalid={Boolean(fieldErrors.email||authFeedback)}
-                aria-describedby={fieldErrors.email?'auth-email-error':authFeedback?'auth-error':!live&&!recovery?'auth-demo-note':undefined}/>
+              <div className="auth-input">
+                <ProductIcon className="auth-input-icon" name="mail" accent={false} size={24}/>
+                <input id="auth-email" name="email" aria-label={live?c.email:c.demoEmail} type="email" autoComplete="email"
+                  autoCapitalize="none" spellCheck={false} readOnly={busy} required maxLength={254} placeholder="you@example.com"
+                  value={form.email||''} onChange={event=>{setRecoverySent(false);setField('email',event.target.value);onAuthFeedbackClear?.();}}
+                  aria-invalid={Boolean(fieldErrors.email||authFeedback)}
+                  aria-describedby={fieldErrors.email?'auth-email-error':authFeedback?'auth-error':!live?'auth-demo-note':undefined}/>
+              </div>
               {errorMessage('email')}
             </div>
             {!recovery&&<>
               <div className="auth-field auth-password-group">
-                <label htmlFor="auth-password">{c.password}</label>
-                <div className="auth-password">
+                <label className="auth-password-label" htmlFor="auth-password">{c.password}</label>
+                <div className="auth-password auth-input">
+                  <ProductIcon className="auth-input-icon" name="lock" accent={false} size={24}/>
                   <input key={mode} id="auth-password" aria-label={live?c.password:c.demoPassword} name="password"
                     type={showPassword?'text':'password'} autoComplete={register?'new-password':'current-password'}
                     autoCapitalize="none" spellCheck={false} readOnly={busy} required minLength={live?undefined:4}
@@ -161,38 +174,40 @@ export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCa
                     aria-invalid={Boolean(fieldErrors.password||authFeedback)} aria-describedby={passwordDescription||undefined}/>
                   <button type="button" className="auth-eye-toggle" onClick={()=>setShowPassword(value=>!value)}
                     aria-label={showPassword?c.hide:c.show} aria-pressed={showPassword}>
-                    <ProductIcon name={showPassword?'eyeOff':'eye'} size={20}/>
+                    <ProductIcon name={showPassword?'eyeOff':'eye'} accent={false} size={24}/>
                   </button>
                 </div>
-                {errorMessage('password')}
-              </div>
-              <div className="auth-mode-options">
-                {/* This slot takes the actual localized registration height in both modes. */}
-                <div className="auth-register-options" inert={!register} aria-hidden={!register}>
-                  {live&&<p className="auth-password-policy" id="auth-password-policy">{c.policy}</p>}
-                  <label className="auth-agree">
-                    <input name="agree" type="checkbox" disabled={!register||busy} checked={form.agree||false}
-                      aria-invalid={Boolean(fieldErrors.agree)} aria-describedby={fieldErrors.agree?'auth-agree-error':undefined}
-                      onChange={event=>{setField('agree',event.target.checked);onAuthFeedbackClear?.();}}/>
-                    <span>{live?c.agree:c.demoAgree}</span>
-                  </label>
-                  {errorMessage('agree')}
-                </div>
                 {!register&&<button className="auth-text-button auth-forgot" type="button" disabled={busy} onClick={()=>changeMode('找回')}>{c.forgot}</button>}
+                {errorMessage('password')}
+                {live&&register&&<p className="auth-password-policy" id="auth-password-policy">{c.policy}</p>}
               </div>
+              {register&&<div className="auth-register-options">
+                <label className="auth-agree">
+                  <input name="agree" type="checkbox" disabled={busy} checked={form.agree||false}
+                    aria-invalid={Boolean(fieldErrors.agree)} aria-describedby={fieldErrors.agree?'auth-agree-error':undefined}
+                    onChange={event=>{setField('agree',event.target.checked);onAuthFeedbackClear?.();}}/>
+                  <span>{live?c.agree:c.demoAgree}</span>
+                </label>
+                {errorMessage('agree')}
+              </div>}
             </>}
             {error&&<p className="auth-error" id="auth-error" role="alert">{error}</p>}
             <button className="auth-submit" type="submit" disabled={busy}>
-              {busy?c.checking:submitText}<ProductIcon name="arrow" size={20}/>
+              {busy?c.checking:submitText}<ProductIcon name="arrow" size={26}/>
             </button>
             {recovery&&recoverySent&&<p className="auth-feedback" role="status">{c.demoRecovery}</p>}
           </form>
-          {recovery&&<button className="auth-text-button auth-recover-back" type="button" disabled={busy} onClick={()=>changeMode('登录')}>
+          {recovery?<button className="auth-text-button auth-recover-back" type="button" disabled={busy} onClick={()=>changeMode('登录')}>
             <ProductIcon name="arrowBack" size={18}/>{c.backToLogin}
-          </button>}
-          {!live&&!recovery&&<p className="auth-demo-note" id="auth-demo-note">{c.demoNote}</p>}
+          </button>:<p className="auth-switch">
+            {register?c.existingAccount:c.newAccount}{' '}
+            <button className="auth-text-button" type="button" disabled={busy} onClick={()=>changeMode(register?'登录':'注册')}>
+              {register?c.signIn:c.create}
+            </button>
+          </p>}
+          {!live&&<p className="auth-demo-note" id="auth-demo-note">{c.demoNote}</p>}
           <details className="auth-demo-details">
-            <summary>{live?c.legal:c.demoLegal}</summary>
+            <summary><ProductIcon name="shield" accent={false} size={24}/>{live?c.legal:c.demoLegal}</summary>
             <p>{live?c.legalText:c.demoLegalText}</p>
             {!live&&<div>
               <button className="auth-text-button" type="button" onClick={onFailure}>{c.demoFail}</button>
@@ -205,15 +220,19 @@ export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCa
       <section className="auth-world auth-nook-world" aria-label={c.companion}>
         <div className="auth-companion">
           <div className="auth-nook-stage">
-            <LoginNookScene secret={hiding} focus={focus} greeting={greeting} reaction={reaction} reactionActive={reacting}
+            <img className="auth-studio-props" src="/mascot/auth-studio-props.webp" alt="" draggable="false" width="1254" height="1254"/>
+            <LoginNookScene showLoadingPoster={false} secret={hiding} focus={focus} greeting={greeting} reaction={reaction} reactionActive={reacting}
               activity={activity} error={Boolean(error)} authFeedback={authFeedback} language={language}
               onReact={react} onMotionState={setSceneActivity} label={c.tap}/>
           </div>
-          <div className="auth-cheese-actions" role="group" aria-label={c.actions}>
-            {[['greet','hand'],['think','brain'],['rest','moon']].map(([action,icon])=>
-              <button key={action} type="button" onClick={()=>interact(action)} aria-pressed={action==='greet'?undefined:activity===action}
-                aria-label={c[action]} title={c[action]}><ProductIcon name={icon} size={20}/></button>)}
-          </div>
+          <details className="auth-companion-interactions">
+            <summary>{c.actions}<ProductIcon name="chevronDown" size={16}/></summary>
+            <div className="auth-cheese-actions" role="group" aria-label={c.actions}>
+              {[['greet','hand'],['think','brain'],['rest','moon']].map(([action,icon])=>
+                <button key={action} type="button" onClick={()=>interact(action)} aria-pressed={action==='greet'?undefined:activity===action}
+                  aria-label={c[action]} title={c[action]}><ProductIcon name={icon} size={20}/></button>)}
+            </div>
+          </details>
           <p className="auth-nook-speech" role="status" aria-atomic="true">{caption}</p>
         </div>
       </section>

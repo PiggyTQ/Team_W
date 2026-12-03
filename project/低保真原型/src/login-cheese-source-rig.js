@@ -331,7 +331,6 @@ function splitShoulderInfluences(meshes) {
 }
 
 function poseShoulderCorrective(arm, amount) {
-  if (!arm.shoulderVolume) return;
   const relative = arm.upper.quaternion, half = new THREE.Quaternion().slerp(relative, .5);
   const upper = new THREE.Matrix4().makeRotationFromQuaternion(relative), rounded = new THREE.Matrix4().makeRotationFromQuaternion(half);
   const matrix = arm.shoulderVolume.matrix; matrix.identity();
@@ -375,12 +374,9 @@ export function createSourceCheeseRig(source, metadata) {
     fore.add(hand); hand.position.copy(wrist).sub(elbow);
     wristRoll.name = `${name}_source_wrist_roll`; fore.add(wristRoll); wristRoll.position.copy(wrist).sub(elbow);
     wristRoll.matrixAutoUpdate = false; wristRoll.matrix.makeTranslation(...wristRoll.position.toArray());
-    let shoulderVolume = null;
-    if (side > 0) {
-      shoulderVolume = new THREE.Bone(); shoulderVolume.name = `${name}_source_shoulder_volume`;
-      attach.add(shoulderVolume); shoulderVolume.position.copy(shoulder); shoulderVolume.matrixAutoUpdate = false;
-      shoulderVolume.matrix.makeTranslation(...shoulder.toArray());
-    }
+    const shoulderVolume = new THREE.Bone(); shoulderVolume.name = `${name}_source_shoulder_volume`;
+    attach.add(shoulderVolume); shoulderVolume.position.copy(shoulder); shoulderVolume.matrixAutoUpdate = false;
+    shoulderVolume.matrix.makeTranslation(...shoulder.toArray());
     core.updateMatrixWorld(true);
     const upperAxis = elbow.clone().sub(shoulder), foreAxis = wrist.clone().sub(elbow), palmAxis = palm.clone().sub(wrist);
     const shoulderContact = metadata.partAudit?.find(item => item.node === data.node)?.loops
@@ -400,7 +396,7 @@ export function createSourceCheeseRig(source, metadata) {
       const distalSurface = smooth(.005, .025, upperDistance - foreDistance);
       return Math.max(smooth(.045, .09, surfaceDistance(point)), distalSurface);
     };
-    const bind = skinnedPart(part, [attach, upper, fore, hand, wristRoll, ...(shoulderVolume ? [shoulderVolume] : [])], (point, mesh) => {
+    const bind = skinnedPart(part, [attach, upper, fore, hand, wristRoll, shoulderVolume], (point, mesh) => {
       const role = mesh.userData.replacementRole || mesh.geometry.userData.replacementRole;
       if (replacementHand && role?.startsWith('mirrored_left_hand')) return [[0, 0], [1, 0], [2, 0], [3, 1]];
       if (isShoulderCap(point)) return [[0, 1], [1, 0], [2, 0], [3, 0]];
@@ -424,7 +420,7 @@ export function createSourceCheeseRig(source, metadata) {
     smoothArmWeights(bind.meshes, foreLimit, wrist);
     bindReplacementHand(bind.meshes, replacementHand);
     splitWristInfluences(bind.meshes);
-    if (shoulderVolume) splitShoulderInfluences(bind.meshes);
+    splitShoulderInfluences(bind.meshes);
     const planeNormal = new THREE.Vector3().crossVectors(upperAxis, foreAxis).normalize();
     arms.push({name, side, shoulder, elbow, wrist, palm, attach, upper, fore, hand, wristRoll, shoulderVolume, upperAxis, foreAxis, palmAxis, planeNormal,
       upperLength: upperAxis.length(), foreLength: foreAxis.length(), palmLength: palmAxis.length(), replacementHand: !!replacementHand, mirroredArm, sourcePalmNormal, ...bind, error: 0});
@@ -540,40 +536,27 @@ export function createSourceCheeseRig(source, metadata) {
         // first/last few millimetres must travel outward before travelling
         // forward, otherwise the original embedded contact gets compressed.
         if (side > 0 && arm.replacementHand) previousWrist.z -= (.040 - .015 * cover) * clearanceArc;
-        // Both original hands come round the outside first, then close over
-        // their own lens. The right authored hand starts behind the hip, so
-        // interpolating directly to the face would cut through the torso.
-        const outside = new THREE.Vector3(side * .44, side > 0 ? .46 : .53, .19);
-        const shield = new THREE.Vector3(side < 0 ? -.15 : .17, side < 0 || arm.replacementHand || arm.mirroredArm ? .605 : .625, .33);
+        // Rest the palms in front of the lenses, inside the original chain's reach.
+        const shield = new THREE.Vector3(side < 0 ? -.110 : .195, .581, .304);
         // A rejected password briefly lowers only the right shielding hand.
         // Keep the same inward palm frame and exact wrist offset so the
         // gesture bends the existing arm instead of separating its palm.
         const errorPeek = side > 0 ? clamp(p.errorPeek || 0, 0, 1) * smooth(.95, 1, privacy) : 0;
         shield.y -= .075 * errorPeek;
         shield.x += .055 * errorPeek;
-        const first = smooth(0, .52, privacy), closing = smooth(.52, 1, privacy);
-        contact.copy(restPalm).lerp(outside, first).lerp(shield, closing);
         const sourceNormal = arm.sourcePalmNormal.clone();
         const sourceFingers = palmAxis.clone().addScaledVector(sourceNormal, -palmAxis.dot(sourceNormal)).normalize();
         const shieldNormal = new THREE.Vector3(0, 0, -1);
         const shielding = frameRotation(sourceFingers, sourceNormal, Y, shieldNormal);
         privacyHandAvatar = coreRotation.clone().slerp(shielding, smooth(.15, .9, privacy));
         palmDirection.copy(palmAxis).applyQuaternion(privacyHandAvatar);
-        // The original right palm curls behind its hip. Its wrist must go
-        // round the outer side before turning up; solving a linearly moving
-        // palm while rotating it sweeps the wrist across the shoulder axis
-        // and reverses the IK bend plane halfway through lifting.
-        const matchingArm = side < 0 || arm.mirroredArm;
-        const outerWrist = new THREE.Vector3(side * (matchingArm ? .45 : .47), matchingArm ? .47 : .33, matchingArm ? .19 : -.02);
-        const forwardWrist = new THREE.Vector3(side * (matchingArm ? .41 : .44), matchingArm ? .49 : .42, matchingArm ? .32 : .27);
+        // A single outward-and-inward curve has no stop at a waypoint and
+        // gives the forearm room to clear the cheek on the way up and down.
+        const restingWrist = wrist.clone().applyMatrix4(core.matrix);
+        const outerWrist = new THREE.Vector3(side * .49, .460, .253);
+        const forwardWrist = new THREE.Vector3(side * .42, .495, .354);
         const shieldWrist = shield.clone().sub(palmAxis.clone().applyQuaternion(shielding));
-        privacyWristAvatar = wrist.clone().applyMatrix4(core.matrix);
-        if (privacy < .25) {
-          privacyWristAvatar.lerp(outerWrist, smooth(0, .25, privacy));
-          if (side > 0 && arm.replacementHand) privacyWristAvatar.z = THREE.MathUtils.lerp(wrist.clone().applyMatrix4(core.matrix).z, outerWrist.z, smooth(.025, .25, privacy));
-        }
-        else if (privacy < .68) privacyWristAvatar.copy(outerWrist).lerp(forwardWrist, smooth(.25, .68, privacy));
-        else privacyWristAvatar.copy(forwardWrist).lerp(shieldWrist, smooth(.68, 1, privacy));
+        privacyWristAvatar = new THREE.CubicBezierCurve3(restingWrist, outerWrist, forwardWrist, shieldWrist).getPoint(privacy);
         privacyWristAvatar.copy(previousWrist.lerp(privacyWristAvatar, privacyBlend));
         blendDirection(previousDirection, palmDirection, privacyBlend, arm.palmLength); palmDirection.copy(previousDirection);
       }
@@ -588,21 +571,21 @@ export function createSourceCheeseRig(source, metadata) {
       if (side > 0 && book?.rightCatchGrip) poleTarget.set(.60, shoulder.y - .15, 0);
       if (privacy) poleTarget.lerp(new THREE.Vector3(side * .45, .35, .32), privacy);
       const pole = arm.elbow.clone().lerp(poleTarget, clamp(movement, 0, 1));
-      const jointShoulder = shoulder.clone().applyAxisAngle(Y, -side * .70 * privacy);
-      const shoulderRotation = new THREE.Quaternion().setFromAxisAngle(Y, -side * .70 * privacy);
-      // Protract the socket without narrowing the original shoulder span;
-      // an uncorrected Y arc pulls the thick proximal arm inside the frames.
-      const shoulderShift = new THREE.Vector3(side * .015 * privacy + (side > 0 ? .004 * (book?.rightHold || 0) : 0), -.03 * privacy, .01 * privacy);
-      jointShoulder.add(shoulderShift); arm.attach.position.copy(shoulderShift);
+      // The surface socket remains anchored to the torso. Only the underlying
+      // upper-arm pivot advances, with the two shoulder weights blending its
+      // small translation into the fixed rim.
+      const protraction = smooth(0, .68, privacy);
+      const shoulderShift = new THREE.Vector3(-side * .031, -.014, .112).multiplyScalar(protraction);
+      arm.attach.position.set(side > 0 ? .004 * (book?.rightHold || 0) : 0, 0, 0);
       const bookElbowClearance = side > 0 && book ? book.rightHold * (.012 + .006 * smooth(.2, .4, book.progress || 0) * (1 - smooth(.6, .85, book.progress || 0))) : 0;
-      jointShoulder.x += bookElbowClearance;
+      arm.upper.position.copy(shoulder).add(shoulderShift);
+      arm.upper.position.x += bookElbowClearance;
+      const jointShoulder = arm.upper.position.clone().add(arm.attach.position);
       if (privacy) {
         const privacyPole = arm.elbow.clone().lerp(jointShoulder.clone().add(new THREE.Vector3(side * .40, .02, -.05)), smooth(0, .55, privacy));
-        privacyPole.lerp(new THREE.Vector3(side < 0 ? -.4 : .45, .2, side < 0 || arm.mirroredArm ? .15 : .30), smooth(.72, 1, privacy));
+        privacyPole.lerp(new THREE.Vector3(side * .42, .29, .31), smooth(.64, 1, privacy));
         pole.lerp(privacyPole, privacyBlend);
       }
-      arm.attach.quaternion.copy(shoulderRotation);
-      arm.upper.position.copy(shoulder).add(new THREE.Vector3(bookElbowClearance, 0, 0).applyQuaternion(shoulderRotation.clone().invert()));
       const solved = solveSourceArm(jointShoulder, wristCore, pole, arm.upperLength, arm.foreLength);
       arm.error = solved.error;
       const nextUpper = solved.elbow.clone().sub(jointShoulder), nextFore = solved.wrist.clone().sub(solved.elbow);
@@ -660,7 +643,7 @@ export function createSourceCheeseRig(source, metadata) {
       const pronation = 0;
       const foreRoll = new THREE.Quaternion().setFromAxisAngle(nextFore.clone().normalize(), pronation);
       foreQ.premultiply(foreRoll);
-      arm.upper.quaternion.copy(shoulderRotation.clone().invert().multiply(upperQ));
+      arm.upper.quaternion.copy(upperQ);
       arm.fore.quaternion.copy(upperQ.clone().invert().multiply(foreQ));
       const handDirection = palmDirection.clone().applyQuaternion(inverseCore).normalize();
       const handQ = bookHandAvatar ? inverseCore.clone().multiply(bookHandAvatar) : side > 0 && !arm.mirroredArm ?
@@ -675,7 +658,7 @@ export function createSourceCheeseRig(source, metadata) {
       if (handRoll) handQ.multiply(new THREE.Quaternion().setFromAxisAngle(palmAxis.clone().normalize(), handRoll));
       arm.hand.quaternion.copy(foreQ.clone().invert().multiply(handQ));
       poseWristCorrective(arm, foreQ, handQ, smooth(.75, .95, privacy));
-      poseShoulderCorrective(arm, arm.mirroredArm ? 0 : smooth(.65, .95, privacy));
+      poseShoulderCorrective(arm, smooth(.18, .86, privacy));
     }
     object.updateWorldMatrix(true, true);
     for (const leg of legs) {

@@ -22,7 +22,7 @@
 #root #main .skill-depth.skill-scene[data-journey-mode] .lesson-index {gap:4px;}
 #root #main .skill-depth.skill-scene[data-journey-mode] .lesson-index button {padding:8px 12px;min-height:39px;font-size:14px;}
 #root #main .skill-depth.skill-scene[data-journey-mode] .lesson-body {max-width:80ch;min-height:360px;}
-#root #main .skill-depth.skill-scene[data-journey-mode] .skill-learning :is(p,li) {font-size:17px!important;line-height:1.85!important;}
+#root #main .skill-depth.skill-scene[data-journey-mode] .skill-learning :is(p,li) {font-size:var(--ui-type-reading)!important;line-height:1.85!important;}
 #root #main .skill-depth.skill-scene[data-journey-mode] .skill-learning p {margin:0 0 17px;}
 #root #main .skill-depth.skill-scene[data-journey-mode] .skill-learning h3 {font-size:21px;margin:0 0 12px;}
 #root #main .skill-depth.skill-scene[data-journey-mode] .skill-learning h4 {font-size:17px;margin:22px 0 10px;}
@@ -79,15 +79,15 @@
 /* The global type-system layer uses !important. Join that same layer so lesson
    reading sizes can override the shared 14px default without changing other pages. */
 @layer type-system {
- #root #main .skill-depth.skill-scene .scene-study-head h2 {font-size:28px!important;line-height:1.35!important;}
- #root #main .skill-depth.skill-scene .skill-learning :is(p,li) {font-size:17px!important;line-height:1.85!important;}
- #root #main .skill-depth.skill-scene .skill-learning h3 {font-size:21px!important;line-height:1.6!important;}
- #root #main .skill-depth.skill-scene .skill-learning h4 {font-size:17px!important;}
+ #root #main .skill-depth.skill-scene .scene-study-head h2 {font-size:var(--ui-type-section)!important;line-height:1.35!important;}
+ #root #main .skill-depth.skill-scene .skill-learning :is(p,li) {font-size:var(--ui-type-reading)!important;line-height:1.85!important;}
+ #root #main .skill-depth.skill-scene .skill-learning h3 {font-size:var(--ui-type-card)!important;line-height:1.6!important;}
+ #root #main .skill-depth.skill-scene .skill-learning h4 {font-size:var(--ui-type-detail)!important;}
  #root #main .skill-depth.skill-scene .lesson-code :is(pre,code) {font-family:ui-monospace,Consolas,monospace!important;font-size:14px!important;line-height:1.8!important;}
  #root #main .skill-depth.skill-scene .lesson-table-wrap :is(th,td) {font-size:15px!important;}
- #root #main .skill-depth.skill-scene .skill-learning :is(.depth-scope,.depth-next-note,.lesson-kicker,.practice-check-kind,.skill-small) {font-size:13px!important;line-height:1.8!important;}
+ #root #main .skill-depth.skill-scene .skill-learning :is(.depth-scope,.depth-next-note,.lesson-kicker,.practice-check-kind,.skill-small) {font-size:var(--ui-type-note)!important;line-height:1.8!important;}
  #root #main .skill-depth.skill-scene .assessment-paper .skill-check-result>p {font-size:15px!important;}
- #root #main .skill-depth.skill-scene .assessment-question h3 {font-size:18px!important;}
+ #root #main .skill-depth.skill-scene .assessment-question h3 {font-size:var(--ui-type-detail)!important;}
  #root #main .skill-depth.skill-scene .assessment-question .skill-choice {font-size:15px!important;}
- #root #main .skill-depth.skill-scene .scene-study-head .scene-skill-context {font-size:12px!important;}
+ #root #main .skill-depth.skill-scene .scene-study-head .scene-skill-context {font-size:var(--ui-type-note)!important;}
 }

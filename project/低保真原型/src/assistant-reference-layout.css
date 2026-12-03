@@ -99,28 +99,27 @@ html body #root#root#root#root#root #main.assistant-workspace .assistant-referen
   & .task-result-actions {background:#edf5fb;}
   & .task-workbench .discussion-service {margin:12px 0 0;color:#65778c;text-align:left;}
   & .task-comparison {background:#fffefa;border-color:#e5dfd3;border-radius:18px;}
-  & .task-comparison-controls {padding:20px 24px;gap:16px;background:#fff9e9;}
   & .task-pair {flex-wrap:wrap;gap:12px;}
   & .task-focus {flex-wrap:wrap;}
   & .task-compare-row {grid-template-columns:140px minmax(0,1fr) minmax(0,1fr);}
   & .task-compare-row>* {padding:20px 24px;}
   & .task-compare-row>:first-child {padding-inline:18px;}
   & .task-workbench.task-compare .task-conversation {width:100%;margin:0;padding:0;border:0;background:transparent;}
-  & .task-compare .discussion-composer textarea {min-height:120px;}
+  & .task-compare .discussion-composer textarea {min-height:104px;}
   & .task-compare .discussion-transcript:has(> :is(.discussion-user,.discussion-answer)) {margin-bottom:16px;}
   & .demo-source-summary {margin:14px 0;padding:16px 0;border-top:1px solid #e5dfd3;}
   & .demo-source-summary>summary {min-height:42px;cursor:pointer;}
 }
 @layer type-system {
  html body #root#root#root#root#root #main.assistant-workspace .assistant-reference-page {
-  & .assistant-page-header h1 {font-size:32px!important;line-height:1.35!important;font-weight:750!important;}
-  & .discussion-welcome h2,& .empty-chat-intro h3 {font-size:clamp(34px,3.5vw,56px)!important;line-height:1.25!important;font-weight:750!important;}
-  & :is(.discussion-welcome,.empty-chat-intro)>p {font-size:clamp(18px,1.7vw,26px)!important;}
-  & .empty-chat-home .chat-composer textarea,& .discussion-home .discussion-composer textarea {font-size:20px!important;}
-  & :is(.discussion-starters,.demo-discussion-starters) strong {font-size:20px!important;}
-  & :is(.discussion-starters,.demo-discussion-starters) small {font-size:15px!important;}
-  & .assistant-task-heading h1 {font-size:32px!important;line-height:1.35!important;}
-  & .assistant-task-heading p {font-size:17px!important;}
+  & .assistant-page-header h1 {font-size:var(--ui-type-page)!important;line-height:1.35!important;font-weight:750!important;}
+  & .discussion-welcome h2,& .empty-chat-intro h3 {font-size:var(--ui-type-display)!important;line-height:1.25!important;font-weight:750!important;}
+  & :is(.discussion-welcome,.empty-chat-intro)>p {font-size:var(--ui-type-body)!important;}
+  & .empty-chat-home .chat-composer textarea,& .discussion-home .discussion-composer textarea {font-size:var(--ui-type-control)!important;}
+  & :is(.discussion-starters,.demo-discussion-starters) strong {font-size:var(--ui-type-card)!important;}
+  & :is(.discussion-starters,.demo-discussion-starters) small {font-size:var(--ui-type-secondary)!important;}
+  & .assistant-task-heading h1 {font-size:var(--ui-type-page)!important;line-height:1.35!important;}
+  & .assistant-task-heading p {font-size:var(--ui-type-body)!important;}
  }
 }
 @container assistant-reference (max-width:940px) {

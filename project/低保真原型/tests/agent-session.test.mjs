@@ -58,6 +58,19 @@ test('explicit mode mapping does not silently route unsupported modes or invalid
   assert.equal(f.flushCalls,0);
 });
 
+test('document text is carried in the current request and only filenames enter user message metadata',async()=>{
+  const fixture=setup();
+  const attachments=[{name:'example.txt',text:'LOCAL_DOCUMENT_TEST_BODY'}];
+  await fixture.send({attachments});
+  assert.deepEqual(fixture.requests[0].payload.attachments,attachments);
+  const {userMessage,assistantMessage}=fixture.results[0];
+  assert.deepEqual(userMessage.attachmentNames,['example.txt']);
+  assert.ok(!JSON.stringify({userMessage,assistantMessage}).includes(attachments[0].text));
+  assert.ok(!Object.hasOwn(assistantMessage,'attachmentNames'));
+  await fixture.send();
+  assert.ok(!Object.hasOwn(fixture.requests[1].payload,'attachments'));
+});
+
 test('old simulated or missing consent and a missing account cannot start a request',async()=>{
   const f=setup();delete f.live.state.aiExternalConsent;
   await assert.rejects(f.send(),{code:'AI_CONSENT_REQUIRED'});assert.equal(f.flushCalls,0);

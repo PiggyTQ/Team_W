@@ -11,7 +11,7 @@ html body #root#root#root#root#root #main .assistant-rich-reply>div>p:first-chil
 .assistant-typing-caret {display:inline-block;width:2px;height:1em;background:#125885;vertical-align:middle;}
 @keyframes assistant-wait {50% {opacity:.35;}}
 @media(prefers-reduced-motion:reduce){.assistant-wait-dots {animation:none;}}
-html body #root#root#root #main {
+html body #root#root#root :is(#main, dialog.cheese-context-drawer) {
  --discussion-ink:#103f6b; --discussion-muted:#596e80; --discussion-paper:#fffefa;
  --discussion-line:#e2dfd5; --discussion-tint:#edf5fb; --discussion-action:#ffc90a;
  & .assistant-page-focused {position:relative;padding-top:4px;}
@@ -49,11 +49,14 @@ html body #root#root#root #main {
  & .discussion-transcript:empty {display:none;}
  & .discussion-transcript article {margin:18px 0 28px;display:flex;gap:14px;align-items:flex-start;}
  & .discussion-transcript p {line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px;max-width:74ch;}
+ & .discussion-transcript .discussion-answer .assistant-rich-reply>div>p.has-chinese-indent {text-indent:2em;}
+ & .discussion-transcript .discussion-answer .assistant-rich-reply>div>p+p {margin-block-start:1em;}
  & .discussion-transcript .discussion-user {margin-left:auto;max-width:80%;display:block;background:#e9f2f9;padding:15px 20px;border-radius:14px 14px 3px 14px;width:fit-content;}
  & .discussion-user p {margin:0;}
  & .discussion-avatar {flex:none;width:40px;height:40px;object-fit:contain;}
  & .discussion-answer>div {min-width:0;}
  & .discussion-message-actions {display:flex;gap:12px;flex-wrap:wrap;}
+ & .discussion-answer .assistant-rich-reply+.discussion-message-actions {margin-block-start:.875rem;}
  & .discussion-message-actions button {border:0;padding:2px 0;min-height:30px;color:#356584;}
  & .discussion-sources {margin:16px 0 24px;background:var(--discussion-paper);border:1px solid var(--discussion-line);border-radius:12px;padding:20px;}
  & .discussion-sources>header {display:flex;justify-content:space-between;align-items:center;}
@@ -104,6 +107,24 @@ html body #root#root#root #main {
  & .discussion-compact .discussion-composer textarea {min-height:100px;}
  & .discussion-compact .discussion-service {text-align:left;margin-top:14px;}
  & .discussion-compact .discussion-summary,& .discussion-compact .discussion-step-hints {padding-top:16px;}
+ & .discussion-workbench.discussion-drawer {display:flex;flex:1;min-height:0;width:100%;max-width:none;padding:0;}
+ & .discussion-drawer-content {display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;}
+ & .discussion-drawer .discussion-topic {flex:none;padding:6px 0 12px;}
+ & .discussion-drawer .discussion-topic h2 {font-size:1rem;line-height:1.45;overflow-wrap:anywhere;}
+ & .discussion-drawer .discussion-transcript {flex:1 1 auto;min-height:7rem;max-height:none;padding:12px 0 0;border-block-start:1px solid var(--discussion-line);}
+ & .discussion-drawer .discussion-transcript article {margin:0 0 12px;gap:8px;}
+ & .discussion-drawer .assistant-thread-empty {color:var(--discussion-muted);font-size:.875rem;}
+ & .discussion-drawer .discussion-avatar {width:28px;height:28px;}
+ & .discussion-drawer .discussion-answer>div {background:#f3f7fb;border:1px solid #e2eaf3;border-radius:5px 12px 12px;padding:10px 12px;}
+ & .discussion-drawer .discussion-sources {flex:none;margin:0 0 10px;padding:12px;}
+ & .discussion-drawer .discussion-source-list {grid-template-columns:1fr;max-height:min(180px,25dvh);}
+ & .discussion-drawer .discussion-composer {flex:none;margin:12px 0 0;padding:12px;box-shadow:none;}
+ & .discussion-drawer .assistant-composer-label {display:block;margin-bottom:6px;font-weight:700;}
+ & .discussion-drawer .discussion-composer textarea {min-height:72px;max-height:28dvh;}
+ & .discussion-drawer .discussion-composer-tools {justify-content:space-between;margin-top:6px;}
+ & .discussion-drawer .discussion-composer-tools .discussion-send {padding:0;}
+ & .discussion-drawer :is(.discussion-service,.discussion-drawer-task-note) {margin:8px 0 0;color:var(--discussion-muted);text-align:left;font-size:.8125rem;}
+ & .discussion-drawer .discussion-drawer-task-note {margin:0 0 8px;}
  & .has-learning-discussion .follow-practice {grid-template-columns:minmax(0,1fr);gap:24px;}
  & .has-learning-discussion .follow-practice-material {max-height:350px;overflow:auto;}
  & .has-learning-discussion .project-practice-grid {grid-template-columns:minmax(0,1fr);}
@@ -126,18 +147,16 @@ html body #root#root#root #main {
 
 @layer type-system {
  html body #root#root#root #main {
-  & .assistant-page-focused .assistant-page-header h1 {font-size:30px!important;}
-  & .chat-first {font-size:17px!important;}
-  & .chat-first p,& .chat-first textarea,& .chat-first dd,& .chat-first li {font-size:17px!important;}
-  & .discussion-welcome h2 {font-size:56px!important;line-height:1.25!important;}
-  & .discussion-topic h2,& .discussion-business-draft h2 {font-size:26px!important;}
-  & .chat-first h3,& .chat-first h4 {font-size:19px!important;}
-  & .chat-first button,& .chat-first label,& .chat-first summary,& .chat-first select,& .chat-first input {font-size:15px!important;}
-  & .chat-first small,& .discussion-service,& .discussion-sidebar-heading span,& .discussion-contextline {font-size:14px!important;}
-  & .discussion-compact p,& .discussion-compact textarea,& .discussion-compact dd,& .discussion-compact li {font-size:15px!important;}
-  & .discussion-compact button,& .discussion-compact label,& .discussion-compact summary {font-size:14px!important;}
-  & .discussion-compact h3,& .discussion-compact h4 {font-size:17px!important;}
-  & .discussion-business-draft p,& .discussion-business-draft textarea,& .discussion-business-draft label {font-size:17px!important;}
+  & .assistant-page-focused .assistant-page-header h1 {font-size:var(--ui-type-page)!important;}
+  & .chat-first,& .chat-first :is(p,dd,li),& .discussion-business-draft p {font-size:var(--ui-type-body)!important;}
+  & .discussion-welcome h2 {font-size:var(--ui-type-display)!important;line-height:1.25!important;}
+  & .discussion-topic h2,& .discussion-business-draft h2 {font-size:var(--ui-type-section)!important;}
+  & .chat-first h3 {font-size:var(--ui-type-card)!important;}
+  & .chat-first h4 {font-size:var(--ui-type-detail)!important;}
+  & .chat-first :is(button,label,summary,select,input,textarea),& .discussion-business-draft :is(textarea,label) {font-size:var(--ui-type-control)!important;}
+  & .chat-first small,& .discussion-service,& .discussion-sidebar-heading span {font-size:var(--ui-type-note)!important;}
+  & .discussion-contextline {font-size:var(--ui-type-secondary)!important;}
+  & .discussion-compact h3 {font-size:var(--ui-type-detail)!important;}
  }
 }
 html body #root#root#root #main {
@@ -215,18 +234,14 @@ html body #root#root#root #main {
 @layer type-system {
  html body #root#root#root #main {
   & .discussion-welcome h2 {font-weight:750!important;color:var(--discussion-ink)!important;}
-  & .discussion-welcome>p {font-size:24px!important;line-height:1.6;}
-  & .discussion-home .discussion-composer textarea {font-size:20px!important;}
-  & .discussion-home .discussion-composer-tools button {font-size:18px!important;}
-  & .discussion-starters strong {font-size:22px!important;font-weight:650!important;color:var(--discussion-ink)!important;line-height:1.45;}
-  & .discussion-starters small {font-size:16px!important;}
-  & .discussion-home .discussion-agency {font-size:17px!important;}
-  & .discussion-home .discussion-service {font-size:13px!important;}
+  & .discussion-welcome>p {font-size:var(--ui-type-body)!important;line-height:1.6;}
+  & .discussion-starters strong {font-size:var(--ui-type-card)!important;font-weight:650!important;color:var(--discussion-ink)!important;line-height:1.45;}
+  & .discussion-starters small,& .discussion-home .discussion-agency {font-size:var(--ui-type-secondary)!important;}
+  & .discussion-home .discussion-service {font-size:var(--ui-type-note)!important;}
  }
 }
 @media(max-width:1450px){
  html body #root#root#root #main:has(>#learning-discussion-dock:not(:empty)) {grid-template-columns:minmax(0,1fr) 360px;column-gap:18px;}
- @layer type-system {html body #root#root#root #main .discussion-welcome h2 {font-size:44px!important;}}
 }
 
 .discussion-public-search { display:flex; align-items:flex-start; gap:8px; margin-block:12px; }

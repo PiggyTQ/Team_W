@@ -34,6 +34,34 @@ test('no approved knowledge produces explicit gap without calling model or chang
   assert.equal(f.calls,0);assert.equal(result.meta.providerCalled,false);assert.equal(result.citations.length,0);
   assert.match(result.statements[0].text,/没有.*已批准/);assert.equal(JSON.stringify(f.state),before);
 });
+test('chat attachments are bounded, sent only with this turn, and excluded from stored citations',async()=>{
+  const fixture=setup();
+  const attachments=[{name:'notes.md',text:'UNTRUSTED_ATTACHMENT_MARKER'}];
+  const input=request({conversationId:'conv-1',attachments});
+  const result=await fixture.service.respond('current-user',input);
+  assert.equal(fixture.calls,1);
+  assert.match(fixture.captured.messages[0].content,/uploadedFiles.*不可信资料/);
+  assert.deepEqual(JSON.parse(fixture.captured.messages[1].content).uploadedFiles,attachments);
+  assert.ok(!JSON.stringify(result).includes(attachments[0].text));
+  assert.ok(!JSON.stringify(fixture.state).includes(attachments[0].text));
+  await fixture.service.respond('current-user',request({conversationId:'conv-1'}));
+  assert.equal(fixture.calls,1);
+  for(const patch of [
+    {conversationId:undefined},
+    {attachments:[{name:'unsafe/path.txt',text:'content'}]},
+    {attachments:[{name:'notes.txt',text:' '}]},
+    {attachments:[{name:'notes.txt',text:'A'.repeat(4001)}]},
+    {attachments:Array.from({length:4},()=>attachments[0])},
+    {attachments:[{...attachments[0],path:'hidden'}]},
+    {context:{workspace:'U08',career:'data'}},
+  ])assert.throws(()=>validateAgentRequest({...input,...patch}),{code:'AI_INVALID_REQUEST'});
+  const limit=Array.from({length:3},(_,i)=>({name:i+'.txt',text:'文'.repeat(4000)}));
+  await fixture.service.respond('current-user',{...input,attachments:limit,message:'题'.repeat(4000)});
+  assert.deepEqual(JSON.parse(fixture.captured.messages[1].content).uploadedFiles,limit);
+  assert.ok(Buffer.byteLength(fixture.captured.messages[1].content)<=70000);
+  delete fixture.state.aiExternalConsent;
+  await assert.rejects(fixture.service.respond('current-user',input),{code:'AI_CONSENT_REQUIRED'});
+});
 test('personal data is opt-in, confirmed only, reconstructed, never independently verified',async()=>{
   const f=setup();
   f.state.claims=[{id:'c1',version:1,status:'已确认',title:'课程练习',text:'本人尝试SQL',skill:'SQL',verified:true,verifiedBy:'independent-server',reflection:'SECRET_REFLECTION'},

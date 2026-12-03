@@ -406,11 +406,11 @@ html body #root#root#root#root#root #main.assistant-workspace .assistant-referen
 
 @layer type-system {
   html body #root#root#root#root#root #main.assistant-workspace .assistant-discussion-page {
-    & .assistant-discussion-heading h1 {font-size: clamp(26px, 3.1cqi, 38px) !important; line-height: 1.18 !important; font-weight: 750 !important;}
-    & :is(.assistant-thread-heading, .assistant-context-heading, .assistant-proposal, .assistant-discussion-actions .discussion-draft-links) :is(h2,h3) {font-size: 18px !important; font-weight: 700 !important;}
+    & .assistant-discussion-heading h1 {font-size: var(--ui-type-page) !important; line-height: 1.35 !important; font-weight: 750 !important;}
+    & :is(.assistant-thread-heading, .assistant-context-heading, .assistant-proposal, .assistant-discussion-actions .discussion-draft-links) :is(h2,h3) {font-size: var(--ui-type-card) !important; font-weight: 700 !important;}
     & .assistant-thread-log :is(.chat-message-body>p, .discussion-answer p, .discussion-user p),
-    & .assistant-discussion-thread :is(textarea,.chat-input-label,.assistant-composer-label) {font-size: 16px !important;}
-    & :is(.assistant-context-status, .assistant-context-facts :is(dt,dd), .assistant-proposal p, .assistant-thread-log .chat-message-author, .assistant-discussion-thread .composer-disclaimer, .assistant-discussion-thread .discussion-service, .assistant-discussion-thread .chat-demo-menu summary) {font-size: 13px !important;}
+    & .assistant-discussion-thread :is(textarea,.chat-input-label,.assistant-composer-label) {font-size: var(--ui-type-body) !important;}
+    & :is(.assistant-context-status, .assistant-context-facts :is(dt,dd), .assistant-proposal p, .assistant-thread-log .chat-message-author, .assistant-discussion-thread .composer-disclaimer, .assistant-discussion-thread .discussion-service, .assistant-discussion-thread .chat-demo-menu summary) {font-size: var(--ui-type-note) !important;}
   }
 }
 

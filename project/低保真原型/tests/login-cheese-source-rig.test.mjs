@@ -190,7 +190,7 @@ test('the mirrored right hand stays rigid and both wrist loft seams stay welded'
 
 test('both original palms shield their own eyes in the actual orthographic privacy view', async () => {
   const {createCheeseChoreography} = await import('../src/login-cheese-choreography.js');
-  const controller = createCheeseChoreography({secret: true}, {random: () => .5});
+  const controller = createCheeseChoreography({secret: true}, {random: () => .5, eyeTracking: true, loginStudio: true});
   const rig = fixture(), avatar = new THREE.Group(); avatar.add(rig.object);
   let pose;
   for (let frame = 0; frame < 480; frame++) {
@@ -242,6 +242,41 @@ test('both original palms shield their own eyes in the actual orthographic priva
     eyeGridRadius: .03, pose: {cover: pose.cover, turnY: pose.turnY}, arms: rows};
   assert.ok(rows.every(row => row.centerCovered && row.covered >= 7), `original palms do not cover their own iris region: ${JSON.stringify(rows)}`);
   assert.ok(rows.every(row => row.fingerUp > .95 && row.palmFacingInward > .95), 'palms must face the eyes with original fingers pointing up');
+});
+
+test('password shielding keeps both shoulder rims attached while each joint travels continuously', async () => {
+  const {createCheeseChoreography} = await import('../src/login-cheese-choreography.js');
+  const controller = createCheeseChoreography({}, {random: () => .5, eyeTracking: true, loginStudio: true});
+  const rig = fixture();
+  const sockets = rig.arms.map(arm => arm.meshes.flatMap(mesh => {
+    const positions = mesh.geometry.attributes.position, pinned = [];
+    for (let i = 0; i < positions.count; i++) {
+      if (boneWeights(mesh, i)[0] > .999999) pinned.push({mesh, i, bindPoint: new THREE.Vector3().fromBufferAttribute(positions, i)});
+    }
+    return pinned;
+  }));
+  assert.ok(sockets.every(points => points.length > 100));
+  const pinnedVertices = sockets.flat();
+  let pinnedDrift = 0, jointStep = 0, wristStep = 0, previous;
+  controller.update({focus: 'password', secret: true});
+  for (let frame = 0; frame < 240; frame++) {
+    if (frame === 120) controller.update({focus: '', secret: false});
+    rig.pose(controller.step(1 / 60));
+    const joints = rig.arms.flatMap(arm => [arm.upper, arm.fore, arm.hand]);
+    const rotations = joints.map(joint => joint.getWorldQuaternion(new THREE.Quaternion()));
+    const wrists = rig.arms.map(arm => arm.hand.getWorldPosition(new THREE.Vector3()));
+    for (const {mesh, i, bindPoint} of pinnedVertices) {
+      pinnedDrift = Math.max(pinnedDrift, actualVertex(mesh, i).distanceTo(bindPoint.clone().applyMatrix4(rig.core.matrixWorld)));
+    }
+    if (previous) {
+      jointStep = Math.max(jointStep, ...rotations.map((rotation, i) => rotation.angleTo(previous.rotations[i])));
+      wristStep = Math.max(wristStep, ...wrists.map((wrist, i) => wrist.distanceTo(previous.wrists[i])));
+    }
+    previous = {rotations, wrists};
+  }
+  report.samples.privacyShoulderContinuity = {frames: 240, pinnedVertices: sockets.map(points => points.length), pinnedDrift, jointStep, wristStep};
+  assert.ok(pinnedDrift < 1e-6, `the shoulder rim drifts away from the torso by ${pinnedDrift}`);
+  assert.ok(jointStep < .20 && wristStep < .022, `a shoulder, elbow or wrist jumps in one frame: ${jointStep} radians, ${wristStep} units`);
 });
 
 test('a rejected-password peek reveals only the right eye and returns to shielding', () => {

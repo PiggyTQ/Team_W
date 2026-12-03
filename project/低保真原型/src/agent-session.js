@@ -1,6 +1,7 @@
 import {discussionLocalKey} from './discussion-contract.js';
 import {careers,usedHours} from './model.js';
 import {hasDiscussionExternalConsent,hasExternalConsent,scopeKey} from './agent-contract.js';
+import {validChatAttachments} from './chat-attachments-contract.js';
 
 export const AGENT_MODE_MAP=Object.freeze({
   '职业咨询':'career_consultation','评估解释':'assessment_explanation','计划推演':'plan_simulation'
@@ -115,12 +116,14 @@ export function createAgentSession({getCurrent,flush,request,onStatus=()=>{},onR
     if(!active||active.controller.signal.aborted)return !active;
     try{check(active);return true;}catch(error){stop(error.code||'AI_CONTEXT_CHANGED');return false;}
   }
-  async function send({message,mode,context}={}){
+  async function send({message,mode,context,attachments}={}){
     if(destroyed)fail('AI_CANCELLED');
     if(active)fail('AI_BUSY');
     let token,abortListener;
     try{
       if(typeof message!=='string'||!message.trim()||message.length>4000)fail('AI_INVALID_REQUEST');
+      if(attachments!==undefined&&!validChatAttachments(attachments))fail('AI_INVALID_REQUEST');
+      const files=attachments?.map(({name,text})=>({name,text}));
       const normalized=agentMode(mode),sourceContext=contextValue(context),snapshot=capture(getCurrent(),normalized,sourceContext);
       token={id:identifier('agent-request'),snapshot,controller:new AbortController(),abortCode:null};active=token;
       const aborted=new Promise((_,reject)=>{abortListener=()=>reject(Object.assign(new Error(token.abortCode||'AI_CANCELLED'),{code:token.abortCode||'AI_CANCELLED'}));token.controller.signal.addEventListener('abort',abortListener,{once:true});});
@@ -128,14 +131,14 @@ export function createAgentSession({getCurrent,flush,request,onStatus=()=>{},onR
       await Promise.race([Promise.resolve().then(()=>{check(token);return flush();}),aborted]);
       const {current,latest}=check(token);
       if(!Number.isInteger(current.workspaceRevision)||current.workspaceRevision<0)fail('AI_INVALID_REQUEST');
-      const payload={mode:normalized,message,baseVersion:current.workspaceRevision,scope:latest.scope,context:sourceContext,conversationId:latest.conversationId};
+      const payload={mode:normalized,message,baseVersion:current.workspaceRevision,scope:latest.scope,context:sourceContext,conversationId:latest.conversationId,...(files?{attachments:files}:{})};
       notify('requesting',token);
       const raw=await Promise.race([Promise.resolve().then(()=>{check(token);return request(payload,{signal:token.controller.signal});}),aborted]);
       check(token);
       const response=validResponse(raw,payload);
       const common={...(snapshot.sourceDiscussion?{sourceDiscussion:snapshot.sourceDiscussion,sourceDiscussionKey:snapshot.sourceDiscussionKey}:{}),...(response.discussionBasis?{discussionBasis:response.discussionBasis}:{}),provider:'deepseek',scope:[...snapshot.scopeLabels],claimRefs:snapshot.claimRefs.map(ref=>({...ref})),sourceScopeKey:snapshot.sourceScopeKey,sourceConsentId:snapshot.sourceConsentId,
         ...(snapshot.sourcePlanVersion!==undefined?{sourcePlanVersion:snapshot.sourcePlanVersion}:{}),sourceContext:{...sourceContext}};
-      const userMessage={id:identifier('msg'),role:'user',text:message,...common};
+      const userMessage={id:identifier('msg'),role:'user',text:message,...common,...(files?{attachmentNames:files.map(file=>file.name)}:{})};
       const assistantMessage={id:identifier('msg'),role:'assistant',text:response.statements.map(row=>row.text).join('\n\n'),...common,agentResponse:response};
       await onResult({userMessage,assistantMessage,response,ownerId:snapshot.ownerId,conversationId:snapshot.conversationId,requestId:token.id});
       notify('success',token);return response;

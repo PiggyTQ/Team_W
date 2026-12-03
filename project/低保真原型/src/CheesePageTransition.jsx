@@ -1,11 +1,15 @@
 import React,{useCallback,useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal,flushSync} from 'react-dom';
+import {assistantTasks} from './assistant-task-model';
 import './cheese-page-transition.css';
 
 const planPaths=new Set(['/plan','/plan/goals','/plan/schedule']);
 const planMode=url=>url.searchParams.get('tab')==='复盘'?'review':url.searchParams.get('tab')==='执行'&&url.searchParams.get('view')!=='calendar'?'execution':'overview';
+const isAssistantHome=url=>url.pathname==='/assistant'&&!url.searchParams.get('discussion')&&['','咨询与方案'].includes(url.searchParams.get('tab')||'');
 const isPageChange=(from,to)=>{
  const current=new URL(from,location.origin),next=new URL(to,location.origin);
+ const comparePath=assistantTasks.compare.path;
+ if((isAssistantHome(current)&&next.pathname===comparePath)||(current.pathname===comparePath&&isAssistantHome(next)))return true;
  if(!planPaths.has(current.pathname)||!planPaths.has(next.pathname))return false;
  if(current.pathname!==next.pathname)return true;
  return current.pathname==='/plan'&&planMode(current)!==planMode(next);

@@ -18,7 +18,7 @@ html body #root#root#root#root#root > .app-header .workspace-search {
  &>:is(button,select):focus-visible {outline:2px solid #3189d0;outline-offset:2px}
 }
 html body #root#root#root#root#root > .app-header .workspace-search:focus-within {background:#fff;border-color:#a6c6e4;box-shadow:0 0 0 3px #3989ce12}
-html[lang=en-US] body #root#root#root#root#root > .app-header .workspace-search>select {flex-basis:170px;width:170px;font-size:13px}
+html[lang=en-US] body #root#root#root#root#root > .app-header .workspace-search>select {flex-basis:176px;width:176px}
 @media(max-width:1100px){
  html body #root#root#root#root#root > .app-header .workspace-search.global-search {flex-basis:100%;max-width:none;width:100%}
 }
@@ -30,10 +30,10 @@ html[lang=en-US] body #root#root#root#root#root > .app-header .workspace-search>
   &>select {flex-basis:90px;width:90px;font-size:12px;padding-left:9px;padding-right:18px}
   &>.search-submit {min-width:62px;height:40px;min-height:40px;padding:0 12px;font-size:13px}
  }
- html[lang=en-US] body #root#root#root#root#root > .app-header .workspace-search>select {flex-basis:131px;width:131px;font-size:11px;padding-left:8px}
+ html[lang=en-US] body #root#root#root#root#root > .app-header .workspace-search>select {flex-basis:140px;width:140px;padding-left:8px}
 }
 @layer type-system {
- html body #root#root#root#root#root > .app-header .workspace-search>select {font-size:14px!important}
- html[lang=en-US] body #root#root#root#root#root > .app-header .workspace-search>select {font-size:13px!important}
- @media(max-width:600px){html body #root#root#root#root#root > .app-header .workspace-search>select {font-size:11px!important}}
+ html body #root#root#root#root#root > .app-header .workspace-search>:is(input,button) {font-size:var(--ui-type-control)!important}
+ html body #root#root#root#root#root > .app-header .workspace-search>select {font-size:var(--ui-type-secondary)!important}
+ @media(max-width:600px){html body #root#root#root#root#root > .app-header .workspace-search>select {font-size:var(--ui-type-note)!important}}
 }

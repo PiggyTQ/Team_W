@@ -18,7 +18,7 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
   const eyelids = createCheeseEyelids();
   const gaze = {value: new THREE.Vector2()};
   const authSurface = host.closest('.auth-entry');
-  const controller = createCheeseChoreography(initial, {eyeTracking: Boolean(authSurface)});
+  const controller = createCheeseChoreography(initial, {eyeTracking: Boolean(authSurface), loginStudio: Boolean(authSurface)});
   const book = createCheeseSourceBook(); avatar.add(book.object);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -129,7 +129,7 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
         controller.look((pointer.clientX - x) / travel, (y - pointer.clientY) / travel);
         pointer = null;
       }
-      const pose = controller.step(dt, {reducedMotion: reduce.matches});
+      const pose = controller.step(dt, {reducedMotion: reduce.matches || Boolean(authSurface) && !fine.matches});
       if (state.secret) gaze.value.set(0, 0);
       else gaze.value.set(pose.gazeX, pose.gazeY);
       avatar.position.set(pose.rootX, pose.rootY, pose.rootZ);
@@ -176,10 +176,16 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
       if (!raf) last = performance.now();
       schedule();
     }
+    function noteActivity() {
+      controller.noteActivity();
+      schedule();
+    }
     listen(surface, 'pointermove', event => {
       if (reduce.matches || !fine.matches || state.secret || state.activity === 'rest' || event.pointerType === 'touch') return;
       if (authSurface) {
-        if (state.focus === 'email' || event.pointerType !== 'mouse') return;
+        if (event.pointerType !== 'mouse') return;
+        noteActivity();
+        if (state.focus === 'email') return;
         pointer = {clientX: event.clientX, clientY: event.clientY};
       } else {
         const bounds = host.getBoundingClientRect();
@@ -188,9 +194,17 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
       }
       schedule();
     });
+    if (authSurface) {
+      for (const type of ['pointerdown', 'keydown', 'wheel']) listen(authSurface, type, noteActivity);
+      listen(window, 'focus', noteActivity);
+    }
     listen(surface, 'pointerleave', resetLook);
     listen(window, 'blur', resetLook);
-    listen(document, 'visibilitychange', () => {visible = !document.hidden; resetLook(); syncVisibility();});
+    listen(document, 'visibilitychange', () => {
+      visible = !document.hidden;
+      if (authSurface && visible) controller.noteActivity();
+      resetLook(); syncVisibility();
+    });
     listen(renderer.domElement, 'webglcontextlost', event => {event.preventDefault(); dispose(); onFailure?.(new Error('WebGL context lost'));});
     listen(reduce, 'change', resetLook); listen(fine, 'change', resetLook);
     resizeObserver = new ResizeObserver(resize); resizeObserver.observe(host);

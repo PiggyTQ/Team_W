@@ -1,0 +1,367 @@
+{
+  "browser": "Edge",
+  "checks": [
+    "中英文桌面布局、邮箱保留、密码清空、找回及隐私与角色入口",
+    "五个顶部链接实际抵达对应首页板块",
+    "WebGL 实际左右眼神与侧身、回正后展开书和密码遮眼",
+    "停止操作后起舞，移动时收住并恢复侧身，减少动态保持静态",
+    "禁用模型加载时显示静态替代图，密码焦点仍遮眼",
+    "英文注册在 1672 和 1366 桌面与登录的标题、邮箱纵坐标一致",
+    "独立 SQLite 实跑注册、密码错误、找回反馈和正常登录原工作台"
+  ],
+  "errors": [],
+  "geometry": {
+    "login": {
+      "scrollWidth": 1672,
+      "scrollHeight": 941,
+      "rects": {
+        ".auth-form-region": [
+          900.328125,
+          156.796875,
+          642,
+          676.671875
+        ],
+        ".auth-nook-stage": [
+          70,
+          156.796875,
+          806.921875,
+          701.65625
+        ],
+        ".auth-nook-scene": [
+          255.578125,
+          209.40625,
+          484.171875,
+          519.25
+        ],
+        "#auth-heading": [
+          962.328125,
+          209.796875,
+          518,
+          61.03125
+        ],
+        "#auth-email": [
+          962.328125,
+          369.453125,
+          518,
+          58
+        ],
+        "#auth-password": [
+          962.328125,
+          492.453125,
+          518,
+          58
+        ],
+        ".auth-submit": [
+          962.328125,
+          583.453125,
+          518,
+          66.875
+        ]
+      }
+    },
+    "register": {
+      "scrollWidth": 1672,
+      "scrollHeight": 941,
+      "rects": {
+        ".auth-form-region": [
+          900.328125,
+          156.796875,
+          642,
+          753.375
+        ],
+        ".auth-nook-stage": [
+          70,
+          156.796875,
+          806.921875,
+          701.65625
+        ],
+        ".auth-nook-scene": [
+          255.578125,
+          209.40625,
+          484.171875,
+          519.25
+        ],
+        "#auth-heading": [
+          962.328125,
+          209.796875,
+          518,
+          61.046875
+        ],
+        "#auth-email": [
+          962.328125,
+          369.46875,
+          518,
+          58
+        ],
+        "#auth-password": [
+          962.328125,
+          492.46875,
+          518,
+          58
+        ],
+        ".auth-submit": [
+          962.328125,
+          660.15625,
+          518,
+          66.875
+        ]
+      }
+    },
+    "register-en": {
+      "scrollWidth": 1672,
+      "scrollHeight": 941,
+      "rects": {
+        ".auth-form-region": [
+          900.328125,
+          156.796875,
+          642,
+          753.375
+        ],
+        ".auth-nook-stage": [
+          70,
+          156.796875,
+          806.921875,
+          701.65625
+        ],
+        ".auth-nook-scene": [
+          255.578125,
+          209.40625,
+          484.171875,
+          519.25
+        ],
+        "#auth-heading": [
+          962.328125,
+          209.796875,
+          518,
+          61.046875
+        ],
+        "#auth-email": [
+          962.328125,
+          369.46875,
+          518,
+          58
+        ],
+        "#auth-password": [
+          962.328125,
+          492.46875,
+          518,
+          58
+        ],
+        ".auth-submit": [
+          962.328125,
+          660.15625,
+          518,
+          66.875
+        ]
+      }
+    },
+    "register-en-1366": {
+      "scrollWidth": 1366,
+      "scrollHeight": 849,
+      "rects": {
+        ".auth-form-region": [
+          735.71875,
+          146.796875,
+          575.640625,
+          676.359375
+        ],
+        ".auth-nook-stage": [
+          54.640625,
+          146.796875,
+          661.96875,
+          575.625
+        ],
+        ".auth-nook-scene": [
+          206.890625,
+          189.96875,
+          397.1875,
+          425.96875
+        ],
+        "#auth-heading": [
+          786.5625,
+          190.40625,
+          473.953125,
+          49.875
+        ],
+        "#auth-email": [
+          786.5625,
+          323.640625,
+          473.953125,
+          50
+        ],
+        "#auth-password": [
+          786.5625,
+          435.4375,
+          473.953125,
+          50
+        ],
+        ".auth-submit": [
+          786.5625,
+          597.5,
+          473.953125,
+          55.75
+        ]
+      }
+    }
+  },
+  "motion": {
+    "right": {
+      "activity": "idle",
+      "sourceDerivedGeometry": true,
+      "originalSourceParts": true,
+      "localContactRepair": true,
+      "morphTargets": 0,
+      "sit": 0,
+      "read": 0,
+      "cover": 0,
+      "clutch": 0,
+      "stepLeft": 0,
+      "stepRight": 0,
+      "wave": 0,
+      "think": 0,
+      "dance": 0,
+      "rootX": 0,
+      "rootY": 0.000008164578799746662,
+      "rootZ": 0,
+      "tiltX": -0.00013520580400415568,
+      "turnY": 0.062904900451837,
+      "tiltZ": 0,
+      "eyesClosed": 0,
+      "eyesClosedRight": 0,
+      "errorPeek": 0,
+      "gazeX": 0.845399942232505,
+      "gazeY": 0.004643638422960833,
+      "authErrorPhase": "none",
+      "bookDrop": 0,
+      "bookOpen": 0,
+      "pageTurn": 0,
+      "armReachError": 0,
+      "coreY": 0,
+      "bookPhase": "hidden"
+    },
+    "left": {
+      "activity": "idle",
+      "sourceDerivedGeometry": true,
+      "originalSourceParts": true,
+      "localContactRepair": true,
+      "morphTargets": 0,
+      "sit": 0,
+      "read": 0,
+      "cover": 0,
+      "clutch": 0,
+      "stepLeft": 0,
+      "stepRight": 0,
+      "wave": 0,
+      "think": 0,
+      "dance": 0,
+      "rootX": 0,
+      "rootY": 0.000057810176965021966,
+      "rootZ": 0,
+      "tiltX": -0.0004640574021790746,
+      "turnY": -0.06800243687117224,
+      "tiltZ": 0,
+      "eyesClosed": 0,
+      "eyesClosedRight": 0,
+      "errorPeek": 0,
+      "gazeX": -0.9265881692509219,
+      "gazeY": 0.011896681792229647,
+      "authErrorPhase": "none",
+      "bookDrop": 0,
+      "bookOpen": 0,
+      "pageTurn": 0,
+      "armReachError": 0,
+      "coreY": 0,
+      "bookPhase": "hidden"
+    },
+    "reading": {
+      "before": -0.10281423371733206,
+      "early": {
+        "yaw": -0.09642853195784591,
+        "phase": "hidden",
+        "open": 0
+      },
+      "firstBook": {
+        "yaw": -0.009520877781586248,
+        "phase": "drop",
+        "open": 0
+      },
+      "end": {
+        "yaw": 0.017971253201883596,
+        "phase": "unfold",
+        "open": 0.9552239140768809
+      }
+    },
+    "privacy": {
+      "activity": "privacy",
+      "sourceDerivedGeometry": true,
+      "originalSourceParts": true,
+      "localContactRepair": true,
+      "morphTargets": 0,
+      "sit": 2.9701714068625397e-15,
+      "read": 2.6677394307106887e-15,
+      "cover": 0.9802726907670954,
+      "clutch": 0,
+      "stepLeft": 0,
+      "stepRight": 0,
+      "wave": 0,
+      "think": 0,
+      "dance": 0,
+      "rootX": 0,
+      "rootY": 8.970497341307584e-35,
+      "rootZ": 0,
+      "tiltX": 3.0285455756067758e-21,
+      "turnY": 2.1805528143712155e-21,
+      "tiltZ": 0,
+      "eyesClosed": 0.9999999999999998,
+      "eyesClosedRight": 0.9999999999999998,
+      "errorPeek": 0,
+      "gazeX": 0,
+      "gazeY": 0,
+      "authErrorPhase": "none",
+      "bookDrop": 0.0004863958986211204,
+      "bookOpen": 0,
+      "pageTurn": 0,
+      "armReachError": 0,
+      "coreY": -2.8216628365194127e-16,
+      "bookPhase": "hidden"
+    },
+    "dance": {
+      "visibleAfterMs": 2267,
+      "pose": {
+        "activity": "idle",
+        "sourceDerivedGeometry": true,
+        "originalSourceParts": true,
+        "localContactRepair": true,
+        "morphTargets": 0,
+        "sit": 9.322405027964145e-27,
+        "read": 8.370854032370994e-27,
+        "cover": 0.001108436798451501,
+        "clutch": 0,
+        "stepLeft": 0.2158872699204014,
+        "stepRight": 0,
+        "wave": 0,
+        "think": 0,
+        "dance": 0.13596077600387818,
+        "rootX": 0.002187546799761196,
+        "rootY": 0.0022200149395951154,
+        "rootZ": 0,
+        "tiltX": -0.002508942174286968,
+        "turnY": 0.1025602787746347,
+        "tiltZ": 0.0031597898218772864,
+        "eyesClosed": 3.1081313446430527e-44,
+        "eyesClosedRight": 3.1081313446430527e-44,
+        "errorPeek": 0,
+        "gazeX": 0.9979159307278548,
+        "gazeY": 0.06452747631480953,
+        "authErrorPhase": "none",
+        "bookDrop": 7.619439412290621e-7,
+        "bookOpen": 0,
+        "pageTurn": 0,
+        "armReachError": 0,
+        "coreY": -8.856284776565937e-28,
+        "bookPhase": "hidden"
+      }
+    }
+  },
+  "passed": true
+}

@@ -12,6 +12,7 @@ import {createPublicTranslations} from './public-translations.mjs';
 import {agentFromEnvironment} from './agent/service.mjs';
 import {createAgentWorkflow} from './agent/workflow.mjs';
 import {createDiscussionWorkflow} from './agent/discussion-workflow.mjs';
+import {CHAT_AGENT_BODY_BYTES} from '../src/chat-attachments-contract.js';
 import {loadGuidanceBaseline,reviewedLibrary} from './agent/library.mjs';
 import {createAgentOperations} from './agent/operations.mjs';
 import {createBusinessCommands} from './business-commands.mjs';
@@ -208,7 +209,7 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
         if(req.method==='POST'&&path==='/api/agent/respond'){
           limit(`agent-minute:${user.id}`,10,60000);
           limit(`agent-day:${user.id}`,60,86400000);
-          const data=await readJSON(req,16384),controller=new AbortController();
+          const data=await readJSON(req,CHAT_AGENT_BODY_BYTES),controller=new AbortController();
           const cancel=()=>{if(!res.writableEnded)controller.abort();};
           res.on('close',cancel);
           try{send(200,await agent.respond(user.id,data,{signal:controller.signal,stillAuthorized:()=>session(req)?.id===user.id}));}

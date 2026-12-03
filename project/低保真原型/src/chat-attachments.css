@@ -1,0 +1,37 @@
+.chat-file-input[hidden] {display:none;}
+.chat-file-actions {display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-width:0;}
+.chat-file-actions .chat-file-picker,.chat-file-picker {display:inline-flex;align-items:center;gap:7px;}
+.chat-file-picker svg,.chat-file-draft svg,.chat-file-names svg {flex:none;}
+.chat-file-draft {min-width:0;margin-bottom:10px;font-size:.875rem;color:#51677a;}
+.chat-file-draft ul,.chat-file-names {display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 6px;list-style:none;}
+.chat-file-draft li,.chat-file-names li {display:flex;align-items:center;gap:7px;max-width:100%;min-width:0;}
+.chat-file-draft li:not(.chat-file-errors li),.chat-file-names li {padding:4px 8px;border:1px solid #d7e4ef;border-radius:8px;background:#f0f6fb;color:#17466b;}
+.chat-file-draft li>span,.chat-file-names li>span {max-width:22ch;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.chat-file-draft li>small {flex:none;color:#51677a;}
+.chat-file-draft button {flex:none;}
+#root :where(.discussion-workbench,.ai-chat-surface) .chat-file-draft li>button,.chat-file-draft li>button {
+  display:inline-grid;place-items:center;min-width:32px;min-height:32px;padding:0;margin:0;background:transparent;border:0;border-radius:6px;color:#17466b;
+}
+.chat-file-draft li>button:hover:not(:disabled) {background:#deebf7;}
+.chat-file-draft .chat-file-errors {display:grid;gap:4px;margin:6px 0 0;color:#8b3529;}
+.chat-file-errors li {flex-wrap:wrap;overflow-wrap:anywhere;}
+.chat-file-names {font-size:.8125rem;margin-bottom:6px;}
+.chat-file-names li {overflow-wrap:anywhere;}
+.chat-file-drop {
+  position:fixed;inset:0 100% 100% 0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;
+  color:#123e63;background:#f7fbffb8;backdrop-filter:blur(8px);overscroll-behavior:contain;
+  pointer-events:none;z-index:2000;
+}
+dialog.cheese-context-drawer .chat-file-drop {border-radius:inherit;}
+.chat-file-drop-frame {position:absolute;inset:clamp(12px,2vmin,24px);border:2px dashed #608fb5;border-radius:18px;}
+.chat-file-drop-label {
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;padding:32px;text-align:center;
+}
+.chat-file-drop-label strong {line-height:1.2;font-weight:700;}
+.chat-file-drop-label small {color:#365675;line-height:1.5;}
+.chat-file-drop-icon {display:grid;place-items:center;width:54px;height:54px;border-radius:12px;background:#e3eef8;}
+@layer type-system {
+  #root .chat-file-drop-label strong {font-size:clamp(24px,4vw,36px)!important;}
+  #root .chat-file-drop-label small {font-size:.875rem!important;}
+}

@@ -12,9 +12,12 @@ import AdminConsole from './AdminConsole';
 import LoginPage from './LoginPage';
 import PersonalSuggestions from './PersonalSuggestions';
 import BrandLogo from './BrandLogo';
+import WorkspaceUtilities from './WorkspaceUtilities';
 import HomeCompanion from './HomeCompanion';
 import {useServerWorkspace} from './useServerWorkspace';
 import {useAgentSession} from './useAgentSession';
+import {useChatAttachments} from './useChatAttachments';
+import {ChatFileDraft,ChatFileDropOverlay,ChatFileNames,ChatFilePicker} from './ChatAttachments';
 import DiscussionWorkbench from './DiscussionWorkbench';
 import {startDiscussion} from './discussion-contract';
 import {agentMessageAvailable,hasExternalConsent} from './agent-contract';
@@ -217,16 +220,17 @@ function Panel({ title, children, aside, id }) {
 function Black({ label = "\u56FE\u50CF / \u89C6\u9891\u5360\u4F4D" }) {
   return <figure className="media"><img className="black" src="/black.svg" width="800" height="300" alt={`${label}\uFF1A\u5168\u9ED1\u5360\u4F4D\u56FE\u7247`} /><figcaption>{label} · 全黑占位</figcaption></figure>;
 }
-function Modal({ title, children, onClose, drawer = false, className = '', companion = null }) {
+function Modal({ title, children, onClose, drawer = false, className = '', companion = null, returnFocus = null }) {
   const ref = useRef(null);
   const [companionActive, setCompanionActive] = useState(false);
   const isEditor = target => !!target?.matches?.('textarea,input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),[contenteditable="true"]');
   useEffect(() => {
-    const prev = document.activeElement;
+    const prev = returnFocus || document.activeElement;
     const el = ref.current;
     const previousOverflow=document.documentElement.style.overflow;
     if(className==='auth-dialog')document.documentElement.style.overflow='hidden';
     el.showModal();
+    if(className==='cheese-context-drawer')el.querySelector('.section-head > button:last-child')?.focus({preventScroll:true});
     const cancel = (e) => {
       e.preventDefault();
       onClose();
@@ -236,7 +240,7 @@ function Modal({ title, children, onClose, drawer = false, className = '', compa
       el.removeEventListener("cancel", cancel);
       el.close();
       if(className==='auth-dialog')document.documentElement.style.overflow=previousOverflow;
-      prev?.focus?.();
+      prev?.focus?.({preventScroll:true});
     };
   }, []);
   return <dialog ref={ref} className={[drawer ? 'drawer' : '',className,companion ? 'cheese-assisted-panel' : ''].filter(Boolean).join(' ')} aria-labelledby={className==='auth-dialog'?'auth-heading':'dialog-title'} onFocusCapture={companion ? e=>setCompanionActive(isEditor(e.target)) : undefined} onBlurCapture={companion ? e=>setCompanionActive(isEditor(e.relatedTarget)&&e.currentTarget.contains(e.relatedTarget)) : undefined}><header className="section-head"><h2 id="dialog-title">{title}</h2><LanguageSwitch/><B onClick={onClose} aria-label="关闭面板">关闭</B></header>{companion&&<CheesePanelCompanion scene={companion} active={companionActive}/>} {children}</dialog>;
@@ -246,11 +250,6 @@ function readBrowserRoute() {
   return location.pathname + location.search + (readMailLink() ? '' : location.hash);
 }
 function App() {
-  useEffect(()=>{
-    const dismiss=e=>document.querySelectorAll('.workspace-utilities[open]').forEach(menu=>{if(!menu.contains(e.target))menu.open=false;});
-    document.addEventListener('pointerdown',dismiss);
-    return()=>document.removeEventListener('pointerdown',dismiss);
-  },[]);
   const language=useLanguage();
   const [initialStorage]=useState(()=>loadPrototypeState(prototypeStorage));
   const [storageStatus,setStorageStatus]=useState(initialStorage.status);
@@ -262,6 +261,7 @@ function App() {
   useEffect(()=>{const current=readBrowserRoute(),canonical=normalizeWorkspaceRoute(current);if(canonical.to!==current)history.replaceState({},"",canonical.to);},[]);
   protectUserContent(s,form,{query:search});
   const timer = useRef(null), urlObj = new URL(url, location.origin), path = urlObj.pathname, tab = urlObj.searchParams.get("tab") || "", id = path.split("/")[2];
+  const aiSideTrigger=useRef(null);
   const projectPage=path.startsWith('/learning/projects/');
   const mbtiPage=path==='/assessment/mbti';
   const resumePage=path==='/assessment'&&tab===hubSections.resume.tab;
@@ -301,6 +301,9 @@ function App() {
   const activeDiscussion=s.conversations.find(c=>c.id===s.conversationId)?.discussion;
   if(activeDiscussion)agentContext.career=activeDiscussion.career;
   const liveAgent=useAgentSession({user:SERVER_AUTH?authUser:null,state:s,workspace,context:agentContext,update,language});
+  const fileSurface=s.logged&&!modal&&(aiSide?'sidebar':taskPage||freeAssistantPage?'workbench':null);
+  const chatFiles=useChatAttachments({owner:SERVER_AUTH?authUser?.id:s.logged?'demo':null,conversationId:s.conversationId,
+    surface:fileSurface,blocked:liveAgent.pending||!!liveAgent.outgoing});
   useEffect(()=>{
    if((!taskPage&&!freeAssistantPage)||(SERVER_AUTH&&(!authReady||!authUser||!workspace.ready))||!s.logged)return;
    if(taskPage&&!assistantDiscussionId){
@@ -581,11 +584,15 @@ function App() {
       go(sessionStorage.getItem("intent") || "/app");
     }}>跳过全部，继续探索</B></div></form></Panel>;
   }
+  function openAiSide(trigger=document.activeElement) {
+    aiSideTrigger.current=trigger;
+    update({aiReturn:url});
+    setAiSide(true);
+  }
   function dashboard() {
     return <DashboardView s={s} link={link} open={(type, data) => {
       if (type === "aiEntry") {
-        update({ aiReturn: url });
-        setAiSide(true);
+        openAiSide();
       } else open(type, data);
     }} precheck={precheck} startTask={startTask} update={update} tell={tell} suggestions={<PersonalSuggestions owner={authUser?.id} workspace={workspace} state={s} link={link}/>}/>;
   }
@@ -838,17 +845,21 @@ function App() {
     const origin=discussionOrigin.current;
     if(!discussionView&&origin.url===url&&origin.conversationId===conv.id&&origin.ownerId===authUser?.id)go(discussionRoute(conv));
   };
-  const sendAI = (question = s.aiDraft, {direct=false} = {}) => {
+  const sendAI = (question = s.aiDraft, {direct=false,withChatFiles=false} = {}) => {
       if(SERVER_AUTH){liveAgent.send(question);return;}
+      const files=withChatFiles?chatFiles.files:[];
+      if(withChatFiles&&chatFiles.pending)return;
+      if(!question.trim()&&files.length)question=language==='en'?'Please summarize the files I attached.':'请概述我上传的文件。';
       if (!question.trim()) {
         tell("\u8BF7\u5148\u8F93\u5165\u95EE\u9898\u3002");
         return;
       }
       const refs=direct?[]:validScopeRefs(s);
       const scope=direct?['职业原创知识']:refs.length?s.aiScope:s.aiScope.filter(x=>x!=='本人确认片段');
-      const msg = [{ id:uid('msg'),role:'user',text:question,scope,claimRefs:refs }, { id:uid('msg'),role:'assistant',text:'模拟回答：先确认要回答的问题，再比较有限范围的行动。预算、先修和已有材料需在业务页预览确认；未知仍保持未知。',scope,claimRefs:refs }];
+      const msg = [{ id:uid('msg'),role:'user',text:question,scope,claimRefs:refs,...(files.length?{attachmentNames:files.map(file=>file.name)}:{}) }, { id:uid('msg'),role:'assistant',text:'模拟回答：先确认要回答的问题，再比较有限范围的行动。预算、先修和已有材料需在业务页预览确认；未知仍保持未知。',scope,claimRefs:refs }];
       update(prev=>({...prev,conversations:prev.conversations.map(c=>c.id===conv.id?{...c,draft:'',messages:[...c.messages,...msg]}:c),aiDraft:'',...(direct?{}:{aiClaimRefs:refs,aiScope:scope,authorized:refs.length>0}),proposal:{id:uid('proposal'),conversationId:conv.id,base:s.planVersion,context:s.profileVersion}}));
       if(freeAssistantPage)openDiscussion();
+      if(files.length)chatFiles.removeSent(files);
   };
   const proposalContent = () => (s.proposal && (!s.proposal.conversationId||s.proposal.conversationId===conv.id) && <article className="result-card assistant-proposal"><h2>{language==='en'?'Suggested actions':'行动建议'}</h2><p className="assistant-proposal-status">{language==='en'?'Simulated proposal · Awaiting confirmation':'模拟提议 · 待本人确认'}</p><p>{language==='en'?`Plan v${s.proposal.base} · Materials v${s.proposal.context}`:`计划 v${s.proposal.base} · 材料 v${s.proposal.context}`}</p><div className="actions"><B onClick={() => {
       if (s.proposal.base !== s.planVersion || s.proposal.context !== s.profileVersion) {
@@ -862,14 +873,14 @@ function App() {
       tell("\u5DF2\u53D6\u6D88\u63D0\u8BAE\uFF0C\u4E8B\u5B9E\u4E0E\u8BA1\u5212\u672A\u6539\u53D8\u3002");
     }}>取消提议，继续讨论</B></div></article>);
   function aiContent(side = false) {
-    if(SERVER_AUTH)return <DiscussionWorkbench key={conv.id} state={s} conv={conv} workspace={workspace} user={authUser} update={update} link={link} open={open} liveAgent={liveAgent} replySurface={side?'sidebar':undefined} discussionView={side?undefined:discussionView} onOpenDiscussion={side?undefined:openDiscussion}/>;
-    if(!side)return <AssistantChat key={conv.id} s={s} conv={conv} update={update} open={open} send={()=>sendAI(s.aiDraft,{direct:true})} proposal={proposalContent()} discussionView={discussionView}/>;
+    if(SERVER_AUTH)return <DiscussionWorkbench key={conv.id} state={s} conv={conv} workspace={workspace} user={authUser} update={update} link={link} open={open} liveAgent={liveAgent} chatFiles={chatFiles} replySurface={side?'sidebar':undefined} discussionView={side?undefined:discussionView} onOpenDiscussion={side?undefined:openDiscussion}/>;
+    if(!side)return <AssistantChat key={conv.id} s={s} conv={conv} update={update} open={open} link={link} chatFiles={chatFiles} send={()=>sendAI(s.aiDraft,{direct:true,withChatFiles:true})} proposal={proposalContent()} discussionView={discussionView}/>;
     return <><Notice>模拟 AI · 未连接模型。会话 {conv?.id || "\u65E0"}；计划 v{s.planVersion}；本人资料 {s.authorized ? "\u4EC5\u9009\u4E2D\u786E\u8BA4\u7247\u6BB5" : "\u672A\u6388\u6743\uFF0C\u4EC5\u901A\u7528\u77E5\u8BC6"}。私人反思默认排除。</Notice><Field label="意图 / 六种咨询模式"><select value={conv?.mode || "\u804C\u4E1A\u54A8\u8BE2"} onChange={(e) => update({ conversations: s.conversations.map((c) => c.id === conv.id ? { ...c, mode: e.target.value } : c) })}>{["\u804C\u4E1A\u54A8\u8BE2", "\u8BC4\u4F30\u89E3\u91CA", "\u8BA1\u5212\u63A8\u6F14", "\u5B66\u4E60\u8F85\u5BFC", "\u6210\u679C\u53CD\u9988", "\u62A5\u544A\u7F16\u8F91"].map((x) => <option key={x}>{x}</option>)}</select></Field><div className="actions"><B onClick={() => open("scope")}>选择本次可用资料</B>{side ? <B onClick={() => {
       update({ aiReturn: url });
       setAiSide(false);
       go(discussionRoute(conv));
-    }}>展开同一会话</B> : link(s.aiReturn || "/app", "\u8FD4\u56DE\u539F\u5DE5\u4F5C\u533A\u4E0E\u6807\u7B7E")}</div><div className="messages" aria-live="polite">{conv?.messages.length ? conv.messages.map((m) => <article key={m.id} className={m.role === "user" ? "user-message" : "assistant-message"}><span className="muted">{m.role === "user" ? "\u672C\u4EBA\u95EE\u9898" : "\u9884\u5F55\u6A21\u62DF\u56DE\u7B54"}</span><p>{m.text}</p>{m.role !== "user" && <small>引用：原创职业示例 v1；不生成个人能力结论。范围：{m.scope.join("\u3001")}</small>}</article>) : <p>会话尚无内容。关闭侧栏不删除会话；展开后保留相同会话 ID。</p>}</div><Field label="当前问题（本机自动保留）"><textarea value={s.aiDraft} onChange={(e) => update({ aiDraft: e.target.value })} placeholder="例如：每周只有三小时，怎么安排…" /></Field><div className="actions"><B primary onClick={() => {
-      sendAI();
+    }}>展开同一会话</B> : link(s.aiReturn || "/app", "\u8FD4\u56DE\u539F\u5DE5\u4F5C\u533A\u4E0E\u6807\u7B7E")}</div><div className="messages" aria-live="polite">{conv?.messages.length ? conv.messages.map((m) => <article key={m.id} className={m.role === "user" ? "user-message" : "assistant-message"}><span className="muted">{m.role === "user" ? "\u672C\u4EBA\u95EE\u9898" : "\u9884\u5F55\u6A21\u62DF\u56DE\u7B54"}</span>{m.role==="user"&&<ChatFileNames names={m.attachmentNames}/>}<p>{m.text}</p>{m.role !== "user" && <small>引用：原创职业示例 v1；不生成个人能力结论。范围：{m.scope.join("\u3001")}</small>}</article>) : <p>会话尚无内容。关闭侧栏不删除会话；展开后保留相同会话 ID。</p>}</div><ChatFileDraft attachments={chatFiles} demo/><Field label="当前问题（本机自动保留）"><textarea value={s.aiDraft} onChange={(e) => update({ aiDraft: e.target.value })} placeholder="例如：每周只有三小时，怎么安排…" /></Field><div className="actions"><ChatFilePicker attachments={chatFiles}/><B primary onClick={() => {
+      sendAI(s.aiDraft,{withChatFiles:true});
     }}>发送并显示模拟结果</B><B onClick={() => tell("\u6A21\u62DF AI \u65AD\u6D41 / \u4E0D\u53EF\u7528\uFF1A\u95EE\u9898\u8349\u7A3F\u5DF2\u4FDD\u7559\uFF0C\u53EF\u91CD\u8BD5\u6216\u8D70\u624B\u52A8\u4E3B\u7EBF\u3002")}>模拟 AI 失败</B></div>{proposalContent()}</>;
   }
   function assistantPage() {
@@ -877,7 +888,7 @@ function App() {
       if(!findAssistantConversation(s,taskPage,assistantDiscussionId))return <section><h1>{taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:'AI 工作台'}</h1><p role="alert">找不到这次讨论，或它已归档。已有记录保留，请从历史恢复或新建讨论。</p>{taskPage&&link(assistantTasks[taskPage].path,'新建本页讨论')}{link('/assistant','返回 AI 工作台')}</section>;
       if(s.conversationId!==assistantDiscussionId)return <p role="status">正在恢复本次讨论…</p>;
     }
-    if(taskPage){if(conv?.discussion?.task?.page!==taskPage)return <p role="status">正在恢复本次讨论…</p>;return <AssistantTaskPage taskPage={taskPage} state={s} conv={conv} workspace={workspace} user={authUser} update={update} link={link} open={open} liveAgent={liveAgent} navigate={go} confirmAction={confirmAction}/>;}
+    if(taskPage){if(conv?.discussion?.task?.page!==taskPage)return <p role="status">正在恢复本次讨论…</p>;return <AssistantTaskPage taskPage={taskPage} state={s} conv={conv} workspace={workspace} user={authUser} update={update} link={link} open={open} liveAgent={liveAgent} chatFiles={chatFiles} navigate={go} confirmAction={confirmAction}/>;}
     if(freeAssistantPage){
       if(!discussionView&&(!conv?.assistantHomeDraft||conv.id!==s.conversationId||conv.archived||conv.discussion?.task))return <p role="status">正在恢复本次讨论…</p>;
       return <AssistantWorkbench navigate={go} s={s} conv={conv} link={link} update={update} open={open} aiContent={aiContent} tabs={tabs} confirmAction={confirmAction} discussionView={discussionView}/>;
@@ -1356,6 +1367,7 @@ function App() {
   function renderAuthPage(){
     const intent=form.intent||urlObj.searchParams.get('intent')||sessionStorage.getItem('intent')||'/app';
     return <LoginPage mode={authMode} live={SERVER_AUTH} busy={authBusy||!authReady} fieldErrors={authFields}
+      returningToTask={safeAuthTarget(intent)!=='/app'}
       onModeChange={value=>{setAuthMode(value);clearAuthFeedback();setForm(previous=>({...previous,agree:false}));}}
       form={form} setField={(key,value)=>setForm(previous=>({...previous,[key]:value}))}
       error={error} authFeedback={authFeedback} languageSwitch={<LanguageSwitch/>}
@@ -1370,7 +1382,7 @@ function App() {
         window.dispatchEvent(new CustomEvent('operation-guide-session',{detail:guideSession}));
         update({logged:true});setForm({});move(s.onboard?target:'/onboarding',true);tell('已进入模拟本人会话。');
       }}
-      onCancel={()=>{cancelAuthRequest();clearAuthFeedback();setForm({});setAuthMode('登录');move('/',true);}}
+      onCancel={()=>{cancelAuthRequest();clearAuthFeedback();setForm({});setAuthMode('登录');sessionStorage.removeItem('intent');move('/',true);}}
       onFailure={()=>reportAuthFailure({code:'SERVICE_UNAVAILABLE',message:'模拟会话服务失败：邮箱保留，可重新提交或取消。'})}
       onPasswordFailure={()=>reportAuthFailure({code:'INVALID_CREDENTIALS',message:language==='en'?'Incorrect demo password. Try again; your input is still here.':'模拟密码不正确：请检查后重试，输入已保留。'})}
       onAuthFeedbackClear={clearAuthFeedback}
@@ -1381,19 +1393,19 @@ function App() {
   const groups = [["工作区", ["U03"]], ["职业成长", ["U05", "U04", "U07", "U08", "U10"]], ["辅助工具", ["U06", "U11"]]];
   if(mailLink)return <MailTokenForm key={mailLink.token} link={mailLink} onBack={()=>{setMailLink(null);setAuthMode('登录');open('auth',{intent:'/app'});}}/>;
   if(authPage&&!storageBlocked.current)return <>{renderAuthPage()}<StatusToast message={toast} revision={toastRevision} onDismiss={()=>setToast("")}/></>;
-  return <>{transitionOverlay}{(publicRoute || admin)&&<LanguageSwitch floating/>}<a className="skip" href="#main">跳到主要内容</a><div className="prototype-bar"><span>{SERVER_AUTH?'小组展示 · 历史职业数据 · AI 只读服务按配置开放':'交互低保真 · 合成示例 / 模拟服务 · 本机保存'}</span><div><B onClick={() => open("coverage")}>覆盖索引</B>{!SERVER_AUTH&&<B onClick={() => open("fixture")}>演示设置 / 场景</B>}</div></div>{!publicRoute && (!SERVER_AUTH||authReady&&s.logged&&workspace.ready) && <><header className="app-header">{React.cloneElement(link("/", <BrandLogo/>, "brand"),{"aria-label":"chee",title:"chee"})}<B onClick={() => setMobile(!mobile)} aria-expanded={mobile} aria-controls="workspace-sidebar">{mobile?"收起导航":"导航"}</B><WorkspaceSearch s={s} query={search} setQuery={setSearch} scope={form.globalScope || "职业知识"} setScope={value=>setForm(x=>({...x,globalScope:value}))} go={go} open={open} startTask={startTask}/>{!admin&&<><span className="workspace-local-label">{SERVER_AUTH?"账户存储":"本机演示"}</span><button type="button" className="workspace-alert-button" aria-label={displayText('站内提醒')} onClick={()=>open('notifications')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button><LanguageSwitch/></>}<details className="workspace-utilities" key={url} onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary").focus();}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false;}}><summary aria-label={displayText("账户与工具")} title={displayText("账户与工具")}><span className="workspace-account-avatar"><AccountAvatar preferences={s.preferences} size={32}/></span><span className="workspace-account-label">账户与工具</span></summary><div className="header-right">{!admin&&<><p className="workspace-demo-note">{SERVER_AUTH?authUser?.email:"本机演示 · 合成示例，数据保存在本机。"}</p><B onClick={()=>open("coverage")}>覆盖索引</B>{!SERVER_AUTH&&<B onClick={()=>open("fixture")}>演示设置 / 场景</B>}</>}<B onClick={() => open("notifications")}>站内提醒</B>{path !== "/assistant" && <B onClick={() => {
+  return <>{transitionOverlay}{(publicRoute || admin)&&<LanguageSwitch floating/>}<a className="skip" href="#main">跳到主要内容</a><div className="prototype-bar"><span>{SERVER_AUTH?'小组展示 · 历史职业数据 · AI 只读服务按配置开放':'交互低保真 · 合成示例 / 模拟服务 · 本机保存'}</span><div><B onClick={() => open("coverage")}>覆盖索引</B>{!SERVER_AUTH&&<B onClick={() => open("fixture")}>演示设置 / 场景</B>}</div></div>{!publicRoute && (!SERVER_AUTH||authReady&&s.logged&&workspace.ready) && <><header className="app-header">{React.cloneElement(link("/", <BrandLogo/>, "brand"),{"aria-label":"chee",title:"chee"})}<B onClick={() => setMobile(!mobile)} aria-expanded={mobile} aria-controls="workspace-sidebar">{mobile?"收起导航":"导航"}</B><WorkspaceSearch s={s} query={search} setQuery={setSearch} scope={form.globalScope || "职业知识"} setScope={value=>setForm(x=>({...x,globalScope:value}))} go={go} open={open} startTask={startTask}/>{!admin&&<><span className="workspace-local-label">{SERVER_AUTH?"账户存储":"本机演示"}</span><button type="button" className="workspace-alert-button" aria-label={displayText('站内提醒')} onClick={()=>open('notifications')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button><LanguageSwitch/></>}<WorkspaceUtilities key={url} avatar={<AccountAvatar preferences={s.preferences} size={32}/>}>{!admin&&<><p className="workspace-demo-note">{SERVER_AUTH?authUser?.email:"本机演示 · 合成示例，数据保存在本机。"}</p><B onClick={()=>open("coverage")}>覆盖索引</B>{!SERVER_AUTH&&<B onClick={()=>open("fixture")}>演示设置 / 场景</B>}</>}<B onClick={() => open("notifications")}>站内提醒</B>{path !== "/assistant" && <B onClick={event => {
     const tutor=document.querySelector("[data-learning-discussion-trigger]");if(tutor){tutor.click();return;}
-    update({ aiReturn: url });
-    setAiSide(!aiSide);
+    openAiSide(event.currentTarget.closest('.workspace-utilities')?.querySelector('summary'));
   }}>AI 侧栏</B>}{link("/settings", "\u8D26\u6237\u4E0E\u6570\u636E")}<B onClick={() => confirmAction(SERVER_AUTH?'退出当前账户？':"\u9000\u51FA\u6A21\u62DF\u4F1A\u8BDD\uFF1F", SERVER_AUTH?'退出前会保存本页改动并撤销会话。已保存的账户记录将保留。':"\u672C\u673A\u8349\u7A3F\u4FDD\u7559\uFF1B\u79C1\u4EBA\u5185\u5BB9\u5728\u91CD\u65B0\u8BA4\u8BC1\u524D\u4E0D\u53EF\u4ECE\u754C\u9762\u8BBF\u95EE\u3002\u771F\u5B9E\u8D26\u6237\u548C\u591A\u7528\u6237\u9694\u79BB\u5C1A\u672A\u63A5\u5165\u3002", () => {
     if(SERVER_AUTH){logoutServer();return;}
     update({ logged: false, authorized: false, aiClaimRefs:[], aiScope: ["\u804C\u4E1A\u539F\u521B\u77E5\u8BC6"] });
     setAiSide(false);
     move("/");
-  })}>退出</B></div></details></header><WorkspaceSidebar s={s} page={page[0]} admin={admin} mobile={mobile} collapsed={sidebarLayout.collapsed} toggle={sidebarLayout.toggle} go={go} onNavigate={navigateSidebar} open={open} Icon={Icon} navIcons={navIcons} route={url} ai={{s,conv,update,onOpen:()=>setAiSide(false),send:sendAI,liveAgent:SERVER_AUTH?liveAgent:null}}/></>}
+  })}>退出</B></WorkspaceUtilities></header><WorkspaceSidebar s={s} page={page[0]} admin={admin} mobile={mobile} collapsed={sidebarLayout.collapsed} toggle={sidebarLayout.toggle} go={go} onNavigate={navigateSidebar} open={open} Icon={Icon} navIcons={navIcons} route={url} ai={{s,conv,update,onOpen:()=>setAiSide(false),send:sendAI,liveAgent:SERVER_AUTH?liveAgent:null}}/></>}
  <DiscussionEnvironment.Provider value={{state:s,workspace,user:authUser,update,link,open,liveAgent}}><PageGuidanceProvider routeKey={path+tab}><main ref={mainRef} id="main" className={publicRoute ? "publicmain" : `workspace ${!admin?"student-workspace":""} ${path==="/app"?"workbench-home":""} ${path === "/career-map" ? "atlas-workspace" : ""} ${assistantPath && (!tab || tab === "咨询与方案") ? "assistant-workspace" : ""}`}>{SERVER_AUTH&&authUser&&!publicRoute&&<ServerSaveStatus sync={workspace} onDownload={()=>download("职业成长_本页未保存记录.json",JSON.stringify(workspace.current().state||s,null,2),"application/json")} onReload={()=>confirmAction("重新载入账户记录？","这会用服务器最新记录替换本页未保存改动。请先下载本页记录；取消会保留当前输入。",()=>workspace.reload().catch(error=>tell(authMessage(error.code,language))))}/>} {!SERVER_AUTH&&storageRecovery}{!publicRoute && !assistantPath && (<WorkspaceContextBar s={s} path={path} tab={tab} search={urlObj.search} page={pageTitle} parentPage={mbtiPage?{to:"/assessment",label:page[2]}:planSubpage?{to:"/plan",label:page[2]}:undefined} admin={admin} hideGuide={path==="/career-map"||planSubpage||projectPage||mbtiPage} link={link}/>)}{navigationNotice&&<div role="status" className="notice route-recovery">该页签已不可用，已返回本页默认内容。请从页面页签继续。</div>}<div className={`page-surface surface-${page[0]}`}>{SERVER_AUTH&&authUser&&['/plan','/assessment'].includes(path)&&urlObj.searchParams.get('discussionDraft')&&<DiscussionDraftReview key={authUser.id+urlObj.searchParams.get('discussionDraft')} id={urlObj.searchParams.get('discussionDraft')} state={s} workspace={workspace} link={link} update={update}/>} {content()}</div>{!publicRoute&&<div id="learning-discussion-dock"/>}{!assistantPath && <footer>{path!=='/careers'&&<span>{SERVER_AUTH?'课程正文与实践素材已接入；AI 只读建议按服务与授权状态开放。':'本原型不接真实登录、AI 或后台；媒体使用全黑图片占位。'}</span>}<B onClick={() => open("legal")}>使用说明与边界</B></footer>}</main></PageGuidanceProvider></DiscussionEnvironment.Provider>
  {!publicRoute&&!projectPage&&<FlowNavigation s={s} path={path} tab={tab} search={urlObj.search} link={link} />}
  {!publicRoute&&!projectPage&&!mbtiPage&&<OperationGuide s={s} path={path} tab={tab} search={urlObj.search} modal={modal?.type} error={error} toast={toast} go={go}/>}
- {aiSide && s.logged && <Modal title="AI 上下文侧栏 · 同一会话" drawer className="cheese-context-drawer" companion="perch" onClose={() => setAiSide(false)}>{aiContent(true)}</Modal>}{dialogContent()}<StatusToast message={toast} revision={toastRevision} onDismiss={()=>setToast("")}/></>;
+ {aiSide && s.logged && <Modal title="AI 上下文侧栏 · 同一会话" drawer className="cheese-context-drawer" companion="perch" returnFocus={aiSideTrigger.current} onClose={() => setAiSide(false)}>{aiContent(true)}{chatFiles.dragging&&<ChatFileDropOverlay/>}</Modal>}
+ {!aiSide&&chatFiles.dragging&&<ChatFileDropOverlay workspaceRef={mainRef}/>}{dialogContent()}<StatusToast message={toast} revision={toastRevision} onDismiss={()=>setToast("")}/></>;
 }
 createRoot(document.getElementById("root")).render(<App />);

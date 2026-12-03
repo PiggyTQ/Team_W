@@ -1,6 +1,7 @@
 import React,{useState} from 'react';
 import AssistantSymbol from './AssistantSymbols';
 import AssistantReply from './AssistantReply';
+import {ChatFileNames} from './ChatAttachments';
 import {agentMessageAvailable,agentKnowledgeAvailable} from './agent-contract.js';
 import {useAgentKnowledgeDigest} from './agent-knowledge-view';
 import {displayPublicText} from './i18n/render';
@@ -40,6 +41,7 @@ export default function AgentMessage({s,message,onSave,onReport,saved=false}){
     <span className="chat-message-author">{assistant&&<AssistantSymbol name="identity" size={17}/>} {author}</span>
     <div className="chat-message-body">
       {!available?<p className="agent-retracted">{privacyAvailable?'知识版本尚未核对或已变化，此回答与缓存引用暂不展示。请重新核对知识后生成。':'引用或授权已变化，原消息与缓存依据已隐藏。请重新选择资料后提问。'}</p>:invalid?<p className="agent-retracted">回答记录格式不可用，未显示正文。请重新提问。</p>:<>
+        {!assistant&&<ChatFileNames names={m.attachmentNames}/>}
         {structured?<div className="agent-statements">{statements.map((row,index)=><section key={index} className={`agent-statement agent-statement-${row.kind}`}>
           <h4>{labels[row.kind]}</h4><AssistantReply text={row.text}/>
         </section>)}</div>:<p translate="no">{assistant&&!real?displayPublicText(m.text):m.text}</p>}

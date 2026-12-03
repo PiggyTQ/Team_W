@@ -92,11 +92,11 @@ html body #root#root#root#root .workspace-account-avatar .account-avatar-image{w
 html body:has(.surface-U10,.surface-U12) #root#root#root#root .sidebar-links a[aria-current=page]{background:linear-gradient(125deg,#0085c6,#004283);color:white;box-shadow:inset 0 1px 2px #ffffff80}
 html body:has(.surface-U10,.surface-U12) #root#root#root#root .sidebar-links a[aria-current=page] *{color:inherit}
 @layer type-system{html body #root #main:has(:is(.surface-U10,.surface-U12)){
- & h1{font-size:32px!important;font-weight:750!important}
- & .account-identity h2{font-size:27px!important;font-weight:700!important}
- & .account-record-summary strong{font-size:28px!important}
- & .account-eyebrow{font-size:12px!important}
- & .account-record-summary h2,& .settings-focus-title h2{font-size:21px!important;font-weight:650!important}
+ & h1{font-size:var(--ui-type-page)!important;font-weight:750!important}
+ & .account-identity h2{font-size:var(--ui-type-section)!important;font-weight:700!important}
+ & .account-record-summary strong{font-size:var(--ui-type-page)!important}
+ & .account-eyebrow{font-size:var(--ui-type-note)!important}
+ & .account-record-summary h2,& .settings-focus-title h2{font-size:var(--ui-type-section)!important;font-weight:650!important}
 }}
 @media(max-width:1100px){html body #root#root#root#root #main:has(:is(.surface-U10,.surface-U12)){
  & .account-shell-grid{grid-template-columns:minmax(0,1fr)}

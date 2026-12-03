@@ -3,6 +3,10 @@ import {careerText} from './career-exploration-model.js';
 export const assistantComparisonModes=['work','outputs','starting'];
 export const comparisonMode=value=>assistantComparisonModes.includes(value)?value:'work';
 
+export function careerCaseComparisonRoute(ids,mode){
+ return '/careers?'+new URLSearchParams({tab:'比较',set:ids.join(','),case:comparisonMode(mode)});
+}
+
 // Read only the public snapshot supplied for this discussion. Never substitute
 // a newer profile by looking up the selected career id in the local catalog.
 export function discussionCareerProfile(items,id,language='zh'){
