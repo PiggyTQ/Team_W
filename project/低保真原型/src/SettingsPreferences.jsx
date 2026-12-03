@@ -16,7 +16,7 @@ export default function SettingsPreferences({s,update,tell,link,live=false,onRec
   return <>
     <section className="settings-focus-preferences" aria-labelledby="settings-preferences-title">
       <header className="settings-focus-title">
-        <div><h2 id="settings-preferences-title">长期偏好</h2><p>选填；先查看已有设置，需要时再编辑。</p></div>
+        <div><h2 id="settings-preferences-title">长期偏好</h2></div>
         <button ref={editButton} className={editing?'':'primary'} type="button" aria-expanded={editing} aria-controls="settings-preferences-editor" onClick={()=>setEditing(!editing)}>{editing?'收起偏好编辑':'编辑长期偏好'}</button>
       </header>
       {editing?<div className="settings-focus-editor" id="settings-preferences-editor">
@@ -31,8 +31,8 @@ export default function SettingsPreferences({s,update,tell,link,live=false,onRec
         <div className="settings-focus-summary-wide"><dt>兴趣（自述）</dt><dd><PreferenceValue value={p.interest} empty="未填写"/></dd></div>
         <div className="settings-focus-summary-wide"><dt>地域 / 时间 / 值守约束</dt><dd><PreferenceValue value={p.constraint}/></dd></div>
       </dl>}
-      <p className="settings-focus-save-note">{live?"修改自动保存至账户，保存结果见页面状态。计划和评估不会自动改变。":"修改随本机设置自动保存。计划和评估不会自动改变。"}</p>
-      <div className="settings-focus-actions"><button type="button" onClick={()=>live?onReceipt?.():tell('偏好已保存；计划和能力不会自动改变，可到计划页预览影响。')}>查看保存回执</button>{link('/plan?tab=方案调整','预览对计划的影响')}</div>
+      <p className="settings-focus-save-note">{live?"修改自动保存至账户。":"修改自动保存在本机。"}</p>
+      <div className="settings-focus-actions"><button type="button" onClick={()=>live?onReceipt?.():tell('偏好已保存。')}>查看保存回执</button>{link('/plan?tab=方案调整','预览对计划的影响')}</div>
     </section>
     <section className="settings-focus-notifications" aria-labelledby="settings-notifications-title">
       <div><h2 id="settings-notifications-title">站内复盘提醒</h2><p id="settings-notifications-description">只显示站内提醒，不发送邮件或外部消息。</p></div>

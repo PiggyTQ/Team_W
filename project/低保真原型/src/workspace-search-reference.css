@@ -32,6 +32,22 @@ html[lang=en-US] body #root#root#root#root#root > .app-header .workspace-search>
  }
  html[lang=en-US] body #root#root#root#root#root > .app-header .workspace-search>select {flex-basis:140px;width:140px;padding-left:8px}
 }
+@media(max-width:520px){
+ html body #root#root#root#root#root > .app-header .workspace-search.global-search {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 8px;
+  height:auto;min-height:0;padding:4px 8px 6px;border-radius:16px;
+ }
+ html body #root#root#root#root#root > .app-header .workspace-search {
+  &>svg {grid-area:1/1;justify-self:center;margin-left:4px}
+  &>input {grid-area:1/2/2/-1;width:100%;height:44px;min-height:44px}
+  &:has(>.search-clear)>input {padding-inline-end:48px}
+  &>.search-clear {grid-area:1/3;justify-self:end;width:44px;height:44px;min-height:44px;z-index:1}
+  &>select {grid-area:2/1/3/3;align-self:stretch;width:100%;min-height:44px;height:auto;
+   border:0;border-top:1px solid #e8ebef;padding-left:4px}
+  &>.search-submit {grid-area:2/3;min-height:44px;height:auto;min-width:76px;border-radius:12px}
+ }
+ html[lang=en-US] body #root#root#root#root#root > .app-header .workspace-search>select {width:100%;padding-left:4px}
+}
 @layer type-system {
  html body #root#root#root#root#root > .app-header .workspace-search>:is(input,button) {font-size:var(--ui-type-control)!important}
  html body #root#root#root#root#root > .app-header .workspace-search>select {font-size:var(--ui-type-secondary)!important}

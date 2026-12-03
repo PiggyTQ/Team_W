@@ -14,7 +14,7 @@ export default function OpportunityWelcome({onAdd,link}) {
    <p className="opportunity-start-inputs">{tx('开始只需岗位名称和允许处理的要求原文；来源、笔记与其他条件可以稍后补充。','Start with a role title and description you permit the site to process. Add sources, notes and other conditions later.')}</p>
   </div><img src="/illustrations/cheese-scenes/explore.png" alt=""/></div>
   <section className="opportunity-research-example" aria-labelledby="opportunity-example-title">
-   <header><div><p className="opportunity-example-label">{tx('本站原创阅读示例 · 非在招岗位','Original reading example · not a live vacancy')}</p><h3 id="opportunity-example-title">{tx('把岗位要求，读成可以准备的事情','Turn a job requirement into something you can prepare')}</h3></div><ProductIcon name="file" size={30}/></header>
+   <header><div><p className="opportunity-example-label">{tx('岗位阅读示例','Sample job description')}</p><h3 id="opportunity-example-title">{tx('把岗位要求，读成可以准备的事情','Turn a job requirement into something you can prepare')}</h3></div><ProductIcon name="file" size={30}/></header>
    <blockquote><span>{tx('岗位原文示例','Example description')}</span><p>{tx('协助维护业务周报，熟悉 SQL，有可视化经验者优先。','Help maintain weekly business reports. SQL proficiency is required; visualization experience is preferred.')}</p></blockquote>
    <div className="opportunity-example-findings">
     <section><h4><ProductIcon name="file" size={21}/>{tx('先看交付，而不只看工具','Look for the deliverable')}</h4><p>{tx('要交出能持续更新的业务周报。指标、使用者和复核方式还需从职责原文或沟通中确认。','The output is a business report that can be updated each week. Confirm its metrics, users and review process from the full description or a conversation.')}</p><small>{tx('研究卡里留住：工作对象、产物和使用场景。','Keep the work context, output and intended use on your card.')}</small></section>
@@ -22,7 +22,6 @@ export default function OpportunityWelcome({onAdd,link}) {
     <section><h4><ProductIcon name="search" size={21}/>{tx('把没写清的，留下来问','Keep unanswered questions')}</h4><p>{tx('周报由谁使用？协助工作的责任边界是什么？数据从哪里来、能否访问？原文没写清时，先记为待核对。','Who uses the report? Which parts will you assist with? Where does the data come from, and can you access it? Keep these as open questions until confirmed.')}</p><small>{tx('研究卡里留住：关注理由与待问条件。','Keep your reasons for interest and questions to clarify on your card.')}</small></section>
    </div>
   </section>
-  <p className="opportunity-start-note">{tx('研究卡由本人保存；浏览、收藏与准备任务不会自动记为已投递。示例不会写入你的记录。','You save your own research cards. Browsing, saving and preparation do not record an application. This example is not added to your records.')}</p>
  </section>;
 }
 export function OpportunityProgress({job,task,events,onPart}){

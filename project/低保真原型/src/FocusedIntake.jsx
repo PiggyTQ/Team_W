@@ -23,10 +23,10 @@ export function JobResearchFields({data,input,area,select,careers}){
     {area('本人允许处理的要求原文','text')}
     {select('对应职业方向','career',careers.map(c=>[c.id,c.name]))}
     <details className="intake-disclosure"><summary>企业、地点与来源 <small>选填 · {data.company||'企业未知'} · {data.location||'地点未知'}</small></summary><div className="intake-expanded">
-      {input('企业 / 组织（未知可留空，不自动合并）','company')}
+      {input('企业 / 组织','company')}
       <div className="intake-pair">{input('地点（未知保留）','location')}{select('工作形式','form',['未知','现场','远程','混合'])}</div>
       {input('来源说明 / URL（可留空）','source')}
-      {input('资料日期（不等于在招核验）','date','date')}
+      {input('资料日期','date','date')}
     </div></details>
     <details className="intake-disclosure"><summary>研究状态、笔记与薪酬 <small>{data.status||'收藏'} · 选填</small></summary><div className="intake-expanded">
       {select('研究准备状态（与申请事件无关）','status',['收藏','调研中','准备','暂停','归档'])}

@@ -27,7 +27,7 @@ export default function ReportRecordVisuals({s,only}){
    <div className="record-columns" role="img" aria-label={data.actions.map(g=>g.label+' '+g.count+' 项').join('；')}>
     {data.actions.map(g=><div className="record-column" key={g.id} style={{'--record-share':g.count/data.actionMax}}><div className="record-column-track"><i className={g.id}/><span>{g.count}</span></div><span>{g.label}</span></div>)}
    </div>
-   <figcaption>{data.actionTotal?<>已提交 {data.submissions} 个版本；状态不代表能力核验。</>:'暂无任务记录，未生成未来成果或进度。'}</figcaption>
+   <figcaption>{data.actionTotal?<>已提交 {data.submissions} 个版本</>:'暂无任务记录'}</figcaption>
   </figure>}
  </div>;
 }

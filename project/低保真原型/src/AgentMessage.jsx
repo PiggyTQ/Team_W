@@ -47,14 +47,13 @@ export default function AgentMessage({s,message,onSave,onReport,saved=false}){
         </section>)}</div>:<p translate="no">{assistant&&!real?displayPublicText(m.text):m.text}</p>}
         {assistant&&<details className="agent-reference-details"><summary>引用与使用范围</summary>
           {structured?<>
-            {response.citations.length?response.citations.filter(c=>c&&typeof c.id==='string').map((citation,index)=><Citation key={citation.id} citation={citation} index={index}/>):<p>本次没有可展示的引用，不能据此认定职业要求或个人能力。</p>}
+            {response.citations.length?response.citations.filter(c=>c&&typeof c.id==='string').map((citation,index)=><Citation key={citation.id} citation={citation} index={index}/>):<p>本次回答暂无引用。</p>}
             <h4>局限与待核对</h4><ul className="agent-limitations">{strings(response.limitations).map((item,index)=><li key={index} translate="no">{item}</li>)}</ul>
-            <p>未生成可应用提议，业务操作仍需在原页面预览确认。</p>
-          </>:<p>原创职业示例 v1；不生成个人能力结论。</p>}
-          <p>本次范围：{strings(m.scope).join('、')}。私人反思默认排除。</p>
+          </>:<p>原创职业示例 v1</p>}
+          <p>本次范围：{strings(m.scope).join('、')}</p>
         </details>}
         {assistant&&onSave&&<button type="button" className="agent-save-note" disabled={saved} onClick={()=>onSave(m)}>{saved?'已保存为本人笔记':'保存回答为本人笔记'}</button>}
-        {structured&&onReport&&<details className="agent-answer-feedback"><summary>反馈这条回答</summary><p>反馈用于人工复核，不会自动成为知识或训练资料。</p>{['unsupported','unclear','useful'].map(category=><button type="button" key={category} disabled={reportState==='saving'||reportState==='saved'} onClick={async()=>{setReportState('saving');try{await onReport(category);setReportState('saved');}catch{setReportState('error');}}}>{category==='unsupported'?'依据不足':category==='unclear'?'不清楚':'有帮助'}</button>)}{reportState==='saved'&&<p role="status">反馈已保存，等待复核。</p>}{reportState==='error'&&<p role="alert">反馈保存失败，请稍后重试。</p>}</details>}
+        {structured&&onReport&&<details className="agent-answer-feedback"><summary>反馈这条回答</summary>{['unsupported','unclear','useful'].map(category=><button type="button" key={category} disabled={reportState==='saving'||reportState==='saved'} onClick={async()=>{setReportState('saving');try{await onReport(category);setReportState('saved');}catch{setReportState('error');}}}>{category==='unsupported'?'依据不足':category==='unclear'?'不清楚':'有帮助'}</button>)}{reportState==='saved'&&<p role="status">反馈已保存，等待复核。</p>}{reportState==='error'&&<p role="alert">反馈保存失败，请稍后重试。</p>}</details>}
       </>}
     </div>
   </article>;

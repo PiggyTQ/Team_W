@@ -51,6 +51,12 @@ html body #root#root#root#root#root #main .career-reading {
   }
  }
 }
+@container workspace (max-width:330px) {
+ html body #root#root#root#root#root #main .career-reading {
+  & .career-section-nav.report-runway-nav {grid-template-columns:repeat(2,minmax(0,1fr));}
+  & .career-reading-panel {scroll-margin-top:166px;}
+ }
+}
 @media(prefers-reduced-motion:reduce){
  html body #root#root#root#root#root #main .career-reading .career-section-nav .report-runway-label{transition:none;}
 }

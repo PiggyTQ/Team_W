@@ -35,7 +35,7 @@ function ArchiveDrawing({tool,output,en,replay}){
    <text x="280" y="218" fontSize="19" fill="#87897b">R02</text><text x="348" y="218" fontSize="19" fill="#87897b">R02</text><path d="M280 228H390" stroke="#a5a797"/>
    <text x="32" y="257" fontSize="12" fill="#8e8f81">{t('保留原值与处理理由','Keep original values and reasoning')}</text><text x="280" y="257" fontSize="12" fill="#8e8f81">{t('保留检查条件','Keep inspection conditions')}</text></g>
    <path d="M32 283H496" stroke="#deded5"/><circle cx="37" cy="315" r="4" fill="none" stroke="#a0a28f"/><text x="52" y="320" fontSize="14" fill="#858877">{t('独立分析范围仍未知','Independent analysis scope remains unknown')}</text>
-   <text x="32" y="347" fontSize="10" fill="#a5a698">{t('合成示例 · 拟做记录，不表示实践已经完成','SAMPLE · PLANNED RECORD, NOT COMPLETED PRACTICE')}</text>
+   <text x="32" y="347" fontSize="10" fill="#a5a698">{t('示例实践计划','SAMPLE PRACTICE PLAN')}</text>
   </g></g>
   <g className="archive-passing-note" aria-hidden="true"><circle cx="360" cy="205" r="5" fill="#747767"/><circle cx="653" cy="165" r="5" fill="#747767"/></g>
   <text x="49" y="397" fontSize="11" fill="#9a9a8d">{t('合成练习样本 / 原值保留','SYNTHETIC SAMPLES / ORIGINAL VALUES RETAINED')}</text>
@@ -61,6 +61,6 @@ export default function CaseStudy({go,open,link}){
     <div className="archive-actions"><button className="primary" onClick={()=>open('example',{step:4})}>{t('看看这份记录','View this record')} <span aria-hidden="true">↗</span></button>{link('/career-map?tab=技能先修',t('开始我的探索 →','Start my exploration →'))}</div>
    </div>
   </div>
-  <footer className="archive-footer"><span>{t('合成示例，不读取或修改个人资料。','A synthetic example; your personal data is not read or changed.')}</span><button onClick={()=>go('/assistant')}>{t('需要调整？去讨论 ↗','Need an adjustment? Discuss it ↗')}</button></footer>
+  <footer className="archive-footer"><button onClick={()=>go('/assistant')}>{t('需要调整？去讨论 ↗','Need an adjustment? Discuss it ↗')}</button></footer>
  </section>;
 }

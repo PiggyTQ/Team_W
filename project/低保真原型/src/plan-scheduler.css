@@ -26,7 +26,8 @@
  & .scheduler-list li>a[aria-current=true]{border-color:#7d9fbe;background:#edf4fb;box-shadow:inset 3px 0 #426f98}
  & .scheduler-row-meta,& .scheduler-row-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--scheduler-muted);line-height:1.5}
  & .scheduler-list strong{line-height:1.6;overflow-wrap:anywhere}
- & .scheduler-detail{padding:30px;min-height:530px}
+ & .scheduler-detail{padding:30px;min-height:530px;scroll-margin-top:12px}
+ & .scheduler-detail:focus-visible{outline:2px solid #325373;outline-offset:-3px}
  & .scheduler-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
  & :is(.scheduler-kind,.scheduler-status){display:inline-block;padding:5px 9px;border-radius:6px;background:#edf4fb;color:#426585}
  & .scheduler-status{background:#f5f2e9;color:#7b6b45}
@@ -54,6 +55,24 @@
  & :is(.scheduler-empty,.scheduler-empty-list){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:var(--scheduler-muted);min-height:420px}
  & .scheduler-empty-list{min-height:220px;padding:20px}
  & .scheduler-empty h2,& .scheduler-empty p,& .scheduler-empty-list p{margin:0;line-height:1.7}
+}
+@container workspace (max-width:720px){
+ #root #main.student-workspace .plan-scheduler{
+  & .scheduler-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+  & .scheduler-intro{flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  & :is(.scheduler-list-panel,.scheduler-detail){padding:clamp(14px,4cqi,22px)}
+  & .scheduler-detail{min-height:0}
+  & .scheduler-list{max-height:16rem;padding:2px;margin:-2px}
+  & .scheduler-panel-heading,& .scheduler-row-meta,& .scheduler-row-footer{flex-wrap:wrap}
+  & .scheduler-filters button{min-width:0;flex-wrap:wrap;gap:2px 8px}
+  & :is(.scheduler-empty,.scheduler-empty-list){min-height:10rem}
+ }
+}
+@container workspace (max-width:430px){
+ #root #main.student-workspace .plan-scheduler{
+  & .scheduler-fields{grid-template-columns:minmax(0,1fr);gap:12px}
+  & .scheduler-form-actions>button{flex:1 1 auto}
+ }
 }
 @layer type-system{
  #root #main.student-workspace .plan-scheduler{

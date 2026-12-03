@@ -20,7 +20,7 @@ export function HomeActionContext({s,task,fresh}){
  return <aside className="home-action-context" aria-label="当前行动准备"><HomeCapabilityIcon name={task?'plan':'preparation'} size={44}/>
   <h3>{task?'这项行动的记录':fresh?'经历可以这样整理':'确认后的材料可以复用'}</h3>
   {task?<dl><div><dt>预计投入</dt><dd>{task.hours} 小时</dd></div><div><dt>已有尝试</dt><dd>{task.attempts?.length||0} 个版本</dd></div><div><dt>关联材料</dt><dd>{s.claims.filter(c=>c.taskId===task.id).length} 项</dd></div></dl>:<ol>{(fresh?['背景与目标','本人行动与贡献','结果与产物']:['核对原文与本人贡献','对照职业任务与要求','整理报告与岗位表达']).map(text=><li key={text}>{text}</li>)}</ol>}
-  <p>{task?'预计投入不代表实际耗时。':'保存为候选后，再逐项确认。'}</p>
+  {!task&&<p>保存为候选后，再逐项确认。</p>}
  </aside>;
 }
 
@@ -58,7 +58,7 @@ export default function WorkspaceModules({s,link,showDetail}){
    <section className="home-complete-board home-career-board" aria-labelledby="home-career-heading">
     <header className="complete-board-heading"><div><h2 id="home-career-heading">探索职业方向</h2><p>{goal?<>当前目标：{goal.name}</>:'从日常工作、所需技能和典型产物开始。'}</p></div><span className="career-board-symbol"><HomeCapabilityIcon name="explore" size={48}/></span></header>
     <nav className="home-direction-grid" aria-label="十个职业方向">{careers.map(c=>React.cloneElement(link('/careers?career='+c.id,<><span>{c.name}</span><span aria-hidden="true">↗</span></>),{key:c.id,'aria-current':s.goal===c.id?'true':undefined}))}</nav>
-    <footer className="home-career-footer"><p>{selected.length?<>{selected.length} 个方向在比较候选中</>:'了解和比较方向，不会自动更改主目标。'}</p><div>{link(selected.length>=2?'/careers?tab=比较':'/careers',selected.length>=2?'继续方向比较 →':'选择方向进行比较 →')}{link('/careers?tab=企业与岗位','企业与岗位')}</div></footer>
+    <footer className="home-career-footer"><p>{selected.length?<>{selected.length} 个方向在比较候选中</>:'了解日常工作，比较方向。'}</p><div>{link(selected.length>=2?'/careers?tab=比较':'/careers',selected.length>=2?'继续方向比较 →':'选择方向进行比较 →')}{link('/careers?tab=企业与岗位','企业与岗位')}</div></footer>
    </section>
   </div>
   <section className="home-complete-board home-output-board" aria-labelledby="home-output-heading">

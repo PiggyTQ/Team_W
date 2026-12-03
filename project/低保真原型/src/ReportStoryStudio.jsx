@@ -35,7 +35,6 @@ export default function ReportStoryStudio({s,link}){
    {selected==='review'&&<><div className="studio-private"><ControlIcon name="file" size={23}/><div><h4>私人反思留在你手里。</h4><p>这里只展示复盘记录的存在。结果、困难和调整正文默认不进入报告；导出时再逐条主动选择。</p></div></div>{s.reviews.map(r=><div className="story-source-record" key={r.id}><h4>{r.date||'日期未知'} · {r.type||'本人复盘'}</h4>{link('/plan?tab=复盘'+(r.taskId?'&task='+encodeURIComponent(r.taskId):''),'回原处查看本人复盘 →')}</div>)}</>}
    <div className="story-source-action">{link(active.to,active.action+' →')}</div>
    {current.id==='action'&&<p>{link('/career-map'+(s.goal?'?career='+encodeURIComponent(s.goal):''),'到职业地图探索路径 →')}</p>}
-   <p className="archive-source-limit">这里是与本板块相关的当前记录，不代表逐句引用核验。</p>
   </div></details></div>
  </section>;
 }

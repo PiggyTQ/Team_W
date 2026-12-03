@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="520" viewBox="0 0 1120 520">
+ <title>公开页面响应式布局线框</title>
+ <desc>桌面及平板首页采用双列首屏，窄屏分两行安排导航；登录页表单和伙伴互动在手机上依次排列。</desc>
+ <style>
+  text{font-family:'Microsoft YaHei',sans-serif;fill:#26313b} .panel{fill:#fff;stroke:#c5ccd3} .block{fill:#f2f4f6;stroke:#c5ccd3} .action{fill:#d9dfe4;stroke:#b8c1c9} .title{font-size:22px;font-weight:700} .label{font-size:14px} .caption{font-size:16px;font-weight:700} .rule{stroke:#d3d8dc}
+ </style>
+ <path fill="#eef1f4" d="M0 0h1120v520H0z"/>
+ <text class="title" x="32" y="42">公开页面布局</text>
+ <text class="caption" x="32" y="82">首页 · 桌面与平板</text>
+ <text class="caption" x="634" y="82">首页 · 窄屏</text>
+ <text class="caption" x="865" y="82">登录 · 窄屏</text>
+ <rect class="panel" x="32" y="100" width="570" height="375" rx="10"/>
+ <rect class="panel" x="634" y="100" width="210" height="375" rx="10"/>
+ <rect class="panel" x="865" y="100" width="223" height="375" rx="10"/>
+ <path class="rule" d="M48 155h538M650 192h178M881 155h191"/>
+ <text class="label" x="48" y="133">品牌</text><text class="label" x="325" y="133">页面导航</text><text class="label" x="415" y="133">中文 / EN</text><text class="label" x="523" y="133">登录</text>
+ <text class="caption" x="48" y="213">职业规划入口</text>
+ <path class="rule" d="M48 233h207m-207 15h158"/>
+ <rect class="action" x="48" y="271" width="99" height="32" rx="16"/><rect class="block" x="158" y="271" width="99" height="32" rx="16"/>
+ <rect class="block" x="300" y="173" width="286" height="146" rx="12"/><text class="label" x="411" y="251">首屏插画</text>
+ <rect class="block" x="48" y="332" width="538" height="45" rx="12"/><text class="label" x="245" y="360">四个职业规划入口</text>
+ <g transform="translate(0 0)"><rect class="block" x="48" y="395" width="168" height="48" rx="8"/><rect class="block" x="233" y="395" width="168" height="48" rx="8"/><rect class="block" x="418" y="395" width="168" height="48" rx="8"/><text class="label" x="247" y="425">平板三列起点卡片</text></g>
+ <text class="label" x="650" y="129">品牌</text><text class="label" x="751" y="129">中文 / EN</text><text class="label" x="650" y="171">页面导航</text><text class="label" x="775" y="171">登录</text>
+ <text class="caption" x="650" y="221">职业规划入口</text><path class="rule" d="M650 239h169m-169 15h160"/>
+ <rect class="action" x="650" y="269" width="178" height="32" rx="16"/><rect class="block" x="650" y="307" width="178" height="32" rx="16"/>
+ <rect class="block" x="650" y="351" width="178" height="97" rx="10"/><text class="label" x="710" y="405">首屏插画</text>
+ <text class="label" x="881" y="132">品牌</text><text class="label" x="990" y="132">中文 / EN</text>
+ <text class="caption" x="881" y="183">登录</text><rect class="block" x="881" y="199" width="191" height="34" rx="6"/><rect class="block" x="881" y="247" width="191" height="34" rx="6"/><rect class="block" x="881" y="294" width="191" height="34" rx="6"/><rect class="action" x="881" y="348" width="191" height="32" rx="6"/>
+ <rect class="block" x="881" y="395" width="191" height="53" rx="10"/><text class="label" x="947" y="428">伙伴互动</text>
+</svg>

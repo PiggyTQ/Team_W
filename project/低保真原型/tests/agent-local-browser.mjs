@@ -267,8 +267,8 @@ try {
   const workflow=page.locator('.agent-workflow');await workflow.locator(':scope > summary').click();
   await workflow.getByText('选择站内核对片段',{exact:true}).click();await workflow.getByRole('checkbox',{name:'站内核对片段：合成已选材料',exact:true}).check();
   await workflow.getByRole('button',{name:'核对已选材料',exact:true}).click();
-  await workflow.getByText('有关联的本人自述 · 未独立核验',{exact:true}).waitFor();
-  assert.ok(await workflow.getByText('资料未知 · 没有材料不等于不会',{exact:true}).count()>0);
+  await workflow.getByText('本人自述',{exact:true}).waitFor();
+  assert.ok(await workflow.getByText('暂无相关材料',{exact:true}).count()>0);
   const time=workflow.getByRole('spinbutton',{name:'本人预计投入（小时）',exact:true});await time.fill('4');
   await workflow.getByRole('button',{name:'检查预算并预览',exact:true}).click();await workflow.getByRole('alert').filter({hasText:'任务总投入超过本周预算'}).waitFor();
   await time.fill('1');await workflow.getByRole('button',{name:'检查预算并预览',exact:true}).click();

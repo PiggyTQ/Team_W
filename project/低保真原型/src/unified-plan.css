@@ -217,3 +217,7 @@
  & .plan-context{--plan-context-art-size:80px}
  & :is(.plan-context-main,.plan-context-plans){column-gap:12px}
 }}
+@container plan (max-width:400px){#root #main.student-workspace .unified-plan{
+ & :is(.plan-context-main,.plan-context-plans){grid-template-columns:minmax(0,1fr)}
+ & .plan-context-illustration{display:none}
+}}
