@@ -82,6 +82,7 @@ export default function HomeTransitions(){
   const keepNavigation=()=>!interacted||scrollY<80||preference.matches||nav.querySelector(':focus-visible')||language?.querySelector(':focus-visible')||nav.querySelector('details[open]')||document.querySelector('dialog[open],[role="dialog"]')||html.dataset.homeAnchorNavigation==='true';
   const render=()=>{
    frame=0;const y=scrollY,delta=y-lastY,direction=performance.now()<intentUntil?inputDirection:Math.sign(delta);
+   nav.toggleAttribute('data-over-opening', y < nav.offsetHeight);
    if(keepNavigation()||direction<0)navVisible(true);else if(direction>0&&Math.abs(delta)>.5)navVisible(false);
    if(!nativeTimeline&&bar.current)bar.current.style.width=`${Math.max(0,Math.min(1,y/Math.max(1,html.scrollHeight-innerHeight)))*100}%`;
    lastY=y;
@@ -99,7 +100,7 @@ export default function HomeTransitions(){
   const resize=new ResizeObserver(()=>{measure();if(nav.dataset.motionHidden!=='true')navVisible(true);});resize.observe(nav);
   const mutations=new MutationObserver(()=>{if(!scanFrame)scanFrame=requestAnimationFrame(scanTitles);});mutations.observe(root,{childList:true,subtree:true});
   measure();setup();render();preference.addEventListener('change',setup);window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('wheel',wheel,{passive:true});window.addEventListener('pointerdown',pointer,{passive:true});window.addEventListener('resize',measure);document.addEventListener('focusin',focus);window.addEventListener('keydown',keyboard);
-  return()=>{active=false;reset();cancelAnimationFrame(frame);cancelAnimationFrame(scanFrame);cancelAnimationFrame(layoutFrame);layout.disconnect();resize.disconnect();mutations.disconnect();preference.removeEventListener('change',setup);window.removeEventListener('scroll',schedule);window.removeEventListener('wheel',wheel);window.removeEventListener('pointerdown',pointer);window.removeEventListener('resize',measure);document.removeEventListener('focusin',focus);window.removeEventListener('keydown',keyboard);delete nav.dataset.motionHidden;delete html.dataset.homeNavigationHidden;delete html.dataset.homeNativeSnap;root.style.removeProperty('--home-sticky-top');root.style.removeProperty('--home-nav-height');};
+  return()=>{active=false;reset();cancelAnimationFrame(frame);cancelAnimationFrame(scanFrame);cancelAnimationFrame(layoutFrame);layout.disconnect();resize.disconnect();mutations.disconnect();preference.removeEventListener('change',setup);window.removeEventListener('scroll',schedule);window.removeEventListener('wheel',wheel);window.removeEventListener('pointerdown',pointer);window.removeEventListener('resize',measure);document.removeEventListener('focusin',focus);window.removeEventListener('keydown',keyboard);nav.removeAttribute('data-over-opening');delete nav.dataset.motionHidden;delete html.dataset.homeNavigationHidden;delete html.dataset.homeNativeSnap;root.style.removeProperty('--home-sticky-top');root.style.removeProperty('--home-nav-height');};
  },[]);
  return <div ref={bar} className="home-reading-progress" aria-hidden="true"/>;
 }

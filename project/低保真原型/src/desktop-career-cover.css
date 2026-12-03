@@ -1,0 +1,272 @@
+/* The original narrow-screen layout is still used below the site's desktop breakpoint. */
+.career-cover { display: none; }
+
+@media (min-width: 1024px) {
+  #main.publicmain:has(.career-cover) {
+    --career-gutter: clamp(38px, 4.8vw, 124px);
+    --career-nav-height: clamp(68px, 9.6svh, 108px);
+    --career-ink: #102e47;
+    --career-paper: #fbf7f0;
+    --career-content-width: min(100%, calc(100vw - 2 * var(--career-gutter)));
+  }
+
+  html body #root#root#root#root .publicmain .landing-first-screen > :is(.hero-import, .hero-feature-strip) {
+    display: none;
+  }
+  .publicmain .landing-first-screen:has(.career-cover) {
+    display: block;
+    padding: 0;
+  }
+  .publicmain .landing-first-screen:has(.career-cover)::before {
+    inset-block-start: calc(-1 * var(--career-nav-height));
+    background: var(--career-paper);
+    box-shadow: 0 0 0 100vmax var(--career-paper);
+  }
+  html body #root#root#root#root #main.publicmain .publicnav.publicnav-v5 {
+    width: var(--career-content-width);
+    min-height: var(--career-nav-height);
+    margin-inline: auto;
+    padding-block: 10px;
+    color: var(--career-ink);
+    background: rgb(251 247 240 / .96);
+    border-bottom: 0;
+    box-shadow: none;
+  }
+  html body #root#root#root#root #main.publicmain .publicnav-v5[data-over-opening] {
+    background: transparent;
+    backdrop-filter: none;
+  }
+  #main.publicmain .publicnav-v5 > .public-links {
+    justify-self: center;
+    gap: clamp(13px, 2.25vw, 41px);
+    margin-left: 0;
+    font-size: clamp(14px, 1.03vw, 18px);
+    font-weight: 500;
+  }
+  #main.publicmain .publicnav-v5 .chee-wordmark { width: clamp(85px, 6.45vw, 118px); }
+  html body #root#root#root#root .publicmain .publicnav-v5 > button {
+    min-height: clamp(40px, 4.9svh, 50px);
+    padding-inline: clamp(16px, 1.4vw, 25px);
+    border-color: transparent;
+    border-radius: 999px;
+    background: var(--career-ink);
+    color: white;
+  }
+
+  .career-cover {
+    display: grid;
+    grid-template-rows: minmax(min-content, 1fr) auto;
+    min-block-size: max(0px, calc(100svh - var(--home-intro-offset, 110px)));
+    margin-inline: auto;
+    width: var(--career-content-width);
+    color: var(--career-ink);
+    padding-bottom: clamp(26px, 4svh, 48px);
+  }
+  html[data-home-native-snap=true] .publicmain .career-cover {
+    scroll-snap-align: start;
+    scroll-margin-top: var(--home-intro-offset, 110px);
+  }
+  .career-cover::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: calc(-1 * var(--career-nav-height));
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    background: url("/illustrations/cheese-hero/desk-and-road-chee.webp") center / cover no-repeat;
+    pointer-events: none;
+  }
+  .career-cover__hero {
+    display: flex;
+    align-items: center;
+    padding-block: clamp(22px, 4.75svh, 60px);
+  }
+  .career-cover__copy {
+    max-width: min(46vw, 710px);
+    transform: translateY(calc(-1 * clamp(10px, 2.2svh, 24px)));
+  }
+  html[lang|="en"] .career-cover__copy { max-width: min(43vw, 710px); }
+  #main.publicmain .career-cover__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .72em;
+    margin: 0;
+    color: #405368;
+    font-weight: 600;
+  }
+  .career-cover__eyebrow > span {
+    width: 26px;
+    height: 4px;
+    background: #ecb123;
+    border-radius: 9px;
+  }
+  .career-cover__eyebrow > i { width: 1px; height: .86em; background: #9d9c94; }
+
+  html body #root#root#root#root .publicmain .career-cover h1 {
+    margin: clamp(17px, 2.55svh, 30px) 0 clamp(21px, 3.65svh, 40px);
+    color: var(--career-ink);
+    line-height: 1.19;
+    letter-spacing: -.045em;
+    text-wrap: initial;
+  }
+  html[lang|="en"] body #root#root#root#root .publicmain .career-cover h1 {
+    text-wrap: balance;
+  }
+  .career-cover h1 > span, .career-cover__description > span { display: block; }
+  .career-cover h1 em { position: relative; font-style: normal; }
+  .career-cover h1 em::after {
+    content: "";
+    position: absolute;
+    inset: auto -.02em -.13em -.01em;
+    height: .15em;
+    border-top: .075em solid #f3b826;
+    border-radius: 50%;
+    transform: rotate(-1.7deg);
+  }
+  #main.publicmain .career-cover__description {
+    margin: 0;
+    color: #405368;
+    line-height: 1.75;
+  }
+  .career-cover__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: clamp(9px, .85vw, 16px);
+    margin-top: clamp(21px, 3.45svh, 38px);
+  }
+  html body #root#root#root#root .publicmain .career-cover__actions :is(button, a) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, .85vw, 16px);
+    min-height: clamp(46px, 6.45svh, 66px);
+    padding: 0 clamp(16px, 1.9vw, 34px);
+    border: 1px solid #9f9b8f9e;
+    border-radius: 999px;
+    background: rgb(255 252 246 / .78);
+    color: var(--career-ink);
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: none;
+  }
+  html body #root#root#root#root .publicmain .career-cover__actions .career-cover__primary {
+    background: #ffc431;
+    border-color: transparent;
+  }
+  html body #root#root#root#root .publicmain .career-cover__actions .career-cover__primary:hover { background: #ffce52; }
+  html body #root#root#root#root .publicmain .career-cover__actions a:hover { background: #fffdf8; border-color: #7f817b; }
+  .career-cover__actions a svg { transform: rotate(45deg); }
+  #main.publicmain .career-cover__note {
+    margin: clamp(12px, 2svh, 23px) 0 0;
+    color: #4e6070;
+  }
+
+  .career-cover__links {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 1.2vw, 24px);
+  }
+  #main.publicmain .career-cover__links a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(9px, 1.05vw, 20px);
+    min-height: clamp(82px, 10.5svh, 114px);
+    padding: clamp(9px, 1.15vw, 22px);
+    color: var(--career-ink);
+    text-decoration: none;
+    border: 1px solid rgb(139 114 76 / .28);
+    border-radius: clamp(16px, 1.45vw, 26px);
+    background: linear-gradient(130deg, rgb(255 253 249 / .92), rgb(255 247 231 / .77));
+    box-shadow: inset 0 1px 0 #fffcf7, 0 10px 26px -20px #61503778;
+    backdrop-filter: blur(14px);
+  }
+  #main.publicmain .career-cover__links a:hover {
+    background: #fffdf8;
+    border-color: #ad8744;
+    box-shadow: 0 10px 25px -16px #6150379c;
+  }
+  .career-cover__links strong, .career-cover__links small { display: block; }
+  .career-cover__links strong { line-height: 1.4; font-weight: 720; }
+  .career-cover__links small {
+    margin-top: 4px;
+    color: #45586a;
+    line-height: 1.48;
+    text-wrap: pretty;
+  }
+  .career-cover__icon {
+    display: grid;
+    place-items: center;
+    width: clamp(37px, 3.3vw, 60px);
+    aspect-ratio: 1;
+    background: #ffebaf;
+    border-radius: 50%;
+  }
+  .career-cover__links a:nth-child(even) .career-cover__icon { background: #dfebf7; }
+  .career-cover__icon svg { width: 58%; height: 58%; }
+  .career-cover__link-arrow { opacity: .76; }
+  #main.publicmain .career-cover :is(a, button):focus-visible {
+    outline: 2px solid #015788;
+    outline-offset: 3px;
+  }
+}
+
+@media (min-width: 1200px) {
+  html body #root#root#root#root .publicmain .publicnav.publicnav-v5 {
+    grid-template-columns: minmax(108px, 1fr) auto minmax(108px, .85fr) auto;
+  }
+}
+
+@media (min-width: 1024px) and (max-aspect-ratio: 8/5) {
+  .career-cover::before {
+    left: auto;
+    right: min(4vw, 96px);
+    width: min(100vw, 185svh);
+    transform: translateX(min(8vw, 192px));
+    background-size: contain;
+    background-position: right center;
+    mask-image: linear-gradient(90deg, transparent, #000 28%),
+                linear-gradient(180deg, transparent, #000 14%, #000 83%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+@media (min-width: 1024px) and (min-aspect-ratio: 2/1) {
+  .career-cover::before {
+    left: auto;
+    right: 0;
+    width: min(100vw, 208svh);
+    transform: translateX(min(4vw, 96px));
+    background-position: right center;
+    mask-image: linear-gradient(90deg, transparent, #000 20%);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1150px) {
+  .career-cover__link-arrow { width: 13px; }
+}
+
+@layer type-system {
+  @media (min-width: 1024px) {
+    #root .publicmain .career-cover h1 {
+      font-size: clamp(43px, min(4.76vw, 9svh), 100px) !important;
+      font-weight: 760 !important;
+    }
+    html[lang|="en"] #root .publicmain .career-cover h1 {
+      font-size: clamp(37px, min(3.95vw, 8svh), 78px) !important;
+    }
+    #root .publicmain .career-cover__eyebrow { font-size: clamp(13px, 1.02vw, 18px) !important; }
+    #root .publicmain .career-cover__description { font-size: clamp(15px, 1.23vw, 24px) !important; }
+    #root .publicmain .career-cover__actions :is(a, button) { font-size: clamp(15px, 1.13vw, 21px) !important; }
+    #root .publicmain .career-cover__note { font-size: clamp(13px, .91vw, 16px) !important; }
+    #root .publicmain .career-cover__links strong { font-size: clamp(16px, 1.22vw, 23px) !important; }
+    #root .publicmain .career-cover__links small { font-size: clamp(12px, .92vw, 16px) !important; }
+  }
+}
+
+@media (forced-colors: active) {
+  #main.publicmain .career-cover__links a { border-color: ButtonText; }
+}

@@ -6,6 +6,7 @@ import {MotionText} from './HomeMotion';
 import {useContentTransition} from './content-transition';
 import CaseStudy from './CaseStudy';
 import {useLanguage} from './i18n/render';
+import LanguageSwitch from './i18n/LanguageSwitch';
 import {StudioIcon} from './CareerPreviewStage';
 
 const anchors=[['how','如何使用'],['directions','了解 IT 职业'],['case-study','项目示例'],['trust','数据与隐私'],['questions','使用疑问']];
@@ -16,6 +17,7 @@ export function PublicNavigation({logged,go,open,Icon}){
   return <nav className="publicnav publicnav-v5" aria-label="首页导航">
     <a className="brand" href="#main"><BrandLogo/></a>
     <div className="public-links">{anchors.map(([id,title])=><a href={'#'+id} key={id}>{title}</a>)}</div>
+    <LanguageSwitch/>
     <details className="public-mobile-menu" ref={menu} onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();closeMenu();menu.current.querySelector('summary').focus();}}}><summary>页面导航</summary><div>{anchors.map(([id,title])=><a href={'#'+id} key={id} onClick={closeMenu}>{title}<span aria-hidden="true">↗</span></a>)}</div></details>
     <button onClick={()=>logged?go('/app'):open('auth',{intent:'/app'})}>{logged?'进入工作区':'登录 / 开始'}</button>
   </nav>;

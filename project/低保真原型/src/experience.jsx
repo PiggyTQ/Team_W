@@ -8,6 +8,7 @@ import ProfileInsights from './ProfileInsights';
 import PlanGoalContext from './PlanGoalContext';
 import React, { useState, useLayoutEffect, useRef } from "react";
 import LandingIntro from "./LandingIntro";
+import OutcomeShowcase from './OutcomeShowcase';
 import HomeScroll from "./HomeScroll";
 import HomePolish from './HomePolish';
 import WorkspaceHome from './WorkspaceHome';
@@ -74,7 +75,8 @@ function Outcome({ title, children }) {
 function PublicView({ s, go, open, link }) {
   return <><HomeScroll/><HomePolish/>
  <PublicNavigation logged={s.logged} go={go} open={open} Icon={Icon}/>
- <LandingIntro go={go} open={open} />
+ <LandingIntro go={go} />
+ <OutcomeShowcase open={open}/>
  <EntryDeck link={link} Icon={Icon}/>
  <JourneyPath open={open}/>
  <DirectionGallery careers={careers} open={open}/>

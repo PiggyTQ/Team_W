@@ -1,0 +1,1890 @@
+[
+  {
+    "width": 1672,
+    "height": 941,
+    "lang": "zh",
+    "info": {
+      "#main": {
+        "x": 0,
+        "y": 39,
+        "w": 1672,
+        "h": 12394.984375,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 66.875,
+        "y": 39,
+        "w": 1538.25,
+        "h": 12267.984375,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 66.875,
+        "y": 39,
+        "w": 1538.25,
+        "h": 72,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 66.875,
+        "y": 60.46875,
+        "w": 108,
+        "h": 28.046875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 228.3125,
+        "y": 51.296875,
+        "w": 423.390625,
+        "h": 46.390625,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 1378.53125,
+        "y": 53.5,
+        "w": 98,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 1496.53125,
+        "y": 52.5,
+        "w": 108.59375,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 66.875,
+        "y": 111,
+        "w": 1538.25,
+        "h": 830,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 66.875,
+        "y": 111,
+        "w": 1538.25,
+        "h": 682.03125,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 66.875,
+        "y": 320.4375,
+        "w": 690,
+        "h": 127.15625,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 66.875,
+        "y": 793.03125,
+        "w": 1538.25,
+        "h": 110.34375,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 66.875,
+        "y": 971,
+        "w": 1538.25,
+        "h": 75,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  },
+  {
+    "width": 1672,
+    "height": 941,
+    "lang": "en",
+    "info": {
+      "#main": {
+        "x": 0,
+        "y": 39,
+        "w": 1672,
+        "h": 12732.21875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 66.875,
+        "y": 39,
+        "w": 1538.25,
+        "h": 12605.21875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 66.875,
+        "y": 39,
+        "w": 1538.25,
+        "h": 72,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 66.875,
+        "y": 60.46875,
+        "w": 108,
+        "h": 28.046875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 228.3125,
+        "y": 51.296875,
+        "w": 646.453125,
+        "h": 46.390625,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 1308.203125,
+        "y": 53.5,
+        "w": 98,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 1426.203125,
+        "y": 52.5,
+        "w": 178.921875,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 66.875,
+        "y": 111,
+        "w": 1538.25,
+        "h": 830,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 66.875,
+        "y": 111,
+        "w": 1538.25,
+        "h": 661.25,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 66.875,
+        "y": 310.046875,
+        "w": 690,
+        "h": 127.15625,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 66.875,
+        "y": 772.25,
+        "w": 1538.25,
+        "h": 131.125,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 66.875,
+        "y": 971,
+        "w": 1538.25,
+        "h": 75,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "lang": "zh",
+    "info": {
+      "#main": {
+        "x": 0,
+        "y": 39,
+        "w": 1366,
+        "h": 11789.46875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 54.625,
+        "y": 39,
+        "w": 1256.75,
+        "h": 11662.46875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 54.625,
+        "y": 39,
+        "w": 1256.75,
+        "h": 72,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 54.625,
+        "y": 60.46875,
+        "w": 108,
+        "h": 28.046875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 207.6875,
+        "y": 51.296875,
+        "w": 423.390625,
+        "h": 46.390625,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 1087.03125,
+        "y": 53.5,
+        "w": 98,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 1202.78125,
+        "y": 52.5,
+        "w": 108.59375,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 54.625,
+        "y": 111,
+        "w": 1256.75,
+        "h": 657,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 54.625,
+        "y": 111,
+        "w": 1256.75,
+        "h": 502.96875,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 54.625,
+        "y": 242.5625,
+        "w": 595.96875,
+        "h": 103.84375,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 54.625,
+        "y": 613.96875,
+        "w": 1256.75,
+        "h": 123.3125,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 54.625,
+        "y": 798,
+        "w": 1256.75,
+        "h": 67.109375,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "lang": "en",
+    "info": {
+      "#main": {
+        "x": 0,
+        "y": 39,
+        "w": 1366,
+        "h": 12036.1875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 54.625,
+        "y": 39,
+        "w": 1256.75,
+        "h": 11909.1875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 54.625,
+        "y": 39,
+        "w": 1256.75,
+        "h": 72,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 54.625,
+        "y": 60.46875,
+        "w": 108,
+        "h": 28.046875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 207.6875,
+        "y": 51.296875,
+        "w": 646.453125,
+        "h": 46.390625,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 1016.703125,
+        "y": 53.5,
+        "w": 98,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 1132.453125,
+        "y": 52.5,
+        "w": 178.921875,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 54.625,
+        "y": 111,
+        "w": 1256.75,
+        "h": 657,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 54.625,
+        "y": 111,
+        "w": 1256.75,
+        "h": 502.96875,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 54.625,
+        "y": 242.5625,
+        "w": 595.96875,
+        "h": 103.84375,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 54.625,
+        "y": 613.96875,
+        "w": 1256.75,
+        "h": 123.3125,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 54.625,
+        "y": 798,
+        "w": 1256.75,
+        "h": 67.109375,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "lang": "zh",
+    "info": {
+      "#main": {
+        "x": 0,
+        "y": 39,
+        "w": 1920,
+        "h": 12893.421875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 76.796875,
+        "y": 39,
+        "w": 1766.40625,
+        "h": 12766.421875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 76.796875,
+        "y": 39,
+        "w": 1766.40625,
+        "h": 72,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 76.796875,
+        "y": 60.46875,
+        "w": 108,
+        "h": 28.046875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 238.796875,
+        "y": 51.296875,
+        "w": 423.390625,
+        "h": 46.390625,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 1616.609375,
+        "y": 53.5,
+        "w": 98,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 1734.609375,
+        "y": 52.5,
+        "w": 108.59375,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 76.796875,
+        "y": 111,
+        "w": 1766.40625,
+        "h": 969,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 76.796875,
+        "y": 111,
+        "w": 1766.40625,
+        "h": 809.21875,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 76.796875,
+        "y": 374.609375,
+        "w": 690,
+        "h": 146,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 76.796875,
+        "y": 920.21875,
+        "w": 1766.40625,
+        "h": 116.59375,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 76.796875,
+        "y": 1110,
+        "w": 1766.40625,
+        "h": 75,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "lang": "en",
+    "info": {
+      "#main": {
+        "x": 0,
+        "y": 39,
+        "w": 1920,
+        "h": 13106.671875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 76.796875,
+        "y": 39,
+        "w": 1766.40625,
+        "h": 12979.671875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 76.796875,
+        "y": 39,
+        "w": 1766.40625,
+        "h": 72,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 76.796875,
+        "y": 60.46875,
+        "w": 108,
+        "h": 28.046875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 238.796875,
+        "y": 51.296875,
+        "w": 646.453125,
+        "h": 46.390625,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 1546.28125,
+        "y": 53.5,
+        "w": 98,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 1664.28125,
+        "y": 52.5,
+        "w": 178.921875,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 76.796875,
+        "y": 111,
+        "w": 1766.40625,
+        "h": 969,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 76.796875,
+        "y": 111,
+        "w": 1766.40625,
+        "h": 788.4375,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 76.796875,
+        "y": 291.21875,
+        "w": 690,
+        "h": 292,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 76.796875,
+        "y": 899.4375,
+        "w": 1766.40625,
+        "h": 137.375,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 76.796875,
+        "y": 1110,
+        "w": 1766.40625,
+        "h": 75,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  },
+  {
+    "width": 2560,
+    "height": 1396,
+    "lang": "zh",
+    "info": {
+      "#main": {
+        "x": 0,
+        "y": 39,
+        "w": 2560,
+        "h": 14304.796875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 96,
+        "y": 39,
+        "w": 2368,
+        "h": 14177.796875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 96,
+        "y": 39,
+        "w": 2368,
+        "h": 72,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 96,
+        "y": 60.46875,
+        "w": 108,
+        "h": 28.046875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 258,
+        "y": 51.296875,
+        "w": 423.390625,
+        "h": 46.390625,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 2237.40625,
+        "y": 53.5,
+        "w": 98,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 2355.40625,
+        "y": 52.5,
+        "w": 108.59375,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 96,
+        "y": 111,
+        "w": 2368,
+        "h": 1285,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 96,
+        "y": 111,
+        "w": 2368,
+        "h": 1109.171875,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 96,
+        "y": 522.71875,
+        "w": 690,
+        "h": 149.75,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 96,
+        "y": 1220.171875,
+        "w": 2368,
+        "h": 120,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 96,
+        "y": 1426,
+        "w": 2368,
+        "h": 75,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  },
+  {
+    "width": 2560,
+    "height": 1396,
+    "lang": "en",
+    "info": {
+      "#main": {
+        "x": 0,
+        "y": 39,
+        "w": 2560,
+        "h": 14463.9375,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 96,
+        "y": 39,
+        "w": 2368,
+        "h": 14336.9375,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 96,
+        "y": 39,
+        "w": 2368,
+        "h": 72,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 96,
+        "y": 60.46875,
+        "w": 108,
+        "h": 28.046875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 258,
+        "y": 51.296875,
+        "w": 646.453125,
+        "h": 46.390625,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 2167.078125,
+        "y": 53.5,
+        "w": 98,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 2285.078125,
+        "y": 52.5,
+        "w": 178.921875,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 96,
+        "y": 111,
+        "w": 2368,
+        "h": 1285,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 96,
+        "y": 111,
+        "w": 2368,
+        "h": 1109.171875,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 96,
+        "y": 447.84375,
+        "w": 690,
+        "h": 299.5,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 96,
+        "y": 1220.171875,
+        "w": 2368,
+        "h": 120,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 96,
+        "y": 1426,
+        "w": 2368,
+        "h": 75,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "lang": "zh",
+    "info": {
+      "#main": {
+        "x": 0,
+        "y": 39,
+        "w": 1440,
+        "h": 12322.6875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 57.59375,
+        "y": 39,
+        "w": 1324.8125,
+        "h": 12195.6875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 57.59375,
+        "y": 39,
+        "w": 1324.8125,
+        "h": 72,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 57.59375,
+        "y": 60.46875,
+        "w": 108,
+        "h": 28.046875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 213.109375,
+        "y": 51.296875,
+        "w": 423.390625,
+        "h": 46.390625,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 1157.09375,
+        "y": 53.5,
+        "w": 98,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 1273.8125,
+        "y": 52.5,
+        "w": 108.59375,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 57.59375,
+        "y": 111,
+        "w": 1324.8125,
+        "h": 789,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 57.59375,
+        "y": 111,
+        "w": 1324.8125,
+        "h": 623.71875,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 57.59375,
+        "y": 300.109375,
+        "w": 628.234375,
+        "h": 109.5,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 57.59375,
+        "y": 734.71875,
+        "w": 1324.8125,
+        "h": 129.28125,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 57.59375,
+        "y": 930,
+        "w": 1324.8125,
+        "h": 69.59375,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "lang": "en",
+    "info": {
+      "#main": {
+        "x": 0,
+        "y": 39,
+        "w": 1440,
+        "h": 12548.765625,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 57.59375,
+        "y": 39,
+        "w": 1324.8125,
+        "h": 12421.765625,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 57.59375,
+        "y": 39,
+        "w": 1324.8125,
+        "h": 72,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 57.59375,
+        "y": 60.46875,
+        "w": 108,
+        "h": 28.046875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 213.109375,
+        "y": 51.296875,
+        "w": 646.453125,
+        "h": 46.390625,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 1086.765625,
+        "y": 53.5,
+        "w": 98,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 1203.484375,
+        "y": 52.5,
+        "w": 178.921875,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 57.59375,
+        "y": 111,
+        "w": 1324.8125,
+        "h": 789,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 57.59375,
+        "y": 111,
+        "w": 1324.8125,
+        "h": 623.71875,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 57.59375,
+        "y": 300.109375,
+        "w": 628.234375,
+        "h": 109.5,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 57.59375,
+        "y": 734.71875,
+        "w": 1324.8125,
+        "h": 129.28125,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 57.59375,
+        "y": 930,
+        "w": 1324.8125,
+        "h": 69.59375,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "lang": "zh",
+    "info": {
+      "#main": {
+        "x": 0,
+        "y": 39,
+        "w": 1024,
+        "h": 11489.546875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 40.953125,
+        "y": 39,
+        "w": 942.09375,
+        "h": 11362.546875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 40.953125,
+        "y": 39,
+        "w": 942.09375,
+        "h": 72,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 40.953125,
+        "y": 60.46875,
+        "w": 108,
+        "h": 28.046875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "display": "none",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 685.859375,
+        "y": 53.5,
+        "w": 98,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 874.453125,
+        "y": 52.5,
+        "w": 108.59375,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 40.953125,
+        "y": 111,
+        "w": 942.09375,
+        "h": 657,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 40.953125,
+        "y": 111,
+        "w": 942.09375,
+        "h": 502.96875,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 40.953125,
+        "y": 252.375,
+        "w": 446.75,
+        "h": 84.21875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 40.953125,
+        "y": 613.96875,
+        "w": 942.09375,
+        "h": 123.3125,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 40.953125,
+        "y": 798,
+        "w": 942.09375,
+        "h": 56.09375,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "lang": "en",
+    "info": {
+      "#main": {
+        "x": 0,
+        "y": 39,
+        "w": 1024,
+        "h": 11966.4375,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 40.953125,
+        "y": 39,
+        "w": 942.09375,
+        "h": 11815.4375,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 40.953125,
+        "y": 39,
+        "w": 942.09375,
+        "h": 72,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 40.953125,
+        "y": 60.46875,
+        "w": 108,
+        "h": 28.046875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "display": "none",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 559.796875,
+        "y": 53.5,
+        "w": 98,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 804.125,
+        "y": 52.5,
+        "w": 178.921875,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 40.953125,
+        "y": 111,
+        "w": 942.09375,
+        "h": 657.234375,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 40.953125,
+        "y": 111,
+        "w": 942.09375,
+        "h": 452.015625,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 40.953125,
+        "y": 214.109375,
+        "w": 446.75,
+        "h": 84.21875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 40.953125,
+        "y": 563.015625,
+        "w": 942.09375,
+        "h": 174.5,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 40.953125,
+        "y": 798.234375,
+        "w": 942.09375,
+        "h": 56.09375,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "lang": "zh",
+    "info": {
+      "#main": {
+        "x": 18,
+        "y": 76.390625,
+        "w": 354,
+        "h": 13724.03125,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 18,
+        "y": 76.390625,
+        "w": 354,
+        "h": 13528.25,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 18,
+        "y": 76.390625,
+        "w": 354,
+        "h": 117,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 18,
+        "y": 97.4375,
+        "w": 92,
+        "h": 23.890625,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "display": "none",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 276,
+        "y": 88.390625,
+        "w": 96,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 267.40625,
+        "y": 136.390625,
+        "w": 104.59375,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 18,
+        "y": 193.390625,
+        "w": 354,
+        "h": 981.328125,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 18,
+        "y": 193.390625,
+        "w": 354,
+        "h": 636.015625,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 18,
+        "y": 291.78125,
+        "w": 354,
+        "h": 73.25,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 18,
+        "y": 829.40625,
+        "w": 354,
+        "h": 311.5625,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 18,
+        "y": 1195.71875,
+        "w": 354,
+        "h": 149.765625,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "lang": "en",
+    "info": {
+      "#main": {
+        "x": 18,
+        "y": 102.78125,
+        "w": 354,
+        "h": 22050.984375,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 18,
+        "y": 102.78125,
+        "w": 354,
+        "h": 21828.8125,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 18,
+        "y": 102.78125,
+        "w": 354,
+        "h": 117,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 18,
+        "y": 123.828125,
+        "w": 92,
+        "h": 23.890625,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "display": "none",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 276,
+        "y": 114.78125,
+        "w": 96,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 197.078125,
+        "y": 162.78125,
+        "w": 174.921875,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 18,
+        "y": 219.78125,
+        "w": 354,
+        "h": 1278.6875,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 18,
+        "y": 219.78125,
+        "w": 354,
+        "h": 813.40625,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 18,
+        "y": 344.5625,
+        "w": 354,
+        "h": 109.875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 18,
+        "y": 1033.1875,
+        "w": 354,
+        "h": 431.53125,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 18,
+        "y": 1519.46875,
+        "w": 354,
+        "h": 192.953125,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  },
+  {
+    "width": 320,
+    "height": 667,
+    "lang": "zh",
+    "info": {
+      "#main": {
+        "x": 14,
+        "y": 102.78125,
+        "w": 292,
+        "h": 14870.484375,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 14,
+        "y": 102.78125,
+        "w": 292,
+        "h": 14674.703125,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 14,
+        "y": 102.78125,
+        "w": 292,
+        "h": 117,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 14,
+        "y": 123.828125,
+        "w": 92,
+        "h": 23.890625,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "display": "none",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 210,
+        "y": 114.78125,
+        "w": 96,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 201.40625,
+        "y": 162.78125,
+        "w": 104.59375,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 14,
+        "y": 219.78125,
+        "w": 292,
+        "h": 1139.15625,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 14,
+        "y": 219.78125,
+        "w": 292,
+        "h": 706.546875,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 14,
+        "y": 344.5625,
+        "w": 292,
+        "h": 70.75,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 14,
+        "y": 926.328125,
+        "w": 292,
+        "h": 405.9375,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 14,
+        "y": 1379.9375,
+        "w": 292,
+        "h": 149.765625,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  },
+  {
+    "width": 320,
+    "height": 667,
+    "lang": "en",
+    "info": {
+      "#main": {
+        "x": 14,
+        "y": 102.78125,
+        "w": 292,
+        "h": 26272.53125,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".page-surface": {
+        "x": 14,
+        "y": 102.78125,
+        "w": 292,
+        "h": 26023.96875,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5": {
+        "x": 14,
+        "y": 102.78125,
+        "w": 292,
+        "h": 139.78125,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "sticky"
+      },
+      ".publicnav-v5 .chee-wordmark": {
+        "x": 14,
+        "y": 123.828125,
+        "w": 92,
+        "h": 23.890625,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.public-links": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "display": "none",
+        "bg": "none",
+        "p": "static"
+      },
+      ".publicnav-v5>.language-switch": {
+        "x": 210,
+        "y": 114.78125,
+        "w": 96,
+        "h": 42,
+        "display": "flex",
+        "bg": "linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(231, 240, 237, 0.1))",
+        "p": "static"
+      },
+      ".publicnav-v5>button": {
+        "x": 131.078125,
+        "y": 174.171875,
+        "w": 174.921875,
+        "h": 44,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      },
+      ".landing-first-screen": {
+        "x": 14,
+        "y": 242.5625,
+        "w": 292,
+        "h": 1334.671875,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      ".hero-import": {
+        "x": 14,
+        "y": 242.5625,
+        "w": 292,
+        "h": 803.6875,
+        "display": "grid",
+        "bg": "none",
+        "p": "relative"
+      },
+      "#intro-title": {
+        "x": 14,
+        "y": 367.34375,
+        "w": 292,
+        "h": 141.5,
+        "display": "block",
+        "bg": "none",
+        "p": "static"
+      },
+      ".hero-feature-strip": {
+        "x": 14,
+        "y": 1046.25,
+        "w": 292,
+        "h": 504.3125,
+        "display": "grid",
+        "bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 42%, rgba(246, 228, 200, 0.18))",
+        "p": "relative"
+      },
+      ".career-cover": null,
+      ".career-cover h1": null,
+      ".career-cover__links": null,
+      "#outcomes .showcase-heading": {
+        "x": 14,
+        "y": 1598.234375,
+        "w": 292,
+        "h": 192.953125,
+        "display": "flex",
+        "bg": "none",
+        "p": "static"
+      }
+    }
+  }
+]

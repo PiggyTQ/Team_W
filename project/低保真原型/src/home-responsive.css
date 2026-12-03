@@ -54,7 +54,6 @@ html body #root#root#root#root#root .publicmain .problem-card-title {text-wrap:b
  html body #root#root#root#root#root .os-mascot{left:12px;bottom:26px;max-width:24%;object-fit:contain}
  html body #root#root#root#root#root .archive-cheese-top{left:auto;right:27%;max-width:20%;object-fit:contain}
  html body #root#root#root#root#root .archive-cheese-decor .archive-cheese-peek{right:0;width:13%;object-fit:contain}
- html body #root#root#root#root#root .publicmain .hero-import-photo{right:0;width:min(58vw,850px)}
 }
 @layer type-system{@media(min-width:1024px){
  html body #root#root#root#root#root .publicmain .journey-paper-label{font-size:24px!important;font-weight:700!important;line-height:1.18!important}
@@ -82,15 +81,7 @@ html body #root#root#root#root#root .publicmain .problem-card-title {text-wrap:b
 @media(min-width:1024px){
  html body #root#root#root#root#root .cheese-decor-closing{left:0;right:0;width:100%;background-color:transparent}
 }
-@media(min-width:721px) and (max-width:1023px){
- html body #root#root#root#root#root .publicmain .hero-import{display:flex;flex-direction:column;gap:12px;padding-bottom:0}
- html body #root#root#root#root#root .publicmain .hero-import-copy{max-width:100%;width:100%}
- html body #root#root#root#root#root .publicmain .hero-import-photo{position:relative;inset:auto;width:100%;max-width:620px;height:350px;align-self:center;overflow:visible}
- html body #root#root#root#root#root .publicmain .hero-import-photo img{object-position:center}
-}
 @media(min-width:1024px){
- html body #root#root#root#root#root .publicmain .hero-import-copy{width:49%;max-width:49%}
- html body #root#root#root#root#root .publicmain .hero-import-photo{width:49%;right:0;top:0;bottom:0}
  html body #root#root#root#root#root #case-study .archive-heading>div:first-child{max-width:50%}
  html body #root#root#root#root#root .archive-cheese-top{right:28%;width:18%;max-width:18%}
  html body #root#root#root#root#root .cheese-decor-closing .cheese-decor-first{width:29%;height:200px;left:12px;bottom:45px;object-fit:contain}
@@ -104,9 +95,6 @@ html body #root#root#root#root#root .publicmain .problem-card-title {text-wrap:b
 @media(min-width:1024px){
  html body #root#root#root#root#root #main.publicmain:has(.hero-import){--home-gutter:clamp(32px,4vw,96px);padding-inline:var(--home-gutter)!important;background:#fff}
  html body #root#root#root#root#root #main.publicmain:has(.hero-import)>.page-surface{max-width:none!important;background:#fff;border-radius:0;box-shadow:none}
- html body #root#root#root#root#root .publicmain .hero-import{display:block;min-height:560px}
- html body #root#root#root#root#root .publicmain .hero-import-copy{width:49%;max-width:49%}
- html body #root#root#root#root#root .publicmain .hero-import-photo{width:49%;height:100%;max-height:none;top:0;bottom:0}
  html body #root#root#root#root#root .publicmain .hero-import-actions{flex-wrap:wrap}
  html body #root#root#root#root#root .cheese-decor-entry .cheese-decor-entry-header{right:var(--home-gutter,4vw)}
  html body #root#root#root#root#root .cheese-decor-faq .cheese-decor-first{left:var(--home-gutter,4vw)}
