@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="816" height="238" viewBox="0 0 816 238" role="img" aria-labelledby="title desc">
+  <title id="title">行动建议大头针局部设计</title>
+  <desc id="desc">链接标题前显示同色的 16 像素线形大头针。标题后的灰色短句说明该行动能带来的帮助，手机上排到标题下方。</desc>
+  <defs>
+    <symbol id="pin" viewBox="0 0 24 24">
+      <path d="M8 3h8m-7 0v7l-3 4v2h12v-2l-3-4V3m-3 13v5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <path id="pattern-ring" d="M250-13a57 57 0 1 1-114 0 57 57 0 0 1 114 0ZM298 50a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z"/>
+    <path id="pattern-lines" d="M239-13a46 46 0 1 1-92 0 46 46 0 0 1 92 0Zm-11 0a35 35 0 1 1-70 0 35 35 0 0 1 70 0ZM117 48l22-22m-12 22 18-18"/>
+    <g id="pattern-dots"><circle cx="174" cy="35" r="1.5"/><circle cx="182" cy="35" r="1.5"/><circle cx="190" cy="35" r="1.5"/></g>
+    <clipPath id="bar-clip"><rect width="372" height="48" rx="6"/></clipPath>
+    <clipPath id="mobile-bar-clip"><rect width="280" height="62" rx="6"/></clipPath>
+    <path id="arrow" d="M2.5 8h10m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="action-label">
+      <use href="#pin" x="12" y="16" width="16" height="16"/>
+      <text class="label" x="36" y="30" fill="currentColor">比较职业方向</text>
+      <text class="benefit" x="139" y="29">明确值得深入探索的职业方向</text>
+      <use href="#arrow" x="342" y="16"/>
+    </g>
+  </defs>
+  <style>
+    text { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .caption { fill: #526680; font-size: 13px; }
+    .label { font-size: 15px; font-weight: 600; }
+    .benefit { fill: var(--benefit-color, #526071); font-size: 12px; }
+    .hover { color: #67511b; --benefit-color: #595345; }
+  </style>
+  <rect width="816" height="238" rx="16" fill="#fffdf9"/>
+  <text class="caption" x="24" y="39">桌面 · 默认</text>
+  <text class="caption" x="420" y="39">桌面 · 悬停</text>
+  <g transform="translate(24 53)" color="#264d75">
+    <g clip-path="url(#bar-clip)">
+      <rect width="372" height="48" fill="#e8f1fa"/>
+      <use href="#pattern-ring" x="92" fill="#dae7f6"/>
+      <use href="#pattern-lines" x="92" fill="none" stroke="#c0d5eb"/>
+      <use href="#pattern-dots" x="92" fill="#b1cce5"/>
+    </g>
+    <rect x=".5" y=".5" width="371" height="47" rx="6" fill="none" stroke="#c9dceb"/>
+    <use href="#action-label"/>
+  </g>
+  <g class="hover" transform="translate(420 53)">
+    <g clip-path="url(#bar-clip)">
+      <rect width="372" height="48" fill="#f6df91"/>
+      <use href="#pattern-ring" x="92" fill="#f9e9b2"/>
+      <use href="#pattern-lines" x="92" fill="none" stroke="#dfc26e"/>
+      <use href="#pattern-dots" x="92" fill="#d7b55c"/>
+    </g>
+    <rect x=".5" y=".5" width="371" height="47" rx="6" fill="none" stroke="#e2c77a"/>
+    <use href="#action-label"/>
+  </g>
+  <text class="caption" x="24" y="144">手机 · 标题与收益分两行</text>
+  <g transform="translate(24 157)" color="#264d75">
+    <g clip-path="url(#mobile-bar-clip)">
+      <rect width="280" height="62" fill="#e8f1fa"/>
+      <use href="#pattern-ring" fill="#dae7f6"/>
+      <use href="#pattern-lines" fill="none" stroke="#c0d5eb"/>
+      <use href="#pattern-dots" fill="#b1cce5"/>
+    </g>
+    <rect x=".5" y=".5" width="279" height="61" rx="6" fill="none" stroke="#c9dceb"/>
+    <use href="#pin" x="12" y="13" width="16" height="16"/>
+    <text class="label" x="36" y="26" fill="currentColor">比较职业方向</text>
+    <text class="benefit" x="36" y="46">明确值得深入探索的职业方向</text>
+    <use href="#arrow" x="250" y="23"/>
+  </g>
+</svg>

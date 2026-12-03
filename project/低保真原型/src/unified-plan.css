@@ -18,15 +18,10 @@
  & .plan-context-heading h2{margin:0;color:#082f68;line-height:1.35;letter-spacing:-.025em}
  & .plan-goal-periods{display:grid;grid-template-rows:repeat(3,minmax(48px,1fr));gap:8px;list-style:none;margin:0;padding:0}
  & .plan-context .plan-summary-row{position:relative;display:block;justify-self:start;box-sizing:border-box;width:min(100%,280px);height:48px;min-height:48px;margin:0;padding:0;border:0;list-style:none;background:transparent}
- & .plan-context .plan-wave-card{position:relative;display:block;box-sizing:border-box;width:100%;height:48px;min-height:48px!important;min-width:0;margin:0;padding:0!important;border:1px solid #c9dceb!important;border-radius:6px;background:#e8f1fa!important;color:#264d75;box-shadow:none!important;text-align:left;text-decoration:none;cursor:pointer;overflow:hidden;transition:border-color 180ms ease}
+ & .plan-context .plan-wave-card{position:relative;display:block;box-sizing:border-box;width:100%;height:48px;min-height:48px!important;min-width:0;margin:0;padding:0!important;border:1px solid #c9dceb!important;border-radius:6px;background:#e8f1fa!important;color:#264d75;box-shadow:none!important;text-align:left;text-decoration:none;cursor:pointer;overflow:hidden;transition:var(--plan-wave-border-transition,border-color 180ms ease)}
  & .plan-context .plan-wave-card:focus-visible{outline:2px solid #0756a5;outline-offset:4px}
  & .plan-wave-base{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;height:100%;padding:0 12px;line-height:1.5;pointer-events:none}
  & .plan-wave-label{min-width:0;overflow-wrap:anywhere}
- & .plan-wave-cover{position:absolute;top:0;bottom:0;left:0;width:calc(100% + 24px);background:#f6df91;color:#67511b;mask-image:url('/illustrations/plan-wave-mask.svg');mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-image:url('/illustrations/plan-wave-mask.svg');-webkit-mask-size:100% 100%;-webkit-mask-repeat:no-repeat;transform:translateX(-100%);transition:transform 600ms cubic-bezier(.45,0,.25,1);pointer-events:none}
- & .plan-wave-content{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 24px);height:100%;line-height:1.5;text-align:center;transform:translateX(calc(100% + 24px));transition:transform 600ms cubic-bezier(.45,0,.25,1)}
- & .plan-wave-content>.product-icon{color:inherit}
- & .plan-card-pattern{--plan-pattern-fill:#dae7f6;--plan-pattern-line:#c0d5eb;--plan-pattern-dot:#b1cce5;position:absolute;inset:0;z-index:-1;display:block;width:100%;height:100%;overflow:hidden;pointer-events:none}
- & .plan-card-pattern-yellow{--plan-pattern-fill:#f9e9b2;--plan-pattern-line:#dfc26e;--plan-pattern-dot:#d7b55c}
  & .plan-context .plan-summary-count{display:flex;align-items:baseline;gap:6px;min-width:0;margin:0;white-space:nowrap}
  & .plan-context .plan-summary-count strong{color:#082f68;line-height:1.2;font-variant-numeric:tabular-nums}
  & .plan-context .plan-summary-count>span{color:#6a7282}
@@ -171,19 +166,11 @@
  & .plan-context-illustration-calendar:hover>.product-icon{transform:translateY(-6px) scale(1.08) rotate(7deg)}
 }}
 @media(prefers-reduced-motion:reduce){#root #main.student-workspace .unified-plan .plan-context-illustration>.product-icon{transition:none;transform:none}}
-/* The cover and its content move by equal and opposite distances. */
 #root #main.student-workspace .unified-plan{
  & .plan-wave-card:focus-visible{border-color:#e2c77a!important}
- & .plan-wave-card:focus-visible .plan-wave-cover{transform:translateX(0)}
- & .plan-wave-card:focus-visible .plan-wave-content{transform:translateX(0)}
 }
 @media(hover:hover) and (pointer:fine){#root #main.student-workspace .unified-plan{
  & .plan-wave-card:hover{border-color:#e2c77a!important}
- & .plan-wave-card:hover .plan-wave-cover{transform:translateX(0)}
- & .plan-wave-card:hover .plan-wave-content{transform:translateX(0)}
-}}
-@media(prefers-reduced-motion:reduce){#root #main.student-workspace .unified-plan{
- & :is(.plan-wave-card,.plan-wave-cover,.plan-wave-content){transition:none}
 }}
 @container plan (max-width:1050px){#root #main.student-workspace .unified-plan{
  & .plan-context{--plan-context-art-size:104px}

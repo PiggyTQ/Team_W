@@ -1,25 +1,111 @@
-import React,{useEffect,useRef,useState} from 'react';
-import {apiRequest,SERVER_AUTH} from './auth-client';
-import {createSuggestionsController,personalSignalKey} from './personal-suggestions-controller';
-import {useLanguage,displayPublicText} from './i18n/render';
+import React, {useEffect, useId, useRef, useState} from 'react';
+import {apiRequest, SERVER_AUTH} from './auth-client';
+import {createSuggestionsController, personalSignalKey} from './personal-suggestions-controller';
+import {suggestionBenefit} from './personal-suggestion-benefits';
+import {useLanguage, displayPublicText} from './i18n/render';
+import {supplementalActionSuggestions} from '../shared/personal-suggestion-actions';
+import ProductIcon from './ProductIcon';
+import {PlanCardPattern} from './PlanDecoration';
 import './personal-suggestions.css';
 
-export default function PersonalSuggestions({owner,workspace,state,link}){
+const actionRoute = /^\/(assessment|careers|plan|assistant|learning|career-map|work\/[-a-zA-Z0-9]+)(?=[?#]|$)/;
+const visibleCount = 5;
+
+function SuggestionRow({row, link, busy, onDismiss}) {
+  const [showBasis, setShowBasis] = useState(false);
+  const basisId = useId();
+  const titleId = `${basisId}-title`;
+  const benefitId = `${basisId}-benefit`;
+  const route = row.action?.route;
+  const label = displayPublicText(row.action?.label || row.reason);
+  const actionCopy = <span className="personal-suggestion-copy">
+    <ProductIcon name="pushpin" size={16}/>
+    <span className="personal-suggestion-text">
+      <span id={titleId}>{label}</span>
+      <span id={benefitId} className="personal-suggestion-benefit">{displayPublicText(suggestionBenefit(row.id))}</span>
+    </span>
+  </span>;
+
+  return <li>
+    <div className="personal-suggestion-row">
+      {actionRoute.test(route)
+        ? React.cloneElement(link(route, <>
+          <PlanCardPattern tone="blue"/>
+          <span className="plan-wave-cover" aria-hidden="true">
+            <span className="plan-wave-content"><PlanCardPattern tone="yellow"/></span>
+          </span>
+          {actionCopy}
+          <ProductIcon name="arrow" size={16}/>
+        </>, 'personal-suggestion-action plan-wave-card'), {'aria-labelledby': titleId, 'aria-describedby': benefitId})
+        : <span className="personal-suggestion-action">{actionCopy}</span>}
+      <div className="personal-suggestion-controls">
+        <button type="button" aria-expanded={showBasis} aria-controls={basisId} onClick={() => setShowBasis(!showBasis)}>
+          查看建议依据
+          <ProductIcon name="chevronDown" size={13}/>
+        </button>
+        <button type="button" disabled={busy} onClick={onDismiss}>忽略此建议</button>
+      </div>
+    </div>
+    <div id={basisId} className="personal-suggestion-basis" hidden={!showBasis}>
+      <p>{displayPublicText(row.reason)}</p>
+      {row.refs.map(ref => <small key={`${ref.kind}-${ref.id}`} translate="no">{ref.kind} · {ref.id} · v{ref.version}</small>)}
+    </div>
+  </li>;
+}
+
+export default function PersonalSuggestions({owner, workspace, state, link}) {
   useLanguage();
-  const [view,setView]=useState({status:'idle',data:null}),controller=useRef(null);
-  if(!controller.current)controller.current=createSuggestionsController({request:apiRequest,onChange:setView});
-  const signalKey=personalSignalKey(state),ready=workspace.status==='saved';
-  useEffect(()=>{if(SERVER_AUTH)controller.current.update(owner,signalKey,ready);},[owner,signalKey,ready]);
-  useEffect(()=>()=>controller.current.destroy(),[]);
-  if(!SERVER_AUTH||!owner)return null;
-  if(view.owner!==owner)return <p role="status">正在读取建议…</p>;
-  const rows=view.data?.suggestions.filter(row=>!['dismissed','not_relevant'].includes(row.status))||[];
-  return <section className="personal-suggestions workbench-panel" aria-labelledby="personal-suggestions-title" data-status={view.status}>
-    <header><h2 id="personal-suggestions-title">根据当前记录，接下来可以做什么</h2><span>站内规则建议</span><button type="button" disabled={!ready||view.status==='feedback'||view.status==='loading'} onClick={()=>controller.current.update(owner,signalKey,ready,{force:true})}>重新读取建议</button></header>
-    <p className="muted">依据已保存的目标、材料和任务更新，不产生模型调用费用。</p>
-    {['idle','loading'].includes(view.status)&&<p role="status">正在读取建议…</p>}
-    {view.status==='waiting'&&<p role="status">记录保存后更新建议；请先处理未保存或冲突状态。</p>}
-    {view.status==='error'&&<div role="alert"><p>建议暂时无法读取，已有记录保留。</p><button type="button" onClick={()=>controller.current.update(owner,signalKey,ready,{force:true})}>重新读取建议</button></div>}
-    {view.data&&<><ul>{rows.slice(0,3).map(row=><li key={row.id}><div><p>{displayPublicText(row.reason)}</p>{/^\/(?:assessment|careers|plan|assistant)(?:[/?]|$)|^\/work\/[-a-zA-Z0-9]+(?:[/?]|$)/.test(row.action?.route)&&link(row.action.route,displayPublicText(row.action.label),'button')}<details><summary>查看建议依据</summary><p>来自当前账户的已保存状态，不代表独立能力核验。</p>{row.refs.map((ref,i)=><small key={i}>{ref.kind} · {ref.id} · v{ref.version} </small>)}</details></div><div className="personal-suggestion-feedback"><button type="button" disabled={view.status==='feedback'} onClick={()=>controller.current.feedback(row.id,'dismissed')}>忽略此建议</button><button type="button" disabled={view.status==='feedback'} onClick={()=>controller.current.feedback(row.id,'not_relevant')}>与我无关</button></div></li>)}</ul>{!rows.length&&<p>当前没有新的规则建议，可以继续探索或更新记录。</p>}{rows.length>3&&<details><summary>查看其余建议</summary><ul>{rows.slice(3).map(row=><li key={row.id}><p>{displayPublicText(row.reason)}</p>{/^\/(?:assessment|careers|plan|assistant)(?:[/?]|$)|^\/work\/[-a-zA-Z0-9]+(?:[/?]|$)/.test(row.action?.route)&&link(row.action.route,displayPublicText(row.action.label))}<button type="button" disabled={view.status==='feedback'} onClick={()=>controller.current.feedback(row.id,'dismissed')}>忽略此建议</button></li>)}</ul></details>}</>}
+  const [view, setView] = useState({status: 'idle', data: null});
+  const controller = useRef(null);
+  if (!controller.current) controller.current = createSuggestionsController({request: apiRequest, onChange: setView});
+  const signalKey = personalSignalKey(state);
+  const ready = workspace.status === 'saved';
+  useEffect(() => {
+    if (SERVER_AUTH) controller.current.update(owner, signalKey, ready);
+  }, [owner, signalKey, ready]);
+  useEffect(() => () => controller.current.destroy(), []);
+
+  if (!SERVER_AUTH || !owner) return null;
+  if (view.owner !== owner) return <p role="status">正在读取建议…</p>;
+
+  const issued = view.data?.suggestions || [];
+  const issuedIds = new Set(issued.map(row => row.id));
+  const locallyDismissed = new Set(view.supplementalDismissed);
+  const rows = issued.filter(row => !locallyDismissed.has(row.id) && !['dismissed', 'not_relevant'].includes(row.status));
+  if (view.data && rows.length < visibleCount) {
+    // Older servers can return only the record-specific rows.
+    const issuedRoutes = new Set(issued.map(row => row.action?.route));
+    const supplemental = supplementalActionSuggestions(view.data.snapshot ?? state)
+      .filter(row => !locallyDismissed.has(row.id) && !issuedIds.has(row.id) && !issuedRoutes.has(row.action.route));
+    rows.push(...supplemental.slice(0, visibleCount - rows.length));
+  }
+  const loading = ['idle', 'loading'].includes(view.status);
+  const busy = view.status !== 'ready';
+  const refreshLabel = displayPublicText('刷新建议');
+  const refresh = () => controller.current.update(owner, signalKey, ready, {force: true});
+  const dismiss = id => issuedIds.has(id)
+    ? controller.current.feedback(id, 'dismissed')
+    : controller.current.dismissSupplemental(id);
+  const renderRow = row => <SuggestionRow key={row.id} row={row} link={link} busy={busy}
+    onDismiss={() => dismiss(row.id)}/>;
+
+  return <section className="personal-suggestions home-complete-board" aria-labelledby="personal-suggestions-title" data-status={view.status}>
+    <header>
+      <h2 id="personal-suggestions-title" className="workbench-panel-title">行动建议</h2>
+      <button type="button" className="personal-suggestion-refresh" aria-label={refreshLabel} title={refreshLabel}
+        aria-busy={loading} disabled={!ready || loading || view.status === 'feedback'} onClick={refresh}>
+        <ProductIcon name="refresh" size={21}/>
+      </button>
+    </header>
+    {loading && !view.data && <p role="status">正在读取建议…</p>}
+    {view.status === 'waiting' && <p role="status">保存记录后更新建议。</p>}
+    {view.status === 'error' && <p role="alert">暂时无法更新建议。</p>}
+    {view.data && (rows.length
+      ? <ul className="personal-suggestion-list">{rows.slice(0, visibleCount).map(renderRow)}</ul>
+      : <p role="status">暂无行动建议。</p>)}
+    {rows.length > visibleCount && <details className="personal-suggestion-more">
+      <summary>查看其余建议<ProductIcon name="chevronDown" size={15}/></summary>
+      <ul className="personal-suggestion-list">{rows.slice(visibleCount).map(renderRow)}</ul>
+    </details>}
   </section>;
 }

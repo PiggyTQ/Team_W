@@ -1,4 +1,5 @@
 import React from 'react';
+import './plan-wave.css';
 
 export function PlanContextDecoration(){
  return <span className="plan-context-decoration" aria-hidden="true">

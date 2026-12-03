@@ -1,6 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {businessError} from '../business-error.mjs';
 import {careers} from '../../src/model.js';
+import {isActiveSuggestionTask,supplementalActionSuggestions} from '../../shared/personal-suggestion-actions.js';
 const hash=value=>createHash('sha256').update(JSON.stringify(value===undefined?null:value)).digest('hex');
 const ordered=rows=>rows.sort((a,b)=>a.id.localeCompare(b.id));
 const RULE='personal-next-step-v1';
@@ -22,7 +23,7 @@ export function nextStepSuggestions(snapshot){
   if(pending.length)add('confirm-materials','有尚未逐项核对的材料，不能作为已确认事实。',{route:'/assessment?tab=原文确认',label:'核对本人材料'},pending.map(c=>({kind:'claim',id:c.id,version:c.version})));
   if(!snapshot.goal)add('explore-goal','尚未选择主目标，可以先比较工作内容，不需要立即定方向。',{route:'/careers',label:'比较职业方向'});
   if(!confirmed.length)add('collect-evidence','目前没有本人确认材料，不能据此认定缺乏能力。',{route:'/assessment?tab=资料经历',label:'记录已有经历或作品'});
-  const active=snapshot.tasks.filter(t=>!['完成','取消','跳过','延期'].includes(t.status)),allocated=active.reduce((n,t)=>n+t.hours,0);
+  const active=snapshot.tasks.filter(isActiveSuggestionTask),allocated=active.reduce((n,t)=>n+t.hours,0);
   if(active.length&&allocated>=snapshot.budget)add('budget-full','当前任务已占用可用预算，新增任务前应先预览安排。',{route:'/plan',label:'核对时间预算'},active.map(t=>({kind:'task',id:t.id,version:t.version})));
   for(const t of active){
     const blocked=t.dependsOn.filter(id=>!snapshot.tasks.some(p=>p.id===id&&p.completed&&p.status==='完成'));
@@ -34,7 +35,9 @@ export function nextStepSuggestions(snapshot){
     if(!snapshot.reviews.some(r=>r.taskId===t.id))add('reflect-'+t.id,'已有完成记录但尚无该任务复盘，可补充实际结果、局限与下一步。',{route:'/plan?tab=复盘&task='+encodeURIComponent(t.id),label:'保存一次复盘'},[{kind:'task',id:t.id,version:t.version}]);
   }
   if(snapshot.goal&&confirmed.length&&!active.length)add('plan-small-step','已有确认材料和目标，可以先核对未知项，再预览预算内的小范围实践。',{route:'/assistant',label:'核对材料与预览行动'},confirmed.map(c=>({kind:'claim',id:c.id,version:c.version})));
-  return result.slice(0,30);
+
+  // Keep record-specific actions ahead of optional exploration and planning.
+  return [...result,...supplementalActionSuggestions(snapshot)].slice(0,30);
 }
 
 export function createPersonalContextStore(db,{now=Date.now}={}){
