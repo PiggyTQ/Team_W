@@ -8,6 +8,7 @@ import {getInterestGroup,getInterestType} from './interest-assessment-model';
 import DetailDrawer from './DetailDrawer';
 import './assessment-disclosure.css';
 import HomeCapabilityIcon from './HomeCapabilityIcon';
+import BackgroundEducation from './BackgroundEducation';
 import BackgroundFolders from './BackgroundFolders';
 import AssessmentRecommendations from './AssessmentRecommendations';
 import {assessmentRecommendations} from './assessment-recommendations.js';
@@ -67,6 +68,9 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,a
  };
  const localLink=(to,label,cls)=>link(assessmentEntryLink(to),label,cls);
  const toggle=(key)=>setExpanded(value=>({...value,[key]:!value[key]}));
+ const changeEducationStage=(stage,status)=>update(previous=>({
+  ...previous,educationBackground:{...previous.educationBackground,[stage]:status},
+ }));
  return <div className="assessment-hub"><section className="hub-next" aria-label="本次优先行动"><div><h2>{data.next.title}</h2></div><img className="hub-peeking-cheese" src="/illustrations/workbench/peeking-cheese.png" alt="" aria-hidden="true"/>{link(data.next.to,data.next.action,'button primary')}</section>
  <nav className="assessment-hub-jumps" aria-label="准备总览区块">
  {assessmentCards.map(({key,icon,title})=>React.cloneElement(jump(key,<>
@@ -76,6 +80,7 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,a
  </nav>
  <section className="hub-section hub-review background-assessment" id="assessment-review" tabIndex={-1} aria-labelledby="hub-review-title">
  <header><h2 id="hub-review-title">背景评估</h2></header>
+ <BackgroundEducation selections={s.educationBackground} onChange={changeEducationStage}/>
  <BackgroundFolders claims={s.claims} renderExperience={renderExperience} renderManual={renderManual} renderImport={renderImport} go={go} link={link} routeKey={tab+(hash||'')} live={SERVER_AUTH}/>
  {reviewReceipt}
  </section>

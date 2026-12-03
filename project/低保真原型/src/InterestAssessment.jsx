@@ -24,7 +24,7 @@ export default function InterestAssessment({preferences = {}, onChange, link}) {
 
   return <section className="interest-assessment" aria-labelledby={uid + '-title'}>
     <header className="interest-heading">
-      <h2 id={uid + '-title'}>爱好与兴趣偏好</h2>
+      <h2 id={uid + '-title'}>爱好评估</h2>
       <div className="interest-heading-actions">
         <span className="interest-status" role="status">{currentType && !isSaved ? <>待保存 · {currentType}</> : savedType ? <>我的 MBTI · {savedType.id}</> : savedGroup ? <>已选分组 · {savedGroup.id}</> : '尚未选择'}</span>
         {link('/assessment/mbti', '测一测', 'button interest-test-link')}

@@ -4,6 +4,7 @@ import {normalizeSkillStudy} from './skill-tree-model.js';
 import {normalizeCareerLinks} from './career-material-links.js';
 import {normalizeCareerTrials} from './career-trial-model.js';
 import {normalizeComparisonNotes} from './career-comparison-notes.js';
+import {educationStages,educationStageStatuses} from './completion-model.js';
 
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const own=(value,key)=>Object.hasOwn(value,key);
@@ -57,6 +58,11 @@ function resume(value){return {...report(value),facts:own(value,'facts')?records
 function atlas(value){return checkedRecord(value,{}, {steps:strings});}
 function nullable(normalize){return value=>value===null?null:normalize(value);}
 function mapping(value,normalize){if(!object(value))invalid();return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,normalize(item)]));}
+function educationBackground(value){
+  const selections=mapping(value,string);
+  if(Object.entries(selections).some(([stage,status])=>!own(educationStages,stage)||!own(educationStageStatuses,status)))invalid();
+  return selections;
+}
 function analysis(value){return checkedRecord(value,{}, {claims:refs,claimSnapshots:value=>records(value,claim),reviewRefs:refs});}
 function tailoring(value){return fields(value,{}, {jobText:string,rows:value=>mapping(value,row=>fields(row,{}, {claimIds:strings,claimRefs:value=>mapping(value,number),wording:string,confirmed:bool}))});}
 
@@ -71,6 +77,7 @@ export function normalizePrototypeState(value){
   };
   const types={
     budget:numeric,goal:nullable(string),backup:nullable(string),compare:strings,favorites:strings,aiScope:strings,skillStudy:normalizeSkillStudy,careerTrials:normalizeCareerTrials,comparisonNotes:normalizeComparisonNotes,
+    educationBackground,
     preferences:item=>fields(item,base.preferences),claimDraft:item=>fields(item,base.claimDraft,{guidedParts:parts=>fields(parts,{context:'',action:'',outcome:''}),rawText:string}),decision:item=>fields(item,base.decision),
     adminSource:item=>fields(item,base.adminSource),adminContent:item=>fields(item,base.adminContent),
     reading:item=>mapping(item,row=>fields(row,{}, {chapter:numeric})),analysis:nullable(analysis),

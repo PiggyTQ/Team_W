@@ -1,7 +1,18 @@
 html body #root#root#root#root #main.workspace .background-assessment {
   --folder-ink: #244a70;
   --folder-muted: #6c8094;
-  & .background-folders {position:relative;min-width:0;padding:14px 18px 10px;border:1px solid #e9e4d9;border-radius:18px;background:#fffefa;isolation:isolate;--binder-text:#5d471d;--folder-width:76px;--folder-height:236px}
+  display:grid;
+  grid-template-columns:clamp(15rem, 28%, 22rem) minmax(0, 1fr);
+  align-items:start;
+  column-gap:16px;
+  & > :is(header,.notice) {grid-column:1/-1}
+  & > :is(.background-education,.background-folders) {min-width:0;padding:14px 18px 10px;border:1px solid #e9e4d9;border-radius:18px;background:#fffefa}
+  & .background-education h3 {display:flex;align-items:center;min-height:44px;margin:0;color:var(--folder-ink)}
+  & .background-education p {margin:0 0 8px}
+  & .education-stage-list {display:grid;gap:4px}
+  & .education-stage {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px;color:var(--folder-ink);overflow-wrap:anywhere}
+  & .education-stage select {width:100%;min-width:0;min-height:44px;appearance:auto;cursor:pointer}
+  & .background-folders {position:relative;isolation:isolate;--binder-text:#5d471d;--folder-width:76px;--folder-height:236px}
   & .background-folders + .notice {margin-block:16px 0}
   & .folder-wall-decoration {position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:-1}
   & .folder-wall-decoration>svg {display:block;width:100%;height:100%}
@@ -136,15 +147,21 @@ html body #root#root#root#root #main.workspace .background-assessment {
 }
 @container workspace (max-width:850px) {
   html body #root#root#root#root #main.workspace .background-assessment {
-    & .background-folders {padding:15px 12px 12px}
+    & > :is(.background-education,.background-folders) {padding:15px 12px 12px}
     & .folder-desk-heading {flex-wrap:wrap}
     & .folder-stage {height:250px}
+  }
+}
+@container workspace (max-width:780px) {
+  html body #root#root#root#root #main.workspace .background-assessment {
+    grid-template-columns:minmax(0, 1fr);
+    & .background-education {margin-bottom:16px}
   }
 }
 @container workspace (max-width:680px) {
   html body #root#root#root#root #main.workspace .background-assessment {
     & .folder-desk-heading {align-items:flex-start;gap:10px}
-    & .folder-desk-heading h3 {font-size:16px!important}
+    & :is(.folder-desk-heading,.background-education) h3 {font-size:16px!important}
     & .folder-entry-actions {width:100%;gap:6px}
     & button.folder-entry-button {font-size:12px!important;min-height:44px;padding:7px 9px!important}
     & .folder-entry-button svg {width:14px;height:14px}

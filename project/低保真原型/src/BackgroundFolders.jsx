@@ -265,10 +265,10 @@ export default function BackgroundFolders({claims, renderExperience, renderManua
     return () => transition.cancel();
   }, [view.id, view.phase]);
 
-  return <section className="background-folders" ref={root} aria-label="经历档案袋">
+  return <section className="background-folders" ref={root} aria-labelledby={uid + '-title'}>
     <FolderWallDecoration/>
     <div className="folder-desk-heading" inert={view.phase === 'open' || view.phase === 'closing'}>
-      <div className="folder-heading-label"><h3>个人经历档案</h3>{claims.length > 0 && <button className="folder-collection-toggle" type="button" aria-pressed={showDemo}
+      <div className="folder-heading-label"><h3 id={uid + '-title'}>项目经历</h3>{claims.length > 0 && <button className="folder-collection-toggle" type="button" aria-pressed={showDemo}
         onClick={event => {const trigger = event.currentTarget; closeFolder(() => {setShowDemo(value => !value); pendingFocus.current = trigger;});}}>{showDemo ? '返回我的经历' : '查看演示经历'}</button>}</div>
       {!showDemo && claims.length > 0 && <label className="folder-filter">
         <span>按状态筛选</span>

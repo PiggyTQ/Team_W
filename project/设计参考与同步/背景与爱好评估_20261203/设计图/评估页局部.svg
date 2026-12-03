@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1296" height="796" viewBox="0 0 1296 796" role="img" aria-labelledby="title description">
+  <title id="title">背景评估与爱好评估实施前线框</title>
+  <desc id="description">桌面左侧是从小学到博士的学历背景，右侧是项目经历。手机先展示学历背景，再展示项目经历。爱好评估标题行保留测评入口。</desc>
+  <style>
+    text { font: 15px "Microsoft YaHei", system-ui, sans-serif; fill: #25292e; }
+    .heading { font-size: 24px; font-weight: 700; }
+    .label { font-size: 17px; font-weight: 650; }
+    .note { fill: #515961; font-size: 14px; }
+    .panel { fill: #fff; stroke: #d4d7db; }
+    .select { fill: #fff; stroke: #a6aeb6; }
+    .placeholder { fill: #f3f4f5; stroke: #d4d7db; }
+    .icon { fill: none; stroke: #515961; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+  <defs>
+    <g id="select">
+      <rect class="select" width="116" height="44" rx="7"/>
+      <text class="note" x="12" y="27">未填写</text>
+      <path class="icon" d="m94 19 5 5 5-5"/>
+    </g>
+    <g id="education-rows">
+      <text y="28">小学</text>
+      <text y="80">初中</text>
+      <text y="132">高中阶段</text>
+      <text y="184">专科</text>
+      <text y="236">本科</text>
+      <text y="288">硕士</text>
+      <text y="340">博士</text>
+      <use href="#select" x="143"/>
+      <use href="#select" x="143" y="52"/>
+      <use href="#select" x="143" y="104"/>
+      <use href="#select" x="143" y="156"/>
+      <use href="#select" x="143" y="208"/>
+      <use href="#select" x="143" y="260"/>
+      <use href="#select" x="143" y="312"/>
+    </g>
+    <g id="folder">
+      <path class="placeholder" d="M1 27V10a9 9 0 0 1 9-9h35l16 15h60a8 8 0 0 1 8 8v111a10 10 0 0 1-10 10H11a10 10 0 0 1-10-10Z"/>
+      <path class="icon" d="M19 89h44m-44 16h27"/>
+    </g>
+  </defs>
+  <rect width="1296" height="796" fill="#f3f4f5"/>
+  <text class="note" x="24" y="33">实施前局部设计 · 桌面</text>
+  <text class="note" x="932" y="33">实施前局部设计 · 手机</text>
+
+  <rect class="panel" x="24" y="52" width="884" height="528" rx="16"/>
+  <text class="heading" x="48" y="92">背景评估</text>
+  <rect class="panel" x="48" y="113" width="309" height="444" rx="12"/>
+  <text class="label" x="72" y="148">学历背景</text>
+  <text class="note" x="72" y="170">按就读顺序选择各阶段的状态，<tspan x="72" dy="18">可跳过不适用的阶段。</tspan></text>
+  <use href="#education-rows" x="72" y="194"/>
+
+  <rect class="panel" x="375" y="113" width="509" height="240" rx="12"/>
+  <text class="label" x="395" y="148">项目经历</text>
+  <use href="#folder" x="395" y="175"/>
+  <use href="#folder" x="542" y="175"/>
+  <use href="#folder" x="689" y="175"/>
+  <text x="730" y="251">新增经历</text>
+  <rect x="395" y="316" width="446" height="12" rx="6" fill="#adb5bd"/>
+
+  <rect class="panel" x="24" y="600" width="884" height="105" rx="16"/>
+  <text class="heading" x="48" y="659">爱好评估</text>
+  <rect class="placeholder" x="681" y="628" width="88" height="44" rx="8"/>
+  <text class="note" x="725" y="655" text-anchor="middle">尚未选择</text>
+  <rect class="select" x="785" y="628" width="99" height="44" rx="8"/>
+  <text x="834" y="655" text-anchor="middle">测一测</text>
+
+  <rect class="panel" x="932" y="52" width="340" height="720" rx="16"/>
+  <text class="heading" x="950" y="91">背景评估</text>
+  <rect class="panel" x="950" y="111" width="304" height="444" rx="12"/>
+  <text class="label" x="972" y="146">学历背景</text>
+  <text class="note" x="972" y="168">按就读顺序选择各阶段的状态，<tspan x="972" dy="18">可跳过不适用的阶段。</tspan></text>
+  <use href="#education-rows" x="972" y="192"/>
+  <rect class="panel" x="950" y="571" width="304" height="183" rx="12"/>
+  <text class="label" x="972" y="606">项目经历</text>
+  <use href="#folder" transform="translate(972 626) scale(.68)"/>
+  <use href="#folder" transform="translate(1071 626) scale(.68)"/>
+  <text class="note" x="1090" y="678">新增经历</text>
+  <rect x="972" y="722" width="259" height="9" rx="4.5" fill="#adb5bd"/>
+</svg>

@@ -102,16 +102,14 @@ try {
     const review = page.locator('#assessment-review');
     const archive = review.locator(':scope > .background-folders');
     const archiveBounds = await archive.boundingBox();
-    const availableWidth = await review.evaluate(element => {
-      const style = getComputedStyle(element);
-      return element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    });
-    assert.ok(Math.abs(archiveBounds.width - availableWidth) < 2);
+    const educationBounds = await review.getByRole('region', {name: '学历背景'}).boundingBox();
+    assert.ok(educationBounds.x + educationBounds.width < archiveBounds.x);
+    assert.ok(Math.abs(educationBounds.y - archiveBounds.y) < 2);
     assert.equal(await review.locator('.background-review-sidebar, .background-review-layout').count(), 0);
     for (const obsoleteText of ['处理队列', '核对经历与个人贡献', '查看全部材料与处置', '收起全部材料']) {
       assert.equal(await review.getByText(obsoleteText, {exact: true}).count(), 0);
     }
-    assert.ok(bounds.height < 550);
+    assert.ok(archiveBounds.height < 550);
     assert.equal(await page.locator('.folder-trigger[data-demo="true"]').count(), 4);
     assert.equal(await page.locator('.folder-trigger .binder-ring').count(), 4);
     assert.equal(await page.locator('.folder-create-trigger .binder-ring').count(), 1);

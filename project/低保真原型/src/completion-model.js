@@ -2,6 +2,10 @@ import {uid,confirmed} from './model.js';
 import {profileSnapshotUnavailable} from './resume-content-model.js';
 import {claimSnapshotsUnavailable} from './reference-contract.js';
 export const defaultLearningStages=[{id:'prepare',name:'理解与准备'},{id:'practice',name:'小范围实践'},{id:'reflect',name:'复盘与表达'}];
+export const educationStages=Object.freeze({
+ primary:'小学',juniorHigh:'初中',seniorHigh:'高中阶段',associate:'专科',bachelor:'本科',master:'硕士',doctorate:'博士',
+});
+export const educationStageStatuses=Object.freeze({'':'未填写',studying:'在读',completed:'已完成'});
 export const educationFacts=s=>(s.education||[]).filter(e=>e.status==='已确认');
 export function saveEducation(s,d){
  if(!d.school?.trim())throw Error('请填写学校；不清楚的其他信息可以留空。');

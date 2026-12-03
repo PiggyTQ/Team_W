@@ -187,7 +187,7 @@ export default function MbtiAssessment({link, onApply, draftOwner, returnTo = '/
   }
 
   return <article className="mbti-assessment" aria-labelledby="mbti-page-title">
-    {link(returnTo, '← 返回爱好与兴趣偏好', 'mbti-back')}
+    {link(returnTo, '← 返回爱好评估', 'mbti-back')}
     <header className="mbti-page-heading">
       <h1 id="mbti-page-title">MBTI 兴趣偏好测评</h1>
       {!finished && <p>共 93 道单选题，约 18 分钟。答完即可查看自己的 MBTI 类型。</p>}
