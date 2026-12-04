@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {assessmentRecommendations} from '../src/assessment-recommendations.js';
-import {fresh, makeAnalysis} from '../src/model.js';
+import {assessmentRecommendations, interestCareerDirections} from '../src/assessment-recommendations.js';
+import {interestGroups} from '../src/interest-assessment-model.js';
+import {careers, fresh, makeAnalysis} from '../src/model.js';
 
 const claim = (skill, extra = {}) => ({id: 'experience', text: 'Synthetic confirmed experience', status: '已确认', version: 1, skill, ...extra});
 
@@ -9,6 +10,21 @@ function fixture({claims = [claim('JavaScript')], interestType = 'ENFP', capabil
   const state = fresh();
   return {...state, claims, preferences: {...state.preferences, interestType, capabilityMastery}};
 }
+
+test('shows four distinct career exploration directions per preference and covers the catalog', () => {
+  const catalog = new Map(careers.map(career => [career.id, career.name]));
+  const seen = new Set();
+  for (const group of interestGroups) {
+    const directions = interestCareerDirections(group.id);
+    assert.equal(directions.length, 4);
+    assert.equal(new Set(directions.map(career => career.id)).size, 4);
+    for (const career of directions) {
+      assert.equal(career.name, catalog.get(career.id));
+      seen.add(career.id);
+    }
+  }
+  assert.deepEqual(seen, new Set(catalog.keys()));
+});
 
 test('requires three recorded inputs and never treats old or unconfirmed input as complete', () => {
   for (const state of [fixture({claims: []}), fixture({claims: [claim('JavaScript', {status: '待确认'})]}),

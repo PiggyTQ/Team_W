@@ -20,6 +20,18 @@ const roleGuidance = {
   delivery: {position: 'IT 实施工程师', tasks: [['NF', 2], ['SP', 1], ['SJ', 3]]},
 };
 
+function preferenceTaskIndex(tasks, groupId) {
+  return tasks.findIndex(([preference]) => preference === groupId);
+}
+
+export function interestCareerDirections(groupId) {
+  return careers.map(career => ({career, rank: preferenceTaskIndex(roleGuidance[career.id]?.tasks ?? [], groupId)}))
+    .filter(({rank}) => rank >= 0)
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, 4)
+    .map(({career}) => career);
+}
+
 const skillAliases = {
   JavaScript: ['JS'],
   TypeScript: ['TS'],
@@ -174,7 +186,7 @@ export function assessmentRecommendations(state, {snapshot} = {}) {
     const masteredSkills = skills.filter(skill => mastery[skill] === true);
     const learningSkills = skills.filter(skill => mastery[skill] === false);
     const {position, tasks} = roleGuidance[career.id];
-    const taskIndex = tasks.findIndex(([preference]) => preference === group.id);
+    const taskIndex = preferenceTaskIndex(tasks, group.id);
     const preferenceFit = {matched: taskIndex >= 0, task: taskIndex >= 0 ? careerDetailContent[career.id].workflow[tasks[taskIndex][1]].title : null};
 
     // Bound each input so repeated records and broadly shared skills cannot drown out other signals.

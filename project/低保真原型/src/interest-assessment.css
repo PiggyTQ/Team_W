@@ -82,9 +82,17 @@
 #root #main.workspace .interest-sector { cursor: pointer; outline: none; }
 #root #main.workspace .interest-sector-hit { fill: none; stroke: transparent; stroke-width: 52px; }
 #root #main.workspace .interest-sector-arc { fill: none; stroke: var(--interest-color); stroke-width: 14px; stroke-linecap: round; pointer-events: none; }
-#root #main.workspace .interest-sector-selection { fill: none; stroke: var(--interest-border); stroke-width: 4px; stroke-linecap: round; pointer-events: none; }
-#root #main.workspace .interest-sector-code { fill: var(--interest-muted); font-size: 12px; pointer-events: none; }
-#root #main.workspace .interest-sector:focus-visible .interest-sector-selection,
+#root #main.workspace .interest-sector-selection {
+  fill: none;
+  stroke: var(--interest-border);
+  stroke-width: 4px;
+  stroke-linecap: round;
+  pointer-events: none;
+  transform-box: view-box;
+  transform-origin: center;
+  transition: transform 320ms ease-in-out, stroke 320ms ease-in-out;
+}
+#root #main.workspace .interest-sector-code { fill: var(--interest-muted); font-size: 12px; }
 #root #main.workspace .interest-sector:focus-visible .interest-sector-arc { stroke: #577ba3; }
 #root #main.workspace .interest-sector:focus-visible .interest-sector-code { text-decoration: underline; }
 #root #main.workspace .interest-ring-code { font-family: inherit; font-size: 46px; font-weight: 500; fill: var(--interest-ink); }
@@ -144,10 +152,6 @@
 #root #main.workspace .interest-detail h4 { margin: 0; font-size: 13px; font-weight: 500; }
 #root #main.workspace .interest-tags { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 0; list-style: none; }
 #root #main.workspace .interest-tags li { padding: 5px 11px; border: 1px solid #ffffff; border-radius: 9px; background: #ffffffa6; font-size: 12px; color: #4e6b86; }
-#root #main.workspace .interest-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 0; }
-#root #main.workspace .interest-choose { min-height: 44px; padding: 9px 17px; border: 1px solid var(--interest-border); border-color: var(--interest-border) !important; border-radius: 22px; background: #fff; color: var(--interest-ink); font-size: 13px; font-weight: 600; box-shadow: none; }
-#root #main.workspace .interest-choose:hover:not(:disabled) { background: #ffffffd9; border-color: #8aa4bd; }
-#root #main.workspace .interest-choose:disabled { background: #ffffffa6; color: #607a91; opacity: 1; cursor: default; }
 #root #main.workspace .interest-clear { min-height: 44px; padding: 8px; border: 0; background: transparent; color: #667b90; font-size: 12px; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; }
 #root #main.workspace .interest-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; margin-top: 20px; padding: 14px 16px; border: 1px solid #e8eff5; border-radius: 12px; background: #f9fbfd; }
 #root #main.workspace .interest-footer p { margin: 0; color: #56718c; font-size: 12px; }
@@ -173,6 +177,13 @@
   #root #main.workspace .interest-heading { gap: 12px; }
   #root #main.workspace .interest-status { padding: 6px 9px; font-size: 11px; }
 }
+@container workspace (max-width: 420px) {
+  #root #main.workspace .interest-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; }
+  #root #main.workspace .interest-heading h2 { margin: 0; }
+  #root #main.workspace .interest-heading-actions { display: contents; }
+  #root #main.workspace .interest-test-link { grid-column: 2; grid-row: 1; }
+  #root #main.workspace .interest-status { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+}
 @media (prefers-reduced-motion: reduce) {
-  #root #main.workspace .interest-card { transition: none; }
+  #root #main.workspace :is(.interest-card, .interest-sector-selection) { transition: none; }
 }

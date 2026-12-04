@@ -13,6 +13,7 @@ async function open(path, options) {
     localStorage.setItem('career-prototype-operation-guide-v1', JSON.stringify({enabled: false, neverPrompt: true}));
   }, {key: KEY, state: scenarioState('PT05')});
   await page.goto(origin + path);
+  if (path === '/auth') await page.waitForFunction(() => document.activeElement?.id === 'auth-heading');
   return page;
 }
 
@@ -42,6 +43,17 @@ try {
   await plan.click();
   await desktop.waitForURL('**/plan');
   await desktop.close();
+
+  const assessment = await open('/assessment?tab=成果档案#assessment-profile', {viewport: {width: 1440, height: 900}});
+  const sector = assessment.locator('.interest-sector[data-interest-type="NF"]');
+  await sector.locator('.interest-sector-code').hover();
+  assert.equal(await lastScale(sector), undefined);
+  await assessment.mouse.down();
+  assert.equal(await lastScale(sector), undefined);
+  await assessment.mouse.up();
+  await sector.and(assessment.locator('[aria-pressed="true"]')).waitFor();
+  assert.equal(await lastScale(sector), undefined);
+  await assessment.close();
 
   const login = await open('/auth', {viewport: {width: 1100, height: 800}});
   const eye = login.locator('.auth-eye-toggle');
@@ -93,7 +105,7 @@ try {
   assert.equal(await lastScale(send), undefined);
   await assistant.close();
 
-  console.log('Button motion passed for mouse, keyboard, touch, reduced motion, and disabled controls.');
+  console.log('Button motion passed for mouse, keyboard, touch, reduced motion, disabled controls, and the interest ring opt-out.');
 } finally {
   await browser.close();
 }

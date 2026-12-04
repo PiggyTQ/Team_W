@@ -25,17 +25,16 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,a
   unavailable:'快照材料或来源已不可用。',
   stale:'依据已变更，请更新快照。',
  }[data.snapshot];
- const [expanded,setExpanded]=useState({profile:target==='profile'&&hash==='#profile-evidence',analysis:target==='analysis'});
- const targetExpanded=expanded[target];
- const [jumpRequest,setJumpRequest]=useState(0),[archiveRequested,setArchiveRequested]=useState(false),[careerOpen,setCareerOpen]=useState(false);
+ const showArchive=target==='profile'&&hash==='#profile-evidence';
+ const [analysisExpanded,setAnalysisExpanded]=useState(target==='analysis');
+ const waitForAnalysis=target==='analysis'&&!analysisExpanded;
+ const [jumpRequest,setJumpRequest]=useState(0),[careerOpen,setCareerOpen]=useState(false);
  useEffect(()=>{
   setCareerOpen(false);
-  if(target==='profile'||target==='analysis'){
-   setExpanded(value=>({...value,[target]:target==='analysis'||hash==='#profile-evidence'}));
-  }
+  if(target==='analysis')setAnalysisExpanded(true);
  },[target,hash]);
  useEffect(()=>{
-  if(!target||(target==='analysis'&&!targetExpanded))return;
+  if(!target||waitForAnalysis)return;
   let inner;
   const frame=requestAnimationFrame(()=>{
    inner=requestAnimationFrame(()=>{
@@ -49,14 +48,13 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,a
    });
   });
   return()=>{cancelAnimationFrame(frame);cancelAnimationFrame(inner);};
- },[target,targetExpanded,hash,jumpRequest]);
- useEffect(()=>{if(!archiveRequested||!expanded.profile)return;let inner;const frame=requestAnimationFrame(()=>{inner=requestAnimationFrame(()=>{const el=document.getElementById('profile-evidence');if(el){el.tabIndex=-1;el.scrollIntoView({block:'start'});el.focus({preventScroll:true});}setArchiveRequested(false);});});return()=>{cancelAnimationFrame(frame);cancelAnimationFrame(inner);};},[archiveRequested,expanded.profile]);
+ },[target,waitForAnalysis,hash,jumpRequest]);
  const jump=(key,label,cls)=>{
   const anchor=link(assessmentSectionLink(key),label,cls);
   return React.cloneElement(anchor,{onClick:event=>{
    if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&event.button===0){
     setJumpRequest(value=>value+1);
-    if(key==='analysis')setExpanded(value=>({...value,analysis:true}));
+    if(key==='analysis')setAnalysisExpanded(true);
    }
    anchor.props.onClick(event);
   }});
@@ -68,7 +66,6 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,a
   recommendation:recommendation.status==='ready'?'查看推荐职业':'查看评估进度',
  };
  const localLink=(to,label,cls)=>link(assessmentEntryLink(to),label,cls);
- const toggle=(key)=>setExpanded(value=>({...value,[key]:!value[key]}));
  return <div className="assessment-hub"><section className="hub-next" aria-label="本次优先行动"><div><h2>{data.next.title}</h2></div><img className="hub-peeking-cheese" src="/illustrations/workbench/peeking-cheese.png" alt="" aria-hidden="true"/>{link(data.next.to,data.next.action,'button primary')}</section>
  <nav className="assessment-hub-jumps" aria-label="准备总览区块">
  {assessmentCards.map(({key,icon,title})=>React.cloneElement(jump(key,<>
@@ -86,15 +83,14 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,a
  {reviewReceipt}
  </section>
  <section className="hub-section hub-profile" id="assessment-profile" tabIndex={-1} aria-label="爱好评估">
- <InterestAssessment preferences={s.preferences} onChange={preference=>update({preferences:{...s.preferences,...preference}})} link={link}/>
- <button className="hub-text-action" type="button" aria-expanded={expanded.profile} onClick={()=>{if(!expanded.profile)setArchiveRequested(true);toggle('profile');}}>{expanded.profile?'收起材料与成果档案':'查看材料与成果档案'}</button>
- {expanded.profile&&<div className="profile-insight"><ProfileEvidenceArchive s={s} link={localLink}/></div>}
+ <InterestAssessment preferences={s.preferences} onChange={preference=>update(previous=>({...previous,preferences:{...previous.preferences,...preference}}))} link={link}/>
+ {showArchive&&<div className="profile-insight"><ProfileEvidenceArchive s={s} link={localLink}/></div>}
  </section>
- <section className="hub-section hub-analysis" id="assessment-analysis" tabIndex={-1} aria-labelledby="hub-analysis-title"><header><h2 id="hub-analysis-title">能力评估</h2><button type="button" aria-expanded={expanded.analysis} onClick={()=>toggle('analysis')}>{expanded.analysis?'收起模拟评估':'展开模拟评估'}</button></header>
+ <section className="hub-section hub-analysis" id="assessment-analysis" tabIndex={-1} aria-labelledby="hub-analysis-title"><header><h2 id="hub-analysis-title">能力评估</h2><button type="button" aria-expanded={analysisExpanded} onClick={()=>setAnalysisExpanded(value=>!value)}>{analysisExpanded?'收起模拟评估':'展开模拟评估'}</button></header>
  <div className="hub-direction"><label className="field"><span>对照职业范围</span><select aria-label="对照职业范围" value={p.career.id} onChange={e=>update({assessmentCareer:e.target.value,analysisStale:!!s.analysis})}>{careers.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label></div>
  <CapabilityPuzzle careerId={p.career.id} preferences={s.preferences} onChange={(skill,mastered)=>update(previous=>({...previous,preferences:setCapabilityMastery(previous.preferences,skill,mastered)}))}/>
  <div className="capability-support-row"><details className="hub-capability-gaps"><summary>查看材料缺口与下一步</summary><div className="hub-gap-layout hub-gap-focused"><div><ul className="hub-gap-list">{p.gaps.length?p.gaps.slice(0,3).map(g=><li key={g.id}><div><h4>{g.title}</h4><p>{g.detail}</p></div>{localLink(g.to,g.action+' →')}</li>):<li>{link('/plan','查看下一项行动 →')}</li>}</ul></div></div></details>
- <div className="hub-detail-actions"><button type="button" aria-haspopup="dialog" aria-expanded={careerOpen} onClick={()=>setCareerOpen(true)}>查看职业要求与产物</button></div></div>{snapshotStatus&&<p className="hub-snapshot-state" role="status">{snapshotStatus}</p>}{expanded.analysis&&<div className="hub-expanded">{analysis}</div>}
+ <div className="hub-detail-actions"><button type="button" aria-haspopup="dialog" aria-expanded={careerOpen} onClick={()=>setCareerOpen(true)}>查看职业要求与产物</button></div></div>{snapshotStatus&&<p className="hub-snapshot-state" role="status">{snapshotStatus}</p>}{analysisExpanded&&<div className="hub-expanded">{analysis}</div>}
  </section>
  <AssessmentRecommendations result={recommendation} section={hubSections.recommendation} jump={jump} link={link}/>
  {careerOpen&&<DetailDrawer title="职业要求与产物" onClose={()=>setCareerOpen(false)}><div className="hub-career-brief"><h3>这个方向要做什么？</h3><p>{p.career.task}</p><h3>可以准备的产物</h3><p>{p.career.output||p.career.product||p.career.skill+'相关任务的过程与产物'}</p><p>关联技能：{p.career.skill} · {p.related.length?'已有确认材料':'尚无对应确认材料'}</p>{link('/learning?career='+p.career.id,'选择一次学习实践 →')}</div></DetailDrawer>}</div>;
