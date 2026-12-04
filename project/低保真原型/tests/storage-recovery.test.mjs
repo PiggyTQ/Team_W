@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {KEY,fresh,scenarioState,makeAnalysis} from '../src/model.js';
 import {loadPrototypeState,savePrototypeState,normalizePrototypeState} from '../src/storage-recovery-model.js';
-import {saveEducation,withdrawEducation} from '../src/completion-model.js';
+import {legacyEducationEntryLabels,saveEducation,withdrawEducation} from '../src/completion-model.js';
 import {saveResumeProfile} from '../src/resume-content-model.js';
 import {storeResumeImport} from '../src/resume-import-model.js';
 import {freezeReport} from '../src/alignment-model.js';
@@ -36,6 +36,24 @@ test('旧 schema-1 缺新增字段时补齐默认值，不生成示例本人事�
   assert.equal(result.state.claimDraft.text,old.claimDraft.text);assert.deepEqual(result.state.tasks[0].attempts,[]);
   assert.deepEqual(result.state.tasks[0].dependsOn,[]);assert.deepEqual(result.state.education,[]);
   assert.equal(result.state.analysis,null);assert.equal(result.state.claims.length,0);assert.deepEqual(old,before);
+});
+test('自由填写学历可与旧状态同时保存，原样恢复空值和自定义文字',()=>{
+  const legacy={primary:'completed',associate:'completed',bachelor:'studying',master:'completed',doctorate:'studying'};
+  const old=load({...fresh(),educationBackground:legacy});
+  assert.equal(old.status,'ready');
+  assert.deepEqual(old.state.educationBackground,legacy);
+  assert.deepEqual(legacyEducationEntryLabels(old.state.educationBackground,'entry1'),['本科在读']);
+  assert.deepEqual(legacyEducationEntryLabels({...legacy,bachelor:''},'entry1'),['专科已完成']);
+  assert.deepEqual(legacyEducationEntryLabels({...legacy,higherEducation:''},'entry1'),[]);
+  assert.deepEqual(legacyEducationEntryLabels({...legacy,higherEducation:'associate-studying'},'entry1'),['专科在读']);
+  assert.deepEqual(legacyEducationEntryLabels(legacy,'entry2'),['硕士','已完成']);
+  assert.deepEqual(legacyEducationEntryLabels(legacy,'entry3'),['博士','在读']);
+  const storage=memory();
+  const educationBackground={...legacy,entry1:'  某大学 / 在读（B.Sc.） ',entry2:'',entry3:' Online Certificate — 2025'};
+  assert.equal(savePrototypeState(storage,{...old.state,educationBackground}).status,'saved');
+  assert.deepEqual(loadPrototypeState(storage).state.educationBackground,educationBackground);
+  assert.equal(load({...fresh(),educationBackground:{entry1:{school:'样例'}}}).status,'invalid');
+  assert.equal(load({...fresh(),educationBackground:{higherEducation:'completed'}}).status,'invalid');
 });
 test('JSON 损坏、错误 schema 及非对象记录保留原字节，禁止自动清空或覆盖',()=>{
   for(const raw of ['{ broken ','','null','[]','42','{"schema":2}','{"schema":1,"claims":null}']){

@@ -59,6 +59,62 @@ async function check(name, options, run) {
 }
 
 try {
+  await check('education-summary-editor-round-trip', {}, async page => {
+    const summary = page.getByRole('region', {name: '学历背景'});
+    const entries = summary.locator('.education-summary-link');
+    assert.equal(await entries.count(), 3);
+    assert.equal(await entries.locator('[data-product-icon="graduation"]').count(), 3);
+    assert.equal(await summary.getByRole('textbox').count(), 0);
+    assert.equal(await summary.getByText('填写曾获奖项', {exact: true}).count(), 0);
+    await entries.nth(1).press('Enter');
+    await page.waitForURL(url => url.pathname === '/assessment/education' && url.searchParams.get('field') === 'entry2');
+    const fields = page.locator('.education-background-editor input');
+    await fields.last().waitFor();
+    assert.equal(await fields.count(), 3);
+    await page.waitForFunction(() => document.activeElement?.id === 'education-entry2');
+    const values = ['福州大学', '研究生 · 自定义学历', '博士 · 自定义学历'];
+    for (const [index,value] of values.entries()) await fields.nth(index).fill(value);
+    await page.reload();
+    await fields.last().waitFor();
+    assert.deepEqual(await fields.evaluateAll(items => items.map(input => input.value)), values);
+    await page.getByRole('link', {name: '返回背景评估', exact: true}).click();
+    await page.waitForFunction(() => document.activeElement?.id === 'assessment-review');
+    assert.deepEqual(await summary.locator('.education-summary-text').allTextContents(), values);
+  });
+
+  await check('awards-card-align-and-save', {}, async page => {
+    const education = page.locator('.background-education');
+    const awards = page.getByRole('region', {name: '获奖经历'});
+    const projects = page.locator('.background-folders');
+    const assertAlignment = async () => {
+      const [a, b, c] = await Promise.all([education.boundingBox(), awards.boundingBox(), projects.boundingBox()]);
+      assert.ok(Math.abs(a.y - c.y) < 2);
+      assert.ok(Math.abs(a.x - b.x) < 2 && Math.abs(a.width - b.width) < 2);
+      assert.ok(a.y + a.height < b.y && b.x + b.width < c.x);
+      assert.ok(Math.abs(b.y + b.height - c.y - c.height) < 2);
+    };
+    await assertAlignment();
+    const openAward = awards.getByRole('button', {name: '填写曾获奖项'});
+    await openAward.press('Enter');
+    const awardName = awards.getByRole('textbox', {name: '奖项名称'});
+    await awardName.waitFor();
+    await assertAlignment();
+    const before = await read(page);
+    await awardName.fill('浏览器验证奖项');
+    await awards.getByRole('textbox', {name: '获奖说明（选填）'}).fill('本人填写的奖项说明');
+    await awards.getByRole('button', {name: '保存奖项'}).click();
+    await awards.getByText('浏览器验证奖项', {exact: true}).waitFor();
+    const after = await read(page);
+    const saved = after.claims.at(-1);
+    assert.equal(saved.type, '荣誉奖项');
+    assert.equal(saved.status, '待确认');
+    assert.equal(saved.text, '本人填写的奖项说明');
+    assert.deepEqual(after.claimDraft, before.claimDraft);
+    await page.reload();
+    await awards.getByText('浏览器验证奖项', {exact: true}).waitFor();
+    await assertAlignment();
+  });
+
   await check('gray-folder-chooser-hover-cancel-keyboard', {}, async page => {
     const before = await read(page), bounds = await geometry(page), add = page.locator('.folder-create-trigger');
     assert.equal(await page.locator('.folder-desk-heading .folder-entry-button').count(), 0);
@@ -306,6 +362,10 @@ try {
         assert.equal(await page.locator('.background-folders').evaluate(el => el.scrollWidth > el.clientWidth + 1), false);
       };
       await noOverflow();
+      const [education, awards, projects] = await Promise.all(
+        ['.background-education', '.background-awards', '.background-folders'].map(selector => page.locator(selector).boundingBox()));
+      assert.ok(education.y + education.height < awards.y && awards.y + awards.height < projects.y);
+      assert.ok(Math.abs(education.x - projects.x) < 2 && Math.abs(awards.width - projects.width) < 2);
       assert.equal(await page.locator('.folder-trigger').count(), 10);
       assert.equal(await page.locator('.folder-row').evaluate(el => el.scrollWidth > el.clientWidth), true);
       if (width === 390) {

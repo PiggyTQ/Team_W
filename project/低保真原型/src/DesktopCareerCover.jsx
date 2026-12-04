@@ -1,5 +1,6 @@
 import React from 'react';
 import HomeCapabilityIcon from './HomeCapabilityIcon';
+import HomeGrowthScene from './HomeGrowthScene';
 import ProductIcon from './ProductIcon';
 import './desktop-career-cover.css';
 
@@ -11,11 +12,11 @@ const entries = [
   ['reports', '整理实践成果', 'Document your work', '把作品与反思写进阶段报告', 'Build a progress report', '/reports'],
 ];
 
-export default function DesktopCareerCover({en, go, follow}) {
+export default function DesktopCareerCover({en, go, follow, mobileIntro, mobileLinks}) {
   return <div className="career-cover" data-i18n="off">
-    <section className="career-cover__hero" aria-labelledby="career-cover-title">
-      <div className="career-cover__copy">
-        <p className="career-cover__eyebrow"><span aria-hidden="true"/>{en ? 'Career planning for students' : '大学生职业规划'}<i aria-hidden="true"/>{en ? '10 IT paths' : '10 个 IT 方向'}</p>
+    <div className="career-cover__hero">
+      <section className="career-cover__copy" aria-labelledby="career-cover-title">
+        <p className="career-cover__eyebrow"><span aria-hidden="true"/>{en ? 'AI career growth assistant' : 'AI 职业成长助手'}</p>
         <h1 id="career-cover-title">
           <span>{en ? 'Which careers should' : '哪些职业值得你'}</span>
           <span><em>{en ? 'you explore first' : '优先考虑'}</em>{en ? '?' : '？'}</span>
@@ -31,8 +32,10 @@ export default function DesktopCareerCover({en, go, follow}) {
           <a href="#case-study">{en ? 'See a project example' : '看项目示例'}<ProductIcon name="arrow" size={17}/></a>
         </div>
         <p className="career-cover__note">{en ? 'Start with a class assignment or a student club activity.' : '可以从一份课程作业或一次社团活动开始。'}</p>
-      </div>
-    </section>
+      </section>
+      {mobileIntro}
+      <HomeGrowthScene lang={en ? 'en' : 'zh'} videoSrc={`${import.meta.env.BASE_URL}home-growth/work.mp4`}/>
+    </div>
     <nav className="career-cover__links" aria-label={en ? 'Four starting points for career planning' : '职业规划的四个起点'}>
       {entries.map(([icon, zhTitle, enTitle, zhDescription, enDescription, to]) => (
         <a key={icon} href={to} onClick={event => follow(event, to)}>
@@ -42,5 +45,6 @@ export default function DesktopCareerCover({en, go, follow}) {
         </a>
       ))}
     </nav>
+    {mobileLinks}
   </div>;
 }

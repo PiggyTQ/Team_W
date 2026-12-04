@@ -3,16 +3,34 @@ html body #root#root#root#root #main.workspace .background-assessment {
   --folder-muted: #6c8094;
   display:grid;
   grid-template-columns:clamp(15rem, 28%, 22rem) minmax(0, 1fr);
-  align-items:start;
+  align-items:stretch;
   column-gap:16px;
   & > :is(header,.notice) {grid-column:1/-1}
-  & > :is(.background-education,.background-folders) {min-width:0;padding:14px 18px 10px;border:1px solid #e9e4d9;border-radius:18px;background:#fffefa}
-  & .background-education h3 {display:flex;align-items:center;min-height:44px;margin:0;color:var(--folder-ink)}
-  & .background-education p {margin:0 0 8px}
-  & .education-stage-list {display:grid;gap:4px}
-  & .education-stage {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px;color:var(--folder-ink);overflow-wrap:anywhere}
-  & .education-stage select {width:100%;min-width:0;min-height:44px;appearance:auto;cursor:pointer}
-  & .background-folders {position:relative;isolation:isolate;--binder-text:#5d471d;--folder-width:76px;--folder-height:236px}
+  & .background-profile-column {min-width:0;display:grid;grid-template-rows:auto 1fr;gap:16px}
+  & :is(.background-education,.background-awards,.background-folders) {min-width:0;padding:14px 18px 10px;border:1px solid #e9e4d9;border-radius:18px;background:#fffefa}
+  & :is(.background-education,.background-awards) {padding-bottom:16px}
+  & :is(.background-education,.background-awards) h3 {display:flex;align-items:center;min-height:44px;margin:0;color:var(--folder-ink)}
+  & .education-summary-list {display:grid;gap:6px;list-style:none;margin:0;padding:0}
+  & .education-summary-list li {min-width:0;margin:0}
+  & .education-summary-link {display:grid;grid-template-columns:24px minmax(0,1fr) 16px;align-items:center;gap:10px;min-height:48px;padding:7px 10px;border:1px solid #e9e4d9;border-radius:12px;color:var(--folder-ink);text-decoration:none}
+  & .education-summary-link:hover {background:#edf5fc;border-color:#cadceb}
+  & .education-summary-link:focus-visible {outline:3px solid #557798;outline-offset:2px}
+  & .education-summary-text {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  & .education-summary-empty {color:#496b88}
+  & .award-heading {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px}
+  & .award-heading .award-entry-trigger {min-height:44px;padding-inline:12px}
+  & .award-empty {margin:6px 0 0;color:#496b88}
+  & .award-summary-list {list-style:none;margin:6px 0 0;padding:0}
+  & .award-summary-list li {display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-block:7px;border-bottom:1px solid #e9e4d9;color:var(--folder-ink);overflow-wrap:anywhere}
+  & .award-summary-list small {flex:none;color:#496b88}
+  & .award-editor {display:grid;gap:10px;margin-top:12px}
+  & .award-editor label {display:grid;gap:4px;color:var(--folder-ink)}
+  & .award-editor :is(input,textarea) {width:100%;min-height:44px}
+  & .award-editor-actions {display:flex;flex-wrap:wrap;gap:8px}
+  & .award-editor-actions button {min-height:44px}
+  & .award-save-status {margin:0;color:var(--folder-ink)}
+  & .award-save-status:not(:empty) {margin-top:8px}
+  & .background-folders {position:relative;isolation:isolate;display:flex;flex-direction:column;--binder-text:#5d471d;--folder-width:76px;--folder-height:236px}
   & .background-folders + .notice {margin-block:16px 0}
   & .folder-wall-decoration {position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:-1}
   & .folder-wall-decoration>svg {display:block;width:100%;height:100%}
@@ -27,7 +45,7 @@ html body #root#root#root#root #main.workspace .background-assessment {
   & button.folder-add {border-color:#cadceb!important;background:#edf5fc!important}
   & .folder-entry-button svg {width:16px;height:16px;flex-shrink:0}
   & :is(.folder-entry-button,.folder-practice-link,.folder-collection-toggle):focus-visible {outline:3px solid #779cbb!important;outline-offset:3px}
-  & .folder-stage {position:relative;height:250px;margin-top:10px;isolation:isolate}
+  & .folder-stage {position:relative;flex:none;height:250px;margin-top:10px;isolation:isolate}
   & .folder-shelf {position:absolute;inset:0;transition:filter 180ms ease,opacity 180ms ease}
   & .folder-stage[data-choosing="true"] .folder-shelf {filter:blur(4px);opacity:.55;pointer-events:none}
   & .folder-shelf::after {content:'';position:absolute;inset:auto -9px -8px;height:14px;border:0;border-radius:3px;background:var(--folder-ink);pointer-events:none;z-index:0}
@@ -132,7 +150,7 @@ html body #root#root#root#root #main.workspace .background-assessment {
   & .folder-demo-content dl>div {margin:0 0 17px}
   & .folder-demo-content dt {font-size:13px;font-weight:600;color:#294d70;margin:0 0 5px}
   & .folder-demo-content dd {margin:0;font-size:13px;line-height:1.85;color:#576f85}
-  & .folder-desk-footer {display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;min-height:40px;margin-top:8px}
+  & .folder-desk-footer {display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;min-height:40px;margin-top:auto;padding-top:8px}
   & .folder-empty {margin:0;color:var(--folder-muted);font-size:13px!important}
   & .folder-practice-link {display:inline-flex;align-items:center;min-height:40px;margin-inline-start:auto;font-size:12px!important;color:#526f8c;text-decoration:underline;text-underline-offset:4px}
 }
@@ -147,7 +165,7 @@ html body #root#root#root#root #main.workspace .background-assessment {
 }
 @container workspace (max-width:850px) {
   html body #root#root#root#root #main.workspace .background-assessment {
-    & > :is(.background-education,.background-folders) {padding:15px 12px 12px}
+    & :is(.background-education,.background-awards,.background-folders) {padding:15px 12px 12px}
     & .folder-desk-heading {flex-wrap:wrap}
     & .folder-stage {height:250px}
   }
@@ -155,13 +173,13 @@ html body #root#root#root#root #main.workspace .background-assessment {
 @container workspace (max-width:780px) {
   html body #root#root#root#root #main.workspace .background-assessment {
     grid-template-columns:minmax(0, 1fr);
-    & .background-education {margin-bottom:16px}
+    & .background-profile-column {grid-template-rows:auto auto;margin-bottom:16px}
   }
 }
 @container workspace (max-width:680px) {
   html body #root#root#root#root #main.workspace .background-assessment {
     & .folder-desk-heading {align-items:flex-start;gap:10px}
-    & :is(.folder-desk-heading,.background-education) h3 {font-size:16px!important}
+    & :is(.folder-desk-heading,.background-education,.background-awards) h3 {font-size:16px!important}
     & .folder-entry-actions {width:100%;gap:6px}
     & button.folder-entry-button {font-size:12px!important;min-height:44px;padding:7px 9px!important}
     & .folder-entry-button svg {width:14px;height:14px}
@@ -198,3 +216,8 @@ html body #root#root#root#root #main.workspace .background-assessment {
     & .folder-document-body {opacity:1;transform:none}
   }
 }
+
+.education-editor-page {inline-size:min(100%,42rem)}
+.education-background-editor .field input {width:100%;min-height:44px}
+.education-editor-actions {margin-top:18px}
+.education-editor-actions .button {min-height:44px}

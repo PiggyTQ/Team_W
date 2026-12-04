@@ -36,10 +36,11 @@ import {authMessage,validateCredentials,safeAuthTarget} from './auth-contract';
 import SettingsPreferences from './SettingsPreferences';
 import AccountWorkspace,{AccountAvatar} from './AccountWorkspace';
 import AssessmentHub from './AssessmentHub';
+import {EducationBackgroundEditor} from './BackgroundEducation';
 import MbtiAssessment from './MbtiAssessment';
 import {getInterestType} from './interest-assessment-model';
 import FolderImportContent from './FolderImportContent';
-import {assessmentEntryMode,hubSections} from './assessment-hub-model';
+import {assessmentEducationPath,assessmentEntryMode,hubSections} from './assessment-hub-model';
 import './assessment-hub.css';
 import ExperienceWriter from './ExperienceWriter';
 import WritingHint from './WritingHint';
@@ -268,14 +269,15 @@ function App() {
   const timer = useRef(null), urlObj = new URL(url, location.origin), path = urlObj.pathname, tab = urlObj.searchParams.get("tab") || "", id = path.split("/")[2];
   const aiSideTrigger=useRef(null);
   const projectPage=path.startsWith('/learning/projects/');
-  const mbtiPage=path==='/assessment/mbti';
+  const mbtiPage=path==='/assessment/mbti',educationPage=path===assessmentEducationPath;
+  const assessmentSubpage=mbtiPage||educationPage;
   const resumePage=path==='/assessment'&&tab===hubSections.resume.tab;
   const taskPage=assistantTaskPage(path),assistantPath=path==='/assistant'||!!taskPage;
   const freeAssistantPage=path==='/assistant'&&(!tab||tab==='咨询与方案');
   const assistantDiscussionId=urlObj.searchParams.get('discussion');
   const discussionView=freeAssistantPage&&!!assistantDiscussionId;
-  const page = pages.find((p) => p[1] === (mbtiPage ? "/assessment" : projectPage ? "/learning" : taskPage ? "/assistant" : ["/plan/goals","/plan/schedule"].includes(path) ? "/plan" : path.startsWith("/work") ? "/work" : path.startsWith("/reports") ? "/reports" : path)) || pages[2];
-  const goalEditing=path==='/plan/goals',scheduling=path==='/plan/schedule',planSubpage=goalEditing||scheduling,pageTitle=mbtiPage?'MBTI 兴趣偏好测评':goalEditing?'目标编辑':scheduling?'计划排期':taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:page[2];
+  const page = pages.find((p) => p[1] === (assessmentSubpage ? "/assessment" : projectPage ? "/learning" : taskPage ? "/assistant" : ["/plan/goals","/plan/schedule"].includes(path) ? "/plan" : path.startsWith("/work") ? "/work" : path.startsWith("/reports") ? "/reports" : path)) || pages[2];
+  const goalEditing=path==='/plan/goals',scheduling=path==='/plan/schedule',planSubpage=goalEditing||scheduling,pageTitle=mbtiPage?'MBTI 兴趣偏好测评':educationPage?'填写学历':goalEditing?'目标编辑':scheduling?'计划排期':taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:page[2];
   const publicRoute=path==='/'||path==='/companion';
   const authPage=path==='/auth';
   const onAuthPage=useRef(authPage);
@@ -460,7 +462,7 @@ function App() {
     if(to!==page[1]&&s.logged)preparePageReveal(normalizeWorkspaceRoute(to).to);
     go(to);
   };
-  const withMapReturn=to=>{const back=(path==='/assessment'||mbtiPage)&&atlasReturn({source:urlObj.searchParams.get('mapReturn')});if(back&&/^\/assessment(?:\/mbti)?(?:[?#]|$)/.test(to)){const next=new URL(to,location.origin);if(!next.searchParams.has('mapReturn'))next.searchParams.set('mapReturn',back);return next.pathname+next.search+next.hash;}return to;};
+  const withMapReturn=to=>{const back=(path==='/assessment'||assessmentSubpage)&&atlasReturn({source:urlObj.searchParams.get('mapReturn')});if(back&&/^\/assessment(?:\/(?:mbti|education))?(?:[?#]|$)/.test(to)){const next=new URL(to,location.origin);if(!next.searchParams.has('mapReturn'))next.searchParams.set('mapReturn',back);return next.pathname+next.search+next.hash;}return to;};
   const tabs = (names) => <SegmentedControl className="tabs" aria-label="页面模式">{names.map((n) => <a key={n} aria-current={(tab || names[0]) === n ? "page" : void 0} href={withMapReturn(`${path}?tab=${encodeURIComponent(n)}`)} onClick={(e) => {
     e.preventDefault();
     move(withMapReturn(`${path}?tab=${encodeURIComponent(n)}`));
@@ -1393,7 +1395,7 @@ function App() {
       onAuthFeedbackClear={clearAuthFeedback}
       onRestore={()=>{sessionStorage.setItem('intent',safeAuthTarget(intent));window.location.replace('/auth');}}/>;
   }
-  const content = () => path === "/" ? publicPage() : path === "/companion" ? <HomeCompanion standalone onBack={()=>go("/")} onExplore={()=>go("/careers")}/> : SERVER_AUTH&&!authReady ? <p role="status">正在验证账户会话…</p> : SERVER_AUTH&&s.logged&&!workspace.ready ? <p role="status">正在读取账户记录，请稍候。读取失败时可使用上方重试。</p> : !s.logged ? <Empty title={SERVER_AUTH?"登录后继续":"登录演示工作区后继续"}><B onClick={() => open("auth", { intent: url })}>{SERVER_AUTH?"打开登录":"打开演示登录"}</B></Empty> : path === "/onboarding" ? onboarding() : path === "/app" ? dashboard() : path === "/assessment" ? assessment() : mbtiPage ? mbtiAssessment() : path === "/careers" ? careerPage() : path === "/career-map" ? mapPage() : (path === "/plan" || planSubpage) ? planPage() : path === "/learning" ? learningPage() : projectPage ? learningProject() : path.startsWith("/work") ? workPage() : path.startsWith("/reports") ? reportPage() : assistantPath ? assistantPage() : path === "/settings" ? settingsPage() : path.startsWith("/admin/") ? SERVER_AUTH?<AdminConsole/>:adminPage() : <Empty title="页面不存在">{link("/app", "\u8FD4\u56DE\u5DE5\u4F5C\u533A")}</Empty>;
+  const content = () => path === "/" ? publicPage() : path === "/companion" ? <HomeCompanion standalone onBack={()=>go("/")} onExplore={()=>go("/careers")}/> : SERVER_AUTH&&!authReady ? <p role="status">正在验证账户会话…</p> : SERVER_AUTH&&s.logged&&!workspace.ready ? <p role="status">正在读取账户记录，请稍候。读取失败时可使用上方重试。</p> : !s.logged ? <Empty title={SERVER_AUTH?"登录后继续":"登录演示工作区后继续"}><B onClick={() => open("auth", { intent: url })}>{SERVER_AUTH?"打开登录":"打开演示登录"}</B></Empty> : path === "/onboarding" ? onboarding() : path === "/app" ? dashboard() : path === "/assessment" ? assessment() : educationPage ? <EducationBackgroundEditor selections={s.educationBackground} update={update} link={link} field={urlObj.searchParams.get("field")}/> : mbtiPage ? mbtiAssessment() : path === "/careers" ? careerPage() : path === "/career-map" ? mapPage() : (path === "/plan" || planSubpage) ? planPage() : path === "/learning" ? learningPage() : projectPage ? learningProject() : path.startsWith("/work") ? workPage() : path.startsWith("/reports") ? reportPage() : assistantPath ? assistantPage() : path === "/settings" ? settingsPage() : path.startsWith("/admin/") ? SERVER_AUTH?<AdminConsole/>:adminPage() : <Empty title="页面不存在">{link("/app", "\u8FD4\u56DE\u5DE5\u4F5C\u533A")}</Empty>;
   const admin = path.startsWith("/admin/");
   const groups = [["工作区", ["U03"]], ["职业成长", ["U05", "U04", "U07", "U08", "U10"]], ["辅助工具", ["U06", "U11"]]];
   if(mailLink)return <MailTokenForm key={mailLink.token} link={mailLink} onBack={()=>{setMailLink(null);setAuthMode('登录');open('auth',{intent:'/app'});}}/>;
@@ -1408,9 +1410,9 @@ function App() {
     setAiSide(false);
     move("/");
   })}>退出</B></WorkspaceUtilities></header><WorkspaceSidebar s={s} page={page[0]} admin={admin} mobile={mobile} collapsed={sidebarLayout.collapsed} toggle={sidebarLayout.toggle} go={go} onNavigate={navigateSidebar} open={open} Icon={Icon} navIcons={navIcons} route={url} ai={{s,conv,update,onOpen:()=>setAiSide(false),send:sendAI,liveAgent:SERVER_AUTH?liveAgent:null}}/></>}
- <DiscussionEnvironment.Provider value={{state:s,workspace,user:authUser,update,link,open,liveAgent}}><PageGuidanceProvider routeKey={path+tab}><main ref={mainRef} id="main" className={publicRoute ? "publicmain" : `workspace ${!admin?"student-workspace":""} ${path==="/app"?"workbench-home":""} ${path === "/career-map" ? "atlas-workspace" : ""} ${assistantPath && (!tab || tab === "咨询与方案") ? "assistant-workspace" : ""}`}>{SERVER_AUTH&&authUser&&!publicRoute&&<ServerSaveStatus sync={workspace} onDownload={()=>download("职业成长_本页未保存记录.json",JSON.stringify(workspace.current().state||s,null,2),"application/json")} onReload={()=>confirmAction("重新载入账户记录？","这会用服务器最新记录替换本页未保存改动。请先下载本页记录；取消会保留当前输入。",()=>workspace.reload().catch(error=>tell(authMessage(error.code,language))))}/>} {!SERVER_AUTH&&storageRecovery}{!publicRoute && !assistantPath && (<WorkspaceContextBar s={s} path={path} tab={tab} search={urlObj.search} page={pageTitle} parentPage={mbtiPage?{to:"/assessment",label:page[2]}:planSubpage?{to:"/plan",label:page[2]}:undefined} admin={admin} hideGuide={path==="/career-map"||planSubpage||projectPage||mbtiPage} link={link}/>)}{navigationNotice&&<div role="status" className="notice route-recovery">该页签已不可用，已返回本页默认内容。请从页面页签继续。</div>}<div className={`page-surface surface-${page[0]}`}>{SERVER_AUTH&&authUser&&['/plan','/assessment'].includes(path)&&urlObj.searchParams.get('discussionDraft')&&<DiscussionDraftReview key={authUser.id+urlObj.searchParams.get('discussionDraft')} id={urlObj.searchParams.get('discussionDraft')} state={s} workspace={workspace} link={link} update={update}/>} {content()}</div>{!publicRoute&&<div id="learning-discussion-dock"/>}{!assistantPath && <footer>{publicRoute&&<div className="prototype-bar public-demo-tools">{demoTools}</div>}<B onClick={() => open("legal")}>数据与隐私</B></footer>}</main></PageGuidanceProvider></DiscussionEnvironment.Provider>
+ <DiscussionEnvironment.Provider value={{state:s,workspace,user:authUser,update,link,open,liveAgent}}><PageGuidanceProvider routeKey={path+tab}><main ref={mainRef} id="main" className={publicRoute ? "publicmain" : `workspace ${!admin?"student-workspace":""} ${path==="/app"?"workbench-home":""} ${path === "/career-map" ? "atlas-workspace" : ""} ${assistantPath && (!tab || tab === "咨询与方案") ? "assistant-workspace" : ""}`}>{SERVER_AUTH&&authUser&&!publicRoute&&<ServerSaveStatus sync={workspace} onDownload={()=>download("职业成长_本页未保存记录.json",JSON.stringify(workspace.current().state||s,null,2),"application/json")} onReload={()=>confirmAction("重新载入账户记录？","这会用服务器最新记录替换本页未保存改动。请先下载本页记录；取消会保留当前输入。",()=>workspace.reload().catch(error=>tell(authMessage(error.code,language))))}/>} {!SERVER_AUTH&&storageRecovery}{!publicRoute && !assistantPath && (<WorkspaceContextBar s={s} path={path} tab={tab} search={urlObj.search} page={pageTitle} parentPage={assessmentSubpage?{to:"/assessment",label:page[2]}:planSubpage?{to:"/plan",label:page[2]}:undefined} admin={admin} hideGuide={path==="/career-map"||planSubpage||projectPage||assessmentSubpage} link={link}/>)}{navigationNotice&&<div role="status" className="notice route-recovery">该页签已不可用，已返回本页默认内容。请从页面页签继续。</div>}<div className={`page-surface surface-${page[0]}`}>{SERVER_AUTH&&authUser&&['/plan','/assessment'].includes(path)&&urlObj.searchParams.get('discussionDraft')&&<DiscussionDraftReview key={authUser.id+urlObj.searchParams.get('discussionDraft')} id={urlObj.searchParams.get('discussionDraft')} state={s} workspace={workspace} link={link} update={update}/>} {content()}</div>{!publicRoute&&<div id="learning-discussion-dock"/>}{!assistantPath && <footer>{publicRoute&&<div className="prototype-bar public-demo-tools">{demoTools}</div>}<B onClick={() => open("legal")}>数据与隐私</B></footer>}</main></PageGuidanceProvider></DiscussionEnvironment.Provider>
  {!publicRoute&&!projectPage&&<FlowNavigation s={s} path={path} tab={tab} search={urlObj.search} link={link} />}
- {!publicRoute&&!projectPage&&!mbtiPage&&<OperationGuide s={s} path={path} tab={tab} search={urlObj.search} modal={modal?.type} error={error} toast={toast} go={go}/>}
+ {!publicRoute&&!projectPage&&!assessmentSubpage&&<OperationGuide s={s} path={path} tab={tab} search={urlObj.search} modal={modal?.type} error={error} toast={toast} go={go}/>}
  {aiSide && s.logged && <Modal title="AI 上下文侧栏 · 同一会话" drawer className="cheese-context-drawer" companion="perch" returnFocus={aiSideTrigger.current} onClose={() => setAiSide(false)}>{aiContent(true)}{chatFiles.dragging&&<ChatFileDropOverlay/>}</Modal>}
  {!aiSide&&chatFiles.dragging&&<ChatFileDropOverlay workspaceRef={mainRef}/>}{dialogContent()}<StatusToast message={toast} revision={toastRevision} onDismiss={()=>setToast("")}/></>;
 }

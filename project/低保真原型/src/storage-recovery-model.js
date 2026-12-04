@@ -4,7 +4,7 @@ import {normalizeSkillStudy} from './skill-tree-model.js';
 import {normalizeCareerLinks} from './career-material-links.js';
 import {normalizeCareerTrials} from './career-trial-model.js';
 import {normalizeComparisonNotes} from './career-comparison-notes.js';
-import {educationStages,educationStageStatuses} from './completion-model.js';
+import {educationEntryFields,educationStages,educationStageStatuses,higherEducationStatuses} from './completion-model.js';
 
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const own=(value,key)=>Object.hasOwn(value,key);
@@ -60,7 +60,11 @@ function nullable(normalize){return value=>value===null?null:normalize(value);}
 function mapping(value,normalize){if(!object(value))invalid();return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,normalize(item)]));}
 function educationBackground(value){
   const selections=mapping(value,string);
-  if(Object.entries(selections).some(([stage,status])=>!own(educationStages,stage)||!own(educationStageStatuses,status)))invalid();
+  for(const [field,value] of Object.entries(selections)){
+    if(own(educationEntryFields,field))continue;
+    const options=field==='higherEducation'?higherEducationStatuses:own(educationStages,field)?educationStageStatuses:null;
+    if(!options||!own(options,value))invalid();
+  }
   return selections;
 }
 function analysis(value){return checkedRecord(value,{}, {claims:refs,claimSnapshots:value=>records(value,claim),reviewRefs:refs});}

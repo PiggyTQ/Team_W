@@ -1,5 +1,37 @@
-/* The original narrow-screen layout is still used below the site's desktop breakpoint. */
-.career-cover { display: none; }
+.career-cover__hero { min-width: 0; }
+
+@media (max-width: 1023px) {
+  .career-cover__copy, .career-cover__links { display: none; }
+  .career-cover__hero > .home-growth-scene {
+    width: min(100%, 640px);
+    margin: 8px auto clamp(18px, 4vw, 30px);
+  }
+}
+
+@media (max-width: 720px) {
+  html body #root#root#root#root#root .publicmain .career-cover .hero-import {
+    padding-block: 20px 10px;
+  }
+  html body #root#root#root#root#root .publicmain .career-cover .hero-import-eyebrow {
+    margin-bottom: 14px;
+  }
+  html body #root#root#root#root#root .publicmain .career-cover .hero-import h1 {
+    margin-bottom: 14px;
+  }
+  html body #root#root#root#root#root .publicmain .career-cover .hero-import-description {
+    margin-bottom: 16px;
+  }
+  html body #root#root#root#root#root .publicmain .career-cover .hero-import-actions {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 8px;
+  }
+  html body #root#root#root#root#root .publicmain .career-cover .hero-import-actions :is(button, a) {
+    width: auto;
+    min-height: 44px;
+    padding: 9px 11px;
+  }
+}
 
 @media (min-width: 1024px) {
   #main.publicmain:has(.career-cover) {
@@ -10,7 +42,7 @@
     --career-content-width: min(100%, calc(100vw - 2 * var(--career-gutter)));
   }
 
-  html body #root#root#root#root .publicmain .landing-first-screen > :is(.hero-import, .hero-feature-strip) {
+  html body #root#root#root#root .publicmain .career-cover :is(.hero-import, .hero-feature-strip) {
     display: none;
   }
   .publicmain .landing-first-screen:has(.career-cover) {
@@ -66,28 +98,21 @@
     scroll-snap-align: start;
     scroll-margin-top: var(--home-intro-offset, 110px);
   }
-  .career-cover::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    top: calc(-1 * var(--career-nav-height));
-    bottom: 0;
-    left: 50%;
-    width: 100vw;
-    transform: translateX(-50%);
-    background: url("/illustrations/cheese-hero/desk-and-road-chee.webp") center / cover no-repeat;
-    pointer-events: none;
-  }
   .career-cover__hero {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
     align-items: center;
-    padding-block: clamp(22px, 4.75svh, 60px);
+    gap: clamp(24px, 3.2vw, 76px);
+    padding-block: clamp(20px, 3.6svh, 52px);
+  }
+  .career-cover__hero > .home-growth-scene {
+    justify-self: end;
+    width: min(100%, 109svh);
   }
   .career-cover__copy {
-    max-width: min(46vw, 710px);
-    transform: translateY(calc(-1 * clamp(10px, 2.2svh, 24px)));
+    min-width: 0;
+    max-width: 710px;
   }
-  html[lang|="en"] .career-cover__copy { max-width: min(43vw, 710px); }
   #main.publicmain .career-cover__eyebrow {
     display: flex;
     align-items: center;
@@ -102,21 +127,20 @@
     background: #ecb123;
     border-radius: 9px;
   }
-  .career-cover__eyebrow > i { width: 1px; height: .86em; background: #9d9c94; }
 
-  html body #root#root#root#root .publicmain .career-cover h1 {
+  html body #root#root#root#root .publicmain .career-cover__copy h1 {
     margin: clamp(17px, 2.55svh, 30px) 0 clamp(21px, 3.65svh, 40px);
     color: var(--career-ink);
     line-height: 1.19;
     letter-spacing: -.045em;
     text-wrap: initial;
   }
-  html[lang|="en"] body #root#root#root#root .publicmain .career-cover h1 {
+  html[lang|="en"] body #root#root#root#root .publicmain .career-cover__copy h1 {
     text-wrap: balance;
   }
-  .career-cover h1 > span, .career-cover__description > span { display: block; }
-  .career-cover h1 em { position: relative; font-style: normal; }
-  .career-cover h1 em::after {
+  .career-cover__copy h1 > span, .career-cover__description > span { display: block; }
+  .career-cover__copy h1 em { position: relative; font-style: normal; }
+  .career-cover__copy h1 em::after {
     content: "";
     position: absolute;
     inset: auto -.02em -.13em -.01em;
@@ -220,43 +244,18 @@
   }
 }
 
-@media (min-width: 1024px) and (max-aspect-ratio: 8/5) {
-  .career-cover::before {
-    left: auto;
-    right: min(4vw, 96px);
-    width: min(100vw, 185svh);
-    transform: translateX(min(8vw, 192px));
-    background-size: contain;
-    background-position: right center;
-    mask-image: linear-gradient(90deg, transparent, #000 28%),
-                linear-gradient(180deg, transparent, #000 14%, #000 83%, transparent);
-    mask-composite: intersect;
-  }
-}
-
-@media (min-width: 1024px) and (min-aspect-ratio: 2/1) {
-  .career-cover::before {
-    left: auto;
-    right: 0;
-    width: min(100vw, 208svh);
-    transform: translateX(min(4vw, 96px));
-    background-position: right center;
-    mask-image: linear-gradient(90deg, transparent, #000 20%);
-  }
-}
-
 @media (min-width: 1024px) and (max-width: 1150px) {
   .career-cover__link-arrow { width: 13px; }
 }
 
 @layer type-system {
   @media (min-width: 1024px) {
-    #root .publicmain .career-cover h1 {
-      font-size: clamp(43px, min(4.76vw, 9svh), 100px) !important;
+    #root .publicmain .career-cover__copy h1 {
+      font-size: clamp(40px, min(4.5vw, 8.5svh), 92px) !important;
       font-weight: 760 !important;
     }
-    html[lang|="en"] #root .publicmain .career-cover h1 {
-      font-size: clamp(37px, min(3.95vw, 8svh), 78px) !important;
+    html[lang|="en"] #root .publicmain .career-cover__copy h1 {
+      font-size: clamp(34px, min(3.65vw, 8svh), 76px) !important;
     }
     #root .publicmain .career-cover__eyebrow { font-size: clamp(13px, 1.02vw, 18px) !important; }
     #root .publicmain .career-cover__description { font-size: clamp(15px, 1.23vw, 24px) !important; }
