@@ -23,6 +23,7 @@ import {createAccountMail,mailTransportFromEnvironment} from './account-mail.mjs
 import {createPlatformAdmin} from './platform-admin.mjs';
 import {RESOURCE_PROJECT_MAX_BYTES} from '../src/resource-project-model.js';
 import {getSkillTree} from './skill-trees/index.mjs';
+import {createLearningLibrary} from './learning-library.mjs';
 
 const scrypt=promisify(rawScrypt),hash=value=>createHash('sha256').update(value).digest('hex');
 const KDF={N:131072,r:8,p:1,maxmem:192*1024*1024};
@@ -64,6 +65,7 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
   const baseline=loadGuidanceBaseline(guidanceFile);
   administration.seedBaseline(baseline.pack,{replaces:baseline.replaces});
   business.guidancePack=()=>administration.currentPack(()=>baseline.pack);
+  const learningLibrary=createLearningLibrary({loadPack:business.guidancePack});
   const agent=agentFactory(business);
   const workflow=createAgentWorkflow({db,business,now,knowledge:reviewedLibrary(business.guidancePack),loadPack:business.guidancePack});
   const discussion=createDiscussionWorkflow({db,business,now});
@@ -127,6 +129,10 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
         if(path==='/api/resource-projects'||path.startsWith('/api/resource-projects/')){const expectedOwner=new URL(req.url,'http://localhost').searchParams.get('ownerId');if(expectedOwner&&expectedOwner!==user.id)throw failure('ACCOUNT_CHANGED',409);}
         if(req.method==='POST'&&path.startsWith('/api/agent/')){const started=now(),operation=path.split('/').at(-1);res.once('finish',()=>{try{agentOperations.record(user.id,operation,res.statusCode,now()-started);}catch{console.warn('Agent aggregate metric unavailable');}});}
         if(req.method==='GET') {
+          if(path==='/api/learning-library'){
+            const params=new URL(req.url,'http://localhost').searchParams;
+            send(200,learningLibrary.search(Object.fromEntries(params)));return;
+          }
           if(path==='/api/agent/workflow'){send(200,{...workflow.health(),...workflow.history(user.id)});return;}
           if(path==='/api/agent/memory'){send(200,workflow.readMemory(user.id));return;}
           if(path==='/api/agent/knowledge-status'){send(200,workflow.health());return;}

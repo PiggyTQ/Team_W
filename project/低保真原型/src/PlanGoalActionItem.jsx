@@ -3,6 +3,7 @@ import ProductIcon from './ProductIcon';
 import {displayPublicText} from './i18n/render';
 import {goalPeriods,updateGoalProgress} from './plan-stage-model';
 import {DetailEditor,DetailField,useInlineReveal} from './PlanDetailShared';
+import {authMessage} from './auth-contract';
 
 export default function PlanGoalActionItem({goal,records,store,link,expanded,hidden,onToggle,onNotice}){
  const key='action-goal:'+goal.id,draft=records.drafts[key],[error,setError]=useState(''),formRef=useInlineReveal(expanded&&!!draft);
@@ -10,11 +11,11 @@ export default function PlanGoalActionItem({goal,records,store,link,expanded,hid
  const toggle=()=>{if(!expanded&&!draft)setDraft({version:goal.version,progress:goal.progress});onToggle();};
  const scheduleUrl='/plan/schedule?goal='+encodeURIComponent(goal.id);
  const scheduleLink=link?link(scheduleUrl,'调整排期','plan-detail-button'):<a href={scheduleUrl} className="plan-detail-button">调整排期</a>;
- const save=e=>{e.preventDefault();try{
+ const save=async e=>{e.preventDefault();try{
   if(draft.progress==='')throw Error('请填写 0–100 的本人目标进度。');
-  const persisted=store(prev=>{const next=updateGoalProgress(prev,goal.id,Number(draft.progress),draft.version);return{...next,drafts:{...next.drafts,[key]:null}};});
+  const persisted=await store(prev=>{const next=updateGoalProgress(prev,goal.id,Number(draft.progress),draft.version);return{...next,drafts:{...next.drafts,[key]:null}};});
   onToggle();onNotice(persisted?'本人目标进度已保存。':'本人目标进度已更新，本次改动暂未写入本机。');
- }catch(e){setError(e.message);}};
+ }catch(e){setError(e.code?authMessage(e.code):e.message);}};
  return <li className={`plan-detail-item${expanded?' is-editing':''}`} data-stage-goal={goal.id} data-action-goal={goal.id} hidden={hidden}>
   <div className="plan-detail-item-head"><button type="button" className="plan-detail-item-toggle" aria-expanded={expanded} onClick={toggle}><ProductIcon name="chevronDown" size={15}/><span translate="no">{goal.title}</span></button><span className="plan-detail-pill">{goal.progress>0?'进行中':'待开始'}</span></div>
   <div className="plan-detail-meta"><span>{goalPeriods.find(item=>item.id===goal.period)?.label}</span><span>计划日期：{goal.schedule.date}</span><span>{goal.schedule.time||displayPublicText('时间待定')}</span><span>截止日期：{goal.due}</span></div>

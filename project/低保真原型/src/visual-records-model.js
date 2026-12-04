@@ -1,12 +1,13 @@
-import {usedHours} from './model.js';
+import {countsTowardPlanBudget,planMinutes,planWeekStart,weeklyPlanBudget} from './plan-budget.js';
 
-const stopped=['完成','取消','跳过','延期'];
-export function budgetVisual(s){
- const tasks=s.tasks.filter(t=>!stopped.includes(t.status)),used=usedHours(s),budget=Number(s.budget),known=Number.isFinite(budget)&&budget>0;
+export function budgetVisual(s,date){
+ const {weekStart,allocatedMinutes,budgetMinutes,undatedMinutes}=weeklyPlanBudget(s,date);
+ const tasks=s.tasks.filter(t=>countsTowardPlanBudget(t)&&weekStart&&planWeekStart(t.due)===weekStart);
+ const used=allocatedMinutes/60,budget=budgetMinutes/60,known=budgetMinutes>0;
  const scale=known?Math.max(used,budget):null;
- return {tasks,used,budget,known,scale,over:known&&used>budget,remaining:known?Math.max(0,budget-used):null,
+ return {tasks,used,budget,undated:undatedMinutes/60,known,scale,over:known&&used>budget,remaining:known?Math.max(0,budget-used):null,
   excess:known?Math.max(0,used-budget):null,budgetPosition:known?budget/scale:null,
-  segments:tasks.map(t=>({id:t.id,title:t.title,hours:Number(t.hours),share:known?Number(t.hours)/scale:null}))};
+  segments:tasks.map(t=>({id:t.id,title:t.title,hours:planMinutes(t.hours)/60,share:known?planMinutes(t.hours)/60/scale:null}))};
 }
 
 // Mutually exclusive record counts. These are neither ability nor completion scores.

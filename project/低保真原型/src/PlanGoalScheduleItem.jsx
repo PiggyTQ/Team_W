@@ -3,16 +3,17 @@ import ProductIcon from './ProductIcon';
 import {displayPublicText} from './i18n/render';
 import {goalPeriods,schedulePeriodGoal} from './plan-stage-model';
 import {DetailEditor,DetailField,useInlineReveal} from './PlanDetailShared';
+import {authMessage} from './auth-contract';
 
 export default function PlanGoalScheduleItem({goal,records,store,expanded,hidden,onToggle,onNotice}){
  const key='schedule-goal:'+goal.id,draft=records.drafts[key], [error,setError]=useState(''),formRef=useInlineReveal(expanded&&!!draft);
  const setDraft=next=>{setError('');store(prev=>({...prev,drafts:{...prev.drafts,[key]:next}}));};
  const toggle=()=>{if(!expanded&&!draft)setDraft({version:goal.version,date:'',time:''});onToggle();};
- const save=e=>{e.preventDefault();try{
+ const save=async e=>{e.preventDefault();try{
   if(!draft.date)throw Error('请选择目标计划日期。');
-  const persisted=store(prev=>{const next=schedulePeriodGoal(prev,{id:goal.id,version:draft.version},draft);return{...next,drafts:{...next.drafts,[key]:null}};});
+  const persisted=await store(prev=>{const next=schedulePeriodGoal(prev,{id:goal.id,version:draft.version},draft);return{...next,drafts:{...next.drafts,[key]:null}};});
   onNotice(persisted?'目标排期已保存，可在下方日程查看。':'目标排期已更新，本次改动暂未写入本机。');
- }catch(e){setError(e.message);}};
+ }catch(e){setError(e.code?authMessage(e.code):e.message);}};
  return <li className={`plan-detail-item${expanded?' is-editing':''}`} data-stage-goal={goal.id} hidden={hidden}>
   <div className="plan-detail-item-head"><button type="button" className="plan-detail-item-toggle" aria-expanded={expanded} onClick={toggle}><ProductIcon name="chevronDown" size={15}/><span translate="no">{goal.title}</span></button><span className="plan-detail-pill">{goalPeriods.find(item=>item.id===goal.period)?.label}</span></div>
   <div className="plan-detail-meta"><span>优先级：{goal.priority}</span><span>截止日期：{goal.due}</span><span>待排期</span></div>
