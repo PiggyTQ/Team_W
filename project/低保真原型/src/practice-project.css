@@ -93,7 +93,7 @@
   margin: 8px 0 16px;
   border-bottom: 1px solid var(--project-line);
 }
-#root #main .practice-project .project-nav a {
+#root #main .practice-project .project-nav :is(a,button) {
   display: inline-flex;
   gap: 7px;
   align-items: center;
@@ -103,8 +103,8 @@
   font-size: .9rem;
   border-bottom: 3px solid transparent;
 }
-#root #main .practice-project .project-nav a[aria-current] { border-color: var(--project-blue); font-weight: 700; }
-#root #main .practice-project .project-nav a:hover { background: #edf5fa; }
+#root #main .practice-project .project-nav :is(a[aria-current],button[aria-pressed=true]) { border-color: var(--project-blue); font-weight: 700; }
+#root #main .practice-project .project-nav :is(a,button):hover { background: #edf5fa; }
 #root #main .practice-project .project-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(280px, 31%, 380px);

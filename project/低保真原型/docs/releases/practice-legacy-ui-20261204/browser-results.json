@@ -1,0 +1,44 @@
+{
+  "browser": "Microsoft Edge",
+  "projects": [
+    {
+      "id": "quality",
+      "sections": 4,
+      "chapters": 4,
+      "verifiedDownload": "data_dictionary.md"
+    },
+    {
+      "id": "ai-eval",
+      "sections": 4,
+      "chapters": 4,
+      "verifiedDownload": "data_dictionary.md"
+    },
+    {
+      "id": "log",
+      "sections": 4,
+      "chapters": 4,
+      "verifiedDownload": "data_dictionary.md"
+    },
+    {
+      "id": "restore",
+      "sections": 4,
+      "chapters": 4,
+      "verifiedDownload": "data_dictionary.md"
+    }
+  ],
+  "checks": [
+    "Chapter deep link, Next, save and return, and reopening restore the v1 bookmark.",
+    "Task notes and the separate task materials disclosure share the layout and restore progress.",
+    "Task-pinned version 1 links to its own result and the current version 2 project; version 2 still has its original reader.",
+    "English 390px stacks the chapter rail, fits the page and keeps the controls localized."
+  ],
+  "screenshots": [
+    "quality-materials-zh.png",
+    "quality-video-zh.png",
+    "ai-eval-reference-zh.png",
+    "log-video-zh.png",
+    "quality-reading-zh.png",
+    "current-quality-reading-reference.png",
+    "quality-video-en-narrow.png"
+  ]
+}

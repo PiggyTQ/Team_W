@@ -42,14 +42,11 @@ function LegacyPracticeProjectPage(props) {
   if (requestedTask === false) return <ProjectState title={t.noTask} link={link} t={t}/>;
   const course = live ? request.data?.course : local.course;
   const valid = course?.id === courseId && (!requestedTask?.courseVersion || requestedTask.courseVersion === course.content_version);
-  if (!course && (live ? request.loading : !local.error)) return <p role="status">{t.loading}</p>;
-  if (!valid || !['published','local_trial','retired'].includes(course.status)) return <ProjectState title={request.error ? displayPublicText(request.error) : t.noMaterial} link={link} t={t} retry={live ? request.retry : null}/>;
-  if(course.status==='retired')return <section className="practice-project project-legacy">
-    {link('/learning',t.back,'project-back')}<h1>{course.title}</h1>
-    <p>{language==='en'?'Retired — historical materials and your records remain readable.':'已退役；历史材料与本人记录仍可回看。'}</p>
-    {requestedTask&&<><pre translate="no">{requestedTask.attempts.at(-1)?.text||requestedTask.draft||JSON.stringify(requestedTask.projectPractice,null,2)}</pre><button onClick={()=>props.download(courseId+'-history.json',JSON.stringify(requestedTask,null,2),'application/json')}>{language==='en'?'Export this record':'导出本次记录'}</button></>}
-    <CourseReader key={courseId+':'+course.content_version} course={course} chapter={0} onPosition={props.onPosition} onSave={(index,item)=>{props.onPosition(index,item);props.move('/learning');}}/>
+  if (!course && (live ? request.loading : !local.error)) return <section className="practice-project">
+    {link('/learning', <><ProductIcon name="arrowBack" size={17}/>{t.back}</>, 'project-back')}
+    <div className="project-paper"><p role="status">{t.loading}</p></div>
   </section>;
+  if (!valid || !['published','local_trial','retired'].includes(course.status)) return <ProjectState title={request.error ? displayPublicText(request.error) : t.noMaterial} link={link} t={t} retry={live ? request.retry : null}/>;
 
   const params = new URL(url, location.origin).searchParams;
   const latest = catalog?.courses.find(item => item.id === courseId);
@@ -57,25 +54,57 @@ function LegacyPracticeProjectPage(props) {
   const numbered = params.has('chapter') ? Number(params.get('chapter')) - 1
     : record?.chapter ?? 0;
   const chapter = Number.isInteger(numbered) && numbered >= 0 && numbered < course.chapters.length ? numbered : 0;
-  if (!course.project) return <section className="practice-project project-legacy">
-    {link('/learning', t.back, 'project-back')}
-    <h1>{course.title}</h1>
-    <p>{t.legacyVersion} v{course.content_version}</p>
-    {requestedTask && link('/work/' + encodeURIComponent(requestedTask.id), t.backToWork, 'button primary')}
-    {latest?.content_version > course.content_version && link(projectRoute(courseId), t.overview, 'button')}
-    <CourseReader key={courseId + ':' + course.content_version} course={course} chapter={chapter}
-      onPosition={props.onPosition} onSave={(index, item) => {props.onPosition(index, item);props.move('/learning');}}/>
-  </section>;
+  if (!course.project || course.status==='retired') return <HistoricalProject {...{course,chapter,latest,language,t,link}}
+    task={requestedTask} onPosition={props.onPosition} move={props.move} download={props.download}/>;
   const matchingTask = requestedTask || null;
   return <ProjectWorkspace key={(ownerId || 'local') + ':' + courseId + ':' + course.content_version + ':' + (matchingTask?.id || 'preview')}
     {...props} task={matchingTask} course={course} project={course.project} chapter={chapter} params={params} language={language} t={t}/>;
 }
 
+function ProjectMasthead({view,title,career,description,children}) {
+  return <header className={`project-masthead project-masthead-${view}`}>
+    <div>
+      <h1>{title}</h1>
+      {description && <p>{description}</p>}
+      <div className="project-meta">{children}</div>
+    </div>
+    <div className="project-masthead-cover" aria-hidden="true"><LearningCover career={career}/></div>
+  </header>;
+}
+
+function HistoricalProject({course,chapter,latest,language,t,link,task,onPosition,move,download}) {
+  const retired = course.status==='retired';
+  const hasNewer = latest?.content_version > course.content_version;
+  return <section className="practice-project project-legacy" data-project={course.id}>
+    {link('/learning', <><ProductIcon name="arrowBack" size={17}/>{t.back}</>, 'project-back')}
+    <ProjectMasthead view="reading" title={displayPublicText(course.title)} career={course.career_id}>
+      <span>{t.legacyVersion} v{course.content_version}</span>
+      <span>{displayPublicText(cname(course.career_id))}</span>
+      {retired && <span>{language==='en' ? 'Retired' : '已退役'}</span>}
+    </ProjectMasthead>
+    {((task && !retired) || hasNewer) && <div className="project-buttons course-history-links">
+      {task && !retired && link('/work/' + encodeURIComponent(task.id), t.backToWork, 'button primary')}
+      {hasNewer && link(projectRoute(course.id), t.overview, 'button')}
+    </div>}
+    {retired && task && <section className="project-paper course-history-record">
+      <h2>{language==='en' ? 'Your historical record' : '本人历史记录'}</h2>
+      <pre translate="no">{task.attempts.at(-1)?.text||task.draft||JSON.stringify(task.projectPractice,null,2)}</pre>
+      <button type="button" onClick={()=>download(course.id+'-history.json',JSON.stringify(task,null,2),'application/json')}>
+        <ProductIcon name="download" size={16}/>{language==='en' ? 'Export this record' : '导出本次记录'}
+      </button>
+    </section>}
+    <CourseReader key={course.id+':'+course.content_version} course={course} chapter={chapter} onPosition={onPosition}
+      onSave={(index,item)=>{onPosition(index,item);move('/learning');}}/>
+  </section>;
+}
+
 function ProjectState({title, link, t, retry}) {
   return <section className="practice-project project-empty">
-    <h1>{title}</h1>
-    {retry && <button type="button" onClick={retry}>{t.tryAgain}</button>}
-    {link('/learning', t.back, 'button')}
+    {link('/learning', <><ProductIcon name="arrowBack" size={17}/>{t.back}</>, 'project-back')}
+    <div className="project-paper">
+      <h1>{title}</h1>
+      {retry && <button type="button" onClick={retry}>{t.tryAgain}</button>}
+    </div>
   </section>;
 }
 
@@ -125,18 +154,11 @@ function ProjectWorkspace({course, project, chapter, params, task, language, t, 
 
   return <LearningDiscussion context={{intent:'learning',career:project.career,refs:task?[{kind:'task',id:task.id,part:step.id}]:[]}} disabled={view!=='practice'||!task}><section className="practice-project" data-project={project.id} data-project-view={view} data-i18n="off">
     {link('/learning', <><ProductIcon name="arrowBack" size={17}/>{t.back}</>, 'project-back')}
-    <header className={`project-masthead project-masthead-${view}`}>
-      <div>
-        <h1>{copy(project.title)}</h1>
-        {view === 'overview' && <p>{copy(project.brief)}</p>}
-        <div className="project-meta">
-          <span>{displayPublicText(cname(project.career))}</span>
-          <span>{task ? task.hours : unit.hours + '–' + unit.standard} {t.duration}</span>
-          {task && <span>{displayPublicText(task.status)}</span>}
-        </div>
-      </div>
-      <div className="project-masthead-cover" aria-hidden="true"><LearningCover career={project.career}/></div>
-    </header>
+    <ProjectMasthead view={view} title={copy(project.title)} career={project.career} description={view==='overview' ? copy(project.brief) : undefined}>
+      <span>{displayPublicText(cname(project.career))}</span>
+      <span>{task ? task.hours : unit.hours + '–' + unit.standard} {t.duration}</span>
+      {task && <span>{displayPublicText(task.status)}</span>}
+    </ProjectMasthead>
     <nav className="project-nav" aria-label={t.projectNav}>
       {views.map(name => <a key={name} href={route(name)} aria-current={view === name ? 'page' : undefined}
         onClick={event => {
