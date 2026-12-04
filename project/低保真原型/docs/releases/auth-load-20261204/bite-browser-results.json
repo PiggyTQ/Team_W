@@ -1,0 +1,12 @@
+{
+  "browser": "Microsoft Edge",
+  "viewport": "1440 × 900",
+  "passed": [
+    "Reduced motion uses the larger intact mark and opens directly after model failure",
+    "Simulated quick render: full bite, no status flash and no replay when switching mode",
+    "Browser Back removes the opening screen",
+    "Homepage with real model: five bites, delayed status, then a rendered mascot and form reveal",
+    "Stalled model: existing timeout still allows signing in"
+  ],
+  "failed": []
+}

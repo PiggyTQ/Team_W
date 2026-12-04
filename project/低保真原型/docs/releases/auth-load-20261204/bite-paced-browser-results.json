@@ -1,0 +1,22 @@
+{
+  "browser": "Microsoft Edge",
+  "viewport": "1440 × 900",
+  "passed": [
+    {
+      "name": "Five slower bites and a continuous visual handoff while a real model request is held",
+      "bitePauseMs": [
+        36,
+        40,
+        39,
+        42
+      ],
+      "motionFinishMs": 1080
+    },
+    {
+      "name": "Fast readiness fades straight from the settled crumbs with no waiting message"
+    },
+    {
+      "name": "Reduced motion remains static and shows account form on model failure"
+    }
+  ]
+}

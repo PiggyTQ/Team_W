@@ -1,0 +1,11 @@
+{
+  "browser": "Microsoft Edge",
+  "viewport": "1440 × 900",
+  "passed": [
+    "Reduced motion opens on readiness without any bite animation",
+    "Switching to reduced motion while playback is paused releases the gate",
+    "Fast model waits for each of the last three crumbs, even past the old timer",
+    "Slow real model holds the page after the animation ends, then shows the first frame and form"
+  ],
+  "failed": []
+}

@@ -1,16 +1,23 @@
 import React, {useEffect, useRef, useState} from 'react';
+import {preload} from 'react-dom';
 import ProductIcon from './ProductIcon';
 import BrandLogo from './BrandLogo';
+import LoginBiteMark from './LoginBiteMark';
 import {useLanguage} from './i18n/render';
 import LoginNookScene from './LoginNookScene';
+import {loginCheeseModelUrl} from './login-cheese-assets';
 import {authMessage} from './auth-contract';
 
 const publicAnchors=['how','directions','case-study','trust','questions'];
 
+const companionTimeoutMs = 12_000;
+const loadingHintDelayMs = 600;
+const loadingHandoffGraceMs = 180;
 const copy = {
   zh: {
     login:'登录 chee', signup:'创建 chee 账户', recovery:'找回密码', back:'返回首页', backToLogin:'返回登录',
     loginIntro:'继续探索职业方向，保存你的实践记录。', taskIntro:'登录后，继续刚才的操作。', signupIntro:'兴趣和经历可以在进入后慢慢补充。',
+    loading:'正在打开账户页面…',
     newAccount:'还没有账户？', existingAccount:'已有账户？',
     navigation:'首页导航', publicLinks:['如何使用','了解 IT 职业','项目示例','数据与隐私','使用疑问'],
     email:'邮箱', password:'密码', forgot:'忘记密码？', show:'显示密码', hide:'隐藏密码',
@@ -30,6 +37,7 @@ const copy = {
   en: {
     login:'Sign in to chee', signup:'Create a chee account', recovery:'Reset your password', back:'Back to home', backToLogin:'Back to sign in',
     loginIntro:'Explore careers and keep a record of your practice.', taskIntro:'Sign in to pick up where you left off.', signupIntro:'You can add interests and experience after you join.',
+    loading:'Opening the account page…',
     newAccount:'New to chee?', existingAccount:'Already have an account?',
     navigation:'Home navigation', publicLinks:['How it works','Explore IT careers','Project example','Data and privacy','Using the site'],
     email:'Email', password:'Password', forgot:'Forgot password?', show:'Show password', hide:'Hide password',
@@ -54,7 +62,13 @@ export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCa
   const [greeting,setGreeting]=useState(false);
   const [reaction,setReaction]=useState(0), [reacting,setReacting]=useState(false);
   const [activity,setActivity]=useState('idle'), [sceneActivity,setSceneActivity]=useState('');
+  const [companionLoadState,setCompanionLoadState]=useState('loading');
+  const [biteFinished,setBiteFinished]=useState(false);
+  const [showLoadingHint,setShowLoadingHint]=useState(false);
+  const companionLoading=companionLoadState==='loading';
+  const opening=companionLoading||!biteFinished;
   const heading=useRef(null), greetTimer=useRef(null), reactionTimer=useRef(null);
+  const openingStartedAt=useRef(performance.now());
 
   function clearCompanionAction() {
     clearTimeout(greetTimer.current);
@@ -64,8 +78,18 @@ export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCa
   }
 
   useEffect(()=>{
-    heading.current?.focus({preventScroll:true});
-  },[mode]);
+    if (!opening) heading.current?.focus({preventScroll:true});
+  },[mode,opening]);
+  useEffect(()=>{
+    // Fetch during the bite, then initialize WebGL once its animation completes.
+    preload(loginCheeseModelUrl,{as:'fetch',crossOrigin:'anonymous'});
+  },[]);
+  useEffect(()=>{
+    if (!companionLoading||!biteFinished) return;
+    const remaining=loadingHintDelayMs-(performance.now()-openingStartedAt.current);
+    const timer=setTimeout(()=>setShowLoadingHint(true),Math.max(loadingHandoffGraceMs,remaining));
+    return ()=>clearTimeout(timer);
+  },[companionLoading,biteFinished]);
   useEffect(()=>()=>{clearTimeout(greetTimer.current);clearTimeout(reactionTimer.current);},[]);
 
   function changeMode(next) {
@@ -130,7 +154,7 @@ export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCa
   const submitText=recovery?(live?c.reset:c.demoReset):register?c.create:c.signIn;
   const intro=recovery?c.recoverIntro:register?c.signupIntro:returningToTask?c.taskIntro:c.loginIntro;
 
-  return <div className="auth-page auth-nook-page auth-entry" data-i18n="off" data-secret={hiding} data-focus={focus} data-mode={recovery?'recovery':register?'register':'login'}>
+  return <><div className="auth-page auth-nook-page auth-entry" data-i18n="off" inert={opening} data-opening={opening} data-secret={hiding} data-focus={focus} data-mode={recovery?'recovery':register?'register':'login'}>
     <header className="auth-masthead">
       <a className="auth-brand" href="/" onClick={handleHome} title={c.back}><BrandLogo/></a>
       <nav className="auth-site-links" aria-label={c.navigation}>
@@ -221,7 +245,8 @@ export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCa
         <div className="auth-companion">
           <div className="auth-nook-stage">
             <img className="auth-studio-props" src="/mascot/auth-studio-props.webp" alt="" draggable="false" width="1254" height="1254"/>
-            <LoginNookScene showLoadingPoster={false} secret={hiding} focus={focus} greeting={greeting} reaction={reaction} reactionActive={reacting}
+            <LoginNookScene showLoadingPoster={false} startRendering={biteFinished} loadTimeoutMs={companionTimeoutMs} onLoadState={setCompanionLoadState}
+              secret={hiding} focus={focus} greeting={greeting} reaction={reaction} reactionActive={reacting}
               activity={activity} error={Boolean(error)} authFeedback={authFeedback} language={language}
               onReact={react} onMotionState={setSceneActivity} label={c.tap}/>
           </div>
@@ -237,5 +262,15 @@ export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCa
         </div>
       </section>
     </main>
-  </div>;
+  </div>
+  <div className="auth-entry-loader" data-i18n="off" aria-hidden={!opening}>
+    <LoginBiteMark onPlaybackFinished={setBiteFinished}/>
+    <div role="status" className="auth-entry-loader-status">
+      {showLoadingHint && <>
+        <span className="auth-entry-loader-ring" aria-hidden="true"/>
+        <span>{c.loading}</span>
+      </>}
+    </div>
+  </div>
+  </>;
 }

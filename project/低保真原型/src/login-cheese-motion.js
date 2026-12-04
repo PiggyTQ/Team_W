@@ -6,8 +6,7 @@ import {createCheeseChoreography} from './login-cheese-choreography.js';
 import {restoreCheeseMaterialDetails} from './login-cheese-materials.js';
 import {createSourceCheeseRig} from './login-cheese-source-rig.js';
 import {createCheeseSourceBook} from './login-cheese-source-book.js';
-
-const MODEL = '/mascot/cheese-source-articulated.glb?v=continuous-mirrored-hand-20261027';
+import {loginCheeseModelUrl} from './login-cheese-assets.js';
 
 /** Complete source-derived anatomy and materials, with one pose clock. */
 export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
@@ -24,7 +23,7 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const cleanups = [];
   let renderer, environment, resizeObserver, intersectionObserver, draw;
-  let alive = true, ready = false, raf = 0, meshCount = 0;
+  let alive = true, ready = false, rendered = false, raf = 0, meshCount = 0;
   let visible = !document.hidden, intersecting = true, last = performance.now();
   let state = {...initial}, rig, lastActivity, pointer;
 
@@ -53,8 +52,12 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
     disposeObject(scene); environment?.dispose(); renderer?.renderLists.dispose(); renderer?.dispose();
     renderer?.forceContextLoss(); renderer?.domElement.remove();
   }
+  function canDraw() {
+    // An account page can be waiting on its first frame even with the stage below the fold.
+    return alive && ready && visible && (intersecting || (authSurface && !rendered));
+  }
   function schedule() {
-    if (alive && ready && visible && intersecting && !raf) raf = requestAnimationFrame(draw);
+    if (canDraw() && !raf) raf = requestAnimationFrame(draw);
   }
   function syncVisibility() {
     // The local controller clock stops with the renderer, so returning to the
@@ -118,7 +121,7 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
 
     draw = function drawScene(now) {
       raf = 0;
-      if (!alive || !ready || !visible || !intersecting) return;
+      if (!canDraw()) return;
       const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now;
       if (pointer) {
         const bounds = host.getBoundingClientRect();
@@ -158,7 +161,17 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
         authErrorPhase: pose.authErrorPhase, bookDrop: grip.dropProgress, bookOpen: grip.open, pageTurn: pose.pageTurn,
         armReachError: rigPose.armReachError, coreY: rigPose.coreY, bookPhase: pose.bookPhase,
       });
-      renderer.render(scene, camera);
+      try {
+        renderer.render(scene, camera);
+      } catch (error) {
+        dispose();
+        onFailure?.(error);
+        return;
+      }
+      if (!rendered) {
+        rendered = true;
+        onReady?.();
+      }
       if (pose.needsFrame) schedule();
     };
     function resize() {
@@ -212,7 +225,7 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
       intersectionObserver = new IntersectionObserver(entries => {intersecting = entries[0]?.isIntersecting !== false; syncVisibility();});
       intersectionObserver.observe(host);
     }
-    new GLTFLoader().load(MODEL, async gltf => {
+    new GLTFLoader().load(loginCheeseModelUrl, async gltf => {
       if (!alive) {disposeObject(gltf.scene); return;}
       try {
       const response = await fetch('/mascot/cheese-source-articulated-rig.json', {cache: 'no-store'});
@@ -236,7 +249,7 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
       rig = createSourceCheeseRig(gltf.scene, metadata);
       rig.core.add(eyelids.object); avatar.add(rig.object); ready = true; last = performance.now();
       host.dataset.modelLoaded = 'true'; host.dataset.modelMeshCount = String(meshCount);
-      resize(); onReady?.();
+      resize();
       } catch (error) {
         disposeObject(gltf.scene);
         if (alive) {dispose(); onFailure?.(error);}
