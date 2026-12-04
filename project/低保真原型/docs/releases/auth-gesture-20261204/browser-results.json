@@ -1,0 +1,32 @@
+{
+  "browser": "Microsoft Edge",
+  "viewport": "1440 × 900",
+  "account": "shake-check@example.test",
+  "checks": [
+    {
+      "name": "Two real 401 results both completed despite pointer tracking, input edits, focus and companion actions",
+      "gestures": [
+        {
+          "minYaw": -0.06119064983397396,
+          "maxYaw": 0.06079627893351375,
+          "minCover": 0.9993733323648932,
+          "maxRightEyelid": 0.0072848950024902975,
+          "frames": 89
+        },
+        {
+          "minYaw": -0.061059756677470815,
+          "maxYaw": 0.06092496870124649,
+          "minCover": 0.9999998601463964,
+          "maxRightEyelid": 0.0072636557910071824,
+          "frames": 93
+        }
+      ]
+    },
+    {
+      "name": "Coarse-pointer settings still allow a credential shake"
+    },
+    {
+      "name": "Reduced motion keeps the static covered pose and error text"
+    }
+  ]
+}

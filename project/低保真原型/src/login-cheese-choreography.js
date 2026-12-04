@@ -35,6 +35,7 @@ export function createCheeseChoreography(initial = {}, {random = Math.random, ey
   let reaction = null, privacyTapAt = -Infinity;
   let lastFeedbackId = credentialFeedback(state.authFeedback) ? state.authFeedback.id : null;
   let authError = lastFeedbackId != null ? {phase: 'waiting', start: 0} : null;
+  let queuedAuthErrors = 0;
   let pointerX = 0, pointerY = 0;
   let blinkStart = -Infinity;
   const blinkDelay = () => 3.4 + clamp(finite(random())) * 2.2;
@@ -63,12 +64,12 @@ export function createCheeseChoreography(initial = {}, {random = Math.random, ey
     if (state.focus !== previous.focus || state.secret !== previous.secret || state.activity !== previous.activity) noteActivity();
     if (credentialFeedback(state.authFeedback) && state.authFeedback.id !== lastFeedbackId) {
       lastFeedbackId = state.authFeedback.id;
-      // A repeated render never replays the event. Rapid duplicate responses
-      // acknowledge once rather than restarting a half-lowered hand.
-      if (!authError) authError = {phase: 'waiting', start: clock};
+      // Each failed attempt gets a complete gesture. Editing can clear the
+      // message, and another result can queue without retiming this one.
+      if (authError) queuedAuthErrors++;
+      else authError = {phase: 'waiting', start: clock};
       welcome = null; reaction = null;
     }
-    if (Object.hasOwn(next, 'authFeedback') && next.authFeedback == null) authError = null;
     // No position, velocity or transport progress is touched on retarget.
     if (state.secret || state.error || state.focus === 'email' ||
       (state.activity !== previous.activity && state.activity !== 'idle')) welcome = null;
@@ -78,7 +79,7 @@ export function createCheeseChoreography(initial = {}, {random = Math.random, ey
     }
     if (!state.greeting && previous.greeting) welcome = null;
     if ((state.reaction || 0) !== (previous.reaction || 0)) {
-      if (state.secret) privacyTapAt = clock;
+      if (state.secret && !authError) privacyTapAt = clock;
       else if (!state.error && !reaction && !authError) {
         // A burst of taps acknowledges once and cannot reset or prolong recoil.
         reaction = {phase: 'waiting', start: clock}; welcome = null;
@@ -108,8 +109,11 @@ export function createCheeseChoreography(initial = {}, {random = Math.random, ey
     clock += dt;
     // A static renderer schedules only this frame. Discard timed performances
     // so a greeting or tap cannot wait forever for a stopped animation clock.
-    if (reduced) {welcome = null; reaction = null; authError = null; privacyTapAt = -Infinity;}
-    if (authError?.phase === 'active' && clock - authError.start >= AUTH_ERROR_SECONDS && position.errorPeek < .008) authError = null;
+    if (reduced) {welcome = null; reaction = null; authError = null; queuedAuthErrors = 0; privacyTapAt = -Infinity;}
+    if (authError?.phase === 'active' && clock - authError.start >= AUTH_ERROR_SECONDS && position.errorPeek < .008) {
+      authError = queuedAuthErrors > 0 ? {phase: 'waiting', start: clock} : null;
+      if (queuedAuthErrors > 0) queuedAuthErrors--;
+    }
     currentMode = requestedMode();
     if (currentMode !== previousMode) {
       if (currentMode === 'idle') idleStart = clock;
@@ -169,16 +173,18 @@ export function createCheeseChoreography(initial = {}, {random = Math.random, ey
       targets.eyesClosed = 1;
       // Close the eyes immediately; both original hands lift only after the
       // book has disappeared and the source short legs have returned upright.
-      targets.cover = reduced || centered && bookProgress < .003 && position.sit < .08 ? 1 : 0;
+      // Centering gates the lift. The shake itself then owns the covered pose.
+      targets.cover = reduced || authError?.phase === 'active' || centered && bookProgress < .003 && position.sit < .08 ? 1 : 0;
       targets.turnY = loginStudio ? 0 : .28;
-      const tap = envelope(clock - privacyTapAt, 0, .13, .23, .55);
-      targets.tiltZ = .008 * tap;
-      if (authError && targets.cover === 1 && position.cover > .985 && position.eyesClosed > .999) {
-        if (authError.phase === 'waiting') authError = {phase: 'active', start: clock};
+      if (!authError) targets.tiltZ = .008 * envelope(clock - privacyTapAt, 0, .13, .23, .55);
+      if (authError?.phase === 'waiting' && targets.cover === 1 && position.cover > .985 && position.eyesClosed > .999) {
+        authError = {phase: 'active', start: clock};
+      }
+      if (authError?.phase === 'active') {
         const t = Math.max(0, clock - authError.start);
         targets.errorPeek = envelope(t, 0, .26, 1.24, 1.78);
         const shake = envelope(t, .37, .55, 1.16, 1.40);
-        targets.turnY += .055 * Math.sin((t - .37) * Math.PI * 4) * shake;
+        targets.turnY += .085 * Math.sin((t - .37) * Math.PI * 4) * shake;
       }
     } else if (currentMode === 'error') {
       targets.tiltX = -.012; targets.tiltZ = -.012;
@@ -253,7 +259,8 @@ export function createCheeseChoreography(initial = {}, {random = Math.random, ey
       else {
         // The short original arms travel round the body before meeting the
         // face. Give that full gesture time; eye privacy still closes first.
-        const frequency = key === 'eyesClosed' ? 46 : key === 'cover' ? 4 : /^(gaze|step)/.test(key) ? 20 : 11;
+        const followsShake = key === 'turnY' && authError?.phase === 'active';
+        const frequency = key === 'eyesClosed' ? 46 : key === 'cover' ? 4 : followsShake || /^(gaze|step)/.test(key) ? 20 : 11;
         const advance = advanceCheeseSpring(position[key], velocity[key], targets[key], dt, frequency);
         position[key] = advance.position; velocity[key] = advance.velocity;
       }
@@ -293,12 +300,12 @@ export function createCheeseChoreography(initial = {}, {random = Math.random, ey
     };
   }
 
-  function step(seconds = 0, {reducedMotion = false} = {}) {
+  function step(seconds = 0, {reducedMotion = false, staticAmbient = false} = {}) {
     // A fixed simulation partition makes 30/60/144 Hz follow the same path.
     // Background time is suspended by the scene owner; giant external deltas
     // are bounded here as a second guard, without replacing animation clocks.
     const dt = clamp(finite(seconds), 0, 1);
-    lastReduced = Boolean(reducedMotion);
+    lastReduced = Boolean(reducedMotion || (staticAmbient && !authError));
     accumulator += dt;
     let advanced = false;
     while (accumulator + 1e-10 >= FIXED_STEP) {

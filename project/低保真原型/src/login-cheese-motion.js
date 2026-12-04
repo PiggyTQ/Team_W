@@ -132,7 +132,7 @@ export function createLoginCheeseScene(host, initial = {}, onFailure, onReady) {
         controller.look((pointer.clientX - x) / travel, (y - pointer.clientY) / travel);
         pointer = null;
       }
-      const pose = controller.step(dt, {reducedMotion: reduce.matches || Boolean(authSurface) && !fine.matches});
+      const pose = controller.step(dt, {reducedMotion: reduce.matches, staticAmbient: Boolean(authSurface) && !fine.matches});
       if (state.secret) gaze.value.set(0, 0);
       else gaze.value.set(pose.gazeX, pose.gazeY);
       avatar.position.set(pose.rootX, pose.rootY, pose.rootZ);

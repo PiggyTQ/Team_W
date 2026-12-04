@@ -272,7 +272,50 @@ test('a credential result peeks with one eye once, then returns to the privacy p
   p = run(c, .8); assert.ok(p.errorPeek > .8, 'a later failed attempt gets its own feedback');
   const before = c.snapshot(); c.update({secret: true, authFeedback: null});
   near(c.step(0).errorPeek, before.errorPeek);
-  p = run(c, 1); assert.ok(p.errorPeek < .001 && p.eyesClosedRight > .999);
+  p = run(c, .3); assert.ok(p.errorPeek > .8, 'clearing the form message does not stop the gesture');
+  p = run(c, 1.7); assert.ok(p.errorPeek < .001 && p.eyesClosedRight > .999);
+});
+
+test('login studio finishes each queued shake with one hand down despite edits and companion interactions', () => {
+  const c = studio();
+  c.update({focus: 'password', secret: true});
+  run(c, 1);
+  c.update({authFeedback: {type: 'invalid-credentials', id: 1}, error: true});
+  const poses = [];
+  for (let i = 0; i < 390; i++) {
+    if (i === 12) c.update({authFeedback: null, error: false, focus: 'email', secret: false});
+    if (i === 19) c.update({activity: 'rest', greeting: true, reaction: 1});
+    if (i === 28) c.update({authFeedback: {type: 'invalid-credentials', id: 2}, error: true});
+    if (i === 32) c.update({authFeedback: {type: 'invalid-credentials', id: 2}});
+    if (i === 39) c.update({authFeedback: null, error: false, activity: 'idle', greeting: false, reaction: 2});
+    c.look(Math.sin(i), .8);
+    c.noteActivity();
+    poses.push(c.step(1 / 60));
+  }
+  const peeks = [];
+  for (const [index, pose] of poses.entries()) {
+    if (pose.errorPeek > .92 && (index === 0 || poses[index - 1].errorPeek <= .92)) peeks.push([]);
+    if (pose.errorPeek > .92) peeks.at(-1).push(pose);
+  }
+  assert.equal(peeks.length, 2);
+  for (const peek of peeks) {
+    assert.ok(peek.every(pose=>pose.cover > .985 && pose.eyesClosed > .999 && pose.eyesClosedRight < .05));
+    assert.ok(peek.some(pose=>pose.turnY > .045) && peek.some(pose=>pose.turnY < -.045));
+  }
+  const between = poses.findIndex(pose=>pose.authErrorPhase === 'recover');
+  const nextPeek = poses.findIndex((pose,index)=>index > between && pose.authErrorPhase === 'peek');
+  assert.ok(poses.slice(between,nextPeek).some(pose=>pose.errorPeek < .008 && pose.eyesClosedRight > .999));
+  assert.equal(poses.at(-1).motionState, 'reading');
+});
+
+test('a coarse pointer suppresses ambient movement without silencing a credential result', () => {
+  const c = studio(), options = {staticAmbient:true};
+  assert.equal(c.step(0,options).needsFrame, false);
+  c.update({authFeedback: {type: 'invalid-credentials', id: 1}});
+  const poses = Array.from({length:300},()=>c.step(1/60,options));
+  assert.ok(poses.some(pose=>pose.errorPeek > .92 && Math.abs(pose.turnY) > .045));
+  assert.equal(poses.at(-1).authErrorPhase, 'none');
+  assert.equal(poses.at(-1).needsFrame, false);
 });
 
 test('ordinary service errors never peek and reduced motion keeps static privacy', () => {
