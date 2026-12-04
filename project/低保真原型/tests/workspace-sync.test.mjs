@@ -21,6 +21,17 @@ test('version conflict preserves local data and never silently overwrites server
   let reads=0;const {sync,snapshots}=setup(async(path,options)=>{if(!options?.data)return {state:{...fresh(),budget:++reads===1?3:8},revision:reads};throw Object.assign(Error(),{code:'VERSION_CONFLICT'});});
   await sync.connect('alice');sync.enqueue({...fresh(),budget:4});await assert.rejects(sync.flush());assert.equal(sync.current().state.budget,4);assert.equal(sync.current().status,'conflict');await assert.rejects(sync.retry());await sync.reload();assert.equal(snapshots.at(-1).budget,8);assert.equal(sync.current().dirty,false);sync.destroy();
 });
+test('refresh picks up a newer account schedule without overwriting an edit in progress',async()=>{
+  const first={state:fresh(),revision:1},second={state:{...fresh(),tasks:[{id:'rescheduled',due:'2026-12-08',scheduleTime:'09:00'}]},revision:2};
+  const later=deferred();let reads=0;
+  const {sync,snapshots}=setup(()=>[first,second,later.promise][reads++]);
+  await sync.connect('alice');await sync.refresh();
+  assert.deepEqual(snapshots.at(-1).tasks,second.state.tasks);
+  const pending=sync.refresh();sync.enqueue({...second.state,aiDraft:'local draft'});
+  later.resolve({state:{...second.state,goal:'other-device'},revision:3});await pending;
+  assert.equal(sync.current().revision,2);assert.equal(sync.current().state.aiDraft,'local draft');
+  assert.equal(snapshots.length,2);
+});
 test('late responses cannot replace another account; expired same-account drafts stay in memory',async()=>{
   const old=deferred();const {sync,snapshots}=setup(async(path,options)=>options?.data?{revision:1}:snapshots.length?{state:fresh(),revision:0}:old.promise);
   const first=sync.connect('alice');await sync.disconnect();const second=sync.connect('bob');old.resolve({state:{...fresh(),budget:7},revision:0});await Promise.all([first,second]);assert.equal(sync.current().owner,'bob');sync.destroy();

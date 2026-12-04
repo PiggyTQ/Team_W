@@ -55,6 +55,7 @@ import './site-quality.css';
 import ExecutionDesk from './ExecutionDesk';
 import LearningTaskFocus from './LearningTaskFocus';
 import MyResources from './MyResources';
+import LearningLibrary from './LearningLibrary';
 import {clearResourceProjects,resourceProjectErrorMessage} from './resource-project-client';
 import ReviewDesk from './ReviewDesk';
 import './action-cycle.css';
@@ -71,6 +72,7 @@ import CurrentResumes from './CurrentResumes';
 import SkillPicker from './SkillPicker';
 import {AssessmentPreparation,PlanAdjustment,PlanChangePreview} from './WorkspacePreparation';
 import {applyPlanChange} from './workspace-focus-model';
+import {planBudgetOverage} from './plan-budget';
 import './workspace-focus.css';
 import './resume-import.css';
 import ResumeSourceGroup from './ResumeSourceGroup';
@@ -79,7 +81,7 @@ import {confirmedResumeProfile,resumeFactSection} from './resume-content-model';
 import {educationFacts,resumeUnavailable,dependencyBlock,tailoringError} from './completion-model';
 import {targetResumeStudio} from './report-studio-model';
 
-import { KEY, pages, careers, learning, fresh, uid, cname, confirmed, usedHours, checkStart, makeTask, makeAnalysis, addClaim, invalidate, scenarioState } from "./model";
+import { KEY, pages, careers, learning, fresh, uid, cname, confirmed, checkStart, makeTask, makeAnalysis, addClaim, invalidate, scenarioState } from "./model";
 import spec from "./spec.json";
 import {purgePrivateMaterials,freezeReport,validScopeRefs,consultationBody,reportReferencesUnavailable,reportBasisKey} from './alignment-model';
 import {ReportRevision,ReportExport,ScopePicker,EvidencePicker,ReportPreflight} from './AlignmentDialogs';
@@ -572,7 +574,7 @@ function App() {
     try{
       const sources=await careerSources.reload();if(sources.planError){tell('目标记录无法读取，请先检查目标计划。');return;}
       preview={format:'career-report-v1',planRecords:sources.planRecords,liveBody:careerReportBody(s,sources),compositeSources:captureCareerReportSources(s,sources),previewReportBasis:reportBasisKey(s)};
-      if(SERVER_AUTH){await workspace.flush();const current=workspace.current();const result=await apiRequest('/api/services/report-preview',{data:{baseVersion:current.revision,format:preview.format,planRecords:preview.planRecords}});if(workspace.current().owner!==current.owner)return;preview={...preview,liveBody:result.body,liveDigest:result.digest,liveBaseVersion:result.baseVersion,compositeSources:result.compositeSources};}
+      if(SERVER_AUTH){await workspace.flush();const current=workspace.current();const result=await apiRequest('/api/services/report-preview',{data:{baseVersion:current.revision,format:preview.format}});if(workspace.current().owner!==current.owner)return;preview={...preview,liveBody:result.body,liveDigest:result.digest,liveBaseVersion:result.baseVersion,compositeSources:result.compositeSources};}
     }catch(error){tell(resourceProjectErrorMessage(error));return;}
     open('reportPreflight',{title:'我的职业规划报告',allowMissing:false,...preview});
   };
@@ -798,7 +800,11 @@ function App() {
       download={download}/>;
   }
   function learningPage() {
-    return <><PageHead title="学习与实践中心" description="选择项目开展实践，将完成的成果积累为自己的资源。" />{tabs(['资源中心','我的资源'])}{tab==='我的资源'?<MyResources key={SERVER_AUTH?authUser?.id:'local'} s={s} url={url} move={move} link={link} live={SERVER_AUTH} ownerId={authUser?.id}/>:<><LearningTaskFocus s={s} url={url} link={link} open={open} startTask={startTask}/><LearningCatalogue live={SERVER_AUTH} catalog={workspace.catalog} catalogError={workspace.catalogError} retryCatalog={workspace.retryCatalog} s={s} url={url} move={move} link={link} open={open} precheck={precheck} startTask={startTask}/></>}</>;
+    return <><PageHead title="学习与实践中心" description="选择项目开展实践，将完成的成果积累为自己的资源。" />
+      {tabs(['资源中心','我的资源','学习资料库'])}
+      {tab==='学习资料库'?<LearningLibrary key={SERVER_AUTH?authUser?.id:'local'} url={url} move={move} link={link} live={SERVER_AUTH}/>
+       :tab==='我的资源'?<MyResources key={SERVER_AUTH?authUser?.id:'local'} s={s} url={url} move={move} link={link} live={SERVER_AUTH} ownerId={authUser?.id}/>
+       :<><LearningTaskFocus s={s} url={url} link={link} open={open} startTask={startTask}/><LearningCatalogue live={SERVER_AUTH} catalog={workspace.catalog} catalogError={workspace.catalogError} retryCatalog={workspace.retryCatalog} s={s} url={url} move={move} link={link} open={open} precheck={precheck} startTask={startTask}/></>}</>;
   }
   function workPage() {
     const t = s.tasks.find((t2) => t2.id === id);
@@ -1074,7 +1080,7 @@ function App() {
       case "precheck": {
         title = "\u7EDF\u4E00\u5F00\u59CB\u9884\u68C0";
         const duplicate = f.atlas ? atlasTasks(s.tasks,f).find(t=>!t.completed) : s.tasks.find((t) => t.template === f.template && taskCopy(t,'purpose','zh') === taskCopy(f,'purpose','zh') && !["\u53D6\u6D88", "\u8DF3\u8FC7"].includes(t.status));
-        body = <><AtlasPracticeContext task={f} link={link}/><TaskPrecheckFields s={s} data={f} input={input} area={area} select={select} change={patch=>setForm(x=>({...x,...patch}))}/><details className="intake-disclosure intake-preflight-notes"><summary>先修与来源说明</summary><p>当前总预算 {s.budget ?? "\u672A\u5B9A"} 小时；已安排 {usedHours(s)} 小时；本行动 {f.hours} 小时。来源：{f.source}；主目标 {cname(s.goal)}。</p><p>{f.template==='quality'?'先修：建议未知可继续；SQL OR 表格工具任选；问题清单、处理理由、描述统计 AND 限制说明共同交付。':learning.find(l=>l.id===f.template)?.prereq||'先看实践步骤与成果标准；缺少材料保持未知，可选择手工记录。'} S1 手工记录，S2 可使用已发布教学内容提交尝试；课程版本随任务保存。</p></details>{duplicate && <Notice>发现同目的 / 模板已有任务 {duplicate.id}，建议续用；不重复计算预算。<B onClick={() => {
+        body = <><AtlasPracticeContext task={f} link={link}/><TaskPrecheckFields s={s} data={f} input={input} area={area} select={select} change={patch=>setForm(x=>({...x,...patch}))}/><details className="intake-disclosure intake-preflight-notes"><summary>先修与来源说明</summary><p>来源：{f.source}；主目标 {cname(s.goal)}。</p><p>{f.template==='quality'?'先修：建议未知可继续；SQL OR 表格工具任选；问题清单、处理理由、描述统计 AND 限制说明共同交付。':learning.find(l=>l.id===f.template)?.prereq||'先看实践步骤与成果标准；缺少材料保持未知，可选择手工记录。'} S1 手工记录，S2 可使用已发布教学内容提交尝试；课程版本随任务保存。</p></details>{duplicate && <Notice>发现同目的 / 模板已有任务 {duplicate.id}，建议续用；不重复计算预算。<B onClick={() => {
           close();
           startTask(duplicate);
         }}>续用已有任务</B><label className="check"><input type="checkbox" checked={f.another || false} onChange={(e) => set("another", e.target.checked)} />明确另开一个任务（仍计预算）</label></Notice>}<div className="actions"><B primary onClick={async () => {
@@ -1125,7 +1131,7 @@ function App() {
         break;
       case "scenario": {
         title = "\u9884\u7B97 / \u76EE\u6807\u53D8\u66F4\u65B9\u6848 \xB7 \u526F\u672C\u9884\u89C8";
-        const newBudget = Number(f.budget), overflow = usedHours(s) > newBudget;
+        const newBudget = Number(f.budget), overflow = !!planBudgetOverage(s,{...s,budget:newBudget});
         body = <>{input("\u5047\u8BBE\u6BCF\u5468\u603B\u9884\u7B97\uFF08\u5C0F\u65F6\uFF09", "budget", "number")}{select("\u5047\u8BBE\u4E3B\u76EE\u6807", "goal", [["", "\u4E0D\u786E\u5B9A / \u72EC\u7ACB\u63A2\u7D22"], ...careers.map((c) => [c.id, c.name])])}{select("\u8D85\u989D\u5904\u7406\u65B9\u6848", "policy", ["\u5EF6\u540E\u8D85\u989D\u4EFB\u52A1", "\u7F29\u5C0F\u540E\u7EED\u4EFB\u52A1\u8303\u56F4"])}<p>基线 v{f.base}；当前 v{s.planVersion}。预算 {s.budget} → {f.budget}；目标 {cname(s.goal)} → {cname(f.goal)}。</p><p>已完成成果保留。{overflow ? "\u9884\u7B97\u4E0B\u964D\uFF0C\u90E8\u5206\u5F85\u6267\u884C\u4EFB\u52A1\u9700\u5EF6\u671F\u6216\u7F29\u5C0F\u8303\u56F4\uFF1B\u672A\u8986\u76D6\u5DEE\u8DDD\u4ECD\u5217\u4E3A\u672A\u77E5\u3002" : "\u5F53\u524D\u4EFB\u52A1\u6295\u5165\u53EF\u653E\u5165\u65B0\u9884\u7B97\u3002"}</p><PlanChangePreview s={s} draft={f}/><div className="actions"><B onClick={() => {
           update({ scenario: { ...f } });
           close();
@@ -1158,7 +1164,7 @@ function App() {
         }
         body = <><h3>{taskCopy(t,'title')}</h3><p>{t.id} · {t.mode} · {t.status} · {t.association} · {t.hours} 小时</p><p>目的：{taskCopy(t,'purpose')}；交付物：{taskCopy(t,'standard')}；补充说明：{t.deliveryNote||"暂无"}；检查方法：本人记录 / 自检，未实际核验；退出条件：可停止不计完成。</p><Field label="状态"><select value={t.status} onChange={(e) => {
           open('taskEdit',{taskId:t.id,desiredStatus:e.target.value,restore:stoppedTask(t)});
-        }}>{["\u5F85\u5F00\u59CB", "\u8FDB\u884C\u4E2D", "\u53D7\u963B", "\u5EF6\u671F", "\u5B8C\u6210", "\u8DF3\u8FC7", "\u53D6\u6D88"].filter((v) => t.mode === "S1" || v !== "\u5B8C\u6210" || t.completed).map((v) => <option key={v}>{v}</option>)}</select></Field><Field label="日期（未知可留空）"><input type="date" value={t.due} onChange={(e) => setTask(t.id, { due: e.target.value })} /></Field><Field label="行动结果 / 受阻原因（自动保留）"><textarea value={t.note} onChange={(e) => setTask(t.id, { note: e.target.value })} /></Field><div className="actions"><B onClick={()=>open("taskEdit",{taskId:t.id})}>编辑任务安排</B><B onClick={() => {
+        }}>{["\u5F85\u5F00\u59CB", "\u8FDB\u884C\u4E2D", "\u53D7\u963B", "\u5EF6\u671F", "\u5B8C\u6210", "\u8DF3\u8FC7", "\u53D6\u6D88"].filter((v) => t.mode === "S1" || v !== "\u5B8C\u6210" || t.completed).map((v) => <option key={v}>{v}</option>)}</select></Field><Field label="日期（未知可留空）"><input type="date" value={t.due} readOnly={SERVER_AUTH} onChange={SERVER_AUTH?undefined:e=>setTask(t.id,{due:e.target.value})} /></Field><Field label="行动结果 / 受阻原因（自动保留）"><textarea value={t.note} onChange={(e) => setTask(t.id, { note: e.target.value })} /></Field><div className="actions"><B onClick={()=>open("taskEdit",{taskId:t.id})}>编辑任务安排</B><B onClick={() => {
           if (t.status === "\u5B8C\u6210" && !t.note.trim()) {
             fail("\u8BB0\u5F55\u5B8C\u6210\u524D\u8BF7\u8BF4\u660E\u5B9E\u9645\u884C\u52A8\u548C\u7ED3\u679C\u3002");
             setTask(t.id, { status: "\u8FDB\u884C\u4E2D" });

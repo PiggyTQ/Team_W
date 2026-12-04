@@ -1,12 +1,31 @@
 import {
   baselineLearningResources, LEARNING_LIBRARY_VERSION, searchLearningResources,
 } from '../shared/learning-library.mjs';
+import {getSkillTree} from './skill-trees/index.mjs';
 
 const resourceId = value => typeof value === 'string' && /^[a-z][a-z0-9-]{1,79}$/.test(value);
 const text = (value, max) => typeof value === 'string' && Boolean(value.trim()) && value.length <= max;
 const bilingual = (value, max) => value && text(value.zh, max) && text(value.en, max);
 const arrayOf = (array, test, max) => Array.isArray(array) && array.length <= max && array.every(test) && new Set(array).size === array.length;
 const courses = new Set(['data','ai','security','ops','frontend','backend','engineering','testing','software','delivery']);
+const frontendTopics = new Set(['angular','react','svelte','typescript','vue']);
+const normalized = value => typeof value === 'string' && value.length <= 80 ? value.normalize('NFKC').trim().toLowerCase() : '';
+
+function publicGap(careerInput, skillInput) {
+  const career = normalized(careerInput);
+  const given = normalized(skillInput);
+  const skill = given.replace(/^(react|vue)\.js$/u,'$1');
+  if (!courses.has(career) || !resourceId(skill)) return null;
+  const knownSkill = getSkillTree(career)?.branches.some(branch => branch.leaves.some(leaf => leaf.id === skill));
+  if (skill !== career && !knownSkill && !(career === 'frontend' && frontendTopics.has(skill))
+    && !baselineLearningResources.some(row => row.career === career && row.skillIds.includes(skill))) return null;
+  return {id:`${career}:${skill}`,career,skill};
+}
+
+function coversGap(items, {career,skill}) {
+  return items.some(row => row.career === career && (row.kind === 'lesson' || row.kind === 'project') &&
+    (skill === career || row.skillIds.includes(skill) || row.aliases?.some(alias => normalized(alias) === skill)));
+}
 
 function safeLink(value) {
   if (!text(value, 600) || /[\s\\]/u.test(value)) return false;
@@ -89,7 +108,17 @@ function publishedSkillLessons(pack) {
   return [...lessons.values()].filter(row => row.title.zh && row.title.en);
 }
 
-export function createLearningLibrary({loadPack = () => null} = {}) {
+export function createLearningLibrary({loadPack = () => null, db, now = Date.now} = {}) {
+  db?.exec(`CREATE TABLE IF NOT EXISTS learning_resource_gaps (
+    id TEXT PRIMARY KEY, career TEXT NOT NULL, skill TEXT NOT NULL, reports INTEGER NOT NULL,
+    first_seen_at INTEGER NOT NULL, last_seen_at INTEGER NOT NULL, closed_at INTEGER
+  )`);
+  const report = db?.prepare(`INSERT INTO learning_resource_gaps VALUES (?,?,?,1,?,?,NULL)
+    ON CONFLICT(id) DO UPDATE SET reports=reports+1,last_seen_at=excluded.last_seen_at WHERE closed_at IS NULL`);
+  const close = db?.prepare('UPDATE learning_resource_gaps SET closed_at=? WHERE id=? AND closed_at IS NULL');
+  const findGap = db?.prepare('SELECT * FROM learning_resource_gaps WHERE id=?');
+  const list = db?.prepare('SELECT * FROM learning_resource_gaps ORDER BY closed_at IS NOT NULL,last_seen_at DESC,id');
+
   function snapshot() {
     const pack = loadPack();
     const managed = validLearningLibrary(pack) ? pack?.learningLibrary : null;
@@ -109,6 +138,25 @@ export function createLearningLibrary({loadPack = () => null} = {}) {
     },
     getResource(id) {
       return snapshot().items.find(row => row.id === id) || null;
+    },
+    reportGap({career,skill} = {}) {
+      const gap = publicGap(career,skill);
+      if (!gap || !report || coversGap(snapshot().items,gap)) return null;
+      const at = now();
+      report.run(gap.id,gap.career,gap.skill,at,at);
+      return gap.id;
+    },
+    listGaps() {
+      if (!list) return [];
+      const {items} = snapshot();
+      return list.all().map(row => ({id:row.id, career:row.career, skill:row.skill, reports:row.reports,
+        firstSeenAt:row.first_seen_at, lastSeenAt:row.last_seen_at, closedAt:row.closed_at,
+        status:row.closed_at !== null ? 'closed' : coversGap(items,row) ? 'covered' : 'open'}));
+    },
+    resolveGap(id) {
+      if (typeof id !== 'string' || !findGap?.get(id)) return null;
+      close.run(now(),id);
+      return {id,status:'closed'};
     },
   };
 }

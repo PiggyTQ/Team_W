@@ -12,6 +12,7 @@ import goalManagerCopy from './goal-manager-en.json' with {type:'json'};
 import schedulerCopy from './plan-scheduler-en.json' with {type:'json'};
 import dailyExecutionCopy from './daily-execution-en.json' with {type:'json'};
 import resourceCentreCopy from './resource-centre-en.json' with {type:'json'};
+import learningPlanCopy from './learning-plan-en.json' with {type:'json'};
 import careerReportCopy from './career-report-en.json' with {type:'json'};
 import growthCopy from './practice-growth-en.json' with {type:'json'};
 import practiceProjectCopy from './practice-project-en.json' with {type:'json'};
@@ -23,7 +24,7 @@ import skillCareerValueCopy from './skill-career-value-en.json' with {type:'json
 import skillBankCopy from './skill-bank-en.json' with {type:'json'};
 import canaryGatePracticeCopy from './canary-gate-practice-en.json' with {type:'json'};
 import careerGrowthJobsCopy from './career-growth-jobs-en.json' with {type:'json'};
-Object.assign(catalog,careerJobsExperienceCopy,careerReadingGuideTranslations,careerExperienceCopy,growthCopy,careerExplorationCopy,discussionCopy,agentCopy,stageCopy,goalManagerCopy,schedulerCopy,reviewedCopy,dailyExecutionCopy,resourceCentreCopy,careerReportCopy,practiceProjectCopy,skillTreeCopy,skillLearningCopy,skillTeachingCopy,careerGrowthJobsCopy,skillPracticeActionCopy,skillCareerValueCopy,skillBankCopy,canaryGatePracticeCopy);
+Object.assign(catalog,careerJobsExperienceCopy,careerReadingGuideTranslations,careerExperienceCopy,growthCopy,careerExplorationCopy,discussionCopy,agentCopy,stageCopy,goalManagerCopy,schedulerCopy,reviewedCopy,dailyExecutionCopy,resourceCentreCopy,learningPlanCopy,careerReportCopy,practiceProjectCopy,skillTreeCopy,skillLearningCopy,skillTeachingCopy,careerGrowthJobsCopy,skillPracticeActionCopy,skillCareerValueCopy,skillBankCopy,canaryGatePracticeCopy);
 export const LANGUAGE_KEY='career-prototype-language';
 const initialLanguage=()=>{try{return globalThis.localStorage?.getItem(LANGUAGE_KEY)==='en'?'en':'zh';}catch{return 'zh';}};
 let language=initialLanguage();

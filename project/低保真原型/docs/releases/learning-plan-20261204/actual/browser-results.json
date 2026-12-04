@@ -1,0 +1,51 @@
+{
+  "localOnly": true,
+  "providerEnabled": false,
+  "date": "2026-12-07",
+  "timeZone": "Asia/Singapore",
+  "checks": [
+    "12 day proposals across four weekly budgets, zero tasks before confirmation",
+    "closing the day review leaves the account untouched",
+    "the 390px confirmation dialog keeps keyboard focus and fits the viewport",
+    "every day required its own popup confirmation and persisted exactly one task",
+    "manual Wednesday reschedule reached the account database",
+    "a new workbench tab retrieves the latest Wednesday schedule and empty Tuesday",
+    "separate account cannot read the first schedule, its existing work consumes budget, and decline adds nothing",
+    "missing materials appear in the editor review queue without exposing it to students"
+  ],
+  "screenshots": [
+    "02-confirm-day.png",
+    "01-preview.png",
+    "01b-later-weeks.png",
+    "02b-confirm-day-mobile.png",
+    "03-one-day-saved.png",
+    "04-account-reschedule.png",
+    "05-read-updated-wednesday.png",
+    "06-resource-gap.png",
+    "07-admin-gap-review.png"
+  ],
+  "modelRequests": [],
+  "pageErrors": [],
+  "passed": true,
+  "mobile": {
+    "viewport": 390,
+    "page": 390,
+    "modal": 350,
+    "modalContent": 350,
+    "focused": true
+  },
+  "scheduledDates": [
+    "2026-12-08",
+    "2026-12-10",
+    "2026-12-12",
+    "2026-12-15",
+    "2026-12-17",
+    "2026-12-19",
+    "2026-12-22",
+    "2026-12-24",
+    "2026-12-26",
+    "2026-12-29",
+    "2026-12-31",
+    "2027-01-02"
+  ]
+}

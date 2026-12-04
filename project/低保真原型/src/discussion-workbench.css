@@ -143,6 +143,9 @@ html body #root#root#root :is(#main, dialog.cheese-context-drawer) {
  & .discussion-before-after {display:grid;grid-template-columns:1fr 1fr;gap:26px;}
  & .discussion-before-after p {white-space:pre-wrap;overflow-wrap:anywhere;}
  & .discussion-impact>button {margin:18px 12px 0 0;}
+ & .discussion-day-approval {width:min(600px,calc(100% - 24px));max-height:calc(100dvh - 24px);color:var(--discussion-ink);background:var(--discussion-paper);border:1px solid var(--discussion-line);border-radius:16px;padding:clamp(16px,4vw,28px);}
+ & .discussion-day-approval article {border-top:1px solid var(--discussion-line);padding-block:8px;}
+ & .discussion-day-approval button {min-height:44px;}
 }
 
 @layer type-system {

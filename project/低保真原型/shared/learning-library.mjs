@@ -76,19 +76,21 @@ export const baselineLearningResources = [
 
 const normalize = value => String(value ?? '').normalize('NFKC').toLowerCase().trim();
 const skillsOf = skill => normalize(skill).split(',').map(value => value.trim()).filter(Boolean);
-const termsOf = query => query.match(/[a-z\d+#-]+|\p{Script=Han}{2,}/gu) || [];
+const termsOf = query => query.match(/[a-z\d+#-]+(?:\.[a-z\d+#-]+)*|\p{Script=Han}{2,}/gu) || [];
 
 function searchScore(row, query, terms) {
   const titles = [row.title.zh, row.title.en, row.id, ...row.skillIds, ...(row.aliases || [])].map(normalize);
-  if (titles.includes(query)) return 4;
-  if (titles.some(title => title.includes(query))) return 3;
-  if (terms.some(term => term.length >= 2 && titles.some(title => title.includes(term)))) return 2;
+  if (titles.includes(query)) return 200;
+  if (titles.some(title => title.includes(query))) return 100;
+  const matched = terms.filter(term => term.length >= 2 && titles.some(title => title.includes(term))).length;
+  if (matched) return 2 + matched;
   if (titles.some(title => title.length >= 3 && query.includes(title))) return 1;
   return 0;
 }
 
 export function searchLearningResources(rows, {q = '', career = '', skill = '', resource = '', limit = 50, offset = 0} = {}, version = LEARNING_LIBRARY_VERSION) {
-  const query = normalize(q).slice(0, 160), scope = normalize(career).slice(0, 48);
+  const query = normalize(q).slice(0, 160).replace(/\b(react|vue)\.js\b/gu,'$1');
+  const scope = normalize(career).slice(0, 48);
   const skillIds = [...new Set(skillsOf(skill))].slice(0, 12);
   const limitNumber = Number(limit);
   const max = Number.isInteger(limitNumber) && limitNumber > 0 ? Math.min(limitNumber, 100) : 50;
@@ -98,7 +100,7 @@ export function searchLearningResources(rows, {q = '', career = '', skill = '', 
   const missingSkillIds = skillIds.filter(id => !available.some(row => row.skillIds.includes(id)));
   const candidates = available.filter(row => (!resource || row.id === resource) && (!skillIds.length || skillIds.some(id => row.skillIds.includes(id))));
   const terms = termsOf(query);
-  const matches = query ? candidates.map(row => ({row, score: searchScore(row, query, terms)})
+  const matches = query ? candidates.map(row => ({row, score: searchScore(row, query, terms)}))
     .filter(result => result.score > 0).sort((left, right) => right.score - left.score).map(result => result.row) : candidates;
   const titles = new Map(rows.map(row => [row.id, row.title]));
   const items = matches.slice(start, start + max).map(row => ({...row, prerequisiteTitles: row.prerequisites.map(id => titles.get(id) || copy(id, id))}));

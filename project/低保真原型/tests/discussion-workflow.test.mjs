@@ -75,7 +75,9 @@ test('controlled provider receives bounded unconfirmed recent turns and selected
  authorizeTopic(f.state);f.save();await service.respond('alice',{...request,baseVersion:4});
  assert.equal(content.recentDiscussion.length,6);assert.equal(content.recentDiscussion.at(-1).kind,'unconfirmed_advice');assert.match(content.recentDiscussion.at(-1).text,/Option two/);assert.equal(content.evidence.length,3);assert.equal(calls,1);
  assert.equal(recentDiscussion(f.state,conv,'different-topic').length,0);
- assert.deepEqual(content.contextSignals.selectedPlan,{budgetHours:4,usedHours:4,remainingHours:0,basis:'server_calculated'});
+ const {weekStart,...budget}=content.contextSignals.selectedPlan;
+ assert.match(weekStart,/^\d{4}-\d{2}-\d{2}$/);
+ assert.deepEqual(budget,{budgetHours:4,usedHours:0,remainingHours:4,undatedHours:4,basis:'server_calculated'});
  // A new global grant cannot reuse a topic approval or its saved turns.
  f.state.aiExternalConsent.grantId='new-local-grant-0002';f.save();
  await assert.rejects(service.respond('alice',{...request,baseVersion:5}),{code:'AI_CONSENT_REQUIRED'});
@@ -140,6 +142,32 @@ test('selected server-issued suggestion converts once with provenance, edited pa
  const p=f.rawPreview('alice',{baseVersion:1,conversationId:conv.id,draftId:a.id});
  f.workflow.draftSave('alice',{id:a.id,revision:edited.revision,payload:a.payload});
  assert.throws(()=>f.workflow.apply('alice',{id:p.id,baseVersion:1,mutationId:randomUUID(),confirmation:'APPLY_DISCUSSION'}),{code:'VERSION_CONFLICT'});
+});
+
+test('a model-origin reschedule requires a separate approval for both dates and writes once',t=>{
+ const f=fixture(t),[task,other]=f.state.tasks;
+ task.due='2026-12-01';other.due='2026-12-07';f.save();
+ const input={baseVersion:2,conversationId:'topic'};
+ const edits=[{taskId:task.id,hours:2,due:'2026-12-02',status:'待开始',purpose:task.purpose}];
+ const [suggestion]=f.business.issueDiscussionSuggestions('alice','topic',{statements:[{kind:'suggestion',text:'Adjust the date',draft:{kind:'plan',budget:4,edits}}]});
+ const draft=f.workflow.draftCreate('alice',{...input,suggestionId:suggestion.id});
+ const preview=f.rawPreview('alice',{...input,draftId:draft.id});
+ assert.deepEqual(preview.reviewedDateKeys,['2026-12-01','2026-12-02']);
+ const apply={id:preview.id,baseVersion:input.baseVersion,mutationId:randomUUID()};
+ assert.throws(()=>f.workflow.apply('alice',{...apply,confirmation:'APPLY_DISCUSSION'}),{code:'CONFIRMATION_REQUIRED'});
+ const confirm=key=>({id:preview.id,baseVersion:input.baseVersion,key,confirmation:'CONFIRM_DISCUSSION_DAY'});
+ assert.throws(()=>f.workflow.confirmDay('bob',confirm('2026-12-01')),{code:'NOT_FOUND'});
+ const first=f.workflow.confirmDay('alice',confirm('2026-12-01'));
+ assert.throws(()=>f.workflow.apply('alice',{...apply,confirmation:'APPLY_DISCUSSION_DATES',confirmedDays:[first]}),{code:'CONFIRMATION_REQUIRED'});
+ assert.equal(f.business.read('alice').state.tasks[0].due,'2026-12-01');
+ const second=f.workflow.confirmDay('alice',confirm('2026-12-02'));
+ assert.throws(()=>f.workflow.apply('alice',{...apply,confirmation:'APPLY_DISCUSSION_DATES',confirmedDays:[first,{...second,token:first.token}]}),{code:'CONFIRMATION_REQUIRED'});
+ const confirmed={...apply,confirmation:'APPLY_DISCUSSION_DATES',confirmedDays:[first,second]};
+ const receipt=f.workflow.apply('alice',confirmed);
+ assert.deepEqual(receipt.reviewedDates,['2026-12-01','2026-12-02']);
+ assert.equal(f.workflow.apply('alice',confirmed).duplicate,true);
+ assert.equal(f.business.read('alice').state.tasks[0].due,'2026-12-02');
+ assert.equal(f.business.read('alice').revision,3);
 });
 
 test('withdrawn confirmed material invalidates retained expression draft and cannot be sent or confirmed',t=>{

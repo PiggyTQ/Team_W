@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {emptyStageRecords,readStageRecords,stageStorageKey} from './plan-stage-model.js';
+import {accountStageDraftsKey,emptyStageRecords,readStageRecords,stageStorageKey} from './plan-stage-model.js';
 import {emptyAccountPlanRecords,mergeLegacyAccountPlan,readLegacyAccountPlan} from './account-plan-records.js';
 
 function persist(storage,key,value){
@@ -9,25 +9,25 @@ function persist(storage,key,value){
 export default function usePlanStageRecords(scope,{command,accountRecords,tasks=[]}={}){
  const key=stageStorageKey(scope),initial=useRef();
  if(!initial.current){try{initial.current={records:readStageRecords(localStorage.getItem(key)),status:'saved'};}catch{initial.current={records:emptyStageRecords(),status:'unreadable'};}}
- const draftKey=key+':account-drafts';
+ const draftKey=accountStageDraftsKey(scope),live=!!command;
  const [localRecords,setRecords]=useState(initial.current.records),[storageStatus,setStorageStatus]=useState(initial.current.status);
  const [drafts,setDrafts]=useState(()=>{
   if(!command)return {};
-  try{return readStageRecords(localStorage.getItem(draftKey)).drafts;}catch{return {};}
+  try{const raw=localStorage.getItem(draftKey);return raw===null?initial.current.records.drafts:readStageRecords(raw).drafts;}catch{return {};}
  });
  const remote=accountRecords??emptyAccountPlanRecords(),records=command?{...remote,drafts}:localRecords;
  const current=useRef(records),blocked=useRef(initial.current.status==='unreadable'),busy=useRef(false);
  current.current=records;
  useEffect(()=>{
   const changed=e=>{
-   if(command&&e.key===draftKey){try{setDrafts(readStageRecords(e.newValue).drafts);}catch{/* keep current input */}return;}
+   if(live&&e.key===draftKey){try{setDrafts(readStageRecords(e.newValue).drafts);}catch{/* keep current input */}return;}
    if(e.key!==key)return;
-   try{const next=readStageRecords(e.newValue);if(!command)current.current=next;setRecords(next);blocked.current=false;setStorageStatus('saved');}
+   try{const next=readStageRecords(e.newValue);if(!live)current.current=next;setRecords(next);blocked.current=false;setStorageStatus('saved');}
    catch{blocked.current=true;setStorageStatus('unreadable');}
   };
   window.addEventListener('storage',changed);
   return()=>window.removeEventListener('storage',changed);
- },[command?true:false,key,draftKey]);
+ },[live,key,draftKey]);
  function storeDrafts(next){
   current.current={...current.current,drafts:next};setDrafts(next);
   persist(localStorage,draftKey,{...emptyStageRecords(),drafts:next});
@@ -55,7 +55,7 @@ export default function usePlanStageRecords(scope,{command,accountRecords,tasks=
   if(blocked.current){setStorageStatus('unreadable');return false;}
   const saved=persist(localStorage,key,next);setStorageStatus(saved?'saved':'temporary');return saved;
  };
- let migration=null;
+ let migration=live&&storageStatus==='unreadable'?{invalid:true}:null;
  if(command&&(localRecords.goals.length||Object.keys(localRecords.taskMeta).length)){
   try{
    const legacy=readLegacyAccountPlan(localRecords),{counts}=mergeLegacyAccountPlan(remote,legacy,tasks);

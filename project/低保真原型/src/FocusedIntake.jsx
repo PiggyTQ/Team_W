@@ -1,11 +1,13 @@
 import React from 'react';
-import {usedHours} from './model';
+import {weeklyPlanBudget} from './plan-budget';
 import InvestigationFields from './InvestigationFields';
 
 export function TaskPrecheckFields({s,data,input,area,select,change}){
+  const {weekStart,budgetMinutes,allocatedMinutes,undatedMinutes}=weeklyPlanBudget(s,data.due||null);
+  const allocated=Number(((weekStart?allocatedMinutes:undatedMinutes)/60).toFixed(2));
   return <section className="focused-intake task-precheck-fields" aria-label="核对本次行动">
     <div className="intake-purpose"><h3>先核对这次做什么、投入多少</h3><p>已有内容可以直接修改；补充信息按需展开。</p></div>
-    <dl className="intake-budget"><div><dt>本周总预算</dt><dd>{s.budget??'未定'}{s.budget!=null&&' 小时'}</dd></div><div><dt>已安排</dt><dd>{usedHours(s)} 小时</dd></div><div><dt>本次预计</dt><dd>{data.hours??'未定'}{data.hours!=null&&' 小时'}</dd></div></dl>
+    <dl className="intake-budget"><div><dt>每周预算</dt><dd>{budgetMinutes>0?budgetMinutes/60:'未定'}{budgetMinutes>0&&' 小时'}</dd></div><div><dt>{weekStart?'已安排':'未排期'}</dt><dd>{allocated} 小时</dd></div><div><dt>本次预计</dt><dd>{data.hours??'未定'}{data.hours!=null&&' 小时'}</dd></div></dl>
     {input('行动标题','title')}
     {area('为什么做 / 要回答的问题','purpose')}
     <div className="intake-delivery">{input('交付物与退出条件','product')}{input('预计投入（本周期小时）','hours','number')}</div>

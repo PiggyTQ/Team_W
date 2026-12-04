@@ -56,7 +56,7 @@ export function flowNavigation(s, path, tab = '', search = '') {
     }
     return item(entry(tab === '执行' ? '/plan' : gap, tab === '执行' ? '上一步：目标计划' : '上一步：差距与未知'), entry(practice, practice !== '/learning' ? '下一步：进入实践验证' : '下一步：选择学习实践'), '', s.analysisStale ? entry(gap, '复查变化的依据') : null);
   }
-  if (path === '/learning' && (params.has('task')||tab==='我的资源')) return null;
+  if (path === '/learning' && (params.has('task')||['我的资源','学习资料库'].includes(tab))) return null;
   if (path === '/learning') return item(entry('/plan', '上一步：目标计划'), entry(active ? practice : '/plan', active ? '下一步：进入实践任务' : '下一步：安排实践任务'), '', entry('/reports', '先整理已有探索记录'));
   if (path.startsWith('/work/')) {
     let requestedId=null;

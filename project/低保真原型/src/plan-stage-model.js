@@ -2,6 +2,7 @@ import {uid} from './model.js';
 import {dependencyBlock} from './completion-model.js';
 import {stoppedTask,applyTaskEdit} from './task-edit-model.js';
 import {submitTaskAttempt} from './task-attempt-model.js';
+import {isPlanDate} from './plan-budget.js';
 
 export const PLAN_STAGE_KEY='career-plan-stage-v1';
 export const goalPeriods=[
@@ -13,7 +14,11 @@ export const goalEditorUrl=period=>'/plan/goals'+(goalPeriods.some(p=>p.id===per
 export const stageViewIds=['week','month','year','undated','actions','review'];
 export const emptyStageRecords=()=>({version:1,goals:[],taskMeta:{},drafts:{}});
 export const stageStorageKey=scope=>`${PLAN_STAGE_KEY}:${encodeURIComponent(scope||'local')}`;
-const isoDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+'T12:00:00'))&&new Date(value+'T12:00:00').toISOString().slice(0,10)===value;
+export const accountStageDraftsKey=scope=>stageStorageKey(scope)+':account-drafts';
+export function clearAccountStageStorage(storage,scope){
+ try{storage.removeItem(stageStorageKey(scope));storage.removeItem(accountStageDraftsKey(scope));}catch{/* local storage unavailable */}
+}
+const isoDate=isPlanDate;
 const validGoalSchedule=value=>value==null||typeof value==='object'&&!Array.isArray(value)&&isoDate(value.date)&&(!value.time||/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value.time));
 const shift=(value,days)=>{const d=new Date(value+'T12:00:00');d.setDate(d.getDate()+days);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 export function periodRange(period,today){

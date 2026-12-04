@@ -1,6 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {canonicalWorkspace,businessError} from '../business-store.mjs';
-import {makeTask,usedHours} from '../../src/model.js';
+import {makeTask} from '../../src/model.js';
+import {weeklyPlanBudget} from '../../src/plan-budget.js';
 import {analyseCareer} from './analysis.mjs';
 import {reviewedLibrary,loadGuidance} from './library.mjs';
 import {agentMessageAvailable,agentKnowledgeAvailable} from '../../src/agent-contract.js';
@@ -39,11 +40,12 @@ export function createAgentWorkflow({db,business,knowledge=reviewedLibrary(),loa
         purpose:`围绕 ${skill.name} 选择一个具体问题，记录本人实际操作、结果与未完成部分。`,product:'问题与输入、操作记录、可复查产出、本人贡献、未知与下一步；练习不等于能力核验。',source:'/assistant'});
       task.id=`agent-task-${randomUUID()}`;task.owner=userId;task.dependsOn=[...input.dependsOn];
       const next={...saved.state,tasks:[...saved.state.tasks,task],planVersion:saved.state.planVersion+1,proposal:null};
-      canonicalWorkspace(next,userId,business.courseLibrary.map());
+      canonicalWorkspace(next,userId,business.courseLibrary.map(),saved.state);
       const id=randomUUID(),expiresAt=now()+10*60*1000;
       const preferences=readMemory(userId);
+      const beforeBudget=weeklyPlanBudget(saved.state),afterBudget=weeklyPlanBudget(next);
       const preview={id,baseVersion:saved.revision,planVersionBefore:saved.state.planVersion,planVersionAfter:next.planVersion,knowledgeVersion:snapshot.version,knowledgeDigest:snapshot.digest,expiresAt,memoryRevision:preferences.revision,learningPreference:preferences.preferences?.learningPreference||null,
-        task,basis:{sourceId:analysis.source.id,sourceVersion:analysis.source.version,skillId:skill.skillId},budget:{weekly:Number(next.budget),before:usedHours(saved.state),after:usedHours(next),remaining:Number(next.budget)-usedHours(next)},
+        task,basis:{sourceId:analysis.source.id,sourceVersion:analysis.source.version,skillId:skill.skillId},budget:{weekly:afterBudget.budgetMinutes/60,before:beforeBudget.undatedMinutes/60,after:afterBudget.undatedMinutes/60,remaining:(afterBudget.budgetMinutes-afterBudget.undatedMinutes)/60},
         dependencies:input.dependsOn.map(id=>{const t=saved.state.tasks.find(t=>t.id===id);return {id,title:t.title,status:t.status};}),
         impact:'新增一项待开始实践，并将计划版本加一。既有任务和材料不变；预计投入由你填写。',confirmation:'APPLY_ACTION'};
       db.prepare('INSERT INTO agent_proposals VALUES(?,?,?,?,?,?,NULL,NULL)').run(id,userId,saved.revision,snapshot.digest,JSON.stringify(preview),expiresAt);

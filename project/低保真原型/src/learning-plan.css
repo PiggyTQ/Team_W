@@ -1,0 +1,109 @@
+.learning-plan-thread {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  width: 100%;
+}
+
+.learning-plan-thread > .discussion-user {
+  justify-self: end;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.learning-plan-response {
+  padding: clamp(14px, 3vw, 23px);
+  border: 1px solid #e4dfd4;
+  border-radius: 16px;
+  background: #fff;
+  color: #18202a;
+  overflow-wrap: anywhere;
+}
+
+.learning-plan-response h3,
+.learning-plan-week h4,
+.learning-plan-dialog h2 { margin: 0; color: #013e75; }
+
+.learning-plan-response p,
+.learning-plan-dialog p { margin: 8px 0; line-height: 1.5; }
+
+.learning-plan-week {
+  margin: 16px 0;
+  padding-top: 12px;
+  border-top: 1px solid #e4dfd4;
+}
+
+.learning-plan-week > ul,
+.learning-plan-tasks { list-style: none; padding: 0; margin: 0; }
+
+.learning-plan-week li {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.learning-plan-week li + li { border-top: 1px solid #ebe7de; }
+.learning-plan-week li div { display: grid; gap: 3px; }
+.learning-plan-week li div span { color: #3f4b5d; }
+.learning-plan-response button,
+.learning-plan-dialog button { min-height: 44px; }
+
+.learning-plan-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(560px, calc(100% - 24px));
+  max-height: min(86dvh, 720px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #d9d4c9;
+  border-radius: 18px;
+  padding: clamp(15px,4vw,25px);
+  color: #18202a;
+  background: #fffdfa;
+  box-shadow: 0 18px 50px rgb(20 34 51 / 18%);
+}
+
+.learning-plan-dialog::backdrop { background: rgb(17 31 44 / 44%); }
+
+.learning-plan-dialog header {
+  display: flex;
+  gap: 12px;
+  align-items: start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.learning-plan-dialog h2 { font-size: clamp(19px, 3.8vw, 25px); line-height: 1.3; }
+.learning-plan-dismiss { min-width: 44px; padding: 0; font-size: 23px; }
+.learning-plan-tasks li { padding: 8px 0; }
+.learning-plan-tasks li + li { border-top: 1px solid #e4dfd4; }
+.learning-plan-tasks li > strong { color: #18202a; }
+.learning-plan-tasks a { color: #013e75; text-decoration: underline; }
+.learning-plan-tasks p span { color: #48566a; margin-right: 5px; }
+
+.learning-plan-budget {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  margin: 14px 0;
+  background: #eaf4fb;
+  border-radius: 10px;
+}
+.learning-plan-budget dt { color: #40526a; }
+.learning-plan-budget dd { margin: 3px 0 0; color: #013e75; font-weight: 700; }
+
+.learning-plan-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+.learning-plan-dialog form { display: grid; gap: 12px; }
+.learning-plan-dialog form label { display: grid; gap: 5px; }
+.learning-plan-dialog :focus-visible,
+.learning-plan-response :focus-visible { outline: 2px solid #216fa9; outline-offset: 3px; }
+
+@media (max-width: 520px) {
+  .learning-plan-week li { grid-template-columns: minmax(0,1fr); }
+  .learning-plan-week li > :last-child { justify-self: start; }
+  .learning-plan-dialog-actions .primary { flex-basis: 100%; }
+}

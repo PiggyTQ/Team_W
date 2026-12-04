@@ -5,11 +5,13 @@ import {buildCareerReport,careerReportBody,normalizeReportPlanRecords} from '../
 import {captureCareerReportSources} from '../src/career-report-sources.js';
 import {businessError} from './business-error.mjs';
 import {getSkillTree} from './skill-trees/index.mjs';
+import {accountPlanForReport} from '../src/account-plan-records.js';
 
 const sorted=value=>Array.isArray(value)?value.map(sorted):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,sorted(value[key])])):value;
 
 export function careerReportJourney(saved,uploads){
-  return {baseVersion:saved.revision,journey:buildCareerReport(saved.state,{uploads,getSkillTree}).journey};
+  const planRecords=normalizeReportPlanRecords(accountPlanForReport(saved.state.planRecords));
+  return {baseVersion:saved.revision,planRecords,journey:buildCareerReport(saved.state,{uploads,getSkillTree,planRecords}).journey};
 }
 
 /** Keep the existing report chapters, but use the actual catalog and saved facts. */
@@ -17,7 +19,11 @@ export function planningReportPreview(state,knowledge,{kind='report',help='',for
   if(format!==undefined&&format!=='career-report-v1')throw businessError('INVALID_REQUEST');
   if(format==='career-report-v1'){
     if(kind!=='report')throw businessError('INVALID_REQUEST');
-    let normalized;try{normalized=normalizeReportPlanRecords(planRecords);}catch{throw businessError('INVALID_REQUEST');}
+    const normalized=normalizeReportPlanRecords(accountPlanForReport(state.planRecords));
+    if(planRecords!==undefined&&planRecords!==null){
+      let supplied;try{supplied=normalizeReportPlanRecords(planRecords);}catch{throw businessError('INVALID_REQUEST');}
+      if(JSON.stringify(supplied)!==JSON.stringify(normalized))throw businessError('VERSION_CONFLICT',409);
+    }
     const model=buildCareerReport(state,{uploads,planRecords:normalized,getSkillTree}),body=careerReportBody(model),compositeSources=captureCareerReportSources(state,{uploads,planRecords:normalized}),catalogVersion='career-detail-content-v1';
     const digest=createHash('sha256').update(JSON.stringify(sorted({body,compositeSources,catalogVersion}))).digest('hex');
     return {body,digest,format,catalogVersion,notice:'依据站内职业任务与技能资料整理；技能依据覆盖不是胜任概率，MBTI 仅用于核对工作偏好。',compositeSources};

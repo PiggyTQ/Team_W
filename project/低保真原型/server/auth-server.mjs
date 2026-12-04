@@ -16,6 +16,7 @@ import {CHAT_AGENT_BODY_BYTES} from '../src/chat-attachments-contract.js';
 import {loadGuidanceBaseline,reviewedLibrary} from './agent/library.mjs';
 import {createAgentOperations} from './agent/operations.mjs';
 import {createBusinessCommands} from './business-commands.mjs';
+import {createLearningPlanner} from './agent/learning-planner.mjs';
 import {careerReportJourney,planningReportPreview} from './planning-report.mjs';
 import {createRuntimeOperations} from './runtime-operations.mjs';
 import {createConcurrencyGate} from './concurrency-gate.mjs';
@@ -61,17 +62,18 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
     CREATE TABLE IF NOT EXISTS rate_limits(key TEXT PRIMARY KEY,count INTEGER NOT NULL,reset_at INTEGER NOT NULL);`);
   const business=createBusinessStore(db,{now,allowLocalTrials:practiceTrials&&!production});
   const mail=createAccountMail({db,origin,send:mailTransport,key:mailKey,now});
-  const administration=createPlatformAdmin({db,now}),guidanceFile=process.env.AI_REVIEWED_KNOWLEDGE_FILE||undefined;
+  const administration=createPlatformAdmin({db,now,getLearningLibrary:()=>learningLibrary}),guidanceFile=process.env.AI_REVIEWED_KNOWLEDGE_FILE||undefined;
   const baseline=loadGuidanceBaseline(guidanceFile);
   administration.seedBaseline(baseline.pack,{replaces:baseline.replaces});
   business.guidancePack=()=>administration.currentPack(()=>baseline.pack);
-  const learningLibrary=createLearningLibrary({loadPack:business.guidancePack});
+  const learningLibrary=createLearningLibrary({loadPack:business.guidancePack,db,now});
+  const learningPlanner=createLearningPlanner({business,library:learningLibrary,now});
   const agent=agentFactory(business);
   const workflow=createAgentWorkflow({db,business,now,knowledge:reviewedLibrary(business.guidancePack),loadPack:business.guidancePack});
   const discussion=createDiscussionWorkflow({db,business,now});
   const agentOperations=createAgentOperations(db,{now});
   const knowledge=createKnowledgeStore(knowledgeDatabase);
-  const commands=createBusinessCommands({db,business,knowledge,now});
+  const commands=createBusinessCommands({db,business,knowledge,learningPlanner,now});
   const publicCopy=createPublicTranslations();
   const dummy=await passwordHash(randomBytes(32).toString('hex'));
   const cookiePrefix=production?'__Host-':'',sessionName=`${cookiePrefix}cg_session`,csrfName=`${cookiePrefix}cg_csrf`;
@@ -202,7 +204,12 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
           }else send(200,receipt);
           return;
         }
-        if(req.method==='POST'&&/^\/api\/agent\/discussion-(sources|review|preview|apply|history|draftCreate|draftGet|draftSave|draftList)$/.test(path)){
+        if(req.method==='POST'&&/^\/api\/agent\/learning-plan\/(preview|recheck|acknowledge)$/.test(path)){
+          limit(`learning-plan:${user.id}`,60,60000);
+          const action=path.split('/').at(-1),data=await readJSON(req,48000);
+          send(200,learningPlanner[action](user.id,data));return;
+        }
+        if(req.method==='POST'&&/^\/api\/agent\/discussion-(sources|review|preview|confirmDay|apply|history|draftCreate|draftGet|draftSave|draftList)$/.test(path)){
           limit(`discussion:${user.id}`,60,60000);
           const action=path.split('-').at(-1),data=await readJSON(req,action==='draftSave'?200000:32768);
           send(200,discussion[action](user.id,data));return;

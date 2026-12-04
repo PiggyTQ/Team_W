@@ -13,13 +13,14 @@ export default function useCareerReportSources({enabled,live=false,ownerId,revis
  const [context,setContext]=useState(pending);
  async function reload(){
   const token=++request.current,owner=scope;let planRecords=null,planError=false;
-  try{planRecords=normalizeReportPlanRecords(readStageRecords(localStorage.getItem(stageStorageKey(owner))));}catch{planError=true;}
+  if(!live)try{planRecords=normalizeReportPlanRecords(readStageRecords(localStorage.getItem(stageStorageKey(owner))));}catch{planError=true;}
   try{
    const journeyRead=live?apiRequest('/api/services/career-report-journey'):
     localSkillCatalog?.().then(module=>({getSkillTree:module.localSkillTree}));
    const [uploads,result]=await Promise.all([listResourceProjects({live,ownerId}),journeyRead?.catch(()=>null)]);
    if(scopeRef.current!==owner)throw Object.assign(new Error('ACCOUNT_CHANGED'),{code:'ACCOUNT_CHANGED'});
-   const next={owner,uploads,planRecords,status:'ready',planError,...result};if(token===request.current)setContext(next);return next;
+   if(live)try{planRecords=normalizeReportPlanRecords(result?.planRecords);planError=planRecords===null;}catch{planError=true;}
+   const next={...result,owner,uploads,planRecords,status:'ready',planError};if(token===request.current)setContext(next);return next;
   }catch(error){if(scopeRef.current===owner&&token===request.current)setContext({owner,uploads:[],planRecords,status:'error',planError,error});throw error;}
  }
  useEffect(()=>{

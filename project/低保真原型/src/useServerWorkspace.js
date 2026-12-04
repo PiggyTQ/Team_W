@@ -23,8 +23,9 @@ export function useServerWorkspace(user,state,setState){
     if(!SERVER_AUTH)return;
     const before=event=>{if(controller.current.current().dirty){event.preventDefault();event.returnValue='';}};
     const hidden=()=>{if(document.visibilityState==='hidden')controller.current.flush().catch(()=>{});};
-    window.addEventListener('beforeunload',before);document.addEventListener('visibilitychange',hidden);
-    return()=>{window.removeEventListener('beforeunload',before);document.removeEventListener('visibilitychange',hidden);controller.current.destroy();};
+    const refresh=()=>controller.current.refresh().catch(()=>{});
+    window.addEventListener('beforeunload',before);window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',hidden);
+    return()=>{window.removeEventListener('beforeunload',before);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',hidden);controller.current.destroy();};
   },[]);
   const command=async(type,payload={})=>{
     if(SERVER_AUTH&&user?.id&&state.logged)controller.current.enqueue(state);

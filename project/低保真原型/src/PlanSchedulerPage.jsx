@@ -9,7 +9,7 @@ import {matchesTaskTitle,taskCopy} from './native-task-copy.js';
 import './plan-scheduler.css';
 
 export default function PlanSchedulerPage({s,records,store,storageStatus,update,command,link,goalId,taskId}){
- const items=[...records.goals.map(goal=>({id:goal.id,kind:'goal',record:goal,date:goal.schedule?.date||'',time:goal.schedule?.time||'',active:goal.progress<100})),...s.tasks.filter(activePlanTask).map(task=>({id:task.id,kind:'task',record:task,date:task.due||'',time:records.taskMeta[task.id]?.time||'',active:true}))];
+ const items=[...records.goals.map(goal=>({id:goal.id,kind:'goal',record:goal,date:goal.schedule?.date||'',time:goal.schedule?.time||'',active:goal.progress<100})),...s.tasks.filter(activePlanTask).map(task=>({id:task.id,kind:'task',record:task,date:task.due||'',time:task.scheduleTime??records.taskMeta[task.id]?.time??'',active:true}))];
  const requested=goalId?'goal:'+goalId:taskId?'task:'+taskId:'',find=key=>items.find(item=>item.kind+':'+item.id===key),initial=find(requested)||items.find(item=>item.active&&!item.date)||items.find(item=>item.active);
  const [selected,setSelected]=useState(initial?initial.kind+':'+initial.id:''),[filter,setFilter]=useState(initial?.date?'scheduled':'pending'),[query,setQuery]=useState(''),[message,setMessage]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[savedDate,setSavedDate]=useState('');
  const detail=useRef(null);
@@ -24,11 +24,17 @@ export default function PlanSchedulerPage({s,records,store,storageStatus,update,
   if(!draft.date)throw Error('请选择执行日期。');
   if(draft.time&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(draft.time))throw Error('请选择有效的执行时间。');
   let persisted;
-  if(item.kind==='goal')persisted=store(prev=>schedulePeriodGoal(prev,{id:item.id,version:draft.version},draft));
+  if(item.kind==='goal')persisted=await store(prev=>schedulePeriodGoal(prev,{id:item.id,version:draft.version},draft));
   else{
-   const edit={...taskEditDraft(record),due:draft.date},next=operateStageTask(s,item.id,'schedule',{base:draft.base,draft:edit});
-   if(command)await command('task.edit',{taskId:item.id,...draft.base,draft:edit,confirmation:'EDIT_TASK'});else update(next);
-   persisted=store(prev=>({...prev,taskMeta:{...prev.taskMeta,[item.id]:{...prev.taskMeta[item.id],time:draft.time}},drafts:{...prev.drafts,[draftKey]:null}}));
+   const edit={...taskEditDraft(record),due:draft.date,...(command?{scheduleTime:draft.time}:{})};
+   const next=operateStageTask(s,item.id,'schedule',{base:draft.base,draft:edit});
+   if(command){
+    await command('task.edit',{taskId:item.id,...draft.base,draft:edit,confirmation:'EDIT_TASK'});
+    persisted=store(prev=>({...prev,drafts:{...prev.drafts,[draftKey]:null}}));
+   }else{
+    update(next);
+    persisted=store(prev=>({...prev,taskMeta:{...prev.taskMeta,[item.id]:{...prev.taskMeta[item.id],time:draft.time}},drafts:{...prev.drafts,[draftKey]:null}}));
+   }
   }
   setFilter('scheduled');setQuery('');setSavedDate(draft.date);setMessage(persisted?'排期已保存，可在待行动和日历中查看。':'排期已更新，本次改动仅在当前页面保留。');
  }catch(e){setError(e.code?authMessage(e.code):e.message);}finally{setBusy(false);}};
@@ -47,7 +53,7 @@ export default function PlanSchedulerPage({s,records,store,storageStatus,update,
  };
  return <section className="plan-scheduler" aria-label="计划排期">
   <nav className="scheduler-navigation">{link('/plan',<><ControlIcon name="arrow" size={16}/>返回目标与行动计划</>)}</nav>
-  <div className="scheduler-intro"><p>为目标与行动安排执行日期，排期后即可开始推进。</p><span className="scheduler-local">目标安排保存在本机</span></div>
+  <div className="scheduler-intro"><p>为目标与行动安排执行日期，排期后即可开始推进。</p><span className="scheduler-local">{command?'排期同步到账户':'目标安排保存在本机'}</span></div>
   <StageStorageNote status={storageStatus}/>
   {requested&&!find(requested)&&<p className="scheduler-warning" role="status">指定计划已不存在，请从清单中重新选择。</p>}
   <div className="scheduler-layout">

@@ -1,6 +1,6 @@
 import React from 'react';
 import PlanSchedule from './PlanSchedule';
-import {localToday} from './TaskSchedule';
+import {planDateAt,planTimeZone} from './plan-budget';
 import PlanStructureDisclosure from './PlanStructureDisclosure';
 import ControlIcon from './ControlIcon';
 import ProductIcon from './ProductIcon';
@@ -26,7 +26,7 @@ function PlanWaveCard({id,label,action,count,unit,onActivate}){
 }
 
 export default function UnifiedPlan({s,open,link,go,goalEditing=false,goalEditPeriod,goalView,scheduling=false,scheduleGoalId,scheduleTaskId,calendarDate,precheck,startTask,update,adjustment,command,storageScope='local'}){
- const today=localToday(),{records,store,storageStatus,migration}=usePlanStageRecords(storageScope,{command,accountRecords:s.planRecords,tasks:s.tasks}),groups=stageTaskGroups(s,records,today);
+ const today=planDateAt(Date.now(),planTimeZone(s)),{records,store,storageStatus,migration}=usePlanStageRecords(storageScope,{command,accountRecords:s.planRecords,tasks:s.tasks}),groups=stageTaskGroups(s,records,today);
  const live=!!command;
  const initialView=stageViewIds.includes(goalView)?goalView:'overview';
  const views=[...goalPeriods.map(period=>({id:period.id,title:period.title,render:onBack=><PlanGoalDetail {...{today,records,storageStatus,link}} onBack={goalView?()=>go('/plan'):onBack} period={period.id}/>})),...['actions','review'].map(id=>({id,title:{actions:'待行动',review:'待复查'}[id],render:onBack=><PlanTaskDetail {...{s,today,records,store,storageStatus,update,command,link}} onBack={goalView?()=>go('/plan'):onBack} view={id} tasks={groups[id]} goals={id==='actions'?groups.actionGoals:[]}/>}))];

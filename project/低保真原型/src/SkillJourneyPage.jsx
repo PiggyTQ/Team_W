@@ -15,6 +15,7 @@ import journeyCopy from './i18n/skill-journey-ui.json' with {type:'json'};
 import {skillProgress,skillStudyKey,skillRecord} from './skill-tree-model';
 import {normalizeJourney,journeyCareer,journeyMode,journeyRoute,journeySelection,suggestedSkill} from './skill-journey-model';
 import {projectRoute} from './practice-project-model';
+import {learningLibraryRoute} from '../shared/learning-library.mjs';
 import './skill-tree.css';
 import './skill-journey.css';
 import './skill-tree-scene.css';
@@ -227,6 +228,7 @@ function JourneyBody({tree,mode,saved,state,params,label,t,j,language,live,works
               <h2 id="skill-path-title" tabIndex={-1} ref={heading}><span className="branch-hero-icon" aria-hidden="true"><ProductIcon name={tree.id} size={28}/></span>{label(leaf.title)}</h2>
               <div className="branch-hero-label">{en?'What you’ll learn':'学完能做什么'}</div>
               <p>{label(brief?.outcome||leaf.exercise)}</p>
+              {link(learningLibraryRoute({career:tree.id,skill:leaf.id}),en?'Find resources for this skill':'查看此技能的学习资料','button')}
             </div>
             {brief&&<div className="branch-hero-output">
               <div className="branch-hero-label"><ProductIcon name="briefcase" accent={false} size={17}/>{artifactLabel}</div>

@@ -27,6 +27,7 @@ import {
 
 const COMMANDS=new Set(['assessment.create','skill.check','skill.bank.start','skill.bank.save','skill.bank.submit','report.compile','report.compose','task.create','task.edit','task.start','task.submit','task.selfcheck','task.complete','evidence.candidates','experience.record','claim.confirm','claim.withdraw','claim.link','project.evaluate']);
 const origin='server-command-v1';
+COMMANDS.add('plan.learning.confirm');
 COMMANDS.add('plan.records');
 const sorted=value=>Array.isArray(value)?value.map(sorted):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,sorted(value[key])])):value;
 const hash=value=>createHash('sha256').update(JSON.stringify(sorted(value))).digest('hex');
@@ -37,7 +38,7 @@ const stamp=(id,now)=>({origin,receiptId:id,createdAt:new Date(now).toISOString(
 const withTask=(state,task)=>({...state,tasks:state.tasks.map(row=>row.id===task.id?task:row)});
 
 /** Commands only receive saved account state. No model or client can supply a result. */
-export function createBusinessCommands({db,business,knowledge,now=Date.now}){
+export function createBusinessCommands({db,business,knowledge,learningPlanner,now=Date.now}){
   const bank=createSkillBankStore(db,{now});
   db.exec(`CREATE TABLE IF NOT EXISTS business_command_receipts(
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -63,7 +64,7 @@ export function createBusinessCommands({db,business,knowledge,now=Date.now}){
         db.exec('COMMIT');return {...JSON.parse(duplicate.result_json),duplicate:true};
       }
       const saved=business.read(userId),s=saved.state;
-      requireValue(saved.revision===baseVersion,'VERSION_CONFLICT',409);
+      requireValue(saved.revision===baseVersion||type==='plan.learning.confirm'&&baseVersion<saved.revision,'VERSION_CONFLICT',409);
       let next=s,refs={};
       const authority=stamp(mutationId,now());
       if(type==='assessment.create'){
@@ -126,10 +127,14 @@ export function createBusinessCommands({db,business,knowledge,now=Date.now}){
         const compiled=knowledge.report(s,payload.language||'zh');
         const report={...freezeReport(s,text(payload.title||'职业准备记录',200),compiled.text),authority,catalogVersion:compiled.catalogVersion,compilationNotice:compiled.notice};
         next={...s,reports:[...s.reports,report]};refs={reportId:report.id};
+      }else if(type==='plan.learning.confirm'){
+        fields(payload,['proposal','approvals','confirmation']);
+        requireValue(!!learningPlanner,'SERVICE_UNAVAILABLE',503);
+        ({next,refs}=learningPlanner.apply(userId,s,payload,authority));
       }else if(type==='task.create'){
         fields(payload,['draft','confirmation']);requireValue(payload.confirmation==='CREATE_TASK','CONFIRMATION_REQUIRED');
         const d=payload.draft;
-        fields(d,['title','template','career','purpose','hours','association','kind','source','product','courseVersion','atlas','learningStage','priority','placementReason','jobId','another','practiceRole','practiceScope','practiceInstance']);
+        fields(d,['title','template','career','purpose','hours','due','association','kind','source','product','courseVersion','atlas','learningStage','priority','placementReason','jobId','another','practiceRole','practiceScope','practiceInstance']);
         text(d.title,200);text(d.purpose,4000);requireValue(typeof d.hours==='number'&&Number.isFinite(d.hours)&&d.hours>0&&d.hours<=168,'INVALID_TASK_HOURS');
         requireValue(!checkStart(s,d),'TASK_PRECHECK_FAILED',409);
         const template=d.template||'external',course=business.courseLibrary.map().get(template);
@@ -305,7 +310,7 @@ export function createBusinessCommands({db,business,knowledge,now=Date.now}){
         refs={claimId:claim.id};
       }
       // Attempt drafts are stored in their own revisioned table, not as workspace edits.
-      const savedResult=next===s&&type.startsWith('skill.bank.')?{revision:saved.revision}:business.save(userId,{state:next,baseVersion,mutationId:`cmd-${hash(mutationId)}`},{auditCode:`COMMAND_${type.toUpperCase().replaceAll('.','_')}`,trustedCommand:true});
+      const savedResult=next===s&&type.startsWith('skill.bank.')?{revision:saved.revision}:business.save(userId,{state:next,baseVersion:saved.revision,mutationId:`cmd-${hash(mutationId)}`},{auditCode:`COMMAND_${type.toUpperCase().replaceAll('.','_')}`,trustedCommand:true});
       const receipt={id:mutationId,type,revision:savedResult.revision,createdAt:authority.createdAt,refs};
       db.prepare('INSERT INTO business_command_receipts VALUES(?,?,?,?,?,?)').run(userId,mutationId,requestHash,type,JSON.stringify(receipt),now());
       db.exec('COMMIT');return receipt;
@@ -341,8 +346,12 @@ export function guardCommandRecords(previous,next){
     if(isServer(row)||previousReports.has(row.id))requireValue(previousReports.has(row.id)&&identical(previousReports.get(row.id),row),'SERVER_RECORD_PROTECTED',409);
   }
   const previousTasks=new Map(previous.tasks.map(row=>[row.id,row]));
+  const nextTaskIds=new Set(next.tasks.map(task=>task.id));
+  requireValue(previous.tasks.every(task=>!task.learningPlanDay||nextTaskIds.has(task.id)),'COMMAND_REQUIRED',409);
   for(const task of next.tasks){
     const old=previousTasks.get(task.id);
+    requireValue(identical(task.learningResource??null,old?.learningResource??null)&&task.learningPlanDay===old?.learningPlanDay,'COMMAND_REQUIRED',409);
+    if(old?.learningPlanDay)requireValue(['due','hours','status','title','purpose','dependsOn'].every(key=>identical(old[key]??null,task[key]??null)),'COMMAND_REQUIRED',409);
     requireValue(old?.scheduleTime===task.scheduleTime,'COMMAND_REQUIRED',409);
     if(growthProject(task.template)||growthProject(old?.template))requireValue(!!old&&old.template===task.template&&old.courseVersion===task.courseVersion&&old.practiceInstance===task.practiceInstance,'SERVER_RECORD_PROTECTED',409);
     if(guidedTask(task))requireValue(guidedTask(old)&&old.template===task.template&&old.courseVersion===task.courseVersion&&

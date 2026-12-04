@@ -74,7 +74,7 @@ export function createWorkspaceSync({request,onSnapshot,onStatus=()=>{},delay=60
       if(current!==generation||actor!==owner)throw Object.assign(new Error('ACCOUNT_CHANGED'),{code:'ACCOUNT_CHANGED'});
       const local=JSON.parse(latest),changed=Object.keys(local).filter(key=>JSON.stringify(local[key])!==JSON.stringify(base[key]));
       const remoteChanged=Object.keys(remote.state).filter(key=>JSON.stringify(remote.state[key])!==JSON.stringify(base[key]));
-      const dependentGroups=[['tasks','planVersion','budget','goal'],['claims','education','profileVersion','analysis','analysisHistory','assessmentCareer','goal']];
+      const dependentGroups=[['tasks','planVersion','planRecords','budget','goal'],['claims','education','profileVersion','analysis','analysisHistory','assessmentCareer','goal']];
       if(changed.some(key=>remoteChanged.includes(key))||dependentGroups.some(group=>changed.some(key=>group.includes(key))&&remoteChanged.some(key=>group.includes(key)))){failed={conflict:true};notify('conflict',{code:'VERSION_CONFLICT'});throw Object.assign(new Error('VERSION_CONFLICT'),{code:'VERSION_CONFLICT',receipt});}
       const merged={...remote.state};for(const key of changed)merged[key]=local[key];
       revision=remote.revision;saved=JSON.stringify(workspacePayload(remote.state));latest=JSON.stringify(workspacePayload(merged));
@@ -91,8 +91,15 @@ export function createWorkspaceSync({request,onSnapshot,onStatus=()=>{},delay=60
   }
   const retry=()=>failed?.external?resumeExternal():status==='load-error'?connect(owner):flush();
   const reload=()=>{recovery=null;latest=saved;failed=null;return connect(owner,{discard:true});};
+  async function refresh(){
+    if(!ready||!owner||dirty()||externalRun||inFlight||externalRecovery)return;
+    const actor=owner,current=generation;
+    const remote=await request('/api/workspace');
+    if(actor!==owner||current!==generation||dirty()||externalRun||inFlight||externalRecovery||remote.revision<=revision)return;
+    revision=remote.revision;latest=saved=JSON.stringify(workspacePayload(remote.state));onSnapshot(remote.state);notify('saved');
+  }
   const current=()=>({owner,revision,dirty:dirty(),status,state:latest?JSON.parse(latest):null});
   const disconnect=()=>connect(null);
   const destroy=()=>{stop();owner=null;ready=false;};
-  return {connect,enqueue,flush,applyExternal,retry,reload,current,disconnect,destroy};
+  return {connect,enqueue,flush,applyExternal,retry,reload,refresh,current,disconnect,destroy};
 }

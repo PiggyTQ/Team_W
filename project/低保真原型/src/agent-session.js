@@ -1,5 +1,6 @@
 import {discussionLocalKey} from './discussion-contract.js';
-import {careers,usedHours} from './model.js';
+import {careers} from './model.js';
+import {weeklyPlanBudget} from './plan-budget.js';
 import {hasDiscussionExternalConsent,hasExternalConsent,scopeKey} from './agent-contract.js';
 import {validChatAttachments} from './chat-attachments-contract.js';
 
@@ -44,8 +45,8 @@ function capture(current,requestedMode,context){
   });
   if(requestedMode==='assessment_explanation'&&!confirmedClaims||requestedMode==='plan_simulation'&&!currentPlan)fail('AI_SCOPE_REJECTED');
   const plan=currentPlan?{
-    goal:state.goal,planVersion:state.planVersion,budget:Number(state.budget),usedHours:usedHours(state),
-    tasks:state.tasks.slice(0,30).map(t=>({id:trimmed(t.id,120),title:trimmed(t.title,160),hours:Number(t.hours),status:trimmed(t.status,40),dependsOn:(t.dependsOn||[]).slice(0,30).map(id=>trimmed(id,120))}))
+    goal:state.goal,planVersion:state.planVersion,budget:weeklyPlanBudget(state),
+    tasks:state.tasks.slice(0,30).map(t=>({id:trimmed(t.id,120),title:trimmed(t.title,160),hours:Number(t.hours),date:trimmed(t.due,10),status:trimmed(t.status,40),dependsOn:(t.dependsOn||[]).slice(0,30).map(id=>trimmed(id,120))}))
   }:null;
   const sourceScopeKey=scopeKey(state);
   const sourceConsentId=state.aiExternalConsent.grantId;

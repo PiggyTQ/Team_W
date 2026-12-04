@@ -115,7 +115,7 @@ test('budget tool preserves server calculation and excludes notes and submission
   const r=request({mode:'plan_simulation',scope:{confirmedClaims:false,currentPlan:true}});
   await f.service.respond('current-user',r);
   const bundle=JSON.parse(f.captured.messages[1].content),plan=JSON.parse(bundle.evidence[0].text);
-  assert.equal(plan.budgetHours,3);assert.equal(plan.usedHours,2);assert.equal(JSON.stringify(bundle).includes('SECRET_'),false);
+  assert.equal(plan.budgetHours,3);assert.equal(plan.usedHours,0);assert.equal(plan.undatedHours,2);assert.equal(JSON.stringify(bundle).includes('SECRET_'),false);
 });
 test('facts require existing evidence; invented sources, tools and write proposals fail closed',()=>{
   const facts={statements:[{kind:'fact',text:'依据原文。',evidenceIds:['e1']}],limitations:[]};

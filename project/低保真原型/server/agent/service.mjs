@@ -4,7 +4,8 @@ import {resolveDiscussion,recentDiscussion} from './discussion-context.mjs';
 import {projectComparisonRows} from './comparison-context.mjs';
 import {buildAgentPrompt,PROMPT_VERSION} from './prompt-playbooks.mjs';
 import {readFileSync} from 'node:fs';
-import {careers,usedHours} from '../../src/model.js';
+import {careers} from '../../src/model.js';
+import {planDateAt,planTimeZone,weeklyPlanBudget} from '../../src/plan-budget.js';
 import {businessError} from '../business-store.mjs';
 import {createReviewedKnowledge} from './knowledge.mjs';
 import {reviewedLibrary} from './library.mjs';
@@ -47,7 +48,12 @@ export function validateAgentRequest(input) {
 
 // Rebuild fields explicitly: workspace PUT can contain client-authored verification flags.
 // Nothing in that snapshot is accepted as independent assessment or model-role history.
-export function buildReadTools(saved,request) {
+function currentWeekPlan(state,timestamp){
+  const {weekStart,budgetMinutes,allocatedMinutes,undatedMinutes,remainingMinutes}=weeklyPlanBudget(state,planDateAt(timestamp,planTimeZone(state)));
+  return {weekStart,budgetHours:budgetMinutes/60,usedHours:allocatedMinutes/60,remainingHours:remainingMinutes/60,undatedHours:undatedMinutes/60};
+}
+
+export function buildReadTools(saved,request,timestamp=Date.now()) {
   const {state}=saved,evidence=[],trace=[];
   if(request.scope.confirmedClaims) {
     if(state.authorized!==true||!state.aiScope.includes('本人确认片段'))fail('AI_SCOPE_REJECTED',403);
@@ -65,8 +71,8 @@ export function buildReadTools(saved,request) {
   }
   if(request.scope.currentPlan) {
     if(!state.aiScope.includes('当前目标与计划'))fail('AI_SCOPE_REJECTED',403);
-    const tasks=state.tasks.slice(0,30).map(t=>({id:text(t.id,120),title:text(t.title,160),hours:Number(t.hours),status:text(t.status,40),dependsOn:(t.dependsOn||[]).slice(0,30).map(id=>text(id,120))}));
-    const plan={goal:careers.some(c=>c.id===state.goal)?state.goal:null,planVersion:state.planVersion,budgetHours:Number(state.budget),usedHours:usedHours(state),tasks,
+    const tasks=state.tasks.slice(0,30).map(t=>({id:text(t.id,120),title:text(t.title,160),hours:Number(t.hours),date:text(t.due,10),status:text(t.status,40),dependsOn:(t.dependsOn||[]).slice(0,30).map(id=>text(id,120))}));
+    const plan={goal:careers.some(c=>c.id===state.goal)?state.goal:null,planVersion:state.planVersion,...currentWeekPlan(state,timestamp),tasks,
       basis:'用户保存的预计投入和任务状态，不代表实际耗时或独立完成核验'};
     evidence.push({id:`plan:${saved.revision}:${hash(plan).slice(0,16)}`,sourceType:'saved_plan_estimates',text:JSON.stringify(plan),workspaceRevision:saved.revision});
     trace.push({tool:'get_plan_and_budget',count:tasks.length});
@@ -74,11 +80,11 @@ export function buildReadTools(saved,request) {
   return {evidence,trace};
 }
 
-export function agentBasisKey(saved,request,courseLibrary=null,knowledgeDigest=null,discussion) {
+export function agentBasisKey(saved,request,courseLibrary=null,knowledgeDigest=null,discussion,timestamp=Date.now()) {
   const {state}=saved;
   // Workspace revision includes transient drafts/messages. Hash only the data
   // actually disclosed by this request; still reject stale revisions at entry.
-  const tools=buildReadTools(saved,request);
+  const tools=buildReadTools(saved,request,timestamp);
   const consent=state.aiExternalConsent;
   return hash({scope:scopeKey(state),externalConsent:hasExternalConsent(state),
     consent:consent?{version:consent.version,provider:consent.provider,accepted:consent.accepted,scopeKey:consent.scopeKey,grantId:consent.grantId,acceptedAt:consent.acceptedAt}:null,
@@ -89,7 +95,7 @@ export function agentBasisKey(saved,request,courseLibrary=null,knowledgeDigest=n
       const resolved=c?.discussion&&(discussion||resolveDiscussion(state,c.discussion,courseLibrary));
       return {id:request.conversationId,exists:!!c,...(resolved?{
         basis:resolved.basis,authorizedBasis:c.discussion.externalBasis,grant:c.discussion.externalGrantId,
-        ...(resolved.discussion.intent==='plan'&&resolved.selected.some(row=>row.ref.kind==='plan'&&row.ref.id==='current')?{planUsedHours:usedHours(state)}:{}),
+        ...(resolved.discussion.intent==='plan'&&resolved.selected.some(row=>row.ref.kind==='plan'&&row.ref.id==='current')?{planBudget:currentWeekPlan(state,timestamp)}:{}),
         history:recentDiscussion(state,c,resolved.basis,knowledgeDigest)
       }:{history:(c?.messages||[]).slice(-6).map(m=>({role:m.role,text:m.text}))})};
     })()
@@ -124,7 +130,7 @@ export function scopedContextSignals(rows){
   const claims=rows.filter(r=>r.sourceType==='user_confirmed_unverified').map(r=>JSON.parse(r.text));
   const planRow=rows.find(r=>r.sourceType==='saved_plan_estimates'),plan=planRow?JSON.parse(planRow.text):null;
   return {basis:'current_explicitly_authorized_scope_only',selectedMaterialCount:claims.length,selectedSkills:[...new Set(claims.map(c=>c.skill).filter(Boolean))],
-    ...(plan?{goal:plan.goal,budgetHours:plan.budgetHours,remainingHours:plan.budgetHours-plan.usedHours,activeTaskCount:plan.tasks.filter(t=>!['完成','取消','跳过','延期'].includes(t.status)).length}:{}),
+    ...(plan?{goal:plan.goal,weekStart:plan.weekStart,budgetHours:plan.budgetHours,remainingHours:plan.remainingHours,undatedHours:plan.undatedHours,activeTaskCount:plan.tasks.filter(t=>!['完成','取消','跳过','延期'].includes(t.status)).length}:{}),
     fullProfileRead:false,historyRead:false,independentVerification:false};
 }
 function boundEvidence(rows,request,selectedPlan){
@@ -197,7 +203,8 @@ export function createAgentService({business,provider=null,knowledge=createRevie
       const conversation=saved.state.conversations.find(c=>c.id===request.conversationId);
       const discussion=conversation?.discussion?resolveDiscussion(saved.state,conversation.discussion,business.courseLibrary):null;
       if(discussion&&!hasDiscussionExternalConsent(saved.state,conversation.discussion,discussion.basis))fail('AI_CONSENT_REQUIRED',403);
-      const basis=agentBasisKey(saved,request,business.courseLibrary,snapshot.digest,discussion);
+      const timestamp=now();
+      const basis=agentBasisKey(saved,request,business.courseLibrary,snapshot.digest,discussion,timestamp);
       const searchForTopic=discussion?.discussion.publicSearch===true;
       const permittedPublic=saved.state.aiScope.includes('职业原创知识');
       if(searchForTopic&&!permittedPublic)fail('AI_SCOPE_REJECTED',403);
@@ -209,7 +216,7 @@ export function createAgentService({business,provider=null,knowledge=createRevie
       const publicRows=chunks.map(c=>({id:`knowledge:${c.id}`,sourceType:'approved_knowledge',text:c.text,sourceId:c.sourceId,
         sourceVersion:c.sourceVersion,sourceTitle:c.sourceTitle,reviewedBy:c.reviewedBy,reviewedAt:c.reviewedAt,
         span:{start:c.start,end:c.end},sha256:c.sha256,...(c.sourceUrl?{sourceUrl:c.sourceUrl}:{})}));
-      const tools=buildReadTools(saved,request);
+      const tools=buildReadTools(saved,request,timestamp);
       request.recentDiscussion=discussion?recentDiscussion(saved.state,conversation,discussion.basis,snapshot.digest):
         (conversation?.messages||[]).filter(m=>m.provider==='deepseek'&&agentMessageAvailable(saved.state,m)&&agentKnowledgeAvailable(m,snapshot.digest)&&(!m.sourceContext||m.sourceContext.career===request.context.career&&m.sourceContext.workspace===request.context.workspace)).slice(-6).map(m=>({kind:m.role==='user'?'user_question':'unconfirmed_advice',text:text(m.text,1800)}));
       request.hintLevel=discussion?.discussion.hintLevel||1;request.discussionIntent=discussion?.discussion.intent;request.learningStage=discussion?.discussion.returnStep;request.practiceMode=discussion?.discussion.practiceMode;
@@ -219,9 +226,8 @@ export function createAgentService({business,provider=null,knowledge=createRevie
         ...(row.content?.version?{sourceVersion:String(row.content.version)}:{})
       })):null;
       const planRef=discussion?.discussion.intent==='plan'&&discussion.selected.find(row=>row.ref.kind==='plan'&&row.ref.id==='current');
-      const occupied=planRef?usedHours(saved.state):0,budgetHours=planRef?Number(planRef.content.budget):0;
       const selectedPlan=planRef?{id:'discussion:'+planRef.ref.stamp,budget:{
-        budgetHours,usedHours:occupied,remainingHours:budgetHours-occupied,basis:'server_calculated'
+        ...currentWeekPlan(saved.state,timestamp),basis:'server_calculated'
       }}:null;
       const bounded=boundEvidence(projectRows||[...(discussionRows||tools.evidence),...publicRows],request,selectedPlan);
       const evidence=bounded.included;
@@ -240,7 +246,7 @@ export function createAgentService({business,provider=null,knowledge=createRevie
         if(!stillAuthorized())fail('SESSION_EXPIRED',401);
         const latest=business.read(userId);
         if(!hasExternalConsent(latest.state))fail('AI_CONSENT_REQUIRED',403);
-        if(agentBasisKey(latest,request,business.courseLibrary,snapshot.digest)!==basis)fail('AI_CONTEXT_CHANGED',409);
+        if(agentBasisKey(latest,request,business.courseLibrary,snapshot.digest,undefined,now())!==basis)fail('AI_CONTEXT_CHANGED',409);
         let response,rejected;
         try{
           response=await provider.respond({signal,messages:[{role:'system',content:system},{role:'user',content:bounded.content}]});
@@ -260,7 +266,7 @@ export function createAgentService({business,provider=null,knowledge=createRevie
       if(signal?.aborted)fail('AI_CANCELLED',499);
       if(!stillAuthorized())fail('SESSION_EXPIRED',401);
       let currentBasis;
-      try{currentBasis=agentBasisKey(business.read(userId),request,business.courseLibrary,snapshot.digest);}catch{fail('AI_CONTEXT_CHANGED',409);}
+      try{currentBasis=agentBasisKey(business.read(userId),request,business.courseLibrary,snapshot.digest,undefined,now());}catch{fail('AI_CONTEXT_CHANGED',409);}
       if(currentBasis!==basis||knowledge.snapshot().digest!==snapshot.digest)fail('AI_CONTEXT_CHANGED',409);
       const draftAllowed=draft=>!!draftAccess&&draft.kind===draftAccess.kind&&
         (draft.kind!=='plan'||draft.edits.every(edit=>draftAccess.taskIds.includes(edit.taskId)));

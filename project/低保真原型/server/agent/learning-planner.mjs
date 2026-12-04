@@ -1,6 +1,7 @@
 import {createHash, createHmac, randomBytes, randomUUID, timingSafeEqual} from 'node:crypto';
 import {businessError} from '../business-error.mjs';
 import {careers, makeTask} from '../../src/model.js';
+import {learningLibraryRoute} from '../../shared/learning-library.mjs';
 import {applyTaskEdit, validateTaskEdit} from '../../src/task-edit-model.js';
 import {learningQuestionKind, learningRequest} from '../../src/learning-plan-question.js';
 import {addPlanDays, isPlanDate, planBudgetOverage, planDateAt, planMinutes, planTimeZone, planWeekStart, weeklyPlanBudget} from '../../src/plan-budget.js';
@@ -13,38 +14,51 @@ const datePattern = /\d{4}-\d{2}-\d{2}|\d{1,2}月\d{1,2}[日号]?|今天|明天|
 const error = (code, status = 400) => { throw businessError(code, status); };
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('base64url');
 const dueLink = date => `/plan?calendarDate=${date}#weekly-actions`;
-const guideLink = item => `/learning?tab=${encodeURIComponent('学习资料库')}&resource=${encodeURIComponent(item.id)}`;
+const guideLink = item => learningLibraryRoute({resource:item.id});
 const activeResource = task => task.learningResource?.id && !released.has(task.status);
 
-function explicitDates(question, today, future = false) {
+function resolveDate(match, today, future = false) {
   const week = planWeekStart(today);
-  return [...question.matchAll(datePattern)].map(match => {
-    const [value, cnWeek, cnDay, enWeek, enDay] = match;
-    if (/^\d{4}-/u.test(value)) return value;
-    const month = value.match(/^(\d{1,2})月(\d{1,2})/u);
-    if (month) {
-      const suffix = month.slice(1).map(part => part.padStart(2,'0')).join('-');
-      const date = `${today.slice(0,4)}-${suffix}`;
-      return future && date < today ? `${Number(today.slice(0,4))+1}-${suffix}` : date;
-    }
-    const relative = {今天:0, 明天:1, 后天:2, 昨天:-1, today:0, tomorrow:1, yesterday:-1}[value.toLowerCase()];
-    if (relative !== undefined) return addPlanDays(today, relative);
-    const index = weekdayIndexes[weekdayNames.indexOf((cnDay||enDay).toLowerCase())];
-    const anchor = cnWeek || enWeek?.toLowerCase();
-    const offset = ['下','next'].includes(anchor) ? 7 : ['上','last'].includes(anchor) ? -7 : 0;
-    const date = addPlanDays(week, offset + index);
-    return future && !anchor && date < today ? addPlanDays(date, 7) : date;
-  });
+  const [value, cnWeek, cnDay, enWeek, enDay] = match;
+  if (/^\d{4}-/u.test(value)) return value;
+  const month = value.match(/^(\d{1,2})月(\d{1,2})/u);
+  if (month) {
+    const suffix = month.slice(1).map(part => part.padStart(2,'0')).join('-');
+    const date = `${today.slice(0,4)}-${suffix}`;
+    return future && date < today ? `${Number(today.slice(0,4))+1}-${suffix}` : date;
+  }
+  const relative = {今天:0, 明天:1, 后天:2, 昨天:-1, today:0, tomorrow:1, yesterday:-1}[value.toLowerCase()];
+  if (relative !== undefined) return addPlanDays(today, relative);
+  const index = weekdayIndexes[weekdayNames.indexOf((cnDay||enDay).toLowerCase())];
+  const anchor = cnWeek || enWeek?.toLowerCase();
+  const offset = ['下','next'].includes(anchor) ? 7 : ['上','last'].includes(anchor) ? -7 : 0;
+  const date = addPlanDays(week, offset + index);
+  return future && !anchor && date < today ? addPlanDays(date, 7) : date;
 }
 
 function dateRange(question, today) {
-  const dates = explicitDates(question, today);
+  const dates = [...question.matchAll(datePattern)].map(match=>resolveDate(match,today));
   if (dates.length && !dates.every(isPlanDate)) error('LEARNING_DATE_INVALID');
   if (dates.length > 1) return [dates[0], dates[1]].sort();
   if (dates.length) return [dates[0], dates[0]];
   const offset = /下周|next week/iu.test(question) ? 7 : /上周|last week/iu.test(question) ? -7 : 0;
   const week = addPlanDays(planWeekStart(today),offset);
   return [week,addPlanDays(week,6)];
+}
+
+function planningWindow(question,today,duration) {
+  const matches=[...question.matchAll(datePattern)];
+  const before=match=>question.slice(0,match.index).slice(-32);
+  const after=match=>question.slice(match.index+match[0].length);
+  const starting=matches.find(match=>/(?:从|自|starting\s+(?:on\s+)?|begin(?:ning)?\s+on\s+)\s*$/iu.test(before(match)) || /^\s*(?:开始|起步|起算)/u.test(after(match)));
+  const deadline=matches.find(match=>/(?:截止(?:到)?|截至|最晚|到|直到|\bby|\buntil|\bthrough)\s*$/iu.test(before(match)) || /^\s*(?:之前|前|为止|截止)/u.test(after(match)));
+  const nextWeek=/下周|\bnext week\b/iu.test(question);
+  const currentWeek=/本周|这周|\bthis week\b/iu.test(question);
+  const start=starting?resolveDate(starting,today,true):nextWeek&&!deadline?addPlanDays(planWeekStart(today),7):today;
+  const end=deadline?resolveDate(deadline,today,true):duration?endOfPeriod(start,duration):nextWeek||currentWeek?addPlanDays(planWeekStart(start),6):endOfPeriod(start,null);
+  if(!isPlanDate(start)||!isPlanDate(end)||start<today||end<start) error('LEARNING_DATE_INVALID');
+  if(end>addPlanDays(start,92)) error('LEARNING_DURATION_INVALID');
+  return [start,end];
 }
 
 function endOfPeriod(start, duration) {
@@ -81,8 +95,8 @@ function scheduleDates(from, to, preferred) {
 
 function wholeBudget(state,date,limit) {
   const budget = weeklyPlanBudget(state,date);
-  const capMinutes = limit.minutes == null || limit.extra ? budget.budgetMinutes : Math.min(budget.budgetMinutes,limit.minutes);
-  const remainingMinutes = Math.max(0,Math.min(capMinutes-budget.allocatedMinutes,limit.extra?limit.minutes:Infinity));
+  const capMinutes = Math.min(budget.budgetMinutes,limit.extra?(limit.weekCaps?.[budget.weekStart]??budget.budgetMinutes):limit.minutes??Infinity);
+  const remainingMinutes = Math.max(0,capMinutes-budget.allocatedMinutes);
   return {...budget,capMinutes,remainingMinutes};
 }
 
@@ -139,6 +153,7 @@ export function createLearningPlanner({business, library, now = Date.now, key = 
   }
 
   function prepare(owner, state, proposal, overrides = {}) {
+    if (!overrides || typeof overrides!=='object' || Array.isArray(overrides) || Object.keys(overrides).some(key=>!['date','minutes'].includes(key))) error('INVALID_REQUEST');
     const {language, limit, from, to, id} = proposal;
     if (state.tasks.some(task => task.learningPlanDay === id)) error('LEARNING_DAY_ALREADY_SAVED',409);
     const date = overrides.date ?? proposal.date;
@@ -146,7 +161,7 @@ export function createLearningPlanner({business, library, now = Date.now, key = 
     if (!isPlanDate(date) || date < today || date < from || date > to) error('LEARNING_DATE_INVALID');
     const items = resourcesFor(proposal.rows);
     const rows = proposal.rows.map((row,i) => ({...row,minutes:overrides.minutes?.[i]??row.minutes}));
-    if (overrides.minutes && (!Array.isArray(overrides.minutes) || overrides.minutes.length!==rows.length) ||
+    if (overrides.minutes!==undefined && (!Array.isArray(overrides.minutes) || overrides.minutes.length!==rows.length) ||
         rows.some(row=>!Number.isInteger(row.minutes)||row.minutes<5||row.minutes>600)) error('INVALID_TASK_HOURS');
     const active = new Map(state.tasks.filter(activeResource).map(task=>[task.learningResource.id,task]));
     if (rows.some(row=>active.has(row.id))) error('DUPLICATE_TASK',409);
@@ -183,13 +198,17 @@ export function createLearningPlanner({business, library, now = Date.now, key = 
     const dates = target ? [date,target] : [date];
     const estimate = planMinutes(task.hours);
     const draft = {title:task.title,purpose:task.purpose,hours:task.hours,due:target||date,deliveryNote:task.deliveryNote||'',status:action==='cancel'?'取消':task.status};
-    const blocked = Boolean(validateTaskEdit(state,task,draft));
-    const snapshot = dates.map(day=>basis(state,day,[task.id]));
+    const dependents = state.tasks.filter(row=>!row.completed&&!released.has(row.status)&&row.dependsOn.includes(task.id));
+    const dependencies = state.tasks.filter(row=>task.dependsOn.includes(row.id));
+    const sequence = target&&(dependents.some(row=>row.due&&row.due<target)||dependencies.some(row=>!row.completed&&(!row.due||row.due>target)));
+    const blockers = validateTaskEdit(state,task,draft)?[{code:'budget'}]:sequence?[{code:'sequence'}]:[];
+    const group = [task.id,...dependents.map(row=>row.id),...dependencies.map(row=>row.id)];
+    const snapshot = dates.map(day=>basis(state,day,group));
     const beforeAfter = target && planWeekStart(date)===planWeekStart(target) ? [0,0] : [-estimate,estimate];
     const opens = dates.map((day,i)=>({
       id:`${proposal.id}-${i}`, date:day, action:action==='cancel'?'cancel':i===0?'move-from':'move-to', otherDate:dates[1-i],
       rows:[{title:task.title,minutes:estimate,deliverable:task.standard}],
-      weekly:plannedBudget(state,day,{},beforeAfter[i]), blockers:blocked?[{code:'budget'}]:[],
+      weekly:plannedBudget(state,day,{},beforeAfter[i]), blockers,
       proposal:token({...proposal,kind:'change',owner,snapshot,part:i})
     }));
     return {kind:'change',language,days:opens,dates,draft,snapshot,task};
@@ -203,7 +222,9 @@ export function createLearningPlanner({business, library, now = Date.now, key = 
     if (kind==='read') return readPlan(state,question,today,state.planRecords);
     if (kind==='change') {
       const cancel = /取消|cancel/iu.test(question);
-      const [date,target] = explicitDates(question,today,!cancel);
+      const [sourceDay,targetDay]=[...question.matchAll(datePattern)];
+      const date=sourceDay&&resolveDate(sourceDay,today);
+      const target=targetDay&&resolveDate(targetDay,today,true);
       if (!isPlanDate(date) || !cancel && (!isPlanDate(target)||date===target||target<today)) return {kind:'clarify',reason:'changeDates'};
       const candidates = state.tasks.filter(task=>task.due===date&&!task.completed&&!released.has(task.status));
       const task = candidates.find(task=>question.includes(task.title)) || (candidates.length===1?candidates[0]:null);
@@ -215,18 +236,27 @@ export function createLearningPlanner({business, library, now = Date.now, key = 
     if (!careers.some(career=>career.id===request.career)) return {kind:'clarify',reason:'career'};
     if (request.minutes!==null && (!Number.isInteger(request.minutes)||request.minutes<1||request.minutes>10080)) error('LEARNING_DURATION_INVALID');
     const language = input.language;
-    const start = explicitDates(question,today,true)[0] || today;
-    if (!isPlanDate(start)||start<today) error('LEARNING_DATE_INVALID');
-    const end = endOfPeriod(start,request.duration),limit = {minutes:request.minutes,extra:request.extra};
+    const [start,end]=planningWindow(question,today,request.duration);
+    const limit = {minutes:request.minutes,extra:request.extra&&request.minutes!==null};
+    if(limit.extra){
+      limit.weekCaps={};
+      for(let week=planWeekStart(start);week<=end;week=addPlanDays(week,7)) limit.weekCaps[week]=weeklyPlanBudget(state,week).allocatedMinutes+limit.minutes;
+    }
     const limitMinutes = Math.min(planMinutes(state.budget),request.extra?Infinity:request.minutes??Infinity);
     const search = library.search({career:request.career});
     const existing = new Set(state.tasks.filter(activeResource).map(task=>task.learningResource.id));
     const lesson = item => item.kind==='lesson'||item.kind==='project';
     const course = search.items.filter(lesson);
-    const selection = request.technology ? library.search({q:request.technology,career:request.career}).items.filter(lesson) :
-      course.filter(item=>!request.topics.length||request.topics.some(skill=>item.skillIds.some(id=>id===skill||id.startsWith(`${skill}-`))));
-    const gaps = request.technology && !selection.length ? [request.technology] : [];
-    if (!selection.length && !gaps.length) gaps.push(...request.topics.length?request.topics:[request.career]);
+    const covers = (item,skill) => item.skillIds.some(id=>id===skill||id.startsWith(`${skill}-`));
+    const technologyMatches=request.technology?library.search({q:request.technology,career:request.career}).items.filter(lesson):[];
+    const technologyIds=new Set(technologyMatches.map(item=>item.id));
+    const selection=course.filter(item=>technologyIds.has(item.id)||!request.topics.length&&!request.technology||
+      (item.kind==='lesson'||request.project)&&request.topics.some(skill=>covers(item,skill)));
+    selection.push(...technologyMatches.filter(item=>!selection.some(row=>row.id===item.id)));
+    const gaps=request.topics.filter(skill=>!selection.some(item=>covers(item,skill)));
+    if(request.technology&&!technologyMatches.length)gaps.push(request.technology);
+    if (!selection.length && !gaps.length) gaps.push(request.career);
+    for (const skill of gaps) library.reportGap({career:request.career,skill});
     const wanted = new Set(selection.map(item=>item.id));
     for (const item of [...course].reverse()) if(wanted.has(item.id)) for (const prev of item.prerequisites||[]) wanted.add(prev);
     const resources = [...course,...selection.filter(item=>!course.some(row=>row.id===item.id))].filter(item=>wanted.has(item.id)&&!existing.has(item.id));
@@ -277,7 +307,6 @@ export function createLearningPlanner({business, library, now = Date.now, key = 
     if (approvals.length!==current.dates.length || new Set(approvals.map(value=>value.part)).size!==current.dates.length ||
         approvals.some(value=>value.id!==first.id||digest(value.snapshot)!==digest(current.snapshot)) || current.days.some(day=>day.blockers.length)) error('LEARNING_PLAN_CHANGED',409);
     const task = current.task;
-    if (first.target && !task.scheduleTime) delete current.draft.scheduleTime;
     const next=applyTaskEdit(state,task.id,current.draft,{taskVersion:task.version,planVersion:state.planVersion});
     if (planBudgetOverage(state,next)) error('BUDGET_EXCEEDED',409);
     return {next,refs:{dates:current.dates,taskIds:[task.id],action:first.action,confirmedAt:authority.createdAt}};
