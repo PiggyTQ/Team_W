@@ -1,0 +1,11 @@
+{
+  "browser": "Microsoft Edge",
+  "viewport": "1440 × 900",
+  "passed": [
+    "Home entry: mark first, then the delayed hint, followed by a 200 ms crossfade",
+    "Fast completion avoids the slow hint and never delays opening",
+    "English reduced motion: stationary hint and instant reveal on load failure",
+    "The 12 s limit opens the form even while the model request is still stalled",
+    "History Back cancels the opening transition"
+  ]
+}

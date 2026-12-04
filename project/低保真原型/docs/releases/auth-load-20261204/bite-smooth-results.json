@@ -1,0 +1,182 @@
+{
+  "browser": "Microsoft Edge",
+  "viewport": "1440 × 900",
+  "passed": [
+    {
+      "name": "Real model preloads once while moving bites play; WebGL waits for all crumbs",
+      "network": [
+        {
+          "type": "Other",
+          "networkBytes": 24419219
+        }
+      ],
+      "resourceTiming": []
+    },
+    {
+      "name": "Reduced motion keeps the still wordmark and model failure restores the fallback form"
+    },
+    {
+      "name": "Browser Back during the animation returns to the homepage"
+    }
+  ],
+  "edgeHeadlessFrameSamples": {
+    "method": "requestAnimationFrame intervals and Long Tasks entries in the first 800 ms after the logo mounts. Durations are in milliseconds.",
+    "before": [
+      {
+        "mode": "isolated",
+        "count": 171,
+        "lateFrames": [
+          100,
+          25
+        ],
+        "maxFrameMs": 100,
+        "longTasks": [
+          [
+            0,
+            72
+          ]
+        ]
+      },
+      {
+        "mode": "real",
+        "count": 51,
+        "lateFrames": [
+          100,
+          421,
+          33,
+          29
+        ],
+        "maxFrameMs": 421,
+        "longTasks": [
+          [
+            1,
+            76
+          ],
+          [
+            147,
+            422
+          ]
+        ]
+      },
+      {
+        "mode": "isolated",
+        "count": 177,
+        "lateFrames": [
+          92
+        ],
+        "maxFrameMs": 92,
+        "longTasks": [
+          [
+            0,
+            70
+          ]
+        ]
+      },
+      {
+        "mode": "real",
+        "count": 86,
+        "lateFrames": [
+          96,
+          42,
+          33,
+          2150
+        ],
+        "maxFrameMs": 2150,
+        "longTasks": [
+          [
+            0,
+            73
+          ],
+          [
+            552,
+            175
+          ],
+          [
+            727,
+            1977
+          ]
+        ]
+      }
+    ],
+    "after": [
+      {
+        "mode": "isolated",
+        "count": 166,
+        "lateFrames": [
+          108,
+          42
+        ],
+        "maxFrameMs": 108,
+        "longTasks": [
+          [
+            0,
+            81
+          ]
+        ]
+      },
+      {
+        "mode": "real",
+        "count": 172,
+        "lateFrames": [
+          104
+        ],
+        "maxFrameMs": 104,
+        "longTasks": [
+          [
+            0,
+            79
+          ]
+        ]
+      },
+      {
+        "mode": "isolated",
+        "count": 172,
+        "lateFrames": [
+          100
+        ],
+        "maxFrameMs": 100,
+        "longTasks": [
+          [
+            0,
+            77
+          ]
+        ]
+      },
+      {
+        "mode": "real",
+        "count": 172,
+        "lateFrames": [
+          100
+        ],
+        "maxFrameMs": 100,
+        "longTasks": [
+          [
+            0,
+            76
+          ]
+        ]
+      }
+    ]
+  },
+  "export": {
+    "video": {
+      "fps": 60,
+      "frames": 49,
+      "resolution": "560 × 176"
+    },
+    "gif": {
+      "frames": 38,
+      "frameDelaysMs": [
+        20,
+        40,
+        60
+      ]
+    },
+    "inkArea": {
+      "oldLargestFrameRemovalPixels": 3691,
+      "newLargestFrameRemovalPixels": 1023,
+      "oldFramesWithVisibleRemoval": 5,
+      "newFramesWithVisibleRemoval": 27
+    }
+  }
+}

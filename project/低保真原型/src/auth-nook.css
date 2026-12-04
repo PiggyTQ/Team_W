@@ -1,3 +1,92 @@
+#root .auth-entry-loader {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 24px;
+  color: #0c2c4e;
+  background: #fbf5eb;
+}
+
+#root .auth-entry-loader-status {
+  position: absolute;
+  inset: calc(50% + clamp(38px, 4.75vw, 68px)) 24px auto;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  font-size: .9375rem;
+  text-align: center;
+}
+
+.auth-bite-mark {
+  display: block;
+  width: clamp(220px, 29vw, 400px);
+  max-width: calc(100vw - 48px);
+  height: auto;
+}
+
+.auth-bite-cut, .auth-bite-crumbs > * {opacity: 0;}
+
+#root .auth-entry[data-opening=false] + .auth-entry-loader {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.auth-entry-loader-ring {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #e7dcc8;
+  border-top-color: #0c2c4e;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-bite-mark {animation: auth-bite-brand-in 125ms var(--ease-out, cubic-bezier(.23, 1, .32, 1)) both;}
+  .auth-bite-cut {animation: auth-bite-cut 142ms linear var(--bite-time) forwards;}
+  .auth-bite-cut:last-child {--bite-travel: 184px;}
+  .auth-bite-crumbs > * {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: auth-bite-crumb 200ms var(--ease-out, cubic-bezier(.23, 1, .32, 1)) calc(var(--bite-time) + 40ms) both;
+  }
+  .auth-bite-crumbs > :nth-child(1) {--crumb-drift: translate(-15px, -29px) rotate(-37deg);}
+  .auth-bite-crumbs > :nth-child(2) {--crumb-drift: translate(26px, -13px) rotate(48deg);}
+  .auth-bite-crumbs > :nth-child(3) {--crumb-drift: translate(19px, 23px);}
+
+  /* The last crumbs settle at center and stay in view through the handoff. */
+  .auth-bite-crumbs:last-child > * {--crumb-rest-opacity: .95;}
+  .auth-bite-crumbs:last-child > :nth-child(1) {--crumb-drift: translate(203px, -22px) rotate(-24deg) scale(1.15);}
+  .auth-bite-crumbs:last-child > :nth-child(2) {--crumb-drift: translate(214px, -29px) rotate(32deg) scale(1.15);}
+  .auth-bite-crumbs:last-child > :nth-child(3) {--crumb-drift: translate(212px, -23px) scale(1.1);}
+  .auth-entry-loader-ring {display: none;}
+  #root .auth-entry-loader-status {inset-block-start: calc(50% + 32px);}
+  .auth-entry-loader-status > span:last-child {
+    animation: auth-bite-brand-in 125ms var(--ease-out, cubic-bezier(.23, 1, .32, 1)) both;
+  }
+
+  #root .auth-entry[data-opening=false] + .auth-entry-loader {
+    transition: opacity 200ms var(--ease-out, cubic-bezier(.23, 1, .32, 1)), visibility 0s linear 200ms;
+  }
+}
+
+@keyframes auth-bite-brand-in {
+  from {opacity: 0;}
+}
+
+@keyframes auth-bite-cut {
+  from {opacity: 1; transform: translateX(var(--bite-travel, 136px));}
+  to {opacity: 1; transform: translateX(0);}
+}
+
+@keyframes auth-bite-crumb {
+  18% {opacity: 1;}
+  to {opacity: var(--crumb-rest-opacity, 0); transform: var(--crumb-drift);}
+}
+
 /* Account studio uses the same form and mascot at every account entry mode. */
 #root .auth-page.auth-nook-page.auth-entry {
   --auth-ink: #0c2c4e;
@@ -17,6 +106,8 @@
   color: var(--auth-ink);
   background: radial-gradient(ellipse at 43% 68%, #fffaf2, transparent 66%), var(--auth-paper);
   font-family: inherit;
+
+  &[data-opening=true] {visibility: hidden;}
 
   &::before, &::after {
     content: '';

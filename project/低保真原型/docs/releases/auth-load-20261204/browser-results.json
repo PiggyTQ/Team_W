@@ -1,0 +1,11 @@
+{
+  "browser": "Microsoft Edge",
+  "viewport": "1440 × 900",
+  "passed": [
+    "Direct link: English reduced motion, failed GLB uses the fallback and form stays usable",
+    "History Back: leave the active loading screen",
+    "Home login: slow GLB, loading covers viewport, first canvas and form revealed together, return home",
+    "Stalled GLB: timeout unlocks the account page and late response cannot replace fallback"
+  ],
+  "failed": []
+}
