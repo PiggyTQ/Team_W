@@ -10,6 +10,7 @@ import PlanGoalDetail from './PlanGoalDetail';
 import PlanGoalEditorPage from './PlanGoalEditorPage';
 import PlanSchedulerPage from './PlanSchedulerPage';
 import PlanTaskDetail from './PlanTaskDetail';
+import PlanLegacyImport from './PlanLegacyImport';
 import usePlanStageRecords from './usePlanStageRecords';
 import {goalEditorUrl,goalPeriods,periodGoals,stageTaskGroups,stageViewIds} from './plan-stage-model';
 import {displayPublicText} from './i18n/render';
@@ -25,12 +26,14 @@ function PlanWaveCard({id,label,action,count,unit,onActivate}){
 }
 
 export default function UnifiedPlan({s,open,link,go,goalEditing=false,goalEditPeriod,goalView,scheduling=false,scheduleGoalId,scheduleTaskId,calendarDate,precheck,startTask,update,adjustment,command,storageScope='local'}){
- const today=localToday(),{records,store,storageStatus}=usePlanStageRecords(storageScope),groups=stageTaskGroups(s,records,today);
+ const today=localToday(),{records,store,storageStatus,migration}=usePlanStageRecords(storageScope,{command,accountRecords:s.planRecords,tasks:s.tasks}),groups=stageTaskGroups(s,records,today);
+ const live=!!command;
  const initialView=stageViewIds.includes(goalView)?goalView:'overview';
  const views=[...goalPeriods.map(period=>({id:period.id,title:period.title,render:onBack=><PlanGoalDetail {...{today,records,storageStatus,link}} onBack={goalView?()=>go('/plan'):onBack} period={period.id}/>})),...['actions','review'].map(id=>({id,title:{actions:'待行动',review:'待复查'}[id],render:onBack=><PlanTaskDetail {...{s,today,records,store,storageStatus,update,command,link}} onBack={goalView?()=>go('/plan'):onBack} view={id} tasks={groups[id]} goals={id==='actions'?groups.actionGoals:[]}/>}))];
- if(goalEditing)return <PlanGoalEditorPage {...{s,open,link,today,records,store,storageStatus}} period={goalEditPeriod}/>;
- if(scheduling)return <PlanSchedulerPage {...{s,records,store,storageStatus,update,command,link}} goalId={scheduleGoalId} taskId={scheduleTaskId}/>;
+ if(goalEditing)return <><PlanLegacyImport migration={migration}/><PlanGoalEditorPage {...{s,open,link,today,records,store,storageStatus,live}} period={goalEditPeriod}/></>;
+ if(scheduling)return <><PlanLegacyImport migration={migration}/><PlanSchedulerPage {...{s,records,store,storageStatus,update,command,link}} goalId={scheduleGoalId} taskId={scheduleTaskId}/></>;
  return <div className="unified-plan">
+  <PlanLegacyImport migration={migration}/>
   <PlanStage key={initialView} views={views} initialView={initialView}>{show=>
   <section className="plan-context" aria-label="当前目标与行动摘要">
    <PlanContextDecoration/>
@@ -58,7 +61,7 @@ export default function UnifiedPlan({s,open,link,go,goalEditing=false,goalEditPe
   }</PlanStage>
   <div className="plan-context-adjustment">{adjustment}</div>
   {s.taskDraft&&<div className="plan-draft-strip"><ControlIcon name="file"/><div><strong>有一份未开始的行动草稿</strong><span translate="no">{s.taskDraft.title}</span></div><button onClick={()=>open('precheck',s.taskDraft)}>恢复预检草稿</button></div>}
-  <PlanSchedule key={calendarDate||'calendar'} s={s} update={update} link={link} open={open} precheck={precheck} records={records} store={store} calendarDate={calendarDate}/>
+  <PlanSchedule key={calendarDate||'calendar'} s={s} update={update} command={command} link={link} open={open} precheck={precheck} records={records} store={store} calendarDate={calendarDate}/>
   <PlanStructureDisclosure s={s} update={update} precheck={precheck} startTask={startTask} link={link}/>
  </div>;
 }

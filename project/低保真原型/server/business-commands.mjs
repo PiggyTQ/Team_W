@@ -15,6 +15,8 @@ import {recordSkillAssessment,recordSkillBankAssessment,skillStudyKey,skillRecor
 import {skillPreparation,readLearningWork} from '../src/skill-learning-model.js';
 import {currentPracticeEvidence} from '../src/skill-practice-workbook.js';
 import {practiceKind} from '../src/skill-practice-tasks.js';
+import {changeAccountPlanRecords,mergeLegacyAccountPlan,normalizeAccountPlanRecords} from '../src/account-plan-records.js';
+import {reviewSignature} from '../src/plan-stage-model.js';
 import {bankFor} from '../shared/skill-bank.js';
 import {createSkillBankStore} from './skill-bank/store.mjs';
 import {normalizeCareerLinks} from '../src/career-material-links.js';
@@ -25,6 +27,7 @@ import {
 
 const COMMANDS=new Set(['assessment.create','skill.check','skill.bank.start','skill.bank.save','skill.bank.submit','report.compile','report.compose','task.create','task.edit','task.start','task.submit','task.selfcheck','task.complete','evidence.candidates','experience.record','claim.confirm','claim.withdraw','claim.link','project.evaluate']);
 const origin='server-command-v1';
+COMMANDS.add('plan.records');
 const sorted=value=>Array.isArray(value)?value.map(sorted):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,sorted(value[key])])):value;
 const hash=value=>createHash('sha256').update(JSON.stringify(sorted(value))).digest('hex');
 const requireValue=(condition,code='INVALID_REQUEST',status=400)=>{if(!condition)throw businessError(code,status);};
@@ -171,15 +174,48 @@ export function createBusinessCommands({db,business,knowledge,now=Date.now}){
         const result={...checkGrowthArtifact(course.growth,input,task.draft,{now,expected}),packHash:course.packHash,expectedDigest:artifactDigest(JSON.stringify(expected)),instance:task.practiceInstance||null};
         next=withTask(s,{...task,projectCheck:{...result,authority},version:task.version+1,selfcheck:false});
         refs={taskId:task.id,result};
+      }else if(type==='plan.records'){
+        fields(payload,['baseRecordsRevision','confirmation','changes','legacy']);
+        const current=normalizeAccountPlanRecords(s.planRecords);
+        requireValue(current.revision===payload.baseRecordsRevision,'VERSION_CONFLICT',409);
+        if(payload.confirmation==='IMPORT_PLAN_RECORDS'){
+          requireValue(payload.changes===undefined);
+          let result;
+          try{result=mergeLegacyAccountPlan(current,payload.legacy,s.tasks);}catch{throw businessError('INVALID_REQUEST');}
+          next={...s,planRecords:result.records};
+          if(result.taskTimes.size)next={...next,planVersion:s.planVersion+1,tasks:s.tasks.map(task=>result.taskTimes.has(task.id)?
+            {...task,scheduleTime:result.taskTimes.get(task.id),version:task.version+1}:task)};
+          refs={imported:result.counts};
+        }else{
+          requireValue(payload.confirmation==='SAVE_PLAN_RECORDS','CONFIRMATION_REQUIRED');
+          requireValue(payload.legacy===undefined);
+          fields(payload.changes,['goals','taskMeta']);
+          let planRecords;
+          try{planRecords=changeAccountPlanRecords(current,payload.changes);}catch{throw businessError('INVALID_REQUEST');}
+          const nextTaskIds=new Set(s.tasks.map(task=>task.id));
+          requireValue(Object.keys(planRecords.taskMeta).every(id=>nextTaskIds.has(id)));
+          next={...s,planRecords};
+          refs={recordsRevision:planRecords.revision};
+        }
       }else if(type==='task.edit'){
-        fields(payload,['taskId','taskVersion','planVersion','draft','confirmation']);
+        fields(payload,['taskId','taskVersion','planVersion','draft','confirmation','planMetadata']);
         requireValue(payload.confirmation==='EDIT_TASK','CONFIRMATION_REQUIRED');
         const task=s.tasks.find(row=>row.id===payload.taskId);requireValue(!!task,'NOT_FOUND',404);
         requireValue(task.version===payload.taskVersion&&s.planVersion===payload.planVersion,'VERSION_CONFLICT',409);
-        fields(payload.draft,['title','purpose','hours','due','deliveryNote','status']);
+        fields(payload.draft,['title','purpose','hours','due','deliveryNote','status','scheduleTime']);
         requireValue(!validateTaskEdit(s,task,payload.draft),'TASK_PRECHECK_FAILED',409);
         next=applyTaskEdit(s,task.id,payload.draft,payload);
         if(!task.completed&&payload.draft.status==='完成')next=withTask(next,{...next.tasks.find(row=>row.id===task.id),completionReceipt:authority});
+        if(payload.planMetadata!==undefined){
+          fields(payload.planMetadata,['goalId','reviewAdjusted']);
+          const {goalId,reviewAdjusted}=payload.planMetadata;
+          const current=normalizeAccountPlanRecords(s.planRecords),edited=next.tasks.find(row=>row.id===task.id);
+          requireValue(goalId===''||current.goals.some(goal=>goal.id===goalId));
+          requireValue(reviewAdjusted===undefined||reviewAdjusted===true);
+          const metadata={...current.taskMeta[task.id],goalId,
+            ...(reviewAdjusted?{review:{signature:reviewSignature(edited),decision:'调整',date:authority.createdAt}}:{})};
+          next={...next,planRecords:changeAccountPlanRecords(current,{goals:current.goals,taskMeta:{...current.taskMeta,[task.id]:metadata}})};
+        }
         refs={taskId:task.id};
       }else if(type.startsWith('task.')){
         fields(payload,['taskId','taskVersion','attemptId','confirmation','language']);
@@ -283,6 +319,7 @@ export function createBusinessCommands({db,business,knowledge,now=Date.now}){
 
 /** Draft synchronization must not rewrite server-issued results or receipts. */
 export function guardCommandRecords(previous,next){
+  requireValue(hash(previous.planRecords??null)===hash(next.planRecords??null),'COMMAND_REQUIRED',409);
   const isServer=row=>row?.authority?.origin===origin;
   const identical=(a,b)=>hash(a)===hash(b);
   for(const claim of next.claims){
@@ -306,6 +343,7 @@ export function guardCommandRecords(previous,next){
   const previousTasks=new Map(previous.tasks.map(row=>[row.id,row]));
   for(const task of next.tasks){
     const old=previousTasks.get(task.id);
+    requireValue(old?.scheduleTime===task.scheduleTime,'COMMAND_REQUIRED',409);
     if(growthProject(task.template)||growthProject(old?.template))requireValue(!!old&&old.template===task.template&&old.courseVersion===task.courseVersion&&old.practiceInstance===task.practiceInstance,'SERVER_RECORD_PROTECTED',409);
     if(guidedTask(task))requireValue(guidedTask(old)&&old.template===task.template&&old.courseVersion===task.courseVersion&&
       old.career===task.career,'COMMAND_REQUIRED',409);

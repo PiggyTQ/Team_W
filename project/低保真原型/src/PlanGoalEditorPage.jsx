@@ -7,24 +7,25 @@ import {StageStorageNote} from './PlanDetailShared';
 import {blankGoal,deletePeriodGoal,editableGoal,goalEditorUrl,goalPeriods,periodGoals,periodRange,savePeriodGoal} from './plan-stage-model';
 import {goalRecommendations} from './goal-recommendations';
 import {displayPublicText,getFormattingLocale} from './i18n/render';
+import {authMessage} from './auth-contract';
 import './plan-goal-editor.css';
 
-export default function PlanGoalEditorPage({s,open,link,today,period:requestedPeriod,records,store,storageStatus}){
+export default function PlanGoalEditorPage({s,open,link,today,period:requestedPeriod,records,store,storageStatus,live}){
  const period=goalPeriods.some(p=>p.id===requestedPeriod)?requestedPeriod:'week',config=goalPeriods.find(p=>p.id===period),goals=periodGoals(records,period,today),range=periodRange(period,today),draftKey=period+'-goal';
  const [pendingDelete,setPendingDelete]=useState(null),[message,setMessage]=useState(''),[error,setError]=useState(''),[editorPeriod,setEditorPeriod]=useState(null),[showPendingLink,setShowPendingLink]=useState(false),deleteOrigin=useRef(null),addButton=useRef(null);
  useEffect(()=>{const heading=document.querySelector('.screen-heading h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}},[]);
  useEffect(()=>{setPendingDelete(null);setMessage('');setError('');setEditorPeriod(null);setShowPendingLink(false);},[period]);
  const caption=period==='week'?`${range.start} — ${range.end}`:new Intl.DateTimeFormat(getFormattingLocale(),period==='month'?{year:'numeric',month:'long'}:{year:'numeric'}).format(new Date(today+'T12:00:00'));
  const edit=draft=>{setPendingDelete(null);setMessage('');setError('');setShowPendingLink(false);store(prev=>({...prev,drafts:{...prev.drafts,[draftKey]:draft}}));setEditorPeriod(period);};
- const saved=(persisted,isNew=true)=>{setMessage(isNew?(persisted?'目标已保存，并加入待排期。':'目标已加入待排期，本次改动暂未写入本机。'):(persisted?'目标已保存在本机。':'目标已更新，本次改动暂未写入本机。'));setShowPendingLink(isNew);setPendingDelete(null);setError('');setEditorPeriod(null);};
- const join=recommendation=>{try{const persisted=store(prev=>{
+ const saved=(persisted,isNew=true)=>{setMessage(isNew?(persisted?'目标已保存，并加入待排期。':'目标已加入待排期，本次改动暂未写入本机。'):(persisted?(live?'目标已保存到账户。':'目标已保存在本机。'):'目标已更新，本次改动暂未写入本机。'));setShowPendingLink(isNew);setPendingDelete(null);setError('');setEditorPeriod(null);};
+ const join=async recommendation=>{try{const persisted=await store(prev=>{
   if(periodGoals(prev,period,today).some(goal=>goal.recommendationId===recommendation.id))return prev;
   return savePeriodGoal(prev,period,today,{...blankGoal(period,today),title:displayPublicText(recommendation.title),notes:displayPublicText(recommendation.notes),milestoneText:displayPublicText(recommendation.milestoneText||''),recommendationId:recommendation.id});
- });saved(persisted);}catch(e){setError(e.message);}};
- const remove=()=>{try{const persisted=store(prev=>deletePeriodGoal(prev,period,today,pendingDelete));setPendingDelete(null);setError('');setMessage(persisted?'目标已删除。':'目标已删除，本次改动暂未写入本机。');addButton.current?.focus({preventScroll:true});}catch(e){setError(e.message);}};
+ });saved(persisted);}catch(e){setError(e.code?authMessage(e.code):e.message);}};
+ const remove=async()=>{try{const persisted=await store(prev=>deletePeriodGoal(prev,period,today,pendingDelete));setPendingDelete(null);setError('');setMessage(persisted?'目标已删除。':'目标已删除，本次改动暂未写入本机。');addButton.current?.focus({preventScroll:true});}catch(e){setError(e.code?authMessage(e.code):e.message);}};
  return <section className="goal-manager" aria-label="目标编辑">
   <div className="goal-manager-navigation">{link('/plan',<><ControlIcon name="arrow" size={16}/>返回目标与行动计划</>,'goal-manager-back')}</div>
-  <div className="goal-manager-periods"><SegmentedControl aria-label="目标周期">{goalPeriods.map(item=>React.cloneElement(link(goalEditorUrl(item.id),<>{item.label}<span className="goal-manager-count">{periodGoals(records,item.id,today).length}</span></>),{key:item.id,'aria-current':item.id===period?'page':undefined}))}</SegmentedControl><span className="goal-manager-local">本机目标</span></div>
+  <div className="goal-manager-periods"><SegmentedControl aria-label="目标周期">{goalPeriods.map(item=>React.cloneElement(link(goalEditorUrl(item.id),<>{item.label}<span className="goal-manager-count">{periodGoals(records,item.id,today).length}</span></>),{key:item.id,'aria-current':item.id===period?'page':undefined}))}</SegmentedControl><span className="goal-manager-local">{live?'账户目标':'本机目标'}</span></div>
   <StageStorageNote status={storageStatus}/>
   <div className="goal-manager-period-heading"><div><h2>{config.title}</h2><p>{caption}</p></div>{link(`/plan?goalView=${period}`,'查看目标 →','goal-manager-preview')}</div>
   {message&&<p className="goal-manager-message" role="status">{message}{showPendingLink&&link('/plan/schedule','查看待排期 →','goal-manager-pending-link')}</p>}
@@ -46,7 +47,7 @@ export default function PlanGoalEditorPage({s,open,link,today,period:requestedPe
     <ul className="goal-manager-recommendation-list">{goalRecommendations[period].map(item=>{const joined=goals.some(goal=>goal.recommendationId===item.id);return <li key={item.id} data-recommended-goal={item.id}><div><h3>{item.title}</h3><p>{item.notes}</p><span className="goal-manager-meta">截止日期：<time>{range.end}</time></span></div><button type="button" className="goal-manager-button" disabled={joined} onClick={()=>join(item)}><ControlIcon name={joined?'check':'plus'} size={15}/>{joined?'已加入':'一键加入'}</button></li>;})}</ul>
    </section>
   </div>
-  {editorPeriod===period&&<PlanGoalEditor key={period} {...{period,today,records,store}} onSaved={saved} onClose={()=>setEditorPeriod(null)}/>}
+  {editorPeriod===period&&<PlanGoalEditor key={period} {...{period,today,records,store,live}} onSaved={saved} onClose={()=>setEditorPeriod(null)}/>}
   <details className="goal-manager-career"><summary>职业方向与预览</summary><p>职业方向调整沿用原有预览与确认流程。</p><button type="button" className="goal-manager-button" onClick={()=>open('goal',{goal:s.goal||'data',backup:s.backup||'',reason:s.decision.reason})}>预览职业目标调整</button></details>
  </section>;
 }

@@ -1,5 +1,6 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {createReviewedKnowledge} from './agent/knowledge.mjs';
+import {validLearningLibrary} from './learning-library.mjs';
 const fail=(code,status=400)=>{throw Object.assign(new Error(code),{code,status});};
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const roles=['editor','reviewer','publisher','operator'];
@@ -21,7 +22,7 @@ export function createPlatformAdmin({db,now=Date.now}){
    const prior=db.prepare('SELECT * FROM platform_receipts WHERE id=?').get(input.mutationId);if(prior){if(prior.user_id!==uid||prior.request_hash!==digest)fail('IDEMPOTENCY_MISMATCH',409);db.exec('COMMIT');return {...JSON.parse(prior.result_json),duplicate:true};}
    let objectId=p.id,result;
    if(type==='knowledge.draft'){
-    const pack=p.pack;if(!pack||!Array.isArray(pack.sources)||!Array.isArray(pack.chunks)||!Array.isArray(pack.standards)||JSON.stringify(pack).length>600000)fail('INVALID_KNOWLEDGE_PACK');
+    const pack=p.pack;if(!pack||!Array.isArray(pack.sources)||!Array.isArray(pack.chunks)||!Array.isArray(pack.standards)||JSON.stringify(pack).length>600000||!validLearningLibrary(pack))fail('INVALID_KNOWLEDGE_PACK');
     const snapshot=createReviewedKnowledge({loadPack:()=>pack}).snapshot();if(!snapshot.chunks.length||snapshot.chunks.length!==pack.chunks.length)fail('INVALID_KNOWLEDGE_PACK');
     if(pack.standards.length>100||new Set(pack.standards.map(s=>s?.career)).size!==pack.standards.length||pack.standards.some(s=>!s||typeof s.career!=='string'||typeof s.name!=='string'||s.name.length>300||!snapshot.chunks.some(c=>c.sourceId===s.sourceId&&c.sourceVersion===s.sourceVersion)||!Array.isArray(s.skills)||s.skills.length>100||s.skills.some(k=>!k||typeof k.id!=='string'||k.id.length>100||typeof k.name!=='string'||k.name.length>300)))fail('INVALID_KNOWLEDGE_PACK');
     objectId=randomUUID();db.prepare('INSERT INTO managed_knowledge VALUES(?,?,1,?,?,?,NULL,?)').run(objectId,'draft',JSON.stringify(pack),hash(pack),uid,now());result={id:objectId,revision:1,status:'draft'};

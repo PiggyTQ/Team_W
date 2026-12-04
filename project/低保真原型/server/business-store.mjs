@@ -1,13 +1,15 @@
 import {importGrowthPack} from './practice-growth/library.mjs';
 import {fileURLToPath} from 'node:url';
 import {createHash,randomUUID} from 'node:crypto';
-import {fresh,learning,usedHours} from '../src/model.js';
+import {fresh,learning} from '../src/model.js';
+import {isPlanDate,isPlanTimeZone,planBudgetOverage} from '../src/plan-budget.js';
 import {normalizePrototypeState} from '../src/storage-recovery-model.js';
 import {ensureCourseSchema,createCourseLibrary} from './course-library.mjs';
 import {businessError} from './business-error.mjs';
 import {guardCommandRecords} from './business-commands.mjs';
 import {createPersonalContextStore} from './agent/personal-context.mjs';
 import {createResourceProjectStore} from './resource-project-store.mjs';
+import {isScheduleTime,normalizeAccountPlanRecords} from '../src/account-plan-records.js';
 import {guidedTask,normalizeProjectPractice} from '../src/practice-project-model.js';
 export {businessError} from './business-error.mjs';
 
@@ -22,11 +24,15 @@ function safeJSON(value,depth=0) {
     safeJSON(child,depth+1);
   }
 }
-export function canonicalWorkspace(input,userId,catalog) {
+function normalizeWorkspace(input,userId,catalog) {
   safeJSON(input);
   let state;try{state=normalizePrototypeState(input);}catch{throw businessError('INVALID_WORKSPACE');}
+  if(state.planRecords!==undefined){
+    try{state.planRecords=normalizeAccountPlanRecords(state.planRecords);}catch{throw businessError('INVALID_WORKSPACE');}
+  }
   for(const field of transient)delete state[field];
   if(!Number.isFinite(Number(state.budget))||Number(state.budget)<0||Number(state.budget)>168)throw businessError('INVALID_BUDGET');
+  if(!isPlanTimeZone(state.planTimeZone))throw businessError('INVALID_WORKSPACE');
   for(const key of ['version','profileVersion','planVersion'])if(!Number.isInteger(state[key])||state[key]<1)throw businessError('INVALID_WORKSPACE');
   for(const key of ['compare','favorites','learningFavorites'])if(state[key]&&(!Array.isArray(state[key])||state[key].some(x=>typeof x!=='string')))throw businessError('INVALID_WORKSPACE');
   for(const key of Object.keys(COLLECTIONS)) {
@@ -46,6 +52,7 @@ export function canonicalWorkspace(input,userId,catalog) {
     visiting.delete(id);done.add(id);
   };
   for(const task of state.tasks){
+    if(task.scheduleTime!==undefined&&task.scheduleTime!==''&&!(isScheduleTime(task.scheduleTime)&&isPlanDate(task.due)))throw businessError('INVALID_WORKSPACE');
     const recorded=task.recordedOnly===true&&task.mode==='recorded'&&task.template==='external'&&task.completed&&task.status==='完成'&&!!task.note?.trim();
     if(!Number.isFinite(Number(task.hours))||Number(task.hours)<0||Number(task.hours)===0&&!recorded||Number(task.hours)>168)throw businessError('INVALID_TASK_HOURS');
     const course=catalog?.get(task.template);
@@ -74,7 +81,6 @@ export function canonicalWorkspace(input,userId,catalog) {
     visit(task.id);
     if(task.completed&&task.status!=='完成')throw businessError('INVALID_TASK_STATE');
   }
-  if(usedHours(state)>Number(state.budget))throw businessError('BUDGET_EXCEEDED',409);
   for(const [id,position]of Object.entries(state.reading)){
     const course=catalog?.get(id);if(course?.status==='placeholder')throw businessError('COURSE_NOT_READY',409);
     if(course?.versions?.length){
@@ -94,6 +100,21 @@ export function canonicalWorkspace(input,userId,catalog) {
       }
     }
   }
+  return state;
+}
+
+function validatePlanChange(previous,state) {
+  const previousTasks=new Map((previous?.tasks||[]).map(task=>[task.id,task]));
+  for(const task of state.tasks) {
+    const old=previousTasks.get(task.id);
+    if(task.due&&task.due!==old?.due&&!isPlanDate(task.due))throw businessError('INVALID_WORKSPACE');
+  }
+  if(planBudgetOverage(previous,state))throw businessError('BUDGET_EXCEEDED',409);
+}
+
+export function canonicalWorkspace(input,userId,catalog,previous) {
+  const state=normalizeWorkspace(input,userId,catalog);
+  validatePlanChange(previous,state);
   return state;
 }
 
@@ -136,7 +157,7 @@ export function createBusinessStore(db,{now=Date.now,allowLocalTrials=false}={})
   }
   function save(userId,{state:input,baseVersion,mutationId},{auditCode='WORKSPACE_SAVED',trustedCommand=false}={}) {
     if(!Number.isInteger(baseVersion)||baseVersion<0||typeof mutationId!=='string'||!/^[-a-zA-Z0-9]{16,100}$/.test(mutationId))throw businessError('INVALID_REQUEST');
-    const state=canonicalWorkspace(input,userId,catalogMap()),payloadHash=digest(state);
+    const state=normalizeWorkspace(input,userId,catalogMap()),payloadHash=digest(state);
     const ownTransaction=!db.isTransaction;
     if(ownTransaction)db.exec('BEGIN IMMEDIATE');
     try {
@@ -144,7 +165,9 @@ export function createBusinessStore(db,{now=Date.now,allowLocalTrials=false}={})
       if(duplicate){if(duplicate.payload_hash!==payloadHash)throw businessError('IDEMPOTENCY_MISMATCH',409);if(ownTransaction)db.exec('COMMIT');return {revision:duplicate.revision,duplicate:true};}
       const current=db.prepare('SELECT revision FROM account_workspaces WHERE user_id=?').get(userId)?.revision||0;
       if(current!==baseVersion)throw businessError('VERSION_CONFLICT',409,{currentVersion:current});
-      if(!trustedCommand)guardCommandRecords(read(userId).state,state);
+      const previous=read(userId).state;
+      validatePlanChange(previous,state);
+      if(!trustedCommand)guardCommandRecords(previous,state);
       const revision=current+1,settings={...state};
       for(const [key,table] of Object.entries(COLLECTIONS)){
         delete settings[key];
