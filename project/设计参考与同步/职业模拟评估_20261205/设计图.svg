@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-label="能力评估入口、选职业、答题和结果设计线框">
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei",sans-serif;fill:#26354a;font-size:16px} .title{font-size:25px;font-weight:700} .caption{font-size:13px;fill:#52637a}
+      .page{fill:#fff;stroke:#cdd6e1;stroke-width:1.5} .area{fill:#f1f4f8;stroke:#cdd6e1} .action{fill:#e5e9ef;stroke:#a5b1c0} .tile{fill:#e1e7ee;stroke:white;stroke-width:2}
+    </style>
+  </defs>
+  <rect width="1200" height="760" fill="#f7f9fc"/>
+  <rect class="page" x="24" y="24" width="1152" height="334" rx="18"/>
+  <text class="title" x="54" y="69">能力评估</text>
+  <rect class="action" x="1000" y="42" width="146" height="42" rx="11"/>
+  <text x="1041" y="69">模拟评估</text>
+  <rect class="area" x="56" y="137" width="405" height="160" rx="15"/>
+  <text x="78" y="173">当前选择的技能</text><text class="caption" x="78" y="203">技能说明与当前状态</text>
+  <rect class="page" x="78" y="232" width="161" height="42" rx="8"/><text x="124" y="259">已掌握</text>
+  <rect class="page" x="251" y="232" width="183" height="42" rx="8"/><text x="306" y="259">未掌握</text>
+  <text x="616" y="110">职业选择</text><rect class="page" x="690" y="85" width="167" height="36" rx="8"/><text x="705" y="109">数据分析</text>
+  <text class="caption" x="874" y="109">已掌握 · 未掌握</text>
+  <g class="tile">
+    <rect x="616" y="137" width="118" height="54" rx="4"/><rect x="734" y="137" width="118" height="54" rx="4"/><rect x="852" y="137" width="118" height="54" rx="4"/>
+    <rect x="616" y="191" width="118" height="54" rx="4"/><rect x="734" y="191" width="118" height="54" rx="4"/><rect x="852" y="191" width="118" height="54" rx="4"/>
+    <rect x="616" y="245" width="118" height="54" rx="4"/><rect x="734" y="245" width="118" height="54" rx="4"/><rect x="852" y="245" width="118" height="54" rx="4"/>
+  </g>
+  <text x="645" y="170">表格处理</text><text x="778" y="170">SQL</text><text x="879" y="170">描述统计</text>
+  <text class="caption" x="56" y="331">查看材料缺口与下一步 · 职业材料对照与快照</text>
+  <g transform="translate(24 390)">
+    <rect class="page" width="370" height="340" rx="18"/>
+    <text class="title" x="24" y="46">模拟评估</text>
+    <text class="caption" x="24" y="74">选择职业后开始答题</text>
+    <text x="24" y="117">职业选择</text><rect class="page" x="24" y="130" width="320" height="45" rx="9"/><text x="37" y="159">数据分析</text>
+    <rect class="area" x="24" y="192" width="320" height="58" rx="9"/><text x="37" y="226">本次评估的技能</text>
+    <rect class="action" x="24" y="270" width="320" height="43" rx="9"/><text x="149" y="298">开始评估</text>
+  </g>
+  <g transform="translate(415 390)">
+    <rect class="page" width="370" height="340" rx="18"/>
+    <text class="title" x="24" y="46">数据分析</text>
+    <text class="caption" x="24" y="75">答题进度 · 当前技能</text>
+    <path d="M24 90h320" stroke="#d4deeb" stroke-width="5"/>
+    <text x="24" y="125">场景题与可选处理方式</text>
+    <g class="area"><rect x="24" y="143" width="320" height="30" rx="6"/><rect x="24" y="178" width="320" height="30" rx="6"/><rect x="24" y="213" width="320" height="30" rx="6"/><rect x="24" y="248" width="320" height="30" rx="6"/></g>
+    <text class="caption" x="33" y="163">○  选项 A</text><text class="caption" x="33" y="198">○  选项 B</text><text class="caption" x="33" y="233">○  选项 C</text><text class="caption" x="33" y="268">○  选项 D</text>
+    <text x="24" y="311">上一题</text><text x="292" y="311">下一题</text>
+  </g>
+  <g transform="translate(806 390)">
+    <rect class="page" width="370" height="340" rx="18"/>
+    <text class="title" x="24" y="46">评估结果</text>
+    <rect class="area" x="24" y="68" width="320" height="53" rx="9"/><text x="37" y="101">正确题数与技能掌握情况</text>
+    <rect class="page" x="24" y="135" width="320" height="41" rx="7"/><text x="37" y="162">单项技能 · 掌握状态</text>
+    <rect class="page" x="24" y="184" width="320" height="69" rx="7"/><text x="37" y="211">单项技能 · 掌握状态</text><text class="caption" x="37" y="234">所选答案、正确答案与解析</text>
+    <rect class="action" x="24" y="269" width="320" height="44" rx="9"/><text x="118" y="297">查看更新后的拼图</text>
+  </g>
+</svg>

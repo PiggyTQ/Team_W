@@ -2,6 +2,7 @@ import {profileInsights} from './profile-insights-model.js';
 import {resumeLibrary} from './resume-import-model.js';
 export const assessmentEntry='/assessment?tab=资料经历';
 export const assessmentEducationPath='/assessment/education';
+export const careerSimulationPath='/assessment/simulation';
 export const hubSections={review:{tab:'原文确认',id:'assessment-review'},profile:{tab:'成果档案',id:'assessment-profile'},analysis:{tab:'四维与差距',id:'assessment-analysis'},recommendation:{tab:'综合评估',id:'assessment-recommendations'},resume:{tab:'当前简历',id:'assessment-resumes'}};
 export const assessmentCards=[
  {key:'review',title:'背景评估',icon:'folder',summary:'整理并核对课程项目、实习和自主作品。'},

@@ -36,13 +36,14 @@ import {authMessage,validateCredentials,safeAuthTarget} from './auth-contract';
 import SettingsPreferences from './SettingsPreferences';
 import AccountWorkspace,{AccountAvatar} from './AccountWorkspace';
 import AssessmentHub from './AssessmentHub';
+import {setCapabilityMastery} from './capability-puzzle-model';
 import {EducationBackgroundEditor} from './BackgroundEducation';
 import MbtiAssessment from './MbtiAssessment';
 import InterestAssessment from './InterestAssessment';
 import {getInterestAssessmentResult} from './interest-quiz-model';
 import {getInterestType} from './interest-assessment-model';
 import FolderImportContent from './FolderImportContent';
-import {assessmentEducationPath,assessmentEntryMode,hubSections} from './assessment-hub-model';
+import {assessmentEducationPath,assessmentEntryMode,assessmentSectionLink,careerSimulationPath,hubSections} from './assessment-hub-model';
 import './assessment-hub.css';
 import ExperienceWriter from './ExperienceWriter';
 import WritingHint from './WritingHint';
@@ -203,6 +204,7 @@ import './public-layout.css';
 // business records. Business APIs will be added in a separate slice.
 const livePageRecords=new Map();
 const SkillTreePage=React.lazy(()=>import('./SkillTreePage'));
+const CareerSimulationPage=React.lazy(()=>import('./CareerSimulationPage'));
 const loadLocalSkillCheck=import.meta.env.VITE_AUTH_MODE==='server'?null:()=>import('./local-skill-tree');
 const prototypeStorage=SERVER_AUTH?{getItem:key=>livePageRecords.get(key)??null,setItem:(key,value)=>livePageRecords.set(key,value)}:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)};
 const fmt = (d) => new Intl.DateTimeFormat(getFormattingLocale(), { dateStyle: "medium" }).format(new Date(d));
@@ -275,14 +277,15 @@ function App() {
   const projectPage=path.startsWith('/learning/projects/');
   const mbtiPage=path==='/assessment/mbti',educationPage=path===assessmentEducationPath;
   const interestPage=path==='/assessment/interest';
-  const assessmentSubpage=mbtiPage||educationPage||interestPage;
+  const simulationPage=path===careerSimulationPath;
+  const assessmentSubpage=mbtiPage||educationPage||interestPage||simulationPage;
   const resumePage=path==='/assessment'&&tab===hubSections.resume.tab;
   const taskPage=assistantTaskPage(path),assistantPath=path==='/assistant'||!!taskPage;
   const freeAssistantPage=path==='/assistant'&&(!tab||tab==='咨询与方案');
   const assistantDiscussionId=urlObj.searchParams.get('discussion');
   const discussionView=freeAssistantPage&&!!assistantDiscussionId;
   const page = pages.find((p) => p[1] === (assessmentSubpage ? "/assessment" : projectPage ? "/learning" : taskPage ? "/assistant" : ["/plan/goals","/plan/schedule"].includes(path) ? "/plan" : path.startsWith("/work") ? "/work" : path.startsWith("/reports") ? "/reports" : path)) || pages[2];
-  const goalEditing=path==='/plan/goals',scheduling=path==='/plan/schedule',planSubpage=goalEditing||scheduling,pageTitle=mbtiPage?'MBTI 兴趣偏好测评':educationPage?'填写学历':goalEditing?'目标编辑':scheduling?'计划排期':taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:page[2];
+  const goalEditing=path==='/plan/goals',scheduling=path==='/plan/schedule',planSubpage=goalEditing||scheduling,pageTitle=simulationPage?'模拟评估':mbtiPage?'MBTI 兴趣偏好测评':educationPage?'填写学历':goalEditing?'目标编辑':scheduling?'计划排期':taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:page[2];
   const publicRoute=path==='/'||path==='/companion';
   const authPage=path==='/auth';
   const onAuthPage=useRef(authPage);
@@ -467,7 +470,7 @@ function App() {
     if(to!==page[1]&&s.logged)preparePageReveal(normalizeWorkspaceRoute(to).to);
     go(to);
   };
-  const withMapReturn=to=>{const back=(path==='/assessment'||assessmentSubpage)&&atlasReturn({source:urlObj.searchParams.get('mapReturn')});if(back&&/^\/assessment(?:\/(?:mbti|education|interest))?(?:[?#]|$)/.test(to)){const next=new URL(to,location.origin);if(!next.searchParams.has('mapReturn'))next.searchParams.set('mapReturn',back);return next.pathname+next.search+next.hash;}return to;};
+  const withMapReturn=to=>{const back=(path==='/assessment'||assessmentSubpage)&&atlasReturn({source:urlObj.searchParams.get('mapReturn')});if(back&&/^\/assessment(?:\/(?:mbti|education|interest|simulation))?(?:[?#]|$)/.test(to)){const next=new URL(to,location.origin);if(!next.searchParams.has('mapReturn'))next.searchParams.set('mapReturn',back);return next.pathname+next.search+next.hash;}return to;};
   const tabs = (names) => <SegmentedControl className="tabs" aria-label="页面模式">{names.map((n) => <a key={n} aria-current={(tab || names[0]) === n ? "page" : void 0} href={withMapReturn(`${path}?tab=${encodeURIComponent(n)}`)} onClick={(e) => {
     e.preventDefault();
     move(withMapReturn(`${path}?tab=${encodeURIComponent(n)}`));
@@ -683,6 +686,33 @@ function App() {
     }
     update(apply);
   }
+  async function saveCareerSimulation(careerId, results) {
+    const apply = previous => ({
+      ...previous,
+      assessmentCareer: careerId,
+      preferences: results.reduce(
+        (preferences, {skillId, correct}) => setCapabilityMastery(preferences, skillId, correct),
+        previous.preferences,
+      ),
+    });
+    if (SERVER_AUTH) {
+      const owner = authUser?.id;
+      if (!owner || authSubject.current !== owner || workspace.current().owner !== owner) throw new Error('ACCOUNT_CHANGED');
+      await workspace.flush(apply({...s, ...workspace.current().state}));
+      const persisted = workspace.current();
+      if (authSubject.current !== owner || persisted.owner !== owner) throw new Error('ACCOUNT_CHANGED');
+      if (persisted.dirty || persisted.state?.assessmentCareer !== careerId ||
+          results.some(({skillId, correct}) => persisted.state?.preferences?.capabilityMastery?.[skillId] !== correct)) {
+        throw new Error('CAREER_SIMULATION_NOT_SAVED');
+      }
+    } else {
+      if (storageBlocked.current) throw new Error('CAREER_SIMULATION_NOT_SAVED');
+      const saved = savePrototypeState(prototypeStorage, apply(s));
+      setStorageStatus(saved.status);
+      if (saved.status !== 'saved') throw new Error('CAREER_SIMULATION_NOT_SAVED');
+    }
+    update(apply);
+  }
   function mbtiAssessment() {
     const draftOwner = authUser?.id || 'demo';
     const returnTo = withMapReturn('/assessment?tab=成果档案#assessment-profile');
@@ -712,6 +742,13 @@ function App() {
       return true;
     };
     return <MbtiAssessment key={draftOwner} draftOwner={draftOwner} link={link} returnTo={returnTo} onApply={onApply}/>;
+  }
+  function careerSimulation() {
+    const careerId=s.assessmentCareer||s.goal||careers[0].id;
+    return <React.Suspense fallback={<p role="status" data-page-reveal-pending="">正在加载模拟评估…</p>}>
+      <CareerSimulationPage careerId={careerId} language={language} onComplete={saveCareerSimulation}
+        onBack={()=>go(withMapReturn(assessmentSectionLink('analysis')))}/>
+    </React.Suspense>;
   }
   function assessment() {
     const originMapTask=s.tasks.find(t=>t.id===s.originTask);
@@ -1423,7 +1460,7 @@ function App() {
       onAuthFeedbackClear={clearAuthFeedback}
       onRestore={()=>{sessionStorage.setItem('intent',safeAuthTarget(intent));window.location.replace('/auth');}}/>;
   }
-  const content = () => path === "/" ? publicPage() : path === "/companion" ? <HomeCompanion standalone onBack={()=>go("/")} onExplore={()=>go("/careers")}/> : SERVER_AUTH&&!authReady ? <p role="status">正在验证账户会话…</p> : SERVER_AUTH&&s.logged&&!workspace.ready ? <p role="status">正在读取账户记录，请稍候。读取失败时可使用上方重试。</p> : !s.logged ? <Empty title={SERVER_AUTH?"登录后继续":"登录演示工作区后继续"}><B onClick={() => open("auth", { intent: url })}>{SERVER_AUTH?"打开登录":"打开演示登录"}</B></Empty> : path === "/onboarding" ? onboarding() : path === "/app" ? dashboard() : path === "/assessment" ? assessment() : educationPage ? <EducationBackgroundEditor selections={s.educationBackground} update={update} link={link} field={urlObj.searchParams.get("field")}/> : mbtiPage ? mbtiAssessment() : path === "/careers" ? careerPage() : path === "/career-map" ? mapPage() : (path === "/plan" || planSubpage) ? planPage() : path === "/learning" ? learningPage() : projectPage ? learningProject() : path.startsWith("/work") ? workPage() : path.startsWith("/reports") ? reportPage() : assistantPath ? assistantPage() : path === "/settings" ? settingsPage() : path.startsWith("/admin/") ? SERVER_AUTH?<AdminConsole/>:adminPage() : <Empty title="页面不存在">{link("/app", "\u8FD4\u56DE\u5DE5\u4F5C\u533A")}</Empty>;
+  const content = () => path === "/" ? publicPage() : path === "/companion" ? <HomeCompanion standalone onBack={()=>go("/")} onExplore={()=>go("/careers")}/> : SERVER_AUTH&&!authReady ? <p role="status">正在验证账户会话…</p> : SERVER_AUTH&&s.logged&&!workspace.ready ? <p role="status">正在读取账户记录，请稍候。读取失败时可使用上方重试。</p> : !s.logged ? <Empty title={SERVER_AUTH?"登录后继续":"登录演示工作区后继续"}><B onClick={() => open("auth", { intent: url })}>{SERVER_AUTH?"打开登录":"打开演示登录"}</B></Empty> : path === "/onboarding" ? onboarding() : path === "/app" ? dashboard() : path === "/assessment" ? assessment() : simulationPage ? careerSimulation() : educationPage ? <EducationBackgroundEditor selections={s.educationBackground} update={update} link={link} field={urlObj.searchParams.get("field")}/> : mbtiPage ? mbtiAssessment() : path === "/careers" ? careerPage() : path === "/career-map" ? mapPage() : (path === "/plan" || planSubpage) ? planPage() : path === "/learning" ? learningPage() : projectPage ? learningProject() : path.startsWith("/work") ? workPage() : path.startsWith("/reports") ? reportPage() : assistantPath ? assistantPage() : path === "/settings" ? settingsPage() : path.startsWith("/admin/") ? SERVER_AUTH?<AdminConsole/>:adminPage() : <Empty title="页面不存在">{link("/app", "\u8FD4\u56DE\u5DE5\u4F5C\u533A")}</Empty>;
   const admin = path.startsWith("/admin/");
   const groups = [["工作区", ["U03"]], ["职业成长", ["U05", "U04", "U07", "U08", "U10"]], ["辅助工具", ["U06", "U11"]]];
   if(mailLink)return <MailTokenForm key={mailLink.token} link={mailLink} onBack={()=>{setMailLink(null);setAuthMode('登录');open('auth',{intent:'/app'});}}/>;

@@ -3,7 +3,7 @@ import {capabilityMastery, capabilitySkills, puzzleCell} from './capability-puzz
 import CapabilityPiece, {CapabilitySkillIcon} from './CapabilityPiece';
 import './capability-puzzle.css';
 
-export default function CapabilityPuzzle({careerId, preferences, onChange}) {
+export default function CapabilityPuzzle({careerId, preferences, onChange, careerPicker}) {
   const skills = capabilitySkills(careerId), mastery = capabilityMastery(preferences);
   const [selectedId, setSelectedId] = useState(skills[0].id), [changed, setChanged] = useState(false);
   const [keyboardMode, setKeyboardMode] = useState(true), board = useRef(null);
@@ -47,12 +47,17 @@ export default function CapabilityPuzzle({careerId, preferences, onChange}) {
     target?.focus({preventScroll: true});
   };
 
-  return <section className="capability-puzzle" aria-labelledby={uid + '-title'}
+  return <div className="capability-puzzle"
     onPointerDownCapture={() => setKeyboardMode(false)} onKeyDownCapture={() => setKeyboardMode(true)}>
-    <header className="capability-puzzle-heading"><div><h3 id={uid + '-title'}>能力拼图</h3></div>
-      <div className="capability-legend" role="group" aria-label="掌握状态图例"><span data-mastered="true"><i aria-hidden="true"/>已掌握</span><span data-mastered="false"><i aria-hidden="true"/>未掌握</span></div>
-    </header>
     <div className="capability-puzzle-layout">
+      <div className="capability-puzzle-toolbar">
+        {careerPicker}
+        <div className="capability-legend" role="group" aria-label="掌握状态图例"><span data-mastered="true"><i aria-hidden="true"/>已掌握</span><span data-mastered="false"><i aria-hidden="true"/>未掌握</span></div>
+      </div>
+      <svg ref={board} className="capability-board" data-keyboard-mode={keyboardMode} viewBox={`0 0 ${viewWidth} ${viewHeight}`} preserveAspectRatio="xMidYMid meet" role="group" aria-label="职业能力拼图" aria-describedby={uid + '-keyboard-help'}>
+        {paintedSkills.map(({skill, index}) => <CapabilityPiece key={skill.id} skill={skill} index={index} rows={rows} padding={padding} uid={uid} has={mastery[skill.id] === true}
+          selected={active.id === skill.id} onSelect={select} onNavigate={navigate}/>)}
+      </svg>
       <section className="capability-detail" id={uid + '-detail'} aria-labelledby={uid + '-detail-title'} data-mastered={mastered}>
         <div aria-live="polite" aria-atomic="true"><div className="capability-detail-content" key={active.id}>
           <div className="capability-detail-heading"><div><span className="capability-level">{active.level}</span><h3 id={uid + '-detail-title'}>{active.name}</h3></div><span className="capability-detail-emblem" aria-hidden="true"><CapabilitySkillIcon name={active.name}/></span></div><p>{active.description}</p>
@@ -64,12 +69,8 @@ export default function CapabilityPuzzle({careerId, preferences, onChange}) {
         </div>
         <p className="capability-record-status" role="status">{changed ? '自评已更新' : ''}</p>
       </section>
-      <svg ref={board} className="capability-board" data-keyboard-mode={keyboardMode} viewBox={`0 0 ${viewWidth} ${viewHeight}`} preserveAspectRatio="xMidYMid meet" role="group" aria-label="职业能力拼图" aria-describedby={uid + '-keyboard-help'}>
-        {paintedSkills.map(({skill, index}) => <CapabilityPiece key={skill.id} skill={skill} index={index} rows={rows} padding={padding} uid={uid} has={mastery[skill.id] === true}
-          selected={active.id === skill.id} onSelect={select} onNavigate={navigate}/>)}
-      </svg>
     </div>
     <p className="capability-keyboard-help" id={uid + '-keyboard-help'}>使用方向键切换拼图，按 Enter 或空格选择。</p>
-    <p className="capability-puzzle-note">蓝色也包含未自评的技能。</p>
-  </section>;
+    <p className="capability-puzzle-note">蓝色也包含尚未记录的技能。</p>
+  </div>;
 }

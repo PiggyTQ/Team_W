@@ -4,17 +4,16 @@
   --capability-blue:#94b6d6;--capability-blue-ink:#183f63;
   min-width:0;color:var(--capability-ink);margin-top:4px;
 }
-#root #main.workspace .capability-puzzle-heading {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}
-#root #main.workspace .capability-puzzle-heading>div:first-child {display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-width:0}
-#root #main.workspace .capability-puzzle-heading h3 {display:flex;align-items:center;gap:8px;margin:0;font-size:18px!important;color:var(--capability-ink)}
-#root #main.workspace .capability-puzzle-heading h3::before {content:"";width:5px;height:18px;border-radius:3px;background:var(--capability-yellow)}
-#root #main.workspace .capability-puzzle-heading p {margin:0;color:var(--capability-muted);font-size:12px!important;line-height:1.6}
+#root #main.workspace .capability-puzzle-toolbar {
+  grid-area:toolbar;justify-self:center;display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:space-between;gap:8px 16px;width:100%;max-width:540px;min-width:0;
+}
 #root #main.workspace .capability-legend {display:flex;flex-wrap:wrap;gap:16px;font-size:13px;flex-shrink:0}
 #root #main.workspace .capability-legend>span {display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 #root #main.workspace .capability-legend i {width:14px;height:14px;border-radius:4px;background:var(--capability-blue);border:1px solid #739ac0}
 #root #main.workspace .capability-legend [data-mastered="true"] i {background:var(--capability-yellow);border-color:#cfb15f}
-#root #main.workspace .capability-puzzle-layout {display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,1.65fr);gap:18px;align-items:center;min-width:0}
-#root #main.workspace .capability-board {display:block;width:100%;height:auto;overflow:visible;min-width:0;max-width:560px;max-height:370px;justify-self:center}
+#root #main.workspace .capability-puzzle-layout {display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,1.65fr);grid-template-areas:". toolbar" "detail board";gap:12px 18px;align-items:center;min-width:0}
+#root #main.workspace .capability-board {grid-area:board;display:block;width:100%;height:auto;overflow:visible;min-width:0;max-width:560px;max-height:370px;justify-self:center}
 #root #main.workspace .capability-piece {cursor:pointer;outline:none;--piece-fill:#94b6d6;--piece-ink:#183f63}
 #root #main.workspace .capability-piece[data-mastered="true"] {--piece-fill:#f7d77c;--piece-ink:#685018}
 #root #main.workspace .capability-piece-visual {transform-box:view-box;transform-origin:88px 63px;transform:scale(1);transition:transform 280ms cubic-bezier(.22,.8,.3,1)}
@@ -46,7 +45,7 @@
 #root #main.workspace .capability-keyboard-help {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #root #main.workspace .capability-detail-content {animation:capability-detail-in 240ms ease-out both}
 @keyframes capability-detail-in {from{opacity:.25;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-#root #main.workspace .capability-detail {padding:18px;border:1px solid #d9e5ef;border-radius:16px;background:#f5f8fc;min-width:0}
+#root #main.workspace .capability-detail {grid-area:detail;padding:18px;border:1px solid #d9e5ef;border-radius:16px;background:#f5f8fc;min-width:0}
 #root #main.workspace .capability-detail-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 #root #main.workspace .capability-detail-heading>div {min-width:0}
 #root #main.workspace .capability-level {display:inline-block;font-size:11px;line-height:1.5;color:var(--capability-muted);margin-bottom:4px}
@@ -72,14 +71,16 @@
 @media(hover:hover){#root #main.workspace .capability-record button:hover {filter:brightness(.98)}}
 /* Keep the compact rhythm local to ability assessment; the other hub sections retain their layout. */
 #root #main.workspace #assessment-analysis {padding:20px!important}
-#root #main.workspace #assessment-analysis>header {gap:16px;margin-bottom:10px}
+#root #main.workspace #assessment-analysis>header {flex-direction:row;align-items:center;gap:12px;margin-bottom:10px}
 #root #main.workspace #assessment-analysis>header h2 {margin:0 0 4px}
 #root #main.workspace #assessment-analysis>header p {font-size:13px!important;line-height:1.6}
-#root #main.workspace #assessment-analysis .hub-direction {flex-direction:row;align-items:center;gap:16px;margin-bottom:10px!important}
-#root #main.workspace #assessment-analysis .hub-direction>.field {display:flex;flex-direction:row;align-items:center;gap:10px;width:min(360px,100%);min-width:0;margin:0}
-#root #main.workspace #assessment-analysis .hub-direction>.field>span {flex-shrink:0;white-space:nowrap;font-size:13px!important;font-weight:600!important;margin:0}
-#root #main.workspace #assessment-analysis .hub-direction select {flex:1;width:0;min-width:0;min-height:44px!important;margin:0;font-size:13px!important}
-#root #main.workspace #assessment-analysis .hub-direction>p {min-width:0;font-size:12px!important;line-height:1.65}
+#root #main.workspace #assessment-analysis .capability-simulation-link {align-self:flex-start;min-height:44px;justify-content:center}
+#root #main.workspace #assessment-analysis .hub-direction {flex:1 1 230px;min-width:0;margin:0}
+#root #main.workspace #assessment-analysis .hub-direction>.field {display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;min-width:0;margin:0}
+#root #main.workspace #assessment-analysis .hub-direction>.field>span:first-child {flex-shrink:0;white-space:nowrap;font-size:13px!important;font-weight:600!important;margin:0}
+#root #main.workspace #assessment-analysis .hub-direction-control {display:block;position:relative;flex:1;min-width:0;margin:0}
+#root #main.workspace #assessment-analysis .hub-direction-control::after {content:"";position:absolute;top:50%;right:16px;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+#root #main.workspace #assessment-analysis .hub-direction select {appearance:none;width:100%;min-width:0;min-height:44px!important;margin:0;padding-inline-end:34px;font-size:13px!important}
 #root #main.workspace #assessment-analysis .capability-support-row {display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px 16px;margin-top:12px;padding-top:8px;border-top:1px solid #e6dfd2}
 #root #main.workspace #assessment-analysis .hub-capability-gaps {flex:1;min-width:0;margin:0;padding:0;border:0}
 #root #main.workspace #assessment-analysis .hub-capability-gaps[open] {flex-basis:100%}
@@ -89,9 +90,11 @@
 #root #main.workspace #assessment-analysis .hub-detail-actions {flex-shrink:0;max-width:100%;min-width:0;margin:0}
 #root #main.workspace #assessment-analysis .hub-detail-actions>button {max-width:100%}
 #root #main.workspace #assessment-analysis .hub-snapshot-state {padding:8px 12px;margin-top:8px;font-size:12px!important;line-height:1.65}
+#root #main.workspace #assessment-analysis .hub-material-snapshot {margin-top:10px;border-top:1px solid #e6dfd2}
+#root #main.workspace #assessment-analysis .hub-material-snapshot>summary {min-height:44px;padding-block:10px;color:var(--capability-ink,#244a70);cursor:pointer}
+#root #main.workspace #assessment-analysis .hub-material-snapshot .hub-expanded {border:0;padding-top:0;margin-top:4px}
 @container workspace (max-width:850px){#root #main.workspace .capability-puzzle-layout {gap:12px;grid-template-columns:minmax(250px,1fr) minmax(0,1.45fr)}}
-@container workspace (max-width:680px){#root #main.workspace .capability-puzzle-heading {align-items:flex-start;flex-direction:column;gap:8px}#root #main.workspace .capability-puzzle-layout {grid-template-columns:minmax(0,1fr);gap:12px}#root #main.workspace .capability-board {max-height:none;justify-self:center}#root #main.workspace #assessment-analysis {padding:16px!important}#root #main.workspace #assessment-analysis .hub-direction {flex-direction:column;align-items:stretch;gap:6px}#root #main.workspace #assessment-analysis .hub-direction>.field {width:100%}#root #main.workspace #assessment-analysis .capability-support-row {gap:4px 12px}#root #main.workspace #assessment-analysis .hub-capability-gaps {flex-basis:100%}}
-@container workspace (max-width:420px){#root #main.workspace #assessment-analysis .hub-direction>.field {flex-direction:column;align-items:stretch;gap:4px}#root #main.workspace #assessment-analysis .hub-direction select {width:100%;flex:none}}
+@container workspace (max-width:680px){#root #main.workspace .capability-puzzle-layout {grid-template-columns:minmax(0,1fr);grid-template-areas:"toolbar" "board" "detail";gap:12px}#root #main.workspace .capability-board {max-height:none}#root #main.workspace #assessment-analysis {padding:16px!important}#root #main.workspace #assessment-analysis .hub-direction {flex:1 1 100%}#root #main.workspace #assessment-analysis .capability-support-row {gap:4px 12px}#root #main.workspace #assessment-analysis .hub-capability-gaps {flex-basis:100%}}
 /* The existing important type layer controls field labels, so refine this label in the same layer. */
-@layer type-system {#root #main.workspace #assessment-analysis .hub-direction>.field>span {font-size:13px!important;font-weight:600!important}}
+@layer type-system {#root #main.workspace #assessment-analysis .hub-direction>.field>span:first-child {font-size:13px!important;font-weight:600!important}}
 @media(prefers-reduced-motion:reduce){#root #main.workspace .capability-puzzle :is(.capability-piece-visual,.capability-piece-shape,.capability-piece-wash,.capability-piece-selected,.capability-skill-icon) {transition:none!important}#root #main.workspace .capability-piece-visual {animation:none!important;transform:none!important}#root #main.workspace .capability-detail-content {animation:none!important;transform:none;opacity:1}}
