@@ -3,14 +3,34 @@ import {useLanguage} from './i18n/render';
 import quizCopy from './i18n/interest-quiz-copy.json';
 import {interestDimensions, interestSkills, interestWorkStyles} from './interest-quiz-model';
 import InterestAssessmentEntry from './InterestAssessmentEntry';
+import InterestResultBackdrop from './InterestResultBackdrop';
+import InterestTypeIcon from './InterestTypeIcon';
+import ProductIcon from './ProductIcon';
 import './interest-assessment-summary.css';
 
 const assessmentPath = '/assessment/interest';
+const directionIcons = {
+  R: ['testing','server'], I: ['database','search'], A: ['browser','video'],
+  S: ['graduation','collaboration'], E: ['briefcase','graph'], C: ['balance','clipboard'],
+};
+
+function DisclosureArt() {
+  return <svg className="interest-summary-disclosure-art" viewBox="0 0 198 50" aria-hidden="true">
+    <path fill="#e4f0fc" d="M0 50c8-13 21-15 31-10 4-11 13-14 24-11 7-13 23-11 32 1 7-4 16-3 22 4 7-5 21-4 27 4 15-3 28 2 33 12z"/>
+    <path d="M32 40c19-20 43 14 68-2 16-10-11-20-10-6 4 18 36 11 57-10" fill="none" stroke="#5a93cc" strokeWidth="1.3" strokeDasharray="3 3"/>
+    <path d="m142 17 46-9-26 31-8-13-12-9z" fill="#ffe685" stroke="#164878" strokeWidth="1.6" strokeLinejoin="round"/>
+    <path d="m154 26 34-18-29 22-3 7-2-11z" fill="#fff3ce" stroke="#164878" strokeWidth="1.4" strokeLinejoin="round"/>
+  </svg>;
+}
 
 function ResponseDetails({workStyles, skills, language}) {
   const locale = language === 'en' ? 1 : 0;
   return <details className="interest-summary-details">
-    <summary>查看工作方式与技能自评</summary>
+    <summary>
+      <ProductIcon name="chevron" size={17} className="interest-summary-details-chevron"/>
+      <span>查看工作方式与技能自评</span>
+      <DisclosureArt/>
+    </summary>
     <div className="interest-summary-detail-grid">
       <div>
         <h3>{quizCopy.styles[locale]}</h3>
@@ -48,31 +68,50 @@ export default function InterestAssessmentSummary({result, link}) {
   if (!result) return <InterestAssessmentEntry {...{language,assessmentPath,link}}/>;
 
   const {code, scores, workStyles, skills} = result;
-  const primary = interestDimensions[code[0]];
+  const type = code[0], primary = interestDimensions[type];
   return <div className="interest-summary">
-    <header className="interest-summary-header">
-      <h2>爱好评估</h2>
-      {link(assessmentPath + '?retake=1', '重测', 'button interest-summary-retake')}
-    </header>
     <div className="interest-summary-grid">
-      <div className="interest-summary-overview">
-        <p className="interest-summary-caption">霍兰德兴趣代码</p>
-        <div className="interest-summary-type">
-          <strong>{code}</strong>
-          <span>{primary.label[language]}</span>
+      <div className="interest-summary-primary">
+        <header className="interest-summary-header">
+          <h2>爱好评估</h2>
+          <svg className="interest-summary-rays" viewBox="0 0 28 28" aria-hidden="true">
+            <path d="m6 14 3-9m3 12 8-8m-4 13 9-2" fill="none" stroke="#ffbd23" strokeWidth="4" strokeLinecap="round"/>
+          </svg>
+        </header>
+        <div className="interest-summary-overview" data-interest-type={type}>
+          <InterestResultBackdrop type={type}/>
+          <div className="interest-summary-overview-copy">
+            <p className="interest-summary-caption">霍兰德兴趣代码</p>
+            <div className="interest-summary-type">
+              <strong>{code}</strong>
+              <span>{primary.label[language]}</span>
+            </div>
+            <p className="interest-summary-description">{primary.description[language]}</p>
+            <h3>可探索的方向</h3>
+            <ul className="interest-summary-directions">
+              {primary.directions.map((direction,index)=><li key={direction.en}>
+                <ProductIcon name={directionIcons[type][index]} size={21}/>
+                {direction[language]}
+              </li>)}
+            </ul>
+          </div>
+          <img className="interest-summary-artwork" src={`/mascot/interest-results/${type.toLowerCase()}.webp`}
+            width="512" height="512" alt="" decoding="async"/>
         </div>
-        <p className="interest-summary-description">{primary.description[language]}</p>
-        <h3>可探索的方向</h3>
-        <ul className="interest-summary-directions">
-          {primary.directions.map(direction => <li key={direction.en}>{direction[language]}</li>)}
-        </ul>
       </div>
       <div className="interest-summary-scores">
-        <h3>六类兴趣得分</h3>
+        <header className="interest-summary-scores-header">
+          <h3><InterestTypeIcon type="E" className="interest-summary-scores-icon"/>六类兴趣得分</h3>
+          {link(assessmentPath + '?retake=1', <><ProductIcon name="refresh" size={18}/>重测</>, 'button interest-summary-retake')}
+        </header>
         <ul className="interest-summary-score-list">
-          {Object.entries(interestDimensions).map(([id, {label, color}]) => <li key={id}>
-            <div className="interest-summary-score-label"><span><b>{id}</b> {label[language]}</span><strong>{scores[id]}%</strong></div>
-            <div className="interest-summary-score-track" aria-hidden="true"><span style={{width: `${scores[id]}%`, backgroundColor: color}}/></div>
+          {Object.entries(interestDimensions).map(([id, {label}]) => <li key={id} data-score-type={id}>
+            <div className="interest-summary-score-label">
+              <InterestTypeIcon type={id} className="interest-summary-score-icon"/>
+              <b>{id}</b><span>{label[language]}</span>
+            </div>
+            <div className="interest-summary-score-track" aria-hidden="true"><span style={{width: `${scores[id]}%`}}/></div>
+            <strong className="interest-summary-score-value">{scores[id]}%</strong>
           </li>)}
         </ul>
       </div>
