@@ -38,6 +38,8 @@ import AccountWorkspace,{AccountAvatar} from './AccountWorkspace';
 import AssessmentHub from './AssessmentHub';
 import {EducationBackgroundEditor} from './BackgroundEducation';
 import MbtiAssessment from './MbtiAssessment';
+import InterestAssessment from './InterestAssessment';
+import {getInterestAssessmentResult} from './interest-quiz-model';
 import {getInterestType} from './interest-assessment-model';
 import FolderImportContent from './FolderImportContent';
 import {assessmentEducationPath,assessmentEntryMode,hubSections} from './assessment-hub-model';
@@ -272,7 +274,8 @@ function App() {
   const aiSideTrigger=useRef(null);
   const projectPage=path.startsWith('/learning/projects/');
   const mbtiPage=path==='/assessment/mbti',educationPage=path===assessmentEducationPath;
-  const assessmentSubpage=mbtiPage||educationPage;
+  const interestPage=path==='/assessment/interest';
+  const assessmentSubpage=mbtiPage||educationPage||interestPage;
   const resumePage=path==='/assessment'&&tab===hubSections.resume.tab;
   const taskPage=assistantTaskPage(path),assistantPath=path==='/assistant'||!!taskPage;
   const freeAssistantPage=path==='/assistant'&&(!tab||tab==='咨询与方案');
@@ -464,7 +467,7 @@ function App() {
     if(to!==page[1]&&s.logged)preparePageReveal(normalizeWorkspaceRoute(to).to);
     go(to);
   };
-  const withMapReturn=to=>{const back=(path==='/assessment'||assessmentSubpage)&&atlasReturn({source:urlObj.searchParams.get('mapReturn')});if(back&&/^\/assessment(?:\/(?:mbti|education))?(?:[?#]|$)/.test(to)){const next=new URL(to,location.origin);if(!next.searchParams.has('mapReturn'))next.searchParams.set('mapReturn',back);return next.pathname+next.search+next.hash;}return to;};
+  const withMapReturn=to=>{const back=(path==='/assessment'||assessmentSubpage)&&atlasReturn({source:urlObj.searchParams.get('mapReturn')});if(back&&/^\/assessment(?:\/(?:mbti|education|interest))?(?:[?#]|$)/.test(to)){const next=new URL(to,location.origin);if(!next.searchParams.has('mapReturn'))next.searchParams.set('mapReturn',back);return next.pathname+next.search+next.hash;}return to;};
   const tabs = (names) => <SegmentedControl className="tabs" aria-label="页面模式">{names.map((n) => <a key={n} aria-current={(tab || names[0]) === n ? "page" : void 0} href={withMapReturn(`${path}?tab=${encodeURIComponent(n)}`)} onClick={(e) => {
     e.preventDefault();
     move(withMapReturn(`${path}?tab=${encodeURIComponent(n)}`));
@@ -660,6 +663,25 @@ function App() {
       update((x) => ({ ...invalidate(x), profileVersion: x.profileVersion + 1, claims: x.claims.map((y) => y.id === c.id ? { ...y, status: "\u5DF2\u64A4\u56DE", withdrawnThrough:y.version,version: y.version + 1 } : y) }));
       tell("\u58F0\u660E\u5DF2\u64A4\u56DE\uFF0C\u5173\u8054\u8F93\u51FA\u9700\u66F4\u65B0\u3002");
     })}>撤回声明</B>}</div></article>;
+  }
+  async function saveInterestAssessment(value) {
+    const result = getInterestAssessmentResult(value);
+    if (!result) throw new Error('INVALID_INTEREST_RESULT');
+    const apply = previous => ({...previous, preferences: {...previous.preferences, interestAssessment: result}});
+    if (SERVER_AUTH) {
+      const owner = authUser?.id;
+      if (!owner || authSubject.current !== owner || workspace.current().owner !== owner) throw new Error('ACCOUNT_CHANGED');
+      await workspace.flush(apply({...s, ...workspace.current().state}));
+      const persisted = workspace.current();
+      if (authSubject.current !== owner || persisted.owner !== owner) throw new Error('ACCOUNT_CHANGED');
+      if (persisted.dirty || JSON.stringify(persisted.state?.preferences?.interestAssessment) !== JSON.stringify(result)) throw new Error('INTEREST_RESULT_NOT_SAVED');
+    } else {
+      if (storageBlocked.current) throw new Error('INTEREST_RESULT_NOT_SAVED');
+      const saved = savePrototypeState(prototypeStorage, apply(s));
+      setStorageStatus(saved.status);
+      if (saved.status !== 'saved') throw new Error('INTEREST_RESULT_NOT_SAVED');
+    }
+    update(apply);
   }
   function mbtiAssessment() {
     const draftOwner = authUser?.id || 'demo';
@@ -1406,6 +1428,7 @@ function App() {
   const groups = [["工作区", ["U03"]], ["职业成长", ["U05", "U04", "U07", "U08", "U10"]], ["辅助工具", ["U06", "U11"]]];
   if(mailLink)return <MailTokenForm key={mailLink.token} link={mailLink} onBack={()=>{setMailLink(null);setAuthMode('登录');open('auth',{intent:'/app'});}}/>;
   if(authPage&&!storageBlocked.current)return <>{renderAuthPage()}<StatusToast message={toast} revision={toastRevision} onDismiss={()=>setToast("")}/></>;
+  if(interestPage&&s.logged&&(!SERVER_AUTH||authReady&&workspace.ready))return <>{transitionOverlay}<InterestAssessment key={authUser?.id || 'demo'} draftOwner={authUser?.id || 'demo'} link={link} returnTo={withMapReturn('/assessment?tab=成果档案#assessment-profile')} savedResult={s.preferences.interestAssessment} onComplete={saveInterestAssessment}/></>;
   const demoTools = <div><B onClick={() => open("coverage")}>覆盖索引</B>{!SERVER_AUTH&&<B onClick={() => open("fixture")}>演示设置 / 场景</B>}</div>;
   return <>{transitionOverlay}{admin&&<LanguageSwitch floating/>}<a className="skip" href="#main">跳到主要内容</a>{!publicRoute&&<div className="prototype-bar">{demoTools}</div>}{!publicRoute && (!SERVER_AUTH||authReady&&s.logged&&workspace.ready) && <><header className="app-header">{React.cloneElement(link("/", <BrandLogo/>, "brand"),{"aria-label":"chee",title:"chee"})}<B className="workspace-mobile-nav" onClick={() => setMobile(!mobile)} aria-expanded={mobile} aria-controls="workspace-sidebar"><span className="workspace-mobile-nav-icon"><NavigationControlIcon name={mobile?"close":"route"} size={20}/></span><span className="workspace-mobile-nav-label">{mobile?"收起导航":"导航"}</span></B><WorkspaceSearch s={s} query={search} setQuery={setSearch} scope={form.globalScope || "职业知识"} setScope={value=>setForm(x=>({...x,globalScope:value}))} go={go} open={open} startTask={startTask}/>{!admin&&<><span className="workspace-local-label">{SERVER_AUTH?"账户存储":"本机演示"}</span><button type="button" className="workspace-alert-button" aria-label={displayText('站内提醒')} onClick={()=>open('notifications')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button><LanguageSwitch/></>}<WorkspaceUtilities key={url} avatar={<AccountAvatar preferences={s.preferences} size={32}/>}>{!admin&&<><p className="workspace-demo-note">{SERVER_AUTH?authUser?.email:"本机演示 · 合成示例，数据保存在本机。"}</p><B onClick={()=>open("coverage")}>覆盖索引</B>{!SERVER_AUTH&&<B onClick={()=>open("fixture")}>演示设置 / 场景</B>}</>}<B onClick={() => open("notifications")}>站内提醒</B>{path !== "/assistant" && <B onClick={event => {
     const tutor=document.querySelector("[data-learning-discussion-trigger]");if(tutor){tutor.click();return;}

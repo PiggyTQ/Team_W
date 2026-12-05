@@ -3,8 +3,8 @@ import {SERVER_AUTH} from './auth-client';
 import {careers} from './model';
 import {assessmentCards,assessmentHub,hubSections,hubSectionForTab,assessmentEntryLink,assessmentSectionLink} from './assessment-hub-model';
 import {ProfileEvidenceArchive} from './ProfileInsights';
-import InterestAssessment from './InterestAssessment';
-import {getInterestGroup,getInterestType} from './interest-assessment-model';
+import InterestAssessmentSummary from './InterestAssessmentSummary';
+import {getInterestAssessmentResult} from './interest-quiz-model';
 import DetailDrawer from './DetailDrawer';
 import './assessment-disclosure.css';
 import HomeCapabilityIcon from './HomeCapabilityIcon';
@@ -16,7 +16,8 @@ import {assessmentRecommendations} from './assessment-recommendations.js';
 import CapabilityPuzzle from './CapabilityPuzzle';
 import {setCapabilityMastery} from './capability-puzzle-model';
 export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,analysis,renderManual,renderImport,renderExperience}){
- const data=assessmentHub(s),p=data.profile,personality=getInterestType(s.preferences?.interestType),interest=personality?.group||getInterestGroup(s.preferences?.interestGroup),target=hubSectionForTab(tab);
+ const data=assessmentHub(s),p=data.profile,target=hubSectionForTab(tab);
+ const interest=getInterestAssessmentResult(s.preferences?.interestAssessment);
  const recommendation=assessmentRecommendations(s,{snapshot:data.snapshot});
  const {ability}=recommendation;
  const snapshotStatus={
@@ -61,7 +62,7 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,a
  };
  const jumpDetails={
   review:<>{p.pending.length} 项待核对 · {p.facts.length} 项已确认</>,
-  profile:interest?<>已选偏好 · {personality?.id||interest.id}</>:'待选择偏好',
+  profile:interest?<>已完成测评 · {interest.code}</>:'待测评',
   analysis:ability.recordedCount?<>已自评技能 · {ability.recordedCount}</>:ability.ready?'已有可用的能力对照':'待记录技能自评',
   recommendation:recommendation.status==='ready'?'查看推荐职业':'查看评估进度',
  };
@@ -83,7 +84,7 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,a
  {reviewReceipt}
  </section>
  <section className="hub-section hub-profile" id="assessment-profile" tabIndex={-1} aria-label="爱好评估">
- <InterestAssessment preferences={s.preferences} onChange={preference=>update(previous=>({...previous,preferences:{...previous.preferences,...preference}}))} link={link}/>
+ <InterestAssessmentSummary result={interest} link={link}/>
  {showArchive&&<div className="profile-insight"><ProfileEvidenceArchive s={s} link={localLink}/></div>}
  </section>
  <section className="hub-section hub-analysis" id="assessment-analysis" tabIndex={-1} aria-labelledby="hub-analysis-title"><header><h2 id="hub-analysis-title">能力评估</h2><button type="button" aria-expanded={analysisExpanded} onClick={()=>setAnalysisExpanded(value=>!value)}>{analysisExpanded?'收起模拟评估':'展开模拟评估'}</button></header>

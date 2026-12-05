@@ -3,21 +3,22 @@ import {careerDetailContent} from './career-detail-content.js';
 import {capabilityMastery, capabilitySkills} from './capability-puzzle-model.js';
 import {materialCareerLinks} from './career-material-links.js';
 import {getInterestGroup, getInterestType} from './interest-assessment-model.js';
+import {getInterestAssessmentResult} from './interest-quiz-model.js';
 import {hasProfileValue} from './profile-insights-model.js';
 
-// Each work-style entry points to an activity in the existing role workflow.
-// The first entry is the strongest alignment for this example role.
+// Both preference models use activities in the existing role workflow.
+// The first entry identifies the role's clearest alignment for that model.
 const roleGuidance = {
-  data: {position: '数据分析师', tasks: [['NT', 2], ['NF', 3], ['SP', 1]]},
-  ai: {position: '人工智能应用工程师', tasks: [['NT', 2], ['SP', 1], ['NF', 0]]},
-  security: {position: '安全运营工程师', tasks: [['SJ', 3], ['NT', 1], ['SP', 2]]},
-  ops: {position: '系统运维工程师', tasks: [['SP', 2], ['SJ', 0], ['NT', 3]]},
-  frontend: {position: '前端开发工程师', tasks: [['SP', 1], ['NF', 0], ['NT', 2]]},
-  backend: {position: '后端开发工程师', tasks: [['NT', 1], ['NF', 0], ['SP', 2], ['SJ', 3]]},
-  engineering: {position: '数据工程师', tasks: [['SJ', 2], ['NT', 1], ['SP', 3]]},
-  testing: {position: '软件测试工程师', tasks: [['SJ', 3], ['NT', 0], ['SP', 2], ['NF', 1]]},
-  software: {position: '软件开发工程师', tasks: [['NT', 0], ['SP', 1], ['SJ', 3]]},
-  delivery: {position: 'IT 实施工程师', tasks: [['NF', 2], ['SP', 1], ['SJ', 3]]},
+  data: {position: '数据分析师', tasks: [['NT', 2], ['NF', 3], ['SP', 1]], riaSecTasks: [['I', 2], ['C', 1], ['S', 3]]},
+  ai: {position: '人工智能应用工程师', tasks: [['NT', 2], ['SP', 1], ['NF', 0]], riaSecTasks: [['I', 2], ['R', 1], ['C', 0]]},
+  security: {position: '安全运营工程师', tasks: [['SJ', 3], ['NT', 1], ['SP', 2]], riaSecTasks: [['I', 1], ['C', 3]]},
+  ops: {position: '系统运维工程师', tasks: [['SP', 2], ['SJ', 0], ['NT', 3]], riaSecTasks: [['R', 2], ['I', 1], ['C', 0]]},
+  frontend: {position: '前端开发工程师', tasks: [['SP', 1], ['NF', 0], ['NT', 2]], riaSecTasks: [['A', 1], ['R', 1], ['S', 3]]},
+  backend: {position: '后端开发工程师', tasks: [['NT', 1], ['NF', 0], ['SP', 2], ['SJ', 3]], riaSecTasks: [['R', 2], ['C', 1], ['I', 3]]},
+  engineering: {position: '数据工程师', tasks: [['SJ', 2], ['NT', 1], ['SP', 3]], riaSecTasks: [['C', 2], ['R', 1]]},
+  testing: {position: '软件测试工程师', tasks: [['SJ', 3], ['NT', 0], ['SP', 2], ['NF', 1]], riaSecTasks: [['C', 3], ['I', 2]]},
+  software: {position: '软件开发工程师', tasks: [['NT', 0], ['SP', 1], ['SJ', 3]], riaSecTasks: [['R', 1], ['I', 2], ['C', 3]]},
+  delivery: {position: 'IT 实施工程师', tasks: [['NF', 2], ['SP', 1], ['SJ', 3]], riaSecTasks: [['S', 2], ['R', 1], ['E', 3]]},
 };
 
 function preferenceTaskIndex(tasks, groupId) {
@@ -30,6 +31,22 @@ export function interestCareerDirections(groupId) {
     .sort((a, b) => a.rank - b.rank)
     .slice(0, 4)
     .map(({career}) => career);
+}
+
+function preferenceAlignment(careerId, interest) {
+  const {tasks, riaSecTasks} = roleGuidance[careerId];
+  const codes = interest.code ? [...interest.code] : [interest.group.id];
+  const activities = interest.code ? riaSecTasks : tasks;
+  for (const [rank, code] of codes.entries()) {
+    const taskIndex = preferenceTaskIndex(activities, code);
+    if (taskIndex < 0) continue;
+    const task = careerDetailContent[careerId].workflow[activities[taskIndex][1]].title;
+    return {
+      preferenceFit: interest.code ? {matched: true, task, dimension: code} : {matched: true, task},
+      interestFit: rank === 0 && taskIndex === 0 ? 6 : 3,
+    };
+  }
+  return {preferenceFit: {matched: false, task: null}, interestFit: 0};
 }
 
 const skillAliases = {
@@ -164,9 +181,10 @@ function skillStrength(career, skills) {
 export function assessmentRecommendations(state, {snapshot} = {}) {
   const preferences = state.preferences || {};
   const facts = confirmed({claims: asArray(state.claims)}).filter(claim => hasProfileValue(claim.text));
+  const interestAssessment = getInterestAssessmentResult(preferences.interestAssessment);
   const type = getInterestType(preferences.interestType);
   const group = type?.group || getInterestGroup(preferences.interestGroup);
-  const interest = group ? {type: type?.id || null, group} : null;
+  const interest = interestAssessment ? {code: interestAssessment.code} : group ? {type: type?.id || null, group} : null;
   const mastery = capabilityMastery(preferences);
   const recordedCount = Object.keys(mastery).length;
   const selectedCareer = careers.find(career => career.id === (state.assessmentCareer || state.goal)) || careers[0];
@@ -185,9 +203,8 @@ export function assessmentRecommendations(state, {snapshot} = {}) {
     const assessedSkills = career.id === selectedCareer.id ? [...supported] : [];
     const masteredSkills = skills.filter(skill => mastery[skill] === true);
     const learningSkills = skills.filter(skill => mastery[skill] === false);
-    const {position, tasks} = roleGuidance[career.id];
-    const taskIndex = preferenceTaskIndex(tasks, group.id);
-    const preferenceFit = {matched: taskIndex >= 0, task: taskIndex >= 0 ? careerDetailContent[career.id].workflow[tasks[taskIndex][1]].title : null};
+    const {position} = roleGuidance[career.id];
+    const {preferenceFit, interestFit} = preferenceAlignment(career.id, interest);
 
     // Bound each input so repeated records and broadly shared skills cannot drown out other signals.
     const backgroundFit = Math.min(4, 3 * Number(background.explicitCount > 0)
@@ -196,7 +213,6 @@ export function assessmentRecommendations(state, {snapshot} = {}) {
     const newSnapshotSkills = assessedSkills.filter(skill => !masteredSkills.includes(skill)
       && !background.backgroundSkills.includes(skill) && !background.mentionedSkills.includes(skill));
     const abilityFit = Math.min(4, skillStrength(career, masteredSkills) + Math.min(2, newSnapshotSkills.length));
-    const interestFit = taskIndex === 0 ? 6 : taskIndex > 0 ? 3 : 0;
     const score = 3 * backgroundFit + 3 * abilityFit + interestFit - Math.min(2, learningSkills.length);
     return {
       career: {id: career.id, name: career.name, position, to: '/careers?career=' + career.id, ...background,

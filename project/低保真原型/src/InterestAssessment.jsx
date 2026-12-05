@@ -1,95 +1,234 @@
-import React, {useEffect, useId, useState} from 'react';
-import {interestCareerDirections} from './assessment-recommendations';
-import {getInterestGroup, getInterestType, interestGroups, interestTraits} from './interest-assessment-model';
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import BrandLogo from './BrandLogo';
+import LanguageSwitch from './i18n/LanguageSwitch';
+import {useLanguage} from './i18n/render';
+import quizCopy from './i18n/interest-quiz-copy.json';
+import {
+  getInterestAssessmentResult,
+  interestActivities,
+  interestActivityLimit,
+  interestDimensions,
+  interestPathPairs,
+  interestQuickPairs,
+  interestScenes,
+  interestSkills,
+  interestWorkStyles,
+  normalizeInterestAnswers,
+  scoreInterestAssessment,
+} from './interest-quiz-model';
+import {ActivityGrid, InterestIcon, PairRound, SceneRound, SkillRound, StyleSliders} from './InterestQuizStages';
 import './interest-assessment.css';
 
-const sectorCount = interestGroups.length;
-const sectorAngle = 360 / sectorCount;
-const tones = ['blue', 'yellow', 'mist', 'gold'];
-const sectorIndex = turn => (turn % sectorCount + sectorCount) % sectorCount;
+const steps = [
+  {label: 'activities', icon: 'grid'},
+  {label: 'styles', icon: 'sliders'},
+  {label: 'paths', icon: 'compare'},
+  {label: 'skills', icon: 'target'},
+  {label: 'scenes', icon: 'compass'},
+];
+const pages = ['activities', 'styles', 'quick', 'paths', 'skills', 'scenes'];
+const resultPage = pages.length;
 
-function turnToSector(turn, index) {
-  const clockwise = sectorIndex(index - turn);
-  return turn + (clockwise <= sectorCount / 2 ? clockwise : clockwise - sectorCount);
+function counts(answers) {
+  return [
+    [answers.activityIds.length, interestActivityLimit],
+    [Object.keys(answers.workStyles).length, interestWorkStyles.length],
+    [Object.keys(answers.quickPairs).length, interestQuickPairs.length],
+    [Object.keys(answers.pathPairs).length, interestPathPairs.length],
+    [Object.keys(answers.skills).length, interestSkills.length],
+    [Object.keys(answers.scenes).length, interestScenes.length],
+  ];
 }
 
-function arcPath(index, radius = 112) {
-  const point = angle => [160 + radius * Math.cos(angle * Math.PI / 180), 160 + radius * Math.sin(angle * Math.PI / 180)];
-  const startAngle = -90 + index * sectorAngle;
-  const start = point(startAngle + 4), end = point(startAngle + sectorAngle - 4);
-  return `M ${start.join(' ')} A ${radius} ${radius} 0 0 1 ${end.join(' ')}`;
+function readDraft(key, attempt) {
+  const blank = {page: 0, answers: normalizeInterestAnswers()};
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(key));
+    if (draft?.attempt !== attempt) return blank;
+    const answers = normalizeInterestAnswers(draft.answers);
+    const incomplete = counts(answers).findIndex(([done, total]) => done !== total);
+    const maxPage = incomplete < 0 ? resultPage : incomplete;
+    const page = Number.isInteger(draft.page) ? Math.max(0, Math.min(draft.page, maxPage)) : 0;
+    return {page, answers};
+  } catch {
+    return blank;
+  }
 }
 
-export default function InterestAssessment({preferences = {}, onChange, link}) {
-  const savedType = getInterestType(preferences.interestType);
-  const savedGroup = savedType?.group || getInterestGroup(preferences.interestGroup);
-  const savedIndex = interestGroups.findIndex(group => group.id === savedGroup?.id);
-  const [turn, setTurn] = useState(Math.max(0, savedIndex));
-  const uid = useId(), detailId = uid + '-detail', typesId = uid + '-types';
-  const activeIndex = sectorIndex(turn);
-  const active = interestGroups[activeIndex];
-  const currentType = savedType?.group.id === active.id ? savedType.id : '';
-  const directions = interestCareerDirections(active.id);
+function QuizProgress({step, t}) {
+  return <ol className="iq-progress" aria-label={t('progress')}>
+    {steps.map((item, index) => <li key={item.label} aria-current={step === index ? 'step' : undefined} data-complete={index < step}>
+      <span className="iq-step-icon"><InterestIcon name={index < step ? 'check' : item.icon}/></span>
+      <span>{t(item.label)}</span>
+    </li>)}
+  </ol>;
+}
+
+const confetti = Array.from({length: 24}, (_, index) => ({
+  x: (index * 67 % 100) + '%',
+  drift: (index * 41 % 180 - 90) + 'px',
+  lag: (index * 29 % 370) + 'ms',
+  angle: (index * 87 % 520 - 260) + 'deg',
+  color: ['#eab33c', '#6095d0', '#16365e', '#c7805e', '#559c86'][index % 5],
+}));
+
+function InterestResult({result, t, language, celebrate}) {
+  const primary = interestDimensions[result.code[0]];
+  const ratedSkills = [...result.skills].filter(({rating}) => rating >= 3).sort((a, b) => b.rating - a.rating).slice(0, 3);
+  return <section className="iq-result">
+    {celebrate && <div className="iq-confetti" aria-hidden="true">{confetti.map((bit, index) => <i key={index} style={{'--x': bit.x, '--drift': bit.drift, '--lag': bit.lag, '--angle': bit.angle, '--color': bit.color}}/>)}</div>}
+    <div className="iq-result-hero">
+      <div className="iq-result-code" aria-label={result.code}>{[...result.code].map(letter => <b key={letter}>{letter}</b>)}</div>
+      <div><h2>{primary.label[language]}</h2><p>{primary.description[language]}</p></div>
+    </div>
+    <div className="iq-result-body">
+      <section><h2>{t('scoreTitle')}</h2><p>{t('scoreNote')}</p>
+        <ul className="iq-scores">
+          {Object.entries(interestDimensions).map(([key, item]) => <li key={key}>
+            <span>{key} · {item.label[language]}</span><strong>{result.scores[key]} / 100</strong>
+            <span className="iq-score-track" aria-hidden="true"><i style={{width: result.scores[key] + '%', background: item.color}}/></span>
+          </li>)}
+        </ul>
+      </section>
+      <section><h2>{t('directionsTitle')}</h2>
+        <ul className="iq-directions">{primary.directions.map(item => <li key={item.en}><InterestIcon name="arrow"/>{item[language]}</li>)}</ul>
+        {ratedSkills.length > 0 && <><h3>{t('skillResult')}</h3><ul className="iq-directions">{ratedSkills.map(item => <li key={item.id}><InterestIcon name="check"/>{interestSkills.find(skill => skill.id === item.id).label[language]}</li>)}</ul></>}
+      </section>
+    </div>
+  </section>;
+}
+
+export default function InterestAssessment({draftOwner, link, returnTo, savedResult, onComplete}) {
+  const language = useLanguage();
+  const t = key => quizCopy[key][language === 'en' ? 1 : 0];
+  const draftKey = 'avemly-interest-quiz-v1:' + draftOwner;
+  const [attempt] = useState(() => history.state?.interestQuizAttempt || crypto.randomUUID());
+  const [{page, answers}, setDraft] = useState(() => readDraft(draftKey, attempt));
+  const result = page === resultPage ? scoreInterestAssessment(answers) : null;
+  const alreadySaved = !!result && JSON.stringify(result) === JSON.stringify(getInterestAssessmentResult(savedResult));
+  const [save, setSave] = useState(() => alreadySaved ? 'saved' : 'idle');
+  const [analyzing, setAnalyzing] = useState(false);
+  const [celebrate, setCelebrate] = useState(false);
+  const [sceneReviewed, setSceneReviewed] = useState(false);
+  const [roundBusy, setRoundBusy] = useState(false);
+  const heading = useRef(null);
+  const initialPage = useRef(true);
+  const finishing = useRef(false);
 
   useEffect(() => {
-    setTurn(previous => turnToSector(previous, Math.max(0, savedIndex)));
-  }, [savedIndex, savedType?.id]);
+    history.replaceState({...history.state, interestQuizAttempt: attempt}, '');
+  }, [attempt]);
 
-  function selectSector(index) {
-    setTurn(previous => turnToSector(previous, index));
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify({attempt, page, answers}));
+    } catch {
+      // Draft storage is optional. This run can still be completed in memory.
+    }
+  }, [draftKey, attempt, page, answers]);
+
+  useLayoutEffect(() => {
+    if (!initialPage.current) window.scrollTo(0, 0);
+    heading.current?.focus({preventScroll: true});
+    initialPage.current = false;
+  }, [page, analyzing]);
+
+  useEffect(() => {
+    if (!analyzing) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = setTimeout(() => {
+      setAnalyzing(false);
+      setCelebrate(true);
+    }, reduced ? 0 : 650);
+    return () => clearTimeout(timer);
+  }, [analyzing]);
+
+  async function persist(value) {
+    if (finishing.current) return;
+    finishing.current = true;
+    setSave('saving');
+    try {
+      await onComplete(value);
+      setSave('saved');
+    } catch {
+      setSave('error');
+    } finally {
+      finishing.current = false;
+    }
   }
 
-  return <section className="interest-assessment" aria-labelledby={uid + '-title'}>
-    <header className="interest-heading">
-      <h2 id={uid + '-title'}>爱好评估</h2>
-      <div className="interest-heading-actions">
-        <span className="interest-status" role="status">{savedType ? <>我的 MBTI · {savedType.id}</> : savedGroup ? <>已选分组 · {savedGroup.id}</> : '尚未选择'}</span>
-        {link('/assessment/mbti', '测一测', 'button interest-test-link')}
-      </div>
-    </header>
-    <div className="interest-layout">
-      <figure className="interest-ring">
-        <svg viewBox="0 0 320 320" role="group" aria-labelledby={uid + '-chart-title ' + uid + '-chart-desc'} data-button-motion="off">
-          <title id={uid + '-chart-title'}>四类兴趣偏好</title>
-          <desc id={uid + '-chart-desc'}>选择 MBTI 大类，右侧显示对应的四个具体类型。</desc>
-          <circle cx="160" cy="160" r="85" className="interest-ring-guide"/>
-          {interestGroups.map((group, index) => <g key={group.id} data-interest-type={group.id} className="interest-sector" role="button" tabIndex="0" aria-label={group.id + ' ' + group.name} aria-pressed={activeIndex === index} aria-controls={typesId + ' ' + detailId} onClick={() => selectSector(index)} onKeyDown={event => {
-            if (event.key === 'Enter' || event.key === ' ') {event.preventDefault(); selectSector(index);}
-          }}>
-            <path d={arcPath(index)} className="interest-sector-hit"/>
-            <path d={arcPath(index)} className="interest-sector-arc"/>
-            <text x={[266, 266, 54, 54][index]} y={[58, 272, 272, 58][index]} textAnchor="middle" className="interest-sector-code" aria-hidden="true">{group.id}</text>
-          </g>)}
-          <path d={arcPath(0, 128)} className="interest-sector-selection" data-interest-tone={tones[activeIndex]} style={{transform: `rotate(${turn * sectorAngle}deg)`}} aria-hidden="true"/>
-          <text x="160" y="153" textAnchor="middle" className="interest-ring-code">{active.id}</text>
-          <text x="160" y="184" textAnchor="middle" className="interest-ring-name">{active.name}</text>
-        </svg>
-      </figure>
-      <div className="interest-reader">
-        <div className="interest-type-heading" aria-live="polite"><span>{active.id} · {active.name}</span><span>选择具体 MBTI 类型</span></div>
-        <div className="interest-cards" id={typesId} role="group" aria-label="选择具体 MBTI 类型">
-          {active.types.map((type, index) => <button key={type} type="button" className="interest-card" data-interest-type={active.id} data-interest-tone={tones[index]} data-mbti-type={type} aria-label={type} aria-pressed={currentType === type} aria-controls={detailId} onClick={() => {
-            if (currentType !== type) onChange({interestGroup: active.id, interestType: type});
-          }}>
-            <span className="interest-card-main"><span className="interest-mbti-badge"><strong>{type}</strong></span><span className="interest-card-state">{currentType === type && '我的人格'}<span aria-hidden="true">{currentType === type ? ' ✓' : ' →'}</span></span></span>
-            <span className="interest-traits">{interestTraits[type].map(trait => <span className="interest-trait" key={trait}>{trait}</span>)}</span>
-          </button>)}
+  function setAnswer(section, id, value) {
+    setDraft(previous => ({...previous, answers: {...previous.answers, [section]: {...previous.answers[section], [id]: value}}}));
+  }
+
+  function toggleActivity(id) {
+    setDraft(previous => {
+      const {activityIds} = previous.answers;
+      if (!activityIds.includes(id) && activityIds.length >= interestActivityLimit) return previous;
+      return {...previous, answers: {...previous.answers, activityIds: activityIds.includes(id) ? activityIds.filter(item => item !== id) : [...activityIds, id]}};
+    });
+  }
+
+  function goTo(next) {
+    if (next !== resultPage - 1) setSceneReviewed(false);
+    setRoundBusy(false);
+    setDraft(previous => ({...previous, page: next}));
+  }
+
+  function advance() {
+    if (page < resultPage - 1) {
+      goTo(page + 1);
+      return;
+    }
+    const next = scoreInterestAssessment(answers);
+    if (!next) return;
+    setAnalyzing(true);
+    goTo(resultPage);
+    void persist(next);
+  }
+
+  const step = page <= 1 ? page : Math.min(page - 1, steps.length);
+  const name = pages[page];
+  const [done, total] = counts(answers)[page] || [0, 0];
+  return <main id="main" className="interest-quiz" data-button-motion="off" aria-labelledby="interest-quiz-title">
+    <header className="iq-header"><div className="iq-header-inner">
+      <div className="iq-brand"><BrandLogo/><span>{t('title')}</span></div>
+      <div className="iq-header-actions"><LanguageSwitch/>{link(returnTo, <><InterestIcon name="close"/><span>{t('return')}</span></>, 'iq-exit')}</div>
+    </div></header>
+    <div className="iq-layout">
+      <aside><QuizProgress step={step} t={t}/></aside>
+      <div className="iq-content">
+        <div className="iq-heading">
+          <h1 id="interest-quiz-title" ref={heading} tabIndex={-1}>{analyzing ? t('analyzing') : result ? t('resultTitle') : t(name + 'Title')}</h1>
+          {!result && <p>{t(name + 'Help')}</p>}
         </div>
+        {analyzing ? <div className="iq-loading" role="status" aria-label={t('analyzing')}><InterestIcon name="spark"/></div> : result ?
+          <InterestResult result={result} t={t} language={language} celebrate={celebrate}/> :
+          <div className="iq-stage" key={page}>
+            {name === 'activities' && <ActivityGrid items={interestActivities} selected={answers.activityIds} limit={interestActivityLimit} choose={toggleActivity} language={language} t={t}/>}
+            {name === 'styles' && <StyleSliders items={interestWorkStyles} values={answers.workStyles} choose={(id, value) => setAnswer('workStyles', id, value)} language={language} t={t}/>}
+            {name === 'quick' && <PairRound items={interestQuickPairs} values={answers.quickPairs} choose={(id, value) => setAnswer('quickPairs', id, value)} language={language} t={t} onAnimating={setRoundBusy}/>}
+            {name === 'paths' && <PairRound illustrated items={interestPathPairs} values={answers.pathPairs} choose={(id, value) => setAnswer('pathPairs', id, value)} language={language} t={t} onAnimating={setRoundBusy}/>}
+            {name === 'skills' && <SkillRound items={interestSkills} values={answers.skills} choose={(id, value) => setAnswer('skills', id, value)} language={language} t={t} onAnimating={setRoundBusy}/>}
+            {name === 'scenes' && <SceneRound items={interestScenes} values={answers.scenes} choose={(id, value) => setAnswer('scenes', id, value)} language={language} t={t} onReview={setSceneReviewed}/>}
+          </div>}
       </div>
     </div>
-    <section className="interest-detail" id={detailId} aria-labelledby={uid + '-detail-title'}>
-      <div aria-live="polite" aria-atomic="true">
-        <h3 id={uid + '-detail-title'}><span className="interest-detail-type">{currentType || active.id}</span>{active.title}</h3>
-        <p className="interest-description">{active.description}</p>
-        <p className="interest-preference">{active.preference}</p>
-      </div>
-      <div className="interest-detail-bottom">
-        <div className="interest-directions">
-          <h4>可能感兴趣的方向</h4>
-          <ul className="interest-tags">{directions.map(career => <li key={career.id} data-i18n="public">{career.name}</li>)}</ul>
+    {!analyzing && <div className="iq-footer"><div className="iq-footer-inner">
+      {result ? <>
+        <button type="button" className="iq-secondary" onClick={() => goTo(resultPage - 1)} disabled={save === 'saving'}>{t('review')}</button>
+        <div className="iq-footer-status">
+          {save === 'error' && <span role="alert">{t('saveFailed')}</span>}
+          {save === 'saving' && <span role="status">{t('savePending')}</span>}
         </div>
-        {(savedType || savedGroup) && <button type="button" className="interest-clear" onClick={() => onChange({interestGroup: '', interestType: ''})}>清除选择</button>}
-      </div>
-    </section>
-  </section>;
+        {save === 'saved' || alreadySaved ? link(returnTo, <>{t('return')}<InterestIcon name="arrow"/></>, 'iq-primary') :
+          <button type="button" className="iq-primary" disabled={save === 'saving'} onClick={() => persist(result)}>{t(save === 'error' ? 'saveRetry' : 'saveResult')}</button>}
+      </> : <>
+        {page > 0 ? <button type="button" className="iq-secondary" onClick={() => goTo(page - 1)}><InterestIcon name="arrowBack"/>{t('back')}</button> :
+          link(returnTo, <><InterestIcon name="arrowBack"/>{t('back')}</>, 'iq-secondary')}
+        <div className="iq-footer-status" role="status"><b>{t('step')} {step + 1} / {steps.length}</b><span>{name === 'activities' ? t('selected') : t('answered')} {done} / {total}</span></div>
+        <button type="button" className="iq-primary" disabled={done < total || roundBusy || name === 'scenes' && !sceneReviewed} onClick={advance}>{page === resultPage - 1 ? t('view') : t('next')}<InterestIcon name="arrow"/></button>
+      </>}
+    </div></div>}
+  </main>;
 }

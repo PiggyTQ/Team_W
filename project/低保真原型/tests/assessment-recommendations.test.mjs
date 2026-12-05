@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {assessmentRecommendations, interestCareerDirections} from '../src/assessment-recommendations.js';
 import {interestGroups} from '../src/interest-assessment-model.js';
+import {interestSkills, interestWorkStyles} from '../src/interest-quiz-model.js';
 import {careers, fresh, makeAnalysis} from '../src/model.js';
 
 const claim = (skill, extra = {}) => ({id: 'experience', text: 'Synthetic confirmed experience', status: '已确认', version: 1, skill, ...extra});
@@ -62,6 +63,31 @@ test('changing the saved preference can reorder the same background and self-ass
   assert.equal(structured.careers[0].preferenceFit.task, '质量与恢复');
   assert.equal(structured.careers.find(career => career.id === 'data').preferenceFit.task, null);
   assert.deepEqual(new Set(structured.careers.map(item => item.id)), new Set(['data', 'backend', 'engineering']));
+});
+
+test('uses the completed RIASEC result for task alignment and keeps ability evidence separate', () => {
+  const state = fixture({claims: [claim('SQL')], capabilityMastery: {SQL: true}});
+  const saved = {
+    version: 1,
+    code: 'CIR',
+    scores: {R: 30, I: 55, A: 10, S: 20, E: 0, C: 70},
+    workStyles: interestWorkStyles.map(({id}) => ({id, value: 0})),
+    skills: interestSkills.map(({id}) => ({id, rating: 4})),
+  };
+  state.preferences.interestAssessment = saved;
+  const result = assessmentRecommendations(state);
+
+  assert.equal(result.status, 'ready');
+  assert.deepEqual(result.interest, {code: 'CIR'});
+  assert.equal(result.careers[0].id, 'engineering');
+  assert.deepEqual(result.careers[0].preferenceFit, {matched: true, task: '质量与恢复', dimension: 'C'});
+  assert.equal(assessmentRecommendations({...state, claims: []}).status, 'incomplete');
+  const noAbility = assessmentRecommendations({...state, preferences: {...state.preferences, capabilityMastery: {}}});
+  assert.equal(noAbility.status, 'incomplete');
+  assert.equal(noAbility.ability.ready, false);
+
+  state.preferences.interestAssessment = {...saved, version: 2};
+  assert.equal(assessmentRecommendations(state).interest.type, 'ENFP');
 });
 
 test('uses confirmed untagged experience and keeps textual mentions separate from self-assessed mastery', () => {
