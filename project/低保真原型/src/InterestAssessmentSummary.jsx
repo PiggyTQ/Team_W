@@ -2,6 +2,7 @@ import React from 'react';
 import {useLanguage} from './i18n/render';
 import quizCopy from './i18n/interest-quiz-copy.json';
 import {interestDimensions, interestSkills, interestWorkStyles} from './interest-quiz-model';
+import InterestAssessmentEntry from './InterestAssessmentEntry';
 import './interest-assessment-summary.css';
 
 const assessmentPath = '/assessment/interest';
@@ -44,9 +45,7 @@ function ResponseDetails({workStyles, skills, language}) {
 
 export default function InterestAssessmentSummary({result, link}) {
   const language = useLanguage();
-  if (!result) return <div className="interest-summary-empty">
-    {link(assessmentPath, '测一测', 'button primary interest-summary-start')}
-  </div>;
+  if (!result) return <InterestAssessmentEntry {...{language,assessmentPath,link}}/>;
 
   const {code, scores, workStyles, skills} = result;
   const primary = interestDimensions[code[0]];

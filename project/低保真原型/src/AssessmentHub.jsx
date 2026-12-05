@@ -83,7 +83,7 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,a
  <BackgroundFolders claims={s.claims} renderExperience={renderExperience} renderManual={renderManual} renderImport={renderImport} go={go} link={link} routeKey={tab+(hash||'')} live={SERVER_AUTH}/>
  {reviewReceipt}
  </section>
- <section className="hub-section hub-profile" id="assessment-profile" tabIndex={-1} aria-label="爱好评估">
+ <section className="hub-section hub-profile" id="assessment-profile" tabIndex={-1} aria-label="爱好评估" data-interest-intro={!interest||undefined}>
  <InterestAssessmentSummary result={interest} link={link}/>
  {showArchive&&<div className="profile-insight"><ProfileEvidenceArchive s={s} link={localLink}/></div>}
  </section>

@@ -1,5 +1,15 @@
 {
   "title": ["爱好评估", "Interest assessment"],
+  "entryTitle": ["发现你的职业兴趣类型", "Discover your career interests"],
+  "entryAction": ["开始兴趣测评", "Start interest assessment"],
+  "entryTopics": {
+    "R": ["动手实践", "Hands-on work"],
+    "I": ["分析求证", "Investigate"],
+    "A": ["创意表达", "Create"],
+    "S": ["沟通助人", "Help others"],
+    "E": ["组织推动", "Lead initiatives"],
+    "C": ["规划整理", "Organize"]
+  },
   "return": ["返回爱好评估", "Back to interest assessment"],
   "back": ["上一步", "Back"],
   "next": ["继续", "Continue"],

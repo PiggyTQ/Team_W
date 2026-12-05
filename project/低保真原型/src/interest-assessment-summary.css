@@ -1,16 +1,8 @@
-#root #main.workspace .interest-summary-empty {
-  display: grid;
-  justify-items: center;
-  padding-block: 14px;
-}
-
-#root #main.workspace :is(.interest-summary-start, .interest-summary-retake) {
+#root #main.workspace .interest-summary-retake {
   min-height: 44px;
   padding-inline: 20px;
   white-space: nowrap;
 }
-
-#root #main.workspace .interest-summary-start { min-width: 108px; }
 
 #root #main.workspace .interest-summary {
   --interest-summary-ink: #173451;
