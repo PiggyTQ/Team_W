@@ -259,7 +259,7 @@ export default function InterestAssessment({draftOwner, link, returnTo, savedRes
       </div>
     </>}
     <h1 id="interest-quiz-title" ref={heading} tabIndex={-1}>{analyzing ? t('analyzing') : result ? t('resultTitle') : t(name + 'Title')}</h1>
-    {!result && <p>{t(name + 'Help')}</p>}
+    {!result && !(name === 'scenes' && sceneReviewed) && <p>{t(name + 'Help')}</p>}
   </div>;
 
   return <main id="main" className="interest-quiz" data-quiz-page={name} data-button-motion="off" aria-labelledby="interest-quiz-title">

@@ -3,7 +3,7 @@ import ActivityCardArt, {ActivityBackArt} from './ActivityCardArt';
 import {taskCardCopy} from './i18n/interest-task-copy';
 
 const iconNames = new Set([
-  'arrow', 'arrowBack', 'book', 'brain', 'briefcase', 'check', 'clipboard', 'close',
+  'arrow', 'arrowBack', 'bar-chart', 'book', 'brain', 'briefcase', 'check', 'clipboard', 'close',
   'code', 'collaboration', 'compare', 'compass', 'database', 'delivery', 'edit', 'eye',
   'file', 'folder', 'graduation', 'graph', 'grid', 'hand', 'heart', 'lightbulb',
   'pipeline', 'plus', 'route', 'search', 'shield', 'sliders', 'spark', 'target', 'testing', 'user', 'video',
@@ -367,10 +367,14 @@ export function PairRound({heading, items, values, choose, language, t, onAnimat
   </div>;
 }
 
-function useDrag(onDrop) {
+function useDrag(onDrop, onMove, onClear) {
   const origin = useRef(null);
   const [offset, setOffset] = useState(null);
-  const clear = () => {origin.current = null; setOffset(null);};
+  const clear = () => {
+    origin.current = null;
+    setOffset(null);
+    onClear?.();
+  };
   return {
     offset,
     events: {
@@ -383,6 +387,7 @@ function useDrag(onDrop) {
       onPointerMove(event) {
         if (origin.current?.id === event.pointerId) {
           setOffset({x: event.clientX - origin.current.x, y: event.clientY - origin.current.y});
+          onMove?.(event);
         }
       },
       onPointerUp(event) {
@@ -397,11 +402,46 @@ function useDrag(onDrop) {
   };
 }
 
+const skillLevelSymbols = [
+  'M12 22v-9m0 2C5 15 3 10 4 4c5 0 8 3 8 7m0 5c6-1 9-5 8-10-5 1-8 3-8 8',
+  'm2 9 10-5 10 5-10 5L2 9Zm4 2v5c3 3 9 3 12 0v-5m4-2v7',
+  'm5 12 4 4L19 6',
+  'm12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6Z',
+  'm3 7 5 4 4-7 4 7 5-4-2 12H5L3 7Zm2 12h14',
+];
+
+function SkillBasket({rating, label}) {
+  return <>
+    <svg className="iq-basket-art" viewBox="0 0 208 126" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <ellipse cx="104" cy="119" rx="83" ry="5" fill="var(--skill-outline)" opacity=".16"/>
+      <path d="M19 42h170l-10 62q-3 15-18 15H47q-15 0-18-15Z" fill="var(--skill-basket)" stroke="var(--skill-outline)" strokeWidth="2.3"/>
+      <path d="M27 65h153l-7 40q-2 8-12 8H48q-9 0-11-8Z" fill="white" opacity=".22"/>
+      <path d="M5 39Q17 26 33 26h142q16 0 28 13v8H5Z" fill="var(--skill-outline)" stroke="var(--skill-outline)" strokeWidth="2"/>
+      <path d="M13 39q9-9 20-9h142q11 0 20 9" fill="none" stroke="white" opacity=".55" strokeWidth="2.2"/>
+      <path d="M12 39h184q7 0 7 7v3q0 7-7 7H12q-7 0-7-7v-3q0-7 7-7Z" fill="var(--skill-lip)" stroke="var(--skill-outline)" strokeWidth="2"/>
+      <path d="M51 49c7-24 13-35 30-35h46c17 0 23 11 30 35" fill="none" stroke="var(--skill-outline)" strokeWidth="10" strokeLinecap="round"/>
+      <path d="M51 49c7-24 13-35 30-35h46c17 0 23 11 30 35" fill="none" stroke="var(--skill-lip)" strokeWidth="6" strokeLinecap="round"/>
+      <rect x="79" y="8" width="50" height="12" rx="5" fill="var(--skill-lip)" stroke="var(--skill-outline)" strokeWidth="2"/>
+    </svg>
+    <span className="iq-basket-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={skillLevelSymbols[rating]}/></svg>
+      <span>{label}</span>
+    </span>
+  </>;
+}
+
+function skillRatingAt(event) {
+  const bin = document.elementsFromPoint(event.clientX, event.clientY)
+    .map(element => element.closest('[data-skill-rating]')).find(Boolean);
+  return bin ? Number(bin.dataset.skillRating) : null;
+}
+
 export function SkillRound({items, values, choose, language, t, onAnimating}) {
   const round = useRounds(items, values, onAnimating);
   const {item, index, motion, go, play} = round;
   const card = useRef(null), bins = useRef([]);
   const levels = t('skillLevels');
+  const [targeted, setTargeted] = useState(null);
 
   function rate(value, keyboard = false) {
     if (!item || motion !== null) return;
@@ -410,25 +450,30 @@ export function SkillRound({items, values, choose, language, t, onAnimating}) {
   }
 
   const drag = useDrag(event => {
-    const bin = document.elementsFromPoint(event.clientX, event.clientY)
-      .map(element => element.closest('[data-skill-rating]')).find(Boolean);
-    if (bin) rate(Number(bin.dataset.skillRating));
-  });
+    const rating = skillRatingAt(event);
+    if (rating !== null) rate(rating);
+  }, event => setTargeted(skillRatingAt(event)), () => setTargeted(null));
 
   const style = drag.offset ? {'--drag-x': drag.offset.x + 'px', '--drag-y': drag.offset.y + 'px', '--drag-angle': Math.max(-12, Math.min(12, drag.offset.x / 15)) + 'deg'} : undefined;
   return <div className="iq-skills">
     <div className="iq-conveyor">
-      <div className="iq-conveyor-belt" data-moving={motion !== null} aria-hidden="true"/>
-      <div className="iq-skill-queue" aria-hidden="true">{items.slice(index + 1, index + 4).map(next => <Emblem key={next.id} item={next}/>)}</div>
-      {item ? <div key={item.id} ref={card} className="iq-skill-card" data-dragging={!!drag.offset} data-rated={motion !== null} style={style}
-        {...(motion === null ? drag.events : {})}>
-        <Emblem item={item}/><div><strong>{item.label[language]}</strong><span>{item.description?.[language]}</span></div>
+      <img className="iq-conveyor-art" src="/illustrations/interest-skill-conveyor.webp" width="1450" height="327" alt="" decoding="async" draggable="false"/>
+      <img className="iq-skill-tracker" src="/illustrations/interest-skill-tracker.webp" width="360" height="380" alt="" decoding="async" draggable="false"/>
+      {item ? <div className="iq-skill-lane">
+        <div className="iq-skill-queue" aria-hidden="true">{items.slice(index + 1, index + 4).map(next => <div className="iq-skill-preview" key={next.id}>
+          <Emblem item={next}/><span className="iq-skill-preview-bars"/>
+        </div>)}</div>
+        <div key={item.id} ref={card} className="iq-skill-card" data-dragging={!!drag.offset} data-rated={motion !== null} style={style}
+          {...(motion === null ? drag.events : {})}>
+          <Emblem item={item}/><div><strong>{item.label[language]}</strong><span>{item.description?.[language]}</span></div>
+        </div>
       </div> : <div className="iq-skill-complete iq-recap-copy"><InterestIcon name="check"/><strong>{t('skillReviewTitle')}</strong><p>{t('skillReviewHelp')}</p></div>}
     </div>
     <div className="iq-skill-bins">{levels.map((label, rating) => {
       const rated = items.filter(skill => values[skill.id] === rating);
-      return <div className="iq-skill-bin-group" key={rating} ref={node => {bins.current[rating] = node;}} data-tone={rating} data-skill-rating={rating}>
-        {item ? <button type="button" className="iq-skill-bin" aria-pressed={values[item.id] === rating} aria-disabled={motion !== null} onClick={event => rate(rating, event.detail === 0)}>{label}</button> : <span className="iq-skill-bin">{label}</span>}
+      return <div className="iq-skill-bin-group" key={rating} ref={node => {bins.current[rating] = node;}} data-tone={rating} data-skill-rating={rating} data-targeted={targeted === rating || motion === rating}>
+        {item ? <button type="button" className="iq-skill-bin" aria-pressed={values[item.id] === rating} aria-disabled={motion !== null} onClick={event => rate(rating, event.detail === 0)}><SkillBasket rating={rating} label={label}/></button>
+          : <div className="iq-skill-bin"><SkillBasket rating={rating} label={label}/></div>}
         <div className="iq-bin-items">{rated.map(skill => <button key={skill.id} type="button" aria-label={skill.label[language]} title={skill.label[language]}
           onClick={event => go(items.indexOf(skill), event.detail === 0)}><Emblem item={skill}/></button>)}</div>
       </div>;
@@ -437,11 +482,11 @@ export function SkillRound({items, values, choose, language, t, onAnimating}) {
   </div>;
 }
 
-function SceneArt({item}) {
-  return <span className="iq-scene-art" aria-hidden="true">
-    <svg viewBox="0 0 220 155" fill="none"><path d="M6 139 83 62l40 40 40-40 51 51M15 151h191M47 24h126M75 13v106M149 18v101" stroke="currentColor" strokeWidth="1"/><circle cx="110" cy="77" r="57" stroke="currentColor" strokeWidth="1"/><circle cx="110" cy="77" r="73" stroke="currentColor" strokeDasharray="2 7" strokeWidth="1"/><circle cx="178" cy="36" r="4" fill="currentColor"/><circle cx="49" cy="106" r="5" fill="currentColor"/></svg>
-    <Emblem item={item}/>
-  </span>;
+const sceneArtwork = id => '/illustrations/interest-scenes/' + id + '.webp';
+
+function SceneArt({item, loading}) {
+  return <img className="iq-scene-art" src={sceneArtwork(item.id)} alt="" width="960" height="540"
+    loading={loading} decoding="async" draggable="false"/>;
 }
 
 export function SceneRound({items, values, choose, language, t, onReview}) {
@@ -450,11 +495,17 @@ export function SceneRound({items, values, choose, language, t, onReview}) {
   const card = useRef(null), collection = useRef(null);
   const [departure, setDeparture] = useState(null);
   const reviewing = !item;
+  const upcoming = items[index + 1];
   useLayoutEffect(() => onReview(reviewing), [onReview, reviewing]);
+  useEffect(() => {
+    if (!upcoming) return;
+    const image = new Image();
+    image.src = sceneArtwork(upcoming.id);
+  }, [upcoming]);
 
   function decide(like, keyboard = false, offset = null) {
     if (!item || motion !== null) return;
-    if (like) fly(card.current?.querySelector('.iq-emblem'), collection.current);
+    if (like) fly(card.current?.querySelector('.iq-scene-art'), collection.current);
     setDeparture(offset);
     play(like ? 'like' : 'skip', () => choose(item.id, like), keyboard);
   }
@@ -466,11 +517,11 @@ export function SceneRound({items, values, choose, language, t, onReview}) {
   const preview = offset && Math.abs(offset.x) > 24 ? offset.x > 0 ? 'like' : 'skip' : '';
   const style = offset ? {'--drag-x': offset.x + 'px', '--drag-y': offset.y * .38 + 'px', '--drag-angle': Math.max(-22, Math.min(22, offset.x / 8)) + 'deg'} : undefined;
 
-  return item ? <div className="iq-scenes">
+  return item ? <div className="iq-scenes" data-preview={motion || preview}>
     <div className="iq-scene-deck">
       <button type="button" className="iq-scene-action iq-skip" aria-disabled={motion !== null} onClick={event => decide(false, event.detail === 0)}><InterestIcon name="close"/><span>{t('skip')}</span></button>
       <div className="iq-scene-stack">
-        {items[index + 1] && <div className="iq-scene-shadow" data-type={items[index + 1].type} aria-hidden="true"/>}
+        {items.slice(index + 1, index + 3).map(next => <div className="iq-scene-shadow" key={next.id} data-type={next.type} aria-hidden="true"/>)}
         <div key={item.id} className="iq-scene-card" data-type={item.type} data-dragging={!!drag.offset} data-flight={motion || ''} ref={card} style={style} {...(motion === null ? drag.events : {})}>
           <SceneArt item={item}/>
           <strong>{item.label[language]}</strong>
@@ -479,6 +530,7 @@ export function SceneRound({items, values, choose, language, t, onReview}) {
       </div>
       <button type="button" className="iq-scene-action iq-like" aria-disabled={motion !== null} onClick={event => decide(true, event.detail === 0)}><InterestIcon name="heart"/><span>{t('like')}</span></button>
     </div>
+    <p className="iq-scene-gesture"><span aria-hidden="true">←</span><InterestIcon name="hand"/>{t('sceneGesture')}<span aria-hidden="true">→</span></p>
     <RoundControls round={round} items={items} values={values} t={t}/>
     <div className="iq-collection" ref={collection} role="group" aria-label={t('savedScenes')}>
       {items.map((scene, i) => values[scene.id] === true && <button key={scene.id} type="button" aria-current={index === i ? 'step' : undefined}
@@ -489,7 +541,7 @@ export function SceneRound({items, values, choose, language, t, onReview}) {
     <div className="iq-scene-grid">
       {items.map(scene => <button type="button" className="iq-scene-mini" key={scene.id} data-type={scene.type} aria-pressed={values[scene.id] === true}
         onClick={() => choose(scene.id, !values[scene.id])}>
-        <SceneArt item={scene}/><span>{scene.label[language]}</span>
+        <SceneArt item={scene} loading="lazy"/><span>{scene.label[language]}</span>
         {values[scene.id] && <InterestIcon name="check"/>}
       </button>)}
     </div>

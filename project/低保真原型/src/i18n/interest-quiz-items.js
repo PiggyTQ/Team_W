@@ -115,7 +115,7 @@ export const interestPathPairs = [
 export const interestSkills = [
   ['build', 'R', 'tools', '原型制作', 'Prototyping', '用现有工具做出能验证想法的样品。', 'Use available tools to make something that tests an idea.'],
   ['troubleshoot', 'R', 'bolt', '故障排查', 'Troubleshooting', '逐步缩小问题范围，找到可验证的原因。', 'Narrow down a problem to a cause you can verify.'],
-  ['analysis', 'I', 'chart', '数据分析', 'Data analysis', '用表格、图表或简单脚本回答问题。', 'Use tables, charts, or a simple script to answer a question.'],
+  ['analysis', 'I', 'bar-chart', '数据分析', 'Data analysis', '用表格、图表或简单脚本回答问题。', 'Use tables, charts, or a simple script to answer a question.'],
   ['research', 'I', 'search', '证据检索', 'Finding evidence', '查找相关资料并判断来源的可靠性。', 'Find relevant material and judge how reliable it is.'],
   ['visual', 'A', 'pencil', '视觉表达', 'Visual communication', '用图示、排版或影像解释一个想法。', 'Use a diagram, layout, or image to express an idea.'],
   ['writing', 'A', 'book', '内容写作', 'Writing', '根据读者的需要组织和修改一篇内容。', 'Organize and revise a piece for its intended readers.'],
