@@ -70,18 +70,19 @@ export const interestActivities = [
 ].map(item);
 
 export const interestWorkStyles = [
-  ['start', '先做一个小样，再边做边调整', '先想清步骤，再着手实施', 'Build a small prototype and adapt as I go', 'Think through the steps before starting'],
-  ['setting', '在安静的环境里专注完成', '在交流频繁的环境里推进', 'Focus in a quiet environment', 'Work where people can talk things through'],
-  ['scope', '在一个难点上钻得更深', '来回切换，了解项目全貌', 'Go deep on one challenge', 'Switch tasks to see the whole project'],
-  ['feedback', '先独立打磨到成形再交流', '尽早分享半成品并听取反馈', 'Refine my work independently before sharing', 'Share work early and ask for feedback'],
-  ['structure', '用自己设计的方法探索', '参考一套成熟流程推进', 'Explore with a method I design', 'Work with an established process'],
-  ['rhythm', '给每天预留尝试新事物的空间', '保持节奏稳定、有规律', 'Leave room to try something new each day', 'Keep a steady, predictable routine'],
-  ['evidence', '先想象几种可能性', '先看数据与已有记录', 'Imagine several possibilities first', 'Start with data and existing records'],
-  ['ownership', '把分配给我的环节做好', '主动协调多个环节衔接', 'Do my part of a project well', 'Coordinate how several parts fit together'],
-  ['learning', '先上手实践，再回头补原理', '先学原理，再开始实践', 'Learn by doing, then look up the principles', 'Learn the principles before trying it'],
-  ['outcome', '愿意多探索几条不同思路', '希望尽早明确一个可交付成果', 'Explore several approaches along the way', 'Define a clear deliverable early'],
-].map(([id, leftZh, rightZh, leftEn, rightEn]) => ({
+  ['start', '怎么开始', 'Getting started', '先试做，边做边改', '先理清步骤，再动手', 'Try it and adjust as I go', 'Plan the steps, then start'],
+  ['setting', '工作环境', 'Work environment', '安静地做事', '边交流边做事', 'Work in quiet', 'Talk things through as I work'],
+  ['scope', '任务范围', 'Task scope', '钻研一个难点', '换着做，了解全局', 'Dig into one challenge', 'Switch tasks to see the whole picture'],
+  ['feedback', '什么时候分享', 'When to share', '做成形再分享', '早点给人看，听听反馈', 'Share once it takes shape', 'Share early and ask for feedback'],
+  ['structure', '做事方法', 'How to work', '自己想办法', '按成熟流程做', 'Find my own way', 'Follow a proven process'],
+  ['rhythm', '每天的节奏', 'Daily rhythm', '留点时间试新东西', '按稳定的节奏做', 'Make time to try new things', 'Keep a steady routine'],
+  ['evidence', '先从哪看', 'Where to look first', '先想几种可能', '先看数据和记录', 'Think through a few possibilities', 'Start with data and records'],
+  ['ownership', '项目分工', 'Project roles', '做好自己这一环', '协调各环节衔接', 'Do my part well', 'Coordinate how the parts fit together'],
+  ['learning', '怎么学新东西', 'Learning something new', '先动手，再学原理', '先学原理，再动手', 'Try it, then learn the principles', 'Learn the principles, then try it'],
+  ['outcome', '怎么推进', 'Moving forward', '多试几条思路', '先定下要交的成果', 'Try several approaches', 'Decide what to deliver first'],
+].map(([id, topicZh, topicEn, leftZh, rightZh, leftEn, rightEn]) => ({
   id,
+  topic: bilingual(topicZh, topicEn),
   left: bilingual(leftZh, leftEn),
   right: bilingual(rightZh, rightEn),
 }));

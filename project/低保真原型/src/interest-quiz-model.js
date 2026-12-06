@@ -23,7 +23,7 @@ export {
 const version = 1;
 const dimensionIds = Object.keys(interestDimensions);
 const activityIds = new Set(interestActivities.map(({id}) => id));
-const allPairs = [...interestQuickPairs, ...interestPathPairs];
+export const interestTaskPairs = [...interestQuickPairs, ...interestPathPairs];
 
 const isIntegerBetween = (value, minimum, maximum) => Number.isInteger(value) && value >= minimum && value <= maximum;
 const isWorkStyle = value => isIntegerBetween(value, -2, 2);
@@ -65,7 +65,7 @@ export function scoreInterestAssessment(answers) {
   const pairChoices = {...quickPairs, ...pathPairs};
   const scores = Object.fromEntries(dimensionIds.map(type => {
     const activities = interestActivities.filter(activity => activity.type === type);
-    const pairPrompts = allPairs.filter(({options}) => options.some(option => option.type === type));
+    const pairPrompts = interestTaskPairs.filter(({options}) => options.some(option => option.type === type));
     const scenePrompts = interestScenes.filter(scene => scene.type === type);
     const activityShare = activities.filter(({id}) => selected.includes(id)).length / Math.min(interestActivityLimit, activities.length);
     const pairShare = pairPrompts.filter(({id, options}) => options[pairChoices[id]].type === type).length / pairPrompts.length;

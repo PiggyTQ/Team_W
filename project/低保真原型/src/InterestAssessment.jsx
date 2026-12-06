@@ -8,10 +8,10 @@ import {
   interestActivities,
   interestActivityLimit,
   interestDimensions,
-  interestPathPairs,
   interestQuickPairs,
   interestScenes,
   interestSkills,
+  interestTaskPairs,
   interestWorkStyles,
   normalizeInterestAnswers,
   scoreInterestAssessment,
@@ -26,18 +26,24 @@ const steps = [
   {label: 'skills', icon: 'target'},
   {label: 'scenes', icon: 'compass'},
 ];
-const pages = ['activities', 'styles', 'quick', 'paths', 'skills', 'scenes'];
-const resultPage = pages.length;
+const pages = [...steps.map(({label}) => label), 'result'];
+const resultPage = steps.length;
+// Drafts stored before the merge used numeric pages for two separate choice rounds.
+const legacyDraftPages = ['activities', 'styles', 'paths', 'paths', 'skills', 'scenes', 'result'];
 
 function counts(answers) {
   return [
     [answers.activityIds.length, interestActivityLimit],
     [Object.keys(answers.workStyles).length, interestWorkStyles.length],
-    [Object.keys(answers.quickPairs).length, interestQuickPairs.length],
-    [Object.keys(answers.pathPairs).length, interestPathPairs.length],
+    [Object.keys(answers.quickPairs).length + Object.keys(answers.pathPairs).length, interestTaskPairs.length],
     [Object.keys(answers.skills).length, interestSkills.length],
     [Object.keys(answers.scenes).length, interestScenes.length],
   ];
+}
+
+function unlockedPage(progress) {
+  const incomplete = progress.findIndex(([done, total]) => done !== total);
+  return incomplete < 0 ? resultPage : incomplete;
 }
 
 function readDraft(key, attempt) {
@@ -46,22 +52,51 @@ function readDraft(key, attempt) {
     const draft = JSON.parse(sessionStorage.getItem(key));
     if (draft?.attempt !== attempt) return blank;
     const answers = normalizeInterestAnswers(draft.answers);
-    const incomplete = counts(answers).findIndex(([done, total]) => done !== total);
-    const maxPage = incomplete < 0 ? resultPage : incomplete;
-    const page = Number.isInteger(draft.page) ? Math.max(0, Math.min(draft.page, maxPage)) : 0;
+    const maxPage = unlockedPage(counts(answers));
+    const legacyIndex = Number.isInteger(draft.page) ? Math.max(0, Math.min(draft.page, legacyDraftPages.length - 1)) : 0;
+    const stage = draft.stage ?? legacyDraftPages[legacyIndex];
+    const page = Math.max(0, Math.min(pages.indexOf(stage), maxPage));
     return {page, answers};
   } catch {
     return blank;
   }
 }
 
-function QuizProgress({step, t}) {
-  return <ol className="iq-progress" aria-label={t('progress')}>
-    {steps.map((item, index) => <li key={item.label} aria-current={step === index ? 'step' : undefined} data-complete={index < step}>
-      <span className="iq-step-icon"><InterestIcon name={index < step ? 'check' : item.icon}/></span>
-      <span>{t(item.label)}</span>
-    </li>)}
-  </ol>;
+function QuizProgress({step, maxPage, showStep, blocked, choose, t}) {
+  return <nav aria-label={t('progress')}>
+    <ol className="iq-progress">
+      {steps.map((item, index) => {
+        const complete = index < maxPage;
+        return <li key={item.label} data-current={step === index} data-complete={complete}
+          data-locked={index > maxPage} data-reached={index <= maxPage}>
+          <button type="button" className="iq-step" disabled={blocked} onClick={() => choose(index)} aria-current={step === index ? 'step' : undefined}>
+            <span className="iq-step-icon"><InterestIcon name={complete && step !== index ? 'check' : item.icon}/></span>
+            <span className="iq-step-label">{t(item.label)}</span>
+          </button>
+        </li>;
+      })}
+    </ol>
+    {showStep && <p className="iq-unlock-hint" role="status">{t('unlockStage').replace('{stage}', t(showStep.label))}</p>}
+  </nav>;
+}
+
+function AnswerProgress({done, total, label}) {
+  const description = `${label} ${done} / ${total}`;
+  return <>
+    <div className="iq-answer-progress" role="progressbar" aria-label={label} aria-valuemin={0}
+      aria-valuenow={done} aria-valuemax={total} aria-valuetext={description}>
+      <span className="iq-answer-ring" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" focusable="false">
+          <circle className="iq-answer-track" cx="24" cy="24" r="20"/>
+          <circle className="iq-answer-fill" cx="24" cy="24" r="20" pathLength="1"
+            strokeDasharray="1" strokeDashoffset={1 - done / total} opacity={done > 0 ? 1 : 0}/>
+        </svg>
+        <span>{done}/{total}</span>
+      </span>
+      <span className="iq-answer-unit" aria-hidden="true">{label}</span>
+    </div>
+    <span className="sr-only" role="status">{description}</span>
+  </>;
 }
 
 const confetti = Array.from({length: 24}, (_, index) => ({
@@ -111,6 +146,7 @@ export default function InterestAssessment({draftOwner, link, returnTo, savedRes
   const [celebrate, setCelebrate] = useState(false);
   const [sceneReviewed, setSceneReviewed] = useState(false);
   const [roundBusy, setRoundBusy] = useState(false);
+  const [showStep, setShowStep] = useState(null);
   const heading = useRef(null);
   const initialPage = useRef(true);
   const finishing = useRef(false);
@@ -121,7 +157,7 @@ export default function InterestAssessment({draftOwner, link, returnTo, savedRes
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(draftKey, JSON.stringify({attempt, page, answers}));
+      sessionStorage.setItem(draftKey, JSON.stringify({attempt, stage: pages[page], answers}));
     } catch {
       // Draft storage is optional. This run can still be completed in memory.
     }
@@ -161,6 +197,11 @@ export default function InterestAssessment({draftOwner, link, returnTo, savedRes
     setDraft(previous => ({...previous, answers: {...previous.answers, [section]: {...previous.answers[section], [id]: value}}}));
   }
 
+  function chooseTask(id, value) {
+    const section = interestQuickPairs.some(pair => pair.id === id) ? 'quickPairs' : 'pathPairs';
+    setAnswer(section, id, value);
+  }
+
   function toggleActivity(id) {
     setDraft(previous => {
       const {activityIds} = previous.answers;
@@ -170,6 +211,8 @@ export default function InterestAssessment({draftOwner, link, returnTo, savedRes
   }
 
   function goTo(next) {
+    setShowStep(null);
+    setCelebrate(false);
     if (next !== resultPage - 1) setSceneReviewed(false);
     setRoundBusy(false);
     setDraft(previous => ({...previous, page: next}));
@@ -187,48 +230,76 @@ export default function InterestAssessment({draftOwner, link, returnTo, savedRes
     void persist(next);
   }
 
-  const step = page <= 1 ? page : Math.min(page - 1, steps.length);
   const name = pages[page];
-  const [done, total] = counts(answers)[page] || [0, 0];
-  return <main id="main" className="interest-quiz" data-button-motion="off" aria-labelledby="interest-quiz-title">
+  const progress = counts(answers);
+  const maxPage = unlockedPage(progress);
+  const [done, total] = progress[page] || [0, 0];
+  const navigationBusy = analyzing || save === 'saving';
+  function chooseStep(next) {
+    if (next > maxPage) {
+      setShowStep(next);
+    } else if (next !== page) {
+      goTo(next);
+    } else {
+      setShowStep(null);
+    }
+  }
+
+  const pageHeading = <div className="iq-heading">
+    {name === 'styles' && <>
+      <div className="iq-style-context">
+        <img src="/mascot/cheese-mark.svg" width="27" height="27" alt=""/>
+        <BrandLogo/>
+        <span>{t('title')} / {t('styles')}</span>
+      </div>
+      <div className="iq-style-heading-art" aria-hidden="true">
+        <img className="iq-style-heading-objects" src="/illustrations/interest-work-style-chart-books.webp" width="540" height="585" alt="" decoding="async"/>
+        <img className="iq-style-heading-cup" src="/illustrations/interest-work-style-hot-water.webp" width="240" height="266" alt="" decoding="async"/>
+        <img className="iq-style-heading-mascot" src="/illustrations/interest-work-style-mascot-smile.webp" width="720" height="683" alt="" decoding="async"/>
+      </div>
+    </>}
+    <h1 id="interest-quiz-title" ref={heading} tabIndex={-1}>{analyzing ? t('analyzing') : result ? t('resultTitle') : t(name + 'Title')}</h1>
+    {!result && <p>{t(name + 'Help')}</p>}
+  </div>;
+
+  return <main id="main" className="interest-quiz" data-quiz-page={name} data-button-motion="off" aria-labelledby="interest-quiz-title">
     <header className="iq-header"><div className="iq-header-inner">
       <div className="iq-brand"><BrandLogo/><span>{t('title')}</span></div>
       <div className="iq-header-actions"><LanguageSwitch/>{link(returnTo, <><InterestIcon name="close"/><span>{t('return')}</span></>, 'iq-exit')}</div>
     </div></header>
     <div className="iq-layout">
-      <aside><QuizProgress step={step} t={t}/></aside>
-      <div className="iq-content">
-        <div className="iq-heading">
-          <h1 id="interest-quiz-title" ref={heading} tabIndex={-1}>{analyzing ? t('analyzing') : result ? t('resultTitle') : t(name + 'Title')}</h1>
-          {!result && <p>{t(name + 'Help')}</p>}
+      <aside className="iq-sidebar">
+        <div className="iq-progress-heading">
+          <h2>{t('progress')}</h2>
+          {total > 0 && <AnswerProgress done={done} total={total} label={t(name === 'activities' ? 'selected' : 'answered')}/>}
         </div>
+        <QuizProgress step={page} maxPage={maxPage} showStep={showStep > maxPage ? steps[maxPage] : null}
+          blocked={navigationBusy} choose={chooseStep} t={t}/>
+        {!analyzing && <div className="iq-sidebar-actions">
+          {result ? <>
+            {save === 'error' && <p role="alert">{t('saveFailed')}</p>}
+            {save === 'saving' && <p role="status">{t('savePending')}</p>}
+            {save === 'saved' || alreadySaved ? link(returnTo, <>{t('return')}<InterestIcon name="arrow"/></>, 'iq-primary') :
+              <button type="button" className="iq-primary" disabled={save === 'saving'} onClick={() => persist(result)}>{t(save === 'error' ? 'saveRetry' : 'saveResult')}</button>}
+            <button type="button" className="iq-secondary" onClick={() => goTo(resultPage - 1)} disabled={save === 'saving'}>{t('review')}</button>
+          </> : <>
+            <button type="button" className="iq-primary" disabled={done < total || roundBusy || name === 'scenes' && !sceneReviewed} onClick={advance}>{page === resultPage - 1 ? t('view') : t('next')}<InterestIcon name="arrow"/></button>
+            {page > 0 && <button type="button" className="iq-secondary" onClick={() => goTo(page - 1)}><InterestIcon name="arrowBack"/>{t('back')}</button>}
+          </>}
+        </div>}
+      </aside>
+      <div className="iq-content">
+        {name !== 'paths' && pageHeading}
         {analyzing ? <div className="iq-loading" role="status" aria-label={t('analyzing')}><InterestIcon name="spark"/></div> : result ?
           <InterestResult result={result} t={t} language={language} celebrate={celebrate}/> :
           <div className="iq-stage" key={page}>
             {name === 'activities' && <ActivityGrid items={interestActivities} selected={answers.activityIds} limit={interestActivityLimit} choose={toggleActivity} language={language} t={t}/>}
             {name === 'styles' && <StyleSliders items={interestWorkStyles} values={answers.workStyles} choose={(id, value) => setAnswer('workStyles', id, value)} language={language} t={t}/>}
-            {name === 'quick' && <PairRound items={interestQuickPairs} values={answers.quickPairs} choose={(id, value) => setAnswer('quickPairs', id, value)} language={language} t={t} onAnimating={setRoundBusy}/>}
-            {name === 'paths' && <PairRound illustrated items={interestPathPairs} values={answers.pathPairs} choose={(id, value) => setAnswer('pathPairs', id, value)} language={language} t={t} onAnimating={setRoundBusy}/>}
+            {name === 'paths' && <PairRound heading={pageHeading} items={interestTaskPairs} values={{...answers.quickPairs, ...answers.pathPairs}} choose={chooseTask} language={language} t={t} onAnimating={setRoundBusy}/>}
             {name === 'skills' && <SkillRound items={interestSkills} values={answers.skills} choose={(id, value) => setAnswer('skills', id, value)} language={language} t={t} onAnimating={setRoundBusy}/>}
             {name === 'scenes' && <SceneRound items={interestScenes} values={answers.scenes} choose={(id, value) => setAnswer('scenes', id, value)} language={language} t={t} onReview={setSceneReviewed}/>}
           </div>}
       </div>
     </div>
-    {!analyzing && <div className="iq-footer"><div className="iq-footer-inner">
-      {result ? <>
-        <button type="button" className="iq-secondary" onClick={() => goTo(resultPage - 1)} disabled={save === 'saving'}>{t('review')}</button>
-        <div className="iq-footer-status">
-          {save === 'error' && <span role="alert">{t('saveFailed')}</span>}
-          {save === 'saving' && <span role="status">{t('savePending')}</span>}
-        </div>
-        {save === 'saved' || alreadySaved ? link(returnTo, <>{t('return')}<InterestIcon name="arrow"/></>, 'iq-primary') :
-          <button type="button" className="iq-primary" disabled={save === 'saving'} onClick={() => persist(result)}>{t(save === 'error' ? 'saveRetry' : 'saveResult')}</button>}
-      </> : <>
-        {page > 0 ? <button type="button" className="iq-secondary" onClick={() => goTo(page - 1)}><InterestIcon name="arrowBack"/>{t('back')}</button> :
-          link(returnTo, <><InterestIcon name="arrowBack"/>{t('back')}</>, 'iq-secondary')}
-        <div className="iq-footer-status" role="status"><b>{t('step')} {step + 1} / {steps.length}</b><span>{name === 'activities' ? t('selected') : t('answered')} {done} / {total}</span></div>
-        <button type="button" className="iq-primary" disabled={done < total || roundBusy || name === 'scenes' && !sceneReviewed} onClick={advance}>{page === resultPage - 1 ? t('view') : t('next')}<InterestIcon name="arrow"/></button>
-      </>}
-    </div></div>}
   </main>;
 }

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1346 872" role="img" aria-label="活动卡与纵向进度的二次设计">
+<defs>
+ <linearGradient id="progress" x2="0" y2="1"><stop stop-color="#286da7"/><stop offset=".48" stop-color="#b1ccec"/><stop offset="1" stop-color="#dae4ef"/></linearGradient>
+ <g id="card"><rect width="174" height="120" rx="14" fill="#fffefa" stroke="#cdd9e7"/><rect x="8" y="8" width="158" height="66" rx="8" fill="currentColor" opacity=".13"/><path d="M16 92h110m-110 10h73" stroke="#5c7188" stroke-width="2" stroke-linecap="round"/></g>
+ <g id="back"><rect width="174" height="120" rx="14" fill="#193658"/><rect x="7" y="7" width="160" height="106" rx="9" fill="none" stroke="#bcaa70"/><rect x="68" y="34" width="38" height="45" rx="9" fill="#f3ca66"/><path d="M71 59h32" stroke="#193658" stroke-width="2"/></g>
+ <g id="stack" fill="none" stroke="#315d88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M48 36h30l7 6h44v21H48zM54 31h30l7 6h34M61 25h29l7 7h24M61 53h21"/></g>
+ <g id="sensor" fill="none" stroke="#a25836" stroke-width="2" stroke-linecap="round"><rect x="44" y="25" width="49" height="33" rx="5"/><path d="M36 32h8m-8 10h8m-8 10h8m49-20h8m-8 10h8m-8 10h8m7-23q17 10 0 20m5-26q27 15 0 32"/><circle cx="65" cy="41" r="8"/></g>
+</defs>
+<rect width="1346" height="872" fill="#f9f8f3"/><rect width="1310" height="62" fill="#fffefa"/>
+<g font-family="Microsoft YaHei,sans-serif" fill="#14263e">
+ <text x="36" y="40" font-size="19" font-weight="700">chee　爱好评估</text>
+ <text x="36" y="112" font-size="15" font-weight="700">测评进度</text>
+ <text x="36" y="140" font-size="14">阶段 1 / 5　已选 3 / 3</text>
+ <rect x="50" y="204" width="8" height="512" rx="4" fill="url(#progress)"/>
+ <circle cx="54" cy="204" r="17" fill="#f4f8fd" stroke="#3169a7" stroke-width="2"/><rect x="83" y="182" width="105" height="44" rx="10" fill="#edf5ff" stroke="#7294b9"/><text x="96" y="209" font-size="15">活动偏好</text><circle cx="54" cy="332" r="17" fill="#f4f8fd" stroke="#3169a7" stroke-width="2"/><text x="96" y="337" font-size="15">工作风格</text><circle cx="54" cy="460" r="17" fill="#f4f8fd" stroke="#afc3d9" stroke-width="2"/><text x="96" y="465" font-size="15">任务选择</text><circle cx="54" cy="588" r="17" fill="#f4f8fd" stroke="#afc3d9" stroke-width="2"/><text x="96" y="593" font-size="15">技能自评</text><circle cx="54" cy="716" r="17" fill="#f4f8fd" stroke="#afc3d9" stroke-width="2"/><text x="96" y="721" font-size="15">场景探索</text>
+ <rect x="36" y="777" width="152" height="44" rx="9" fill="#244e7d"/><text x="91" y="805" font-size="15" fill="#fff">继续 →</text>
+ <text x="212" y="118" font-size="33" font-weight="700">你愿意把时间花在哪些活动上？</text>
+ <text x="212" y="147" font-size="15">选出最想尝试的 3 项活动。再次点击可取消选择。</text>
+ <use href="#card" x="304" y="173" color="#cd8554"/>
+<use href="#card" x="488" y="173" color="#6fa0ca"/>
+<use href="#card" x="672" y="173" color="#a587b7"/>
+<use href="#card" x="856" y="173" color="#619985"/>
+<use href="#card" x="212" y="305" color="#6fa0ca"/>
+<use href="#back" x="396" y="305" color="#a587b7"/>
+<use href="#back" x="580" y="305" color="#619985"/>
+<use href="#back" x="764" y="305" color="#ceac56"/>
+<use href="#card" x="948" y="305" color="#95a9c1"/>
+<use href="#card" x="212" y="437" color="#a587b7"/>
+<use href="#card" x="396" y="437" color="#619985"/>
+<use href="#card" x="580" y="437" color="#ceac56"/>
+<use href="#card" x="764" y="437" color="#95a9c1"/>
+<use href="#card" x="948" y="437" color="#cd8554"/>
+<use href="#card" x="212" y="569" color="#619985"/>
+<use href="#card" x="396" y="569" color="#ceac56"/>
+<use href="#card" x="580" y="569" color="#95a9c1"/>
+<use href="#card" x="764" y="569" color="#cd8554"/>
+<use href="#card" x="948" y="569" color="#6fa0ca"/>
+<use href="#card" x="304" y="701" color="#ceac56"/>
+<use href="#card" x="488" y="701" color="#95a9c1"/>
+<use href="#card" x="672" y="701" color="#cd8554"/>
+<use href="#card" x="856" y="701" color="#6fa0ca"/>
+ <text x="1150" y="272" font-weight="700" font-size="15">你选的活动</text>
+ <use href="#card" x="1146" y="305" color="#95a9c1"/>
+ <use href="#card" x="1146" y="437" color="#cd8554"/>
+ <use href="#card" x="1146" y="569" color="#6fa0ca"/>
+ <use href="#stack" x="1146" y="305"/><use href="#sensor" x="1146" y="437"/><use href="#sensor" x="304" y="173"/>
+</g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="top-gold" x2=".92" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff0cd"/>
+      <stop offset="1" stop-color="#f8efe7"/>
+    </linearGradient>
+    <linearGradient id="top-blue" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#dceeff"/>
+      <stop offset="1" stop-color="#e8f3ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bottom-blue" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#ddefff"/>
+      <stop offset="1" stop-color="#e8f4ff"/>
+    </linearGradient>
+    <linearGradient id="bottom-gold" x2=".75" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff0cb"/>
+      <stop offset="1" stop-color="#fff7ea"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#top-gold)" d="M1260 0c21 40 78 86 136 86 39 0 62-17 91-8 37 7 50 42 88 42 31 0 42-17 67-28l30-12V0Z"/>
+  <path fill="url(#top-blue)" d="M1366 181c53 1 62-19 85-41 22-20 49-18 69-8 21 11 34 12 46-4 19-25 40-20 56-29 13-7 20-29 50-39v143h-306Z"/>
+  <path fill="url(#bottom-gold)" d="M55 941c97-26 132-50 196-44 63 6 94 25 130 36 90-28 134-18 211 8Z"/>
+  <path fill="url(#bottom-blue)" d="M0 860c101 0 128 52 218 81H0Z"/>
+  <path fill="url(#bottom-blue)" d="M1004 941c70-26 111-42 179-33 37 5 69 13 100 2 39-12 68-34 125-39 59-5 84-14 112-29 41-22 91-39 152-42v141Z"/>
+  <path fill="url(#bottom-gold)" d="M1300 941c68-27 145-82 207-92 52-9 87 17 123 32 16 7 31 10 42 7v53Z"/>
+  <path fill="#fff4d8" d="M1556 852c38-18 59-49 116-52v88c-22 4-45-6-67-17-18-9-28-15-49-19Z"/>
+</svg>

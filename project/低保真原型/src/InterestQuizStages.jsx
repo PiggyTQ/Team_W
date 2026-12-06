@@ -1,4 +1,6 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import ActivityCardArt, {ActivityBackArt} from './ActivityCardArt';
+import {taskCardCopy} from './i18n/interest-task-copy';
 
 const iconNames = new Set([
   'arrow', 'arrowBack', 'book', 'brain', 'briefcase', 'check', 'clipboard', 'close',
@@ -41,52 +43,238 @@ function fly(source, destination) {
   animation.finished.then(() => chip.remove(), () => chip.remove());
 }
 
+const activityEase = 'cubic-bezier(.23,1,.32,1)';
+const activityTurn = 'cubic-bezier(.77,0,.175,1)';
+const activityDuration = 660;
+
+function flyActivity(source, destination) {
+  if (!destination || !source.animate) return;
+  const from = source.getBoundingClientRect();
+  const to = destination.getBoundingClientRect();
+  const x = to.left + (to.width - from.width) / 2 - from.left;
+  const y = to.top + (to.height - from.height) / 2 - from.top;
+  const scale = Math.min(to.width / from.width, to.height / from.height);
+  const overlay = document.createElement('div');
+  overlay.className = 'iq-card-flight';
+  overlay.dataset.type = source.dataset.type;
+  overlay.setAttribute('aria-hidden', 'true');
+  Object.assign(overlay.style, {left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px'});
+
+  const card = document.createElement('div');
+  card.className = 'iq-card-flip';
+  const face = source.querySelector('.iq-activity-face').cloneNode(true);
+  const back = source.querySelector('.iq-card-back').cloneNode(true);
+  card.append(face, back);
+  overlay.append(card);
+  source.closest('.interest-quiz').append(overlay);
+
+  const flight = overlay.animate([
+    {transform: 'translateY(2px) scale(.96)', offset: 0, easing: activityEase},
+    {transform: 'translateY(-22px) scale(1.055)', offset: .29},
+    {transform: 'translateY(-22px) scale(1.055)', offset: .42, easing: activityEase},
+    {transform: `translate(${x * .46}px, ${y * .38 - 28}px) rotate(-6deg) scale(1.02)`, offset: .65, easing: activityEase},
+    {transform: `translate(${x}px, ${y}px) scale(${scale})`, offset: 1},
+  ], {duration: activityDuration, fill: 'both'});
+  const flip = card.animate([
+    {transform: 'rotateY(0deg)', offset: 0, easing: activityTurn},
+    {transform: 'rotateY(180deg)', offset: .28},
+    {transform: 'rotateY(180deg)', offset: .41, easing: activityTurn},
+    {transform: 'rotateY(360deg)', offset: .6},
+    {transform: 'rotateY(360deg)', offset: 1},
+  ], {duration: activityDuration, fill: 'both'});
+
+  return {
+    finished: flight.finished,
+    moved() {
+      const current = source.getBoundingClientRect();
+      return Math.abs(current.top - from.top) > 1 || Math.abs(current.left - from.left) > 1;
+    },
+    cancel() {
+      overlay.remove();
+      flight.cancel();
+      flip.cancel();
+    },
+  };
+}
+
+function ActivityFace({item, language, removable = false}) {
+  return <span className="iq-activity-face">
+    <span className="iq-activity-art"><ActivityCardArt id={item.id}/></span>
+    <span className="iq-activity-label">{item.label[language]}</span>
+    {removable && <span className="iq-activity-remove"><InterestIcon name="close"/></span>}
+  </span>;
+}
+
+function ActivityBack({item, language, picked}) {
+  return <span className="iq-card-back" aria-hidden="true">
+    <ActivityBackArt id={item.id}/>
+    <span className="iq-card-back-label">{item.label[language]}</span>
+    {picked && <span className="iq-card-back-check"><InterestIcon name="check"/></span>}
+  </span>;
+}
+
 export function ActivityGrid({items, selected, limit, choose, language, t}) {
   const slots = useRef([]);
+  const flights = useRef(new Map());
+  const [flying, setFlying] = useState([]);
+
+  useEffect(() => {
+    const active = flights.current;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    function cancelFlights() {
+      if (!active.size) return;
+      active.forEach(flight => flight.cancel());
+      active.clear();
+      setFlying([]);
+    }
+    function cancelOnScroll() {
+      if ([...active.values()].some(flight => flight.moved())) cancelFlights();
+    }
+    window.addEventListener('resize', cancelFlights);
+    window.addEventListener('scroll', cancelOnScroll, true);
+    reduced.addEventListener('change', cancelFlights);
+    return () => {
+      window.removeEventListener('resize', cancelFlights);
+      window.removeEventListener('scroll', cancelOnScroll, true);
+      reduced.removeEventListener('change', cancelFlights);
+      active.forEach(flight => flight.cancel());
+      active.clear();
+    };
+  }, []);
+
+  function remove(id) {
+    flights.current.forEach(flight => flight.cancel());
+    flights.current.clear();
+    setFlying([]);
+    choose(id);
+  }
+
+  function select(event, id) {
+    if (event.detail > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const flight = flyActivity(event.currentTarget, slots.current[selected.length]);
+      if (flight) {
+        flights.current.set(id, flight);
+        setFlying(previous => [...previous, id]);
+        function finish() {
+          if (flights.current.get(id) !== flight) return;
+          flights.current.delete(id);
+          flight.cancel();
+          setFlying(previous => previous.filter(item => item !== id));
+        }
+        flight.finished.then(finish, finish);
+      }
+    }
+    choose(id);
+  }
+
   return <div className="iq-activities">
-    <div className="iq-activity-tray">
-      <span>{t('reviewActivities')}</span>
-      <div className="iq-activity-slots">{Array.from({length: limit}, (_, index) => {
-        const item = items.find(activity => activity.id === selected[index]);
-        return <div className="iq-activity-slot" ref={node => {slots.current[index] = node;}} key={index}>
-          {item && <button type="button" onClick={() => choose(item.id)} aria-label={item.label[language]} aria-pressed="true" title={item.label[language]}><Emblem item={item}/></button>}
-        </div>;
-      })}</div>
-    </div>
-    <div className="iq-activity-grid">{items.map((item, index) => {
+    <div className="iq-activity-grid" role="group" aria-label={t('activities')}>{items.map(item => {
       const picked = selected.includes(item.id);
-      return <button className="iq-activity" type="button" key={item.id} data-type={item.type} style={{'--index': index}}
-        aria-pressed={picked} disabled={!picked && selected.length >= limit} onClick={event => {
-          if (!picked) fly(event.currentTarget.querySelector('.iq-emblem'), slots.current[selected.length]);
-          choose(item.id);
-        }}>
-        <Emblem item={item}/><span>{item.label[language]}</span>
-        {picked && <span className="iq-activity-check"><InterestIcon name="check"/></span>}
+      return <button className="iq-activity iq-activity-card" type="button" key={item.id} data-type={item.type} data-flying={flying.includes(item.id)}
+        aria-label={item.label[language]} title={picked ? item.label[language] : undefined} aria-pressed={picked} disabled={!picked && selected.length >= limit}
+        onClick={event => picked ? remove(item.id) : select(event, item.id)}>
+        <ActivityFace item={item} language={language}/>
+        <ActivityBack item={item} language={language} picked={picked}/>
       </button>;
     })}</div>
+    <section className="iq-activity-tray" aria-labelledby="iq-tray-title">
+      <div className="iq-tray-heading">
+        <h2 id="iq-tray-title">{t('reviewActivities')}</h2>
+        <img src="/mascot/interest-assessment-cheese.webp" width="1056" height="704" alt="" draggable="false"/>
+      </div>
+      <ol className="iq-activity-slots">{Array.from({length: limit}, (_, index) => {
+        const item = items.find(activity => activity.id === selected[index]);
+        const inFlight = !!item && flying.includes(item.id);
+        return <li className="iq-activity-slot" ref={node => {slots.current[index] = node;}} key={index} data-empty={!item || inFlight}>
+          {item ? <button className="iq-activity-card iq-tray-card" type="button" data-type={item.type} data-flying={inFlight} onClick={() => remove(item.id)}
+            aria-label={t('removeActivity').replace('{activity}', item.label[language])}>
+            <ActivityFace item={item} language={language} removable/>
+          </button> : <span className="iq-activity-empty"><InterestIcon name="plus"/>{t('emptyActivitySlot')}</span>}
+        </li>;
+      })}</ol>
+    </section>
   </div>;
 }
 
+const workStyleStops = [-2, -1, 0, 1, 2];
+
 export function StyleSliders({items, values, choose, language, t}) {
-  return <div className="iq-style-list">{items.map(({id, left, right}, index) => {
-    const value = values[id], position = value ?? 0;
-    const side = Math.sign(position);
-    const labels = [left[language], right[language]];
-    const valueText = side === 0 ? (value === 0 ? t('equal') : undefined) : t(Math.abs(position) === 2 ? 'strong' : 'slight') + ' · ' + labels[side > 0 ? 1 : 0];
-    return <div role="group" aria-label={labels.join(' / ')} className="iq-style-row" key={id} data-side={side} style={{'--index': index, '--position': position}}>
-      <div className="iq-style-choices">
-        <button type="button" aria-pressed={side < 0} onClick={() => choose(id, -2)}>{labels[0]}</button>
-        <button type="button" aria-pressed={side > 0} onClick={() => choose(id, 2)}>{labels[1]}</button>
-      </div>
-      <div className="iq-range">
-        <span className="iq-range-track" aria-hidden="true"><i/></span>
-        <input type="range" min="-2" max="2" step="1" value={position} onChange={event => choose(id, Number(event.currentTarget.value))}
-          onPointerUp={event => choose(id, Number(event.currentTarget.value))}
-          aria-label={labels.join(' / ')} aria-valuetext={valueText}/>
-      </div>
-      <button type="button" className="iq-neutral" aria-pressed={value === 0} onClick={() => choose(id, 0)}>{t('equal')}</button>
-    </div>;
-  })}</div>;
+  return <div className="iq-style-list">{items.map(item =>
+    <StyleSlider key={item.id} item={item} value={values[item.id]} choose={choose} language={language} t={t}/>
+  )}</div>;
+}
+
+function StyleSlider({item: {id, topic, left, right}, value, choose, language, t}) {
+  const [landed, setLanded] = useState(false);
+  const pendingLanding = useRef(false);
+  const position = value ?? 0;
+  const side = Math.sign(position);
+  const state = value === undefined ? 'unanswered' : side === 0 ? 'equal' : Math.abs(position) === 2 ? 'strong' : 'slight';
+  const status = t(state);
+  const valueText = side === 0 ? status : status + ' · ' + (side < 0 ? left[language] : right[language]);
+  const topicId = 'iq-style-topic-' + id;
+
+  function select(next) {
+    if (next === value) return;
+    setLanded(false);
+    pendingLanding.current = next !== position && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    choose(id, next);
+  }
+
+  function celebrateLanding(event) {
+    if (event.target !== event.currentTarget || event.propertyName !== 'transform' || !pendingLanding.current) return;
+    pendingLanding.current = false;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setLanded(true);
+  }
+
+  return <div role="group" aria-labelledby={topicId} className="iq-style-row" data-side={side} data-state={state} style={{'--position': position}}>
+    <h2 className="iq-style-topic" id={topicId}>{topic[language]}</h2>
+    <div className="iq-style-choices">
+      <button type="button" aria-pressed={value === -2} onClick={() => select(-2)}>{left[language]}</button>
+      <button type="button" aria-pressed={value === 2} onClick={() => select(2)}>{right[language]}</button>
+    </div>
+    <div className="iq-range" data-position={position} data-answered={value !== undefined}>
+      <span className="iq-range-lane" aria-hidden="true">
+        <span className="iq-range-pivot"/>
+        <span className="iq-range-visual">
+          <span className="iq-range-track"/>
+          {workStyleStops.map(stop => <span className="iq-range-point" key={stop} data-stop={stop} data-current={stop === position} style={{'--iq-stop': stop}}/>)}
+          <span className="iq-range-thumb" data-landed={landed} onTransitionEnd={celebrateLanding}>
+            {landed && <svg className="iq-range-celebration" viewBox="0 0 168 94" fill="none" focusable="false"
+              onAnimationEnd={event => {
+                if (event.target === event.currentTarget) setLanded(false);
+              }}>
+              <g className="iq-landing-wing" strokeLinecap="round">
+                <path d="M71 67c-8-14-18 3-25-10-7-12-17-2-23-14" stroke="#efa31f" strokeWidth="4.5"/>
+                <path d="M74 64c-7-9-6-22-17-28-5-3-11-1-15-8" stroke="#3e75b2" strokeWidth="3.5"/>
+                <path d="M69 72c-16-6-20 7-34-1" stroke="#d56778" strokeWidth="3.5"/>
+                <path d="m21 24-4-4m5 42-5 2m32-46-2-4" stroke="#b67b1b" strokeWidth="3"/>
+              </g>
+              <g transform="translate(168 0) scale(-1 1)">
+                <g className="iq-landing-wing" strokeLinecap="round">
+                  <path d="M71 67c-8-14-18 3-25-10-7-12-17-2-23-14" stroke="#42a18b" strokeWidth="4.5"/>
+                  <path d="M74 64c-7-9-6-22-17-28-5-3-11-1-15-8" stroke="#e7a321" strokeWidth="3.5"/>
+                  <path d="M69 72c-16-6-20 7-34-1" stroke="#5289c8" strokeWidth="3.5"/>
+                  <path d="m21 24-4-4m5 42-5 2m32-46-2-4" stroke="#c0687b" strokeWidth="3"/>
+                </g>
+              </g>
+              <path d="m74 78-7 4m17-2v6m10-8 7 4" stroke="#bd8325" strokeWidth="3" strokeLinecap="round"/>
+            </svg>}
+            <img src="/brand/chee-favicon.png" width="50" height="50" alt="" draggable="false"/>
+          </span>
+        </span>
+        <span className="iq-range-status">{status}</span>
+      </span>
+      <input type="range" min="-2" max="2" step="1" value={position} onChange={event => select(Number(event.currentTarget.value))}
+        onPointerUp={event => select(Number(event.currentTarget.value))}
+        onKeyDown={event => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          select(position);
+        }}
+        aria-label={[topic[language], left[language], right[language]].join(' · ')} aria-valuetext={valueText}/>
+    </div>
+  </div>;
 }
 
 function useRounds(items, values, onAnimating) {
@@ -136,24 +324,35 @@ function RoundControls({round, items, values, t}) {
   </div>;
 }
 
-export function PairRound({items, values, choose, language, t, illustrated = false, onAnimating}) {
+export function PairRound({heading, items, values, choose, language, t, onAnimating}) {
   const round = useRounds(items, values, onAnimating);
   const {item, index, motion, go, play} = round;
   const collected = useRef(null);
   return <div className="iq-pairs">
+    <div className="iq-task-heading">
+      {heading}
+      {item && <span className="iq-task-index" aria-hidden="true">{t('taskNumber').replace('{position}', index + 1).replace('{total}', items.length)}</span>}
+    </div>
     <div className="iq-pair-board">
-      {item ? <div className="iq-pair" key={item.id} data-illustrated={illustrated}>
-        {item.options.map((option, optionIndex) => <button className="iq-pair-card" type="button" key={optionIndex}
-          data-choice={motion === null ? '' : motion === optionIndex ? 'picked' : 'faded'}
-          aria-pressed={values[item.id] === optionIndex} aria-disabled={motion !== null} onClick={event => {
-            if (motion !== null) return;
-            fly(event.currentTarget, collected.current);
-            play(optionIndex, () => choose(item.id, optionIndex), event.detail === 0);
-          }}>
-          <span className="iq-option-marker">{optionIndex === 0 ? 'A' : 'B'}</span>
-          <Emblem item={option}/><strong>{option.label[language]}</strong>
-          {motion === optionIndex && <span className="iq-pair-check"><InterestIcon name="check"/></span>}
-        </button>)}
+      {item ? <div className="iq-pair" key={item.id} data-illustrated="true">
+        {item.options.map((option, optionIndex) => {
+          const letter = optionIndex === 0 ? 'A' : 'B';
+          const [category, description] = taskCardCopy(item.id, optionIndex, language);
+          return <button className="iq-pair-card" type="button" key={letter} data-side={letter.toLowerCase()}
+            data-choice={motion === null ? '' : motion === optionIndex ? 'picked' : 'faded'}
+            aria-pressed={values[item.id] === optionIndex} aria-disabled={motion !== null} onClick={event => {
+              if (motion !== null) return;
+              fly(event.currentTarget, collected.current);
+              play(optionIndex, () => choose(item.id, optionIndex), event.detail === 0);
+            }}>
+            <span className="iq-task-card-meta"><span className="iq-option-marker">{letter}</span><span className="iq-task-category">{category}</span></span>
+            <span className="iq-task-card-copy"><strong>{option.label[language]}</strong><span className="iq-task-description">{description}</span></span>
+            <img className="iq-task-card-art" src={'/illustrations/interest-tasks/' + item.id + '-' + letter.toLowerCase() + '.webp'}
+              alt="" width="560" height="216" decoding="async" draggable="false"/>
+            {(values[item.id] === optionIndex || motion === optionIndex) && <span className="iq-pair-check" aria-hidden="true"><InterestIcon name="check"/></span>}
+          </button>;
+        })}
+        <span className="iq-task-vs" aria-hidden="true">VS</span>
       </div> : <div className="iq-recap-copy"><InterestIcon name="check"/><strong>{t('pairReviewTitle')}</strong><p>{t('pairReviewHelp')}</p></div>}
     </div>
     <RoundControls round={round} items={items} values={values} t={t}/>
@@ -164,6 +363,7 @@ export function PairRound({items, values, choose, language, t, illustrated = fal
           onClick={event => go(i, event.detail === 0)}><Emblem item={option}/></button>;
       })}
     </div>
+    {item && <p className="iq-task-note"><span aria-hidden="true">i</span>{t('taskPreference')}</p>}
   </div>;
 }
 

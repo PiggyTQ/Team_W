@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 510" role="img" aria-labelledby="title">
+  <title id="title">三组选项同页布局</title>
+  <rect x="1" y="1" width="938" height="508" rx="14" fill="#f9f8f3" stroke="#e0e3e7"/>
+  <rect x="28" y="30" width="150" height="450" rx="12" fill="#fffdf8" stroke="#e0e3e7"/>
+  <g font-family="Microsoft YaHei, sans-serif" fill="#14263e">
+    <text x="49" y="70" font-size="16">测评进度</text>
+    <text x="49" y="99" font-size="18">2 / 3</text>
+    <text x="220" y="61" font-size="26" font-weight="bold">再做三个选择</text>
+    <text x="220" y="91" font-size="16">每组任选一个你更愿意尝试的任务。</text>
+    <text x="220" y="135" font-size="15">第 1 组</text>
+    <text x="220" y="253" font-size="15">第 2 组</text>
+    <text x="220" y="371" font-size="15">第 3 组</text>
+  </g>
+  <g fill="#fffefa" stroke="#d4dce6">
+    <rect x="220" y="146" width="330" height="76" rx="12"/>
+    <rect x="566" y="146" width="330" height="76" rx="12" fill="#edf4fc" stroke="#648cb7"/>
+    <rect x="220" y="264" width="330" height="76" rx="12" fill="#edf4fc" stroke="#648cb7"/>
+    <rect x="566" y="264" width="330" height="76" rx="12"/>
+    <rect x="220" y="382" width="330" height="76" rx="12"/>
+    <rect x="566" y="382" width="330" height="76" rx="12"/>
+  </g>
+  <g font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#14263e">
+    <text x="241" y="191">搭建灯光装置</text>
+    <text x="587" y="191">核对物资台账</text>
+    <text x="241" y="309">给同学做学习辅导</text>
+    <text x="587" y="309">研究大家容易做错的原因</text>
+    <text x="241" y="427">向周边社团招募合作方</text>
+    <text x="587" y="427">设计活动的视觉主题</text>
+  </g>
+</svg>
