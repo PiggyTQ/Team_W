@@ -4,7 +4,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {KEY,makeTask,scenarioState} from '../src/model.js';
 import {blankGoal,emptyStageRecords,savePeriodGoal,stageStorageKey} from '../src/plan-stage-model.js';
 
-const origin=process.env.CAREER_PREVIEW_ORIGIN||'http://127.0.0.1:5184',output='../设计参考与同步/计划排期独立页面_20261108';
+const origin=process.env.CAREER_PREVIEW_ORIGIN||'http://127.0.0.1:5184',output=process.env.PLAN_SCHEDULER_OUTPUT||'../设计参考与同步/计划排期独立页面_20261108';
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Singapore'}).format(new Date()),key=stageStorageKey('local');
 const nextDate=new Date(today+'T12:00:00');nextDate.setDate(nextDate.getDate()+1);const tomorrow=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Singapore'}).format(nextDate);
 const browser=await chromium.launch({channel:process.env.CAREER_BROWSER_CHANNEL||'msedge',headless:true}),results=[],errors=[];
@@ -30,7 +30,7 @@ async function setup({width=1440,language='zh',empty=false,storageFailure=false,
 }
 async function submit(page,date=today,time='15:30'){
  await form(page).getByLabel('执行日期',{exact:true}).fill(date);await form(page).getByLabel('执行时间',{exact:true}).fill(time);await form(page).getByRole('button',{name:'确认排期',exact:true}).click();
- await page.locator('.plan-scheduler').getByRole('link',{name:/查看待行动/}).waitFor();
+ await page.locator('.scheduler-success').waitFor();
 }
 async function check(name,options,run){
  if(process.env.PLAN_SCHEDULER_CASE&&!new RegExp(process.env.PLAN_SCHEDULER_CASE).test(name))return;
@@ -41,7 +41,7 @@ async function check(name,options,run){
 }
 try{
  await check('我的计划与三周期目标进入独立排期',{},async(page,data)=>{
-  const before=await records(page),main=await state(page);await page.locator('[data-plan-card="undated"] .plan-wave-card').click();await scheduler(page);assert.equal(new URL(page.url()).pathname,'/plan/schedule');assert.equal(await page.locator('.plan-stage').count(),0);assert.equal(await page.locator('.task-schedule').count(),0);assert.equal(await page.locator('[data-schedule-goal]').count(),3);await page.getByRole('button',{name:/^已排期/}).click();assert.equal(await page.locator('[data-schedule-goal]').count(),0);assert.equal(await page.locator('[data-schedule-task="schedule-dated"]').count(),1);await page.getByRole('button',{name:/^待排期/}).click();await page.getByLabel('搜索计划',{exact:true}).fill('不存在的计划名称');assert.equal(await page.locator('[data-schedule-goal],[data-schedule-task]').count(),0);assert.ok((await page.locator('.scheduler-empty-list').innerText()).includes('没有匹配'));await page.getByLabel('搜索计划',{exact:true}).fill('');
+  const before=await records(page),main=await state(page);await page.getByRole('link',{name:'编辑计划',exact:true}).click();await scheduler(page);assert.equal(new URL(page.url()).pathname,'/plan/schedule');assert.equal(await page.locator('.plan-stage').count(),0);assert.equal(await page.locator('.task-schedule').count(),0);assert.equal(await page.locator('[data-schedule-goal]').count(),3);await page.getByRole('button',{name:/^已排期/}).click();assert.equal(await page.locator('[data-schedule-goal]').count(),0);assert.equal(await page.locator('[data-schedule-task="schedule-dated"]').count(),1);await page.getByRole('button',{name:/^待排期/}).click();await page.getByLabel('搜索计划',{exact:true}).fill('不存在的计划名称');assert.equal(await page.locator('[data-schedule-goal],[data-schedule-task]').count(),0);assert.ok((await page.locator('.scheduler-empty-list').innerText()).includes('没有匹配'));await page.getByLabel('搜索计划',{exact:true}).fill('');
   for(const goal of data.goals){await page.goto(origin+`/plan?goalView=${goal.period}`);await stage(page,goal.period);const row=page.locator(`[data-period-goal="${goal.id}"]`);await row.locator('a[href^="/plan/schedule"]').click();await scheduler(page);assert.equal(new URL(page.url()).searchParams.get('goal'),goal.id);assert.equal(await form(page).getByLabel('执行日期',{exact:true}).inputValue(),'');assert.equal(await form(page).getByLabel('执行时间',{exact:true}).inputValue(),'');}
   assert.deepEqual((await records(page)).goals,before.goals);assert.deepEqual(await state(page),main);await capture(page,'年度目标直达独立排期');
  });
@@ -50,12 +50,21 @@ try{
   for(const goal of data.goals){await page.goto(origin+route('goal',goal.id));await scheduler(page);await submit(page,today,goal.period==='month'?'':'15:30');const saved=(await records(page)).goals.find(g=>g.id===goal.id);assert.equal(saved.due,goal.due);assert.equal(saved.progress,0);assert.deepEqual(saved.schedule,{date:today,time:goal.period==='month'?'':'15:30'});await page.locator('.plan-scheduler').getByRole('link',{name:/查看待行动/}).click();await stage(page,'actions');assert.equal(await page.locator(`[data-action-goal="${goal.id}"]`).count(),1);assert.ok(await page.locator(`[data-calendar-goal="${goal.id}"]`).count()>0);}
   await capture(page,'已排期目标-待行动');assert.deepEqual((await state(page)).tasks,main.tasks);
   await page.locator('.task-schedule').scrollIntoViewIfNeeded();await page.locator('.calendar-area').screenshot({path:output+'/实际截图/已排期目标-日历.png',animations:'disabled'});
-  await page.goto(origin+'/plan');await stage(page,'overview');assert.equal(await page.locator('[data-plan-card="undated"] strong').innerText(),'1');assert.equal(await page.locator('[data-plan-card="actions"] strong').innerText(),'5');
+  await page.goto(origin+'/plan');await stage(page,'overview');assert.equal(await page.locator('[data-plan-card="actions"] strong').innerText(),'5');assert.equal(await page.locator('[data-plan-card="progress"] strong').innerText(),'0');assert.equal(await page.locator('[data-plan-card="completed"] strong').innerText(),'1');
  });
  await check('已排期目标改期刷新与进度记录',{},async(page,data)=>{
   const goal=data.goals[0];await page.goto(origin+route('goal',goal.id));await scheduler(page);await submit(page);await page.reload();await scheduler(page);assert.equal(await form(page).getByLabel('执行日期',{exact:true}).inputValue(),today);assert.equal(await form(page).getByLabel('执行时间',{exact:true}).inputValue(),'15:30');
   await submit(page,tomorrow,'09:00');assert.deepEqual((await records(page)).goals.find(g=>g.id===goal.id).schedule,{date:tomorrow,time:'09:00'});assert.equal((await records(page)).goals.find(g=>g.id===goal.id).due,goal.due);
-  await page.locator('.plan-scheduler').getByRole('link',{name:/查看待行动/}).click();await stage(page,'actions');const item=page.locator(`[data-action-goal="${goal.id}"]`);await item.getByRole('button',{name:'记录目标进度',exact:true}).click();await item.getByLabel('本人目标进度',{exact:true}).fill('45');await item.getByRole('button',{name:'保存目标进度',exact:true}).click();assert.equal((await records(page)).goals.find(g=>g.id===goal.id).progress,45);await item.getByRole('link',{name:'调整排期',exact:true}).click();await scheduler(page);assert.equal(new URL(page.url()).searchParams.get('goal'),goal.id);await capture(page,'已排期目标-调整日期');await submit(page,tomorrow,'09:00');await page.locator('.scheduler-success').getByRole('link',{name:'查看日历 →',exact:true}).click();await stage(page,'overview');assert.equal(new URL(page.url()).searchParams.get('calendarDate'),tomorrow);assert.equal(await page.locator('.calendar-scroll').getAttribute('data-mode'),'day');assert.equal(await page.locator('.calendar-stage>[data-date]:visible').count(),1);assert.equal(await page.locator('.calendar-stage>[data-date]:visible').getAttribute('data-date'),tomorrow);assert.ok(await page.locator(`[data-calendar-goal="${goal.id}"]:visible`).count()>0);await page.locator('.calendar-area').screenshot({path:output+'/实际截图/查看日历-指定执行日.png',animations:'disabled'});
+  await page.locator('.scheduler-success').getByRole('link',{name:'查看待行动 →',exact:true}).click();await stage(page,'actions');
+  const pendingGoal=page.locator(`[data-stage-detail="actions"] [data-action-goal="${goal.id}"]`);
+  await pendingGoal.getByRole('button',{name:'记录目标进度',exact:true}).click();await pendingGoal.getByLabel('本人目标进度',{exact:true}).fill('45');await pendingGoal.getByRole('button',{name:'保存目标进度',exact:true}).click();assert.equal((await records(page)).goals.find(g=>g.id===goal.id).progress,45);
+  await page.goto(origin+'/plan?goalView=progress');await stage(page,'progress');const activeGoal=page.locator(`[data-stage-detail="progress"] [data-action-goal="${goal.id}"]`);
+  await activeGoal.getByRole('link',{name:'调整排期',exact:true}).click();await scheduler(page);assert.equal(new URL(page.url()).searchParams.get('goal'),goal.id);await capture(page,'已排期目标-调整日期');await submit(page,tomorrow,'09:00');
+  await page.locator('.scheduler-success').getByRole('link',{name:'查看进行中 →',exact:true}).click();await stage(page,'progress');await activeGoal.waitFor();
+  await activeGoal.getByRole('link',{name:'调整排期',exact:true}).click();await scheduler(page);await submit(page,tomorrow,'09:00');
+  await page.locator('.scheduler-success').getByRole('link',{name:'查看日历 →',exact:true}).click();await stage(page,'overview');assert.equal(new URL(page.url()).searchParams.get('calendarDate'),tomorrow);assert.equal(await page.locator('.calendar-scroll').getAttribute('data-mode'),'day');assert.equal(await page.locator('.calendar-stage>[data-date]:visible').count(),1);assert.equal(await page.locator('.calendar-stage>[data-date]:visible').getAttribute('data-date'),tomorrow);assert.ok(await page.locator(`[data-calendar-goal="${goal.id}"]:visible`).count()>0);await page.locator('.calendar-area').screenshot({path:output+'/实际截图/查看日历-指定执行日.png',animations:'disabled'});
+  await page.goto(origin+'/plan?goalView=progress');await stage(page,'progress');await activeGoal.getByRole('button',{name:'记录目标进度',exact:true}).click();await activeGoal.getByLabel('本人目标进度',{exact:true}).fill('100');await activeGoal.getByRole('button',{name:'保存目标进度',exact:true}).click();assert.equal((await records(page)).goals.find(g=>g.id===goal.id).progress,100);
+  await page.goto(origin+route('goal',goal.id));await scheduler(page);await submit(page,tomorrow,'09:00');await page.locator('.scheduler-success').getByRole('link',{name:'查看已完成 →',exact:true}).click();await stage(page,'completed');await page.locator('[data-stage-detail="completed"]').getByText(goal.title,{exact:true}).waitFor();
  });
  await check('目标与任务排期草稿独立并刷新恢复',{},async(page,data)=>{
   const [first,second]=data.goals;await page.goto(origin+route('goal',first.id));await scheduler(page);await form(page).getByLabel('执行日期',{exact:true}).fill(today);await form(page).getByLabel('执行时间',{exact:true}).fill('08:30');
@@ -66,7 +75,18 @@ try{
   const before=await records(page);for(const path of ['/plan/schedule?goal=missing-goal','/plan/schedule?task=missing-task','/plan?goalView=undated']){await page.goto(origin+path);await scheduler(page);assert.equal(new URL(page.url()).pathname,'/plan/schedule');assert.ok(await page.locator('[data-schedule-goal],[data-schedule-task]').count()>0);assert.equal(await page.locator('.plan-stage').count(),0);}assert.deepEqual((await records(page)).goals,before.goals);await capture(page,'无效标识恢复');await page.goto(origin+'/plan/schedule?goal=&task=schedule-pending');await scheduler(page);assert.equal(await page.locator('.scheduler-list a[aria-current="true"]').evaluate(el=>el.closest('li').dataset.scheduleTask),'schedule-pending');await page.goto(origin+'/plan?calendarDate=2026-02-31#weekly-actions');await stage(page,'overview');assert.ok(await page.locator('.calendar-stage>[data-date]:visible').count()>0);assert.ok(!(await page.locator('.calendar-date-nav').innerText()).includes('02/31'));
  });
  await check('原任务排期兼容且不改预算与任务内容',{},async(page)=>{
-  const original=await state(page),task=original.tasks.find(t=>t.id==='schedule-pending');await page.goto(origin+route('task',task.id));await scheduler(page);await submit(page,today,'10:00');const current=await state(page),saved=current.tasks.find(t=>t.id===task.id);assert.equal(saved.due,today);assert.equal(saved.title,task.title);assert.equal(saved.purpose,task.purpose);assert.equal(saved.hours,task.hours);assert.equal(saved.completed,task.completed);assert.equal(current.tasks.length,original.tasks.length);assert.equal(current.budget,original.budget);assert.equal((await records(page)).taskMeta[task.id].time,'10:00');await page.reload();await scheduler(page);assert.equal(await form(page).getByLabel('执行时间',{exact:true}).inputValue(),'10:00');await capture(page,'原任务独立排期');
+  const original=await state(page),task=original.tasks.find(t=>t.id==='schedule-pending');
+  await page.goto(origin+route('task',task.id));await scheduler(page);
+  const detail=page.getByRole('region',{name:'排期详情',exact:true});
+  await detail.getByRole('heading',{name:task.title,level:2,exact:true}).waitFor();
+  await detail.getByText('待排期',{exact:true}).waitFor();
+  await form(page).getByLabel('执行日期',{exact:true}).waitFor();
+  await form(page).getByLabel('执行时间',{exact:true}).waitFor();
+  await form(page).getByRole('button',{name:'重置输入',exact:true}).waitFor();
+  const detailText=await detail.innerText();
+  assert.ok(!detailText.includes(task.purpose));
+  assert.doesNotMatch(detailText,/行动任务|优先级|预计投入|安排执行时间|执行日期用于安排计划/);
+  await submit(page,today,'10:00');const current=await state(page),saved=current.tasks.find(t=>t.id===task.id);assert.equal(saved.due,today);assert.equal(saved.title,task.title);assert.equal(saved.purpose,task.purpose);assert.equal(saved.hours,task.hours);assert.equal(saved.completed,task.completed);assert.equal(current.tasks.length,original.tasks.length);assert.equal(current.budget,original.budget);assert.equal((await records(page)).taskMeta[task.id].time,'10:00');await page.reload();await scheduler(page);assert.equal(await form(page).getByLabel('执行时间',{exact:true}).inputValue(),'10:00');await capture(page,'原任务独立排期');
  });
  await check('目标版本冲突保留输入与原记录',{},async(page,data)=>{
   const goal=data.goals[0];await page.goto(origin+route('goal',goal.id));await scheduler(page);await form(page).getByLabel('执行日期',{exact:true}).fill(today);

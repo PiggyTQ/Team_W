@@ -11,7 +11,7 @@ export const goalPeriods=[
  {id:'year',label:'年目标',action:'查看年目标',title:'我的年度目标'},
 ];
 export const goalEditorUrl=period=>'/plan/goals'+(goalPeriods.some(p=>p.id===period)?`?period=${period}`:'');
-export const stageViewIds=['week','month','year','undated','actions','review'];
+export const stageViewIds=['week','month','year','undated','actions','progress','completed','review'];
 export const emptyStageRecords=()=>({version:1,goals:[],taskMeta:{},drafts:{}});
 export const stageStorageKey=scope=>`${PLAN_STAGE_KEY}:${encodeURIComponent(scope||'local')}`;
 export const accountStageDraftsKey=scope=>stageStorageKey(scope)+':account-drafts';
@@ -73,7 +73,24 @@ export function updateGoalProgress(records,id,progress,expectedVersion){
  if(!Number.isFinite(progress)||progress<0||progress>100)throw Error('请填写有效的优先级和 0–100 的进度。');
  return{...records,goals:records.goals.map(g=>g.id===id?{...g,progress,version:g.version+1,updatedAt:new Date().toISOString()}:g)};
 }
-export const activePlanTask=t=>!['完成','延期','取消','跳过'].includes(t.status)&&!t.completed;
+const completedPlanTask=task=>task.completed||task.status==='完成';
+export const activePlanTask=task=>!stoppedTask(task)&&!completedPlanTask(task);
+export function planTaskStatus(task){
+ if(completedPlanTask(task))return 'completed';
+ if(!activePlanTask(task))return null;
+ return task.status==='进行中'?'progress':'actions';
+}
+export const planGoalStatus=goal=>goal.progress===100?'completed':goal.progress>0?'progress':'actions';
+
+export function planStatusGroups(s,records){
+ const groups={actions:{tasks:[],goals:[]},progress:{tasks:[],goals:[]},completed:{tasks:[],goals:[]}};
+ for(const task of s.tasks){
+  const status=planTaskStatus(task);
+  if(status)groups[status].tasks.push(task);
+ }
+ for(const goal of records.goals)groups[planGoalStatus(goal)].goals.push(goal);
+ return groups;
+}
 export function deletePeriodGoal(records,period,today,{id,version}){
  const goal=records.goals.find(g=>g.id===id);
  if(!goal||goal.version!==version||goal.period!==period||goal.periodStart!==periodRange(period,today).start)throw Error('目标已变化，请重新打开后操作。');
@@ -85,7 +102,7 @@ export function stageTaskGroups(s,records,today){
  const actions=s.tasks.filter(activePlanTask),undated=actions.filter(t=>!t.due);
  const review=s.tasks.filter(t=>{
   if(stoppedTask(t)||records.taskMeta[t.id]?.review?.signature===reviewSignature(t))return false;
-  const finished=t.completed||t.status==='完成';
+  const finished=completedPlanTask(t);
   const completedAt=records.taskMeta[t.id]?.completedAt||t.completedAt||t.completionReceipt?.createdAt;
   const alreadyReviewed=s.reviews.some(r=>r.taskId===t.id&&(completedAt?(r.updatedAt?r.updatedAt>=completedAt:r.date>completedAt.slice(0,10)):!t.attempts?.at(-1)?.date||r.date>=t.attempts.at(-1).date.slice(0,10)));
   return finished?!alreadyReviewed:t.status==='受阻'||!!(t.due&&t.due<today);

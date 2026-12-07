@@ -51,12 +51,12 @@
   --plan-pattern-dot: #d7b55c;
 }
 
-.plan-wave-card:focus-visible :is(.plan-wave-cover, .plan-wave-content) {
+.plan-wave-card:where(:not(.plan-status-card)):focus-visible :is(.plan-wave-cover, .plan-wave-content) {
   transform: translateX(0);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .plan-wave-card:hover :is(.plan-wave-cover, .plan-wave-content) {
+  .plan-wave-card:where(:not(.plan-status-card)):hover :is(.plan-wave-cover, .plan-wave-content) {
     transform: translateX(0);
   }
 }

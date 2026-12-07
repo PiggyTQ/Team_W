@@ -289,7 +289,8 @@ function App() {
   const assistantDiscussionId=urlObj.searchParams.get('discussion');
   const discussionView=freeAssistantPage&&!!assistantDiscussionId;
   const page = pages.find((p) => p[1] === (assessmentSubpage ? "/assessment" : projectPage ? "/learning" : taskPage ? "/assistant" : ["/plan/goals","/plan/schedule"].includes(path) ? "/plan" : path.startsWith("/work") ? "/work" : path.startsWith("/reports") ? "/reports" : path)) || pages[2];
-  const goalEditing=path==='/plan/goals',scheduling=path==='/plan/schedule',planSubpage=goalEditing||scheduling,pageTitle=assessmentExamplePage?'综合评估示例':simulationPage?'能力评估':mbtiPage?'MBTI 兴趣偏好测评':educationPage?'填写学历':goalEditing?'目标编辑':scheduling?'计划排期':taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:page[2];
+  const adjustingPlan=path==='/plan'&&(!tab||tab==='计划总览')&&urlObj.searchParams.get('adjust')==='1';
+  const goalEditing=path==='/plan/goals',scheduling=path==='/plan/schedule',planSubpage=goalEditing||scheduling||adjustingPlan,pageTitle=assessmentExamplePage?'综合评估示例':simulationPage?'能力评估':mbtiPage?'MBTI 兴趣偏好测评':educationPage?'填写学历':goalEditing?'目标编辑':scheduling?'计划排期':adjustingPlan?'方案调整':taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:page[2];
   const publicRoute=path==='/'||path==='/companion';
   const authPage=path==='/auth';
   const onAuthPage=useRef(authPage);
@@ -803,11 +804,15 @@ function App() {
   function planPage() {
     const practiceId = urlObj.searchParams.get("practice");
     if (tab === "执行" && practiceId !== null) return <ExternalPractice s={s} task={s.tasks.find(t => t.id === practiceId)} record={urlObj.searchParams.get("step") === "record"} link={link} setTask={setTask} open={open} tell={tell} />;
+    if (adjustingPlan) return <>
+      <PageHead title="方案调整"/>
+      {link('/plan','返回目标与行动计划','button')}
+      <PlanAdjustment s={s} open={open} update={update} expanded/>
+    </>;
     const unified = planSubpage || tab !== '复盘' && tab !== '执行';
-    const planMode = unified ? '计划总览' : '执行';
-    return <><PageHead title={scheduling ? '计划排期' : goalEditing ? '目标编辑' : tab === '复盘' ? '实践复盘' : unified ? '目标与行动计划' : '行动推进台'} description={scheduling ? '统一安排目标与行动，确认后同步到待行动和日历。' : goalEditing ? '按周、月、年统一制定和管理目标。' : tab === '复盘' ? '记录实际结果、反馈、困难与下一步。' : '从目标到每周安排，在同一处规划和推进。'} />{!planSubpage&&<SegmentedControl className="tabs" aria-label="页面模式">{[['计划总览','计划制定'],['执行','计划执行']].map(([mode,label])=>React.cloneElement(link('/plan?tab='+encodeURIComponent(mode),label),{key:mode,'aria-current':planMode===mode?'page':undefined}))}</SegmentedControl>}
+    return <><PageHead title={scheduling ? '计划排期' : goalEditing ? '目标编辑' : tab === '复盘' ? '实践复盘' : unified ? '目标与行动计划' : '行动推进台'} description={scheduling ? '安排目标与行动的执行时间，确认后可在日历查看。' : goalEditing ? '按周、月、年统一制定和管理目标。' : tab === '复盘' ? '记录实际结果、反馈、困难与下一步。' : '从目标到每周安排，在同一处规划和推进。'} />
  {unified&&!planSubpage&&SERVER_AUTH&&<CareerKnowledge career={s.goal||'data'} precheck={precheck} link={link}/>}
- {unified && <UnifiedPlan key={SERVER_AUTH?authUser?.id:'local'} storageScope={SERVER_AUTH?authUser?.id:'local'} command={SERVER_AUTH?workspace.command:null} s={s} open={open} link={link} go={go} goalEditing={goalEditing} scheduling={scheduling} scheduleGoalId={urlObj.searchParams.get('goal')} scheduleTaskId={urlObj.searchParams.get('task')} calendarDate={urlObj.searchParams.get('calendarDate')} goalEditPeriod={urlObj.searchParams.get('period')} goalView={urlObj.searchParams.get('goalView')} precheck={precheck} startTask={startTask} update={update} adjustment={<PlanAdjustment s={s} open={open} update={update} expanded={urlObj.searchParams.get('adjust')==='1'}/>} />}
+ {unified && <UnifiedPlan key={SERVER_AUTH?authUser?.id:'local'} storageScope={SERVER_AUTH?authUser?.id:'local'} command={SERVER_AUTH?workspace.command:null} s={s} open={open} link={link} go={go} goalEditing={goalEditing} scheduling={scheduling} scheduleGoalId={urlObj.searchParams.get('goal')} scheduleTaskId={urlObj.searchParams.get('task')} calendarDate={urlObj.searchParams.get('calendarDate')} goalEditPeriod={urlObj.searchParams.get('period')} goalView={urlObj.searchParams.get('goalView')} precheck={precheck} startTask={startTask} update={update} />}
  {tab === '执行' && !unified && <ExecutionDesk s={s} link={link}/>}
  {tab === "复盘" && <div className="action-cycle"><ReviewDesk s={s} taskId={urlObj.searchParams.get("task")} update={update} link={link} open={open} go={go} tell={tell}/></div>}
  </>;

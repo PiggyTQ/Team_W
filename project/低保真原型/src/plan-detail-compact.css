@@ -85,6 +85,9 @@
  & :is(.plan-goal-basics,.plan-schedule-basics){grid-template-columns:repeat(2,minmax(0,1fr))}
  & .plan-editor-three-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
  & .plan-editor-toolbar h3>small{display:none}
+ & .plan-completed-editor .plan-editor-toolbar{flex-wrap:wrap;gap:4px 8px;padding-block:4px}
+ & .plan-completed-editor .plan-editor-toolbar h3{flex:1 0 100%}
+ & .plan-completed-editor .plan-editor-actions{margin-left:auto}
  & .plan-record-options{flex-wrap:wrap;gap:4px}
 }}
 @layer type-system{

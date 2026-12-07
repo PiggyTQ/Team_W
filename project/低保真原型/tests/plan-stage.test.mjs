@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh,makeTask} from '../src/model.js';
-import {blankGoal,deletePeriodGoal,editableGoal,emptyStageRecords,goalEditorUrl,goalStats,operateStageTask,periodGoals,periodRange,readStageRecords,reviewSignature,savePeriodGoal,schedulePeriodGoal,stageStorageKey,stageTaskGroups,taskEditDraft,unscheduledGoals,updateGoalProgress} from '../src/plan-stage-model.js';
+import {blankGoal,deletePeriodGoal,editableGoal,emptyStageRecords,goalEditorUrl,goalStats,operateStageTask,periodGoals,periodRange,planStatusGroups,readStageRecords,reviewSignature,savePeriodGoal,schedulePeriodGoal,stageStorageKey,stageTaskGroups,taskEditDraft,unscheduledGoals,updateGoalProgress} from '../src/plan-stage-model.js';
 
 const today='2026-11-07';
 const taskState=(mode='S1')=>{const s=fresh();s.budget=8;const t=makeTask(s,{title:'写下实际行动',purpose:'验证一个小问题',hours:2,template:mode==='S2'?'quality':'external'});t.id='one';s.tasks=[t];return s;};
@@ -94,6 +94,31 @@ test('shared task groups include pending completed reviews and invalidate acknow
  const done=s.tasks.find(t=>t.id==='done');records.taskMeta.done={review:{signature:reviewSignature(done)}};
  assert.equal(stageTaskGroups(s,records,today).review.length,2);done.version++;assert.equal(stageTaskGroups(s,records,today).review.length,3);
  records.taskMeta.done={completedAt:'2026-11-07T10:00:00Z'};s.reviews=[{taskId:'done',date:'2026-11-07'}];assert.equal(stageTaskGroups(s,records,today).review.length,3,'Earlier date-only reviews cannot acknowledge a later completion');
+});
+test('plan status lists classify each action and goal once independently of scheduling and review',()=>{
+ const s=taskState(),task=s.tasks[0];
+ s.tasks.push(
+  {...task,id:'blocked',status:'受阻',due:'2026-10-01'},
+  {...task,id:'running',status:'进行中'},
+  {...task,id:'completed-by-status',status:'完成'},
+  {...task,id:'completed-by-flag',status:'进行中',completed:true},
+  ...['延期','取消','跳过'].map(status=>({...task,id:status,status})),
+ );
+ let records=emptyStageRecords();
+ for(const [title,progress] of [['pending',0],['running',40],['completed',100]]){
+  records=savePeriodGoal(records,'week',today,{...blankGoal('week',today),title,progress});
+ }
+ const reviewed=s.tasks.find(item=>item.id==='completed-by-status');
+ records.taskMeta[reviewed.id]={review:{signature:reviewSignature(reviewed)}};
+ const groups=planStatusGroups(s,records);
+ assert.deepEqual(groups.actions.tasks.map(item=>item.id),['one','blocked']);
+ assert.deepEqual(groups.progress.tasks.map(item=>item.id),['running']);
+ assert.deepEqual(groups.completed.tasks.map(item=>item.id),['completed-by-status','completed-by-flag']);
+ assert.deepEqual(groups.actions.goals.map(goal=>goal.title),['pending']);
+ assert.deepEqual(groups.progress.goals.map(goal=>goal.title),['running']);
+ assert.deepEqual(groups.completed.goals.map(goal=>goal.title),['completed']);
+ assert.equal(records.goals.every(goal=>!goal.schedule),true);
+ assert.equal(stageTaskGroups(s,records,today).review.some(item=>item.id==='completed-by-status'),false);
 });
 test('scheduling preserves work and rejects stale plan/task versions',()=>{
  const s=taskState(),t=s.tasks[0];t.note='已有结果';t.attempts=[{id:'old',text:'原稿'}];
