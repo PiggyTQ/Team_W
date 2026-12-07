@@ -3,7 +3,7 @@ import {useLanguage} from './i18n/render';
 import quizCopy from './i18n/interest-quiz-copy.json';
 import {interestDimensions, interestSkills, interestWorkStyles} from './interest-quiz-model';
 import InterestAssessmentEntry from './InterestAssessmentEntry';
-import InterestResultBackdrop from './InterestResultBackdrop';
+import InterestResultBackdrop, {InterestResultMascot} from './InterestResultBackdrop';
 import InterestTypeIcon from './InterestTypeIcon';
 import ProductIcon from './ProductIcon';
 import './interest-assessment-summary.css';
@@ -78,7 +78,7 @@ export default function InterestAssessmentSummary({result, link}) {
             <path d="m6 14 3-9m3 12 8-8m-4 13 9-2" fill="none" stroke="#ffbd23" strokeWidth="4" strokeLinecap="round"/>
           </svg>
         </header>
-        <div className="interest-summary-overview" data-interest-type={type}>
+        <div className="interest-summary-overview interest-result-theme" data-interest-type={type}>
           <InterestResultBackdrop type={type}/>
           <div className="interest-summary-overview-copy">
             <p className="interest-summary-caption">霍兰德兴趣代码</p>
@@ -95,8 +95,7 @@ export default function InterestAssessmentSummary({result, link}) {
               </li>)}
             </ul>
           </div>
-          <img className="interest-summary-artwork" src={`/mascot/interest-results/${type.toLowerCase()}.webp`}
-            width="512" height="512" alt="" decoding="async"/>
+          <InterestResultMascot type={type} className="interest-summary-artwork"/>
         </div>
       </div>
       <div className="interest-summary-scores">

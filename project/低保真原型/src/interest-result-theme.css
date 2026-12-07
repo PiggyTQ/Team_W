@@ -1,0 +1,77 @@
+.interest-result-theme {
+  --interest-theme-paper: #fff7ee;
+  --interest-theme-wash: #ffdfb7;
+  --interest-theme-border: #f3e3ce;
+  --interest-theme-badge: #fcd4a0;
+  --interest-scene-line: #7594b6;
+  --interest-scene-wall: #dce8f1;
+  --interest-scene-light: #fffaf0;
+  background: radial-gradient(ellipse at 96% 104%, var(--interest-theme-wash), transparent 65%), var(--interest-theme-paper);
+}
+
+.interest-result-theme[data-interest-type=I] {
+  --interest-theme-paper: #f7fbff;
+  --interest-theme-wash: #d5eaff;
+  --interest-theme-border: #d9e9f7;
+  --interest-theme-badge: #d6e9fc;
+  --interest-scene-line: #648cba;
+  --interest-scene-wall: #c9e0f8;
+  --interest-scene-light: #f4faff;
+}
+.interest-result-theme[data-interest-type=A] {
+  --interest-theme-paper: #fffaf4;
+  --interest-theme-wash: #ffeac1;
+  --interest-theme-border: #f8e8ca;
+  --interest-theme-badge: #ffe083;
+  --interest-scene-line: #6784a7;
+}
+.interest-result-theme[data-interest-type=S] {
+  --interest-theme-paper: #f5fcf8;
+  --interest-theme-wash: #d9f1e4;
+  --interest-theme-border: #d9ecdf;
+  --interest-theme-badge: #cef0df;
+  --interest-scene-line: #68999a;
+  --interest-scene-wall: #d7e9e6;
+  --interest-scene-light: #f5fcfb;
+}
+.interest-result-theme[data-interest-type=E] {
+  --interest-theme-paper: #fffdf2;
+  --interest-theme-wash: #ffeba8;
+  --interest-theme-border: #f6e9b9;
+  --interest-theme-badge: #ffe078;
+}
+.interest-result-theme[data-interest-type=C] {
+  --interest-theme-paper: #fafbff;
+  --interest-theme-wash: #e2e8fc;
+  --interest-theme-border: #e1e7f7;
+  --interest-theme-badge: #dce6fc;
+  --interest-scene-line: #6e91b8;
+  --interest-scene-wall: #c9dff3;
+  --interest-scene-light: #f6faff;
+}
+
+.interest-summary-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.interest-summary-floor {
+  position: absolute;
+  inset: auto 0 0;
+  display: block;
+  width: 100%;
+  height: 25%;
+  fill: var(--interest-theme-wash);
+}
+
+.interest-summary-scene {
+  position: absolute;
+  bottom: 0;
+  right: 1%;
+  display: block;
+  width: min(54%, 365px);
+  height: auto;
+}
+

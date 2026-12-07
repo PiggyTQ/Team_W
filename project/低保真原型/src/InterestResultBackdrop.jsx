@@ -1,4 +1,5 @@
 import React from 'react';
+import './interest-result-theme.css';
 
 const scenes = {
   R: <g data-scene="workshop">
@@ -150,4 +151,9 @@ export default function InterestResultBackdrop({type}) {
       </g>
     </svg>
   </div>;
+}
+
+export function InterestResultMascot({type, className}) {
+  return <img className={className} src={`/mascot/interest-results/${type.toLowerCase()}.webp`}
+    width="512" height="512" alt="" decoding="async"/>;
 }

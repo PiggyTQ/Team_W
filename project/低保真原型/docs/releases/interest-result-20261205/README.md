@@ -6,6 +6,8 @@
 
 ## 改前与改后
 
+测评结束时的独立结果页已沿用这里的六套主题。[查看独立结果页及六类桌面实拍](../interest-result-screen-20261207/README.md)
+
 - [改前桌面实拍](before-artistic-zh.png)
 - [改后桌面实拍（中文艺术型）](after-artistic-zh.png)
 - [改后桌面实拍（英文研究型）](desktop-research-en.png)

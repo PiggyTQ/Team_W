@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" role="img" aria-labelledby="title">
+  <title id="title">职业兴趣测评结果页</title>
+  <rect width="1000" height="600" rx="18" fill="#fcf8f3"/>
+  <rect x="22" y="31" width="126" height="548" rx="15" fill="#fffaf3"/>
+  <rect x="176" y="94" width="800" height="150" rx="22" fill="#fff1df" stroke="#efd6b7"/>
+  <path d="M176 220c137 37 266-15 395-18 155-5 262-14 405 7v35H176z" fill="#ffdfb7"/>
+  <g fill="#ffe095" stroke="#e2be65">
+    <rect x="198" y="137" width="47" height="57" rx="10"/><rect x="251" y="137" width="47" height="57" rx="10"/><rect x="304" y="137" width="47" height="57" rx="10"/>
+  </g>
+  <rect x="748" y="111" width="210" height="111" rx="12" fill="none" stroke="#b99664" stroke-dasharray="4 4"/>
+  <rect x="176" y="263" width="462" height="316" rx="22" fill="#fff" stroke="#e3e7ee"/>
+  <rect x="655" y="263" width="321" height="316" rx="22" fill="#fff" stroke="#e3e7ee"/>
+  <rect x="668" y="277" width="295" height="128" rx="15" fill="#fffaf1"/>
+  <rect x="668" y="420" width="295" height="144" rx="15" fill="#fffaf1"/>
+  <g font-family="Microsoft YaHei, sans-serif" fill="#123154">
+    <text x="42" y="65" font-size="17">测评进度</text>
+    <text x="176" y="64" font-size="28" font-weight="bold">你的职业兴趣画像</text>
+    <text x="211" y="173" font-size="26" font-weight="bold">R</text><text x="267" y="173" font-size="26" font-weight="bold">I</text><text x="320" y="173" font-size="26" font-weight="bold">C</text>
+    <text x="376" y="150" font-size="24" font-weight="bold">主类型</text>
+    <text x="376" y="188" font-size="16">测评结果说明</text>
+    <text x="771" y="174" font-size="15">复用站内类型背景及角色</text>
+    <text x="198" y="305" font-size="22" font-weight="bold">六类兴趣偏好</text>
+    <text x="692" y="313" font-size="20" font-weight="bold">可以先探索的方向</text>
+    <text x="692" y="457" font-size="20" font-weight="bold">自评较熟练的技能</text>
+  </g>
+  <path d="M198 343h416m-416 39h416m-416 39h416m-416 39h416m-416 39h416m-416 39h416" stroke="#e6ebf1" stroke-width="8" stroke-linecap="round"/>
+</svg>

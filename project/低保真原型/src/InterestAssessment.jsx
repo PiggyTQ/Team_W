@@ -17,6 +17,8 @@ import {
   scoreInterestAssessment,
 } from './interest-quiz-model';
 import {ActivityGrid, InterestIcon, PairRound, SceneRound, SkillRound, StyleSliders} from './InterestQuizStages';
+import InterestResultBackdrop, {InterestResultMascot} from './InterestResultBackdrop';
+import InterestTypeIcon from './InterestTypeIcon';
 import './interest-assessment.css';
 
 const steps = [
@@ -108,27 +110,54 @@ const confetti = Array.from({length: 24}, (_, index) => ({
 }));
 
 function InterestResult({result, t, language, celebrate}) {
-  const primary = interestDimensions[result.code[0]];
+  const type = result.code[0];
+  const primary = interestDimensions[type];
   const ratedSkills = [...result.skills].filter(({rating}) => rating >= 3).sort((a, b) => b.rating - a.rating).slice(0, 3);
   return <section className="iq-result">
     {celebrate && <div className="iq-confetti" aria-hidden="true">{confetti.map((bit, index) => <i key={index} style={{'--x': bit.x, '--drift': bit.drift, '--lag': bit.lag, '--angle': bit.angle, '--color': bit.color}}/>)}</div>}
-    <div className="iq-result-hero">
-      <div className="iq-result-code" aria-label={result.code}>{[...result.code].map(letter => <b key={letter}>{letter}</b>)}</div>
-      <div><h2>{primary.label[language]}</h2><p>{primary.description[language]}</p></div>
+    <div className="iq-result-hero interest-result-theme" data-interest-type={type}>
+      <InterestResultBackdrop type={type}/>
+      <div className="iq-result-code"><span className="sr-only">{result.code}</span>{[...result.code].map(letter => <b key={letter} aria-hidden="true">{letter}</b>)}</div>
+      <div className="iq-result-intro"><h2>{primary.label[language]}</h2><p>{primary.description[language]}</p></div>
+      <InterestResultMascot type={type} className="iq-result-mascot"/>
     </div>
     <div className="iq-result-body">
-      <section><h2>{t('scoreTitle')}</h2><p>{t('scoreNote')}</p>
+      <section className="iq-result-scores">
+        <header className="iq-result-section-head">
+          <span className="iq-result-section-icon"><InterestTypeIcon type="E"/></span>
+          <div><h2>{t('scoreTitle')}</h2><p>{t('scoreNote')}</p></div>
+        </header>
         <ul className="iq-scores">
           {Object.entries(interestDimensions).map(([key, item]) => <li key={key}>
             <span>{key} · {item.label[language]}</span><strong>{result.scores[key]} / 100</strong>
-            <span className="iq-score-track" aria-hidden="true"><i style={{width: result.scores[key] + '%', background: item.color}}/></span>
+            <span className="iq-score-track" aria-hidden="true"><i style={{width: result.scores[key] + '%', '--iq-result-score-color': item.color}}/></span>
           </li>)}
         </ul>
       </section>
-      <section><h2>{t('directionsTitle')}</h2>
-        <ul className="iq-directions">{primary.directions.map(item => <li key={item.en}><InterestIcon name="arrow"/>{item[language]}</li>)}</ul>
-        {ratedSkills.length > 0 && <><h3>{t('skillResult')}</h3><ul className="iq-directions">{ratedSkills.map(item => <li key={item.id}><InterestIcon name="check"/>{interestSkills.find(skill => skill.id === item.id).label[language]}</li>)}</ul></>}
-      </section>
+      <div className="iq-result-aside">
+        <section className="iq-result-detail iq-result-directions">
+          <header className="iq-result-section-head">
+            <span className="iq-result-section-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <circle cx="12" cy="12" r="9"/><path d="m16 8-2.3 5.7L8 16l2.3-5.7Z" fill="currentColor" strokeLinejoin="round"/>
+              </svg>
+            </span>
+            <h2>{t('directionsTitle')}</h2>
+          </header>
+          <ul className="iq-directions">{primary.directions.map(item => <li key={item.en}><InterestIcon name="arrow"/>{item[language]}</li>)}</ul>
+        </section>
+        {ratedSkills.length > 0 && <section className="iq-result-detail iq-result-skills">
+          <header className="iq-result-section-head">
+            <span className="iq-result-section-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.8l6.5-.9z" fill="#efa725" stroke="#efa725" strokeWidth="1.5" strokeLinejoin="round"/>
+              </svg>
+            </span>
+            <h2>{t('skillResult')}</h2>
+          </header>
+          <ul className="iq-directions">{ratedSkills.map(item => <li key={item.id}><span className="iq-result-check"><InterestIcon name="check"/></span>{interestSkills.find(skill => skill.id === item.id).label[language]}</li>)}</ul>
+        </section>}
+      </div>
     </div>
   </section>;
 }
