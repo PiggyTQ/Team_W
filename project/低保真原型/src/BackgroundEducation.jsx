@@ -4,23 +4,21 @@ import {educationEntryFields, educationEntryValue} from './completion-model';
 import {displayPublicText} from './i18n/render';
 import ProductIcon from './ProductIcon';
 
-export default function BackgroundEducation({selections, link}) {
+export default function BackgroundEducation({selections, records = [], link}) {
+  const saved = records.filter(record => record.status === '已确认');
+  const legacy = Object.keys(educationEntryFields).map(id =>
+    ({id,summary:educationEntryValue(selections,id,displayPublicText).trim()})).filter(row=>row.summary);
+  const edit = '/assessment?tab=资料经历&resumeSection=education#resume-education-source';
+  const rowLink = (to, content) => link(to,<><ProductIcon name="graduation" size={24} accent={false}/>
+    <span className="education-summary-text">{content}</span><ProductIcon name="chevron" size={16} accent={false}/></>,'education-summary-link');
   return <section className="background-education" aria-labelledby="background-education-title">
     <h3 id="background-education-title">学历背景</h3>
     <ul className="education-summary-list">
-      {Object.entries(educationEntryFields).map(([id, label]) => {
-        const summary = educationEntryValue(selections, id, displayPublicText).trim();
-        return <li key={id}>
-          {link(assessmentEducationPath + '?field=' + id, <>
-            <ProductIcon name="graduation" size={24} accent={false}/>
-            {summary
-              ? <bdi className="education-summary-text" translate="no">{summary}</bdi>
-              : <span className="education-summary-text education-summary-empty">填写学历<span className="sr-only"> · {label}</span></span>}
-            <ProductIcon name="chevron" size={16}/>
-          </>, 'education-summary-link')}
-        </li>;
-      })}
+      {saved.map(record=><li key={record.id}>{rowLink(edit,<><bdi translate="no">{record.school}</bdi>{record.degree&&<> · {record.degree}</>}</>)}</li>)}
+      {legacy.map(({id,summary})=><li key={id}>{rowLink(assessmentEducationPath+'?field='+id,<bdi translate="no">{summary}</bdi>)}</li>)}
+      {!saved.length&&!legacy.length&&<li>{rowLink(edit,'添加教育经历')}</li>}
     </ul>
+    {!!legacy.length&&link(assessmentEducationPath,'编辑原有学历备注 →')}
   </section>;
 }
 

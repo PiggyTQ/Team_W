@@ -25,12 +25,14 @@ import skillBankCopy from './skill-bank-en.json' with {type:'json'};
 import canaryGatePracticeCopy from './canary-gate-practice-en.json' with {type:'json'};
 import careerGrowthJobsCopy from './career-growth-jobs-en.json' with {type:'json'};
 import registrationPracticeCopy from './registration-practice-en.json' with {type:'json'};
+import assessmentMaterialsCopy from './assessment-materials-en.json' with {type:'json'};
 Object.assign(catalog,registrationPracticeCopy,careerJobsExperienceCopy,careerReadingGuideTranslations,careerExperienceCopy,growthCopy,careerExplorationCopy,discussionCopy,agentCopy,stageCopy,goalManagerCopy,schedulerCopy,reviewedCopy,dailyExecutionCopy,resourceCentreCopy,learningPlanCopy,careerReportCopy,practiceProjectCopy,skillTreeCopy,skillLearningCopy,skillTeachingCopy,careerGrowthJobsCopy,skillPracticeActionCopy,skillCareerValueCopy,skillBankCopy,canaryGatePracticeCopy);
 export const LANGUAGE_KEY='career-prototype-language';
 const initialLanguage=()=>{try{return globalThis.localStorage?.getItem(LANGUAGE_KEY)==='en'?'en':'zh';}catch{return 'zh';}};
 let language=initialLanguage();
 const listeners=new Set(),cache=new Map();
 // Public catalog dictionaries are registered before response data is rendered.
+Object.assign(catalog,assessmentMaterialsCopy);
 export const getEnglishTranslations=()=>({...catalog});
 export function registerPublicTranslations(entries){
   if(!entries||typeof entries!=='object'||Array.isArray(entries))return;

@@ -42,10 +42,10 @@ import MbtiAssessment from './MbtiAssessment';
 import InterestAssessment from './InterestAssessment';
 import {getInterestAssessmentResult} from './interest-quiz-model';
 import {getInterestType} from './interest-assessment-model';
-import FolderImportContent from './FolderImportContent';
 import {assessmentEducationPath,assessmentExamplePath,assessmentPageView,assessmentSectionLink,careerSimulationPath,hubSections,interestAssessmentPath,mbtiAssessmentPath} from './assessment-hub-model';
 import './assessment-hub.css';
-import ExperienceWriter from './ExperienceWriter';
+import AssessmentMaterials from './AssessmentMaterials';
+import {saveReviewedMaterials} from './material-review-model';
 import WritingHint from './WritingHint';
 import './experience-writing.css';
 import SearchWorkbench from './SearchWorkbench';
@@ -64,14 +64,11 @@ import ReviewDesk from './ReviewDesk';
 import './action-cycle.css';
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
-import { flushSync } from "react-dom";
 import {matchesTaskTitle,taskCopy} from './native-task-copy.js';
 import {useLanguage,protectUserContent,getFormattingLocale,OriginalText,displayText} from './i18n/render';
 import LanguageSwitch from './i18n/LanguageSwitch';
 import {GuidedStart,ComparePicker} from './GuidedStart';
-import {EducationEditor,EducationOutput,JDTailor} from './CompletionPanels';
-import ResumeProfileEditor from './ResumeProfileEditor';
-import ResumeImport,{ResumeImportEntry} from './ResumeImport';
+import {EducationOutput,JDTailor} from './CompletionPanels';
 import CurrentResumes from './CurrentResumes';
 import SkillPicker from './SkillPicker';
 import {AssessmentPreparation,PlanAdjustment,PlanChangePreview} from './WorkspacePreparation';
@@ -79,7 +76,6 @@ import {applyPlanChange} from './workspace-focus-model';
 import {planBudgetOverage} from './plan-budget';
 import './workspace-focus.css';
 import './resume-import.css';
-import ResumeSourceGroup from './ResumeSourceGroup';
 import ResumeSections,{ResumeContactLine} from './ResumeSections';
 import {confirmedResumeProfile,resumeFactSection} from './resume-content-model';
 import {educationFacts,resumeUnavailable,dependencyBlock,tailoringError} from './completion-model';
@@ -268,13 +264,13 @@ function App() {
   const [initialStorage]=useState(()=>loadPrototypeState(prototypeStorage));
   const [storageStatus,setStorageStatus]=useState(initialStorage.status);
   const storageBlocked=useRef(initialStorage.status!=='ready'),originalStorage=useRef(initialStorage.raw);
-  const [s, setS] = useState(initialStorage.state), [url, setUrl] = useState(() => normalizeWorkspaceRoute(readBrowserRoute()).to), [modal, setModal] = useState(null), [form, setForm] = useState({}), [error, setError] = useState(""), [toast, setToast] = useState(""), [aiSide, setAiSide] = useState(false), [mobile, setMobile] = useState(false), [search, setSearch] = useState(""), [careerFilter, setCareerFilter] = useState("\u5168\u90E8"), [authMode, setAuthMode] = useState("\u767B\u5F55"), [importState, setImportState] = useState("idle");
+  const [s, setS] = useState(initialStorage.state), [url, setUrl] = useState(() => normalizeWorkspaceRoute(readBrowserRoute()).to), [modal, setModal] = useState(null), [form, setForm] = useState({}), [error, setError] = useState(""), [toast, setToast] = useState(""), [aiSide, setAiSide] = useState(false), [mobile, setMobile] = useState(false), [search, setSearch] = useState(""), [careerFilter, setCareerFilter] = useState("\u5168\u90E8"), [authMode, setAuthMode] = useState("\u767B\u5F55");
   const [navigationNotice,setNavigationNotice]=useState(() => normalizeWorkspaceRoute(readBrowserRoute()).invalidTab);
   const {transitionTo,finishTransition,transitionOverlay,transitionBusy}=useCheesePageTransition(url);
   useEffect(()=>{const u=new URL(url,location.origin),section=u.searchParams.get('section');const anchor=u.pathname!=='/'&&u.hash?workspaceAnchor(u.hash):null;const target=anchor|| (u.pathname==='/plan'&&u.searchParams.get('adjust')==='1'?'plan-adjustment':u.pathname==='/careers'&&u.searchParams.get('focus')==='salary'?'salary-context':u.pathname==='/settings'?{'feedback':'settings-feedback','data':'settings-data','authorization':'settings-authorization'}[section]:null);if(!target)return;const frame=requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({block:'start'}));return()=>cancelAnimationFrame(frame);},[url]);
   useEffect(()=>{const current=readBrowserRoute(),canonical=normalizeWorkspaceRoute(current);if(canonical.to!==current)history.replaceState({},"",canonical.to);},[]);
   protectUserContent(s,form,{query:search});
-  const timer = useRef(null), urlObj = new URL(url, location.origin), path = urlObj.pathname, tab = urlObj.searchParams.get("tab") || "", id = path.split("/")[2];
+  const urlObj = new URL(url, location.origin), path = urlObj.pathname, tab = urlObj.searchParams.get("tab") || "", id = path.split("/")[2];
   const aiSideTrigger=useRef(null);
   const projectPage=path.startsWith('/learning/projects/');
   const mbtiPage=path===mbtiAssessmentPath,educationPage=path===assessmentEducationPath;
@@ -358,7 +354,7 @@ function App() {
         const result=await authRequest('session');if(cancelled)return;
         if(authController.current||authSubject.current!==checkedSubject)return;
         const subject=result.user?.id||null;
-        if(subject!==authSubject.current){clearTimeout(timer.current);livePageRecords.clear();setS({...fresh(),logged:Boolean(subject)});setForm({});setModal(null);setAiSide(false);}
+        if(subject!==authSubject.current){livePageRecords.clear();setS({...fresh(),logged:Boolean(subject)});setForm({});setModal(null);setAiSide(false);}
         authSubject.current=subject;setAuthUser(result.user);
         if(!subject)setS(previous=>previous.logged?{...fresh(),logged:false}:previous);
       }catch{if(!cancelled&&authSubject.current===null)setS({...fresh(),logged:false});}
@@ -397,7 +393,7 @@ function App() {
     finally{if(authController.current===controller){authController.current=null;setAuthBusy(false);}}
   };
   const logoutServer=async()=>{
-    try{await workspace.flush();await authRequest('logout',{data:{}});clearTimeout(timer.current);authSubject.current=null;setAuthUser(null);livePageRecords.clear();setS(fresh());setForm({});setAiSide(false);setModal(null);sessionStorage.removeItem('intent');move('/');}
+    try{await workspace.flush();await authRequest('logout',{data:{}});authSubject.current=null;setAuthUser(null);livePageRecords.clear();setS(fresh());setForm({});setAiSide(false);setModal(null);sessionStorage.removeItem('intent');move('/');}
     catch(error){tell(authMessage(error.code,language));}
   };
   const cancelAuthRequest = () => {
@@ -439,10 +435,6 @@ function App() {
     setAiSide(false);
   };
   const close = () => {
-    if (modal?.type === "import") {
-      clearTimeout(timer.current);
-      setImportState("cancelled");
-    }
     setModal(null);
     setError("");
   };
@@ -467,9 +459,7 @@ function App() {
       open("auth", { intent: to });
       return;
     }
-    // Dismiss the native import dialog before measuring the transition surface.
-    if (modal?.type === 'import' && assessmentView) flushSync(() => setModal(null));
-    else setModal(null);
+    setModal(null);
     setError("");
     move(to,false,options);
   };
@@ -517,7 +507,7 @@ function App() {
     return () => {
       removeEventListener("popstate", pop);
       removeEventListener("hashchange", pop);
-      clearTimeout(timer.current);
+
     };
   }, []);
   useEffect(() => {
@@ -619,55 +609,6 @@ function App() {
       } else open(type, data);
     }} precheck={precheck} startTask={startTask} update={update} tell={tell} suggestions={<PersonalSuggestions owner={authUser?.id} workspace={workspace} state={s} link={link}/>}/>;
   }
-  function renderPrototypeImport({f,set,setForm,importState,setImportState,timer,fail,onSaved,onManual,canAdopt=()=>true}) {
-    return <><Notice>不解析真实文件。文件仅检查扩展名与大小，随后生成明确标注的合成候选；可随时手填。</Notice><label className="check"><input type="checkbox" checked={f.consent || false} onChange={(e) => set("consent", e.target.checked)} />允许演示读取文件名与类型（不上传，不发送外部模型）</label><Field label="选择文本型 PDF / DOCX（演示限额 10 MB）"><input type="file" accept=".pdf,.docx" onChange={(e) => {
-          const file = e.target.files[0];
-          if (!file) return;
-          if (!/\.(pdf|docx)$/i.test(file.name) || file.size > 10 * 1024 * 1024) {
-            setImportState("unsupported");
-            fail("\u683C\u5F0F\u4E0D\u652F\u6301\u6216\u8D85\u8FC7 10 MB\uFF0C\u8BF7\u9009\u62E9 PDF / DOCX\uFF0C\u6216\u4F7F\u7528\u624B\u586B\u3002");
-            return;
-          }
-          set("file", file.name);
-          setImportState("ready");
-          setError("");
-        }} /></Field><p>状态：{{ idle: "\u7B49\u5F85\u9009\u62E9", ready: "\u6587\u4EF6\u5F85\u89E3\u6790", running: "\u6B63\u5728\u6A21\u62DF\u5904\u7406\u2026", failed: "\u89E3\u6790\u5931\u8D25\uFF08\u6A21\u62DF\uFF09", cancelled: "\u4F5C\u4E1A\u5DF2\u53D6\u6D88", done: "\u5019\u9009\u5DF2\u751F\u6210", unsupported: "\u683C\u5F0F / \u5927\u5C0F\u4E0D\u652F\u6301" }[importState]}</p><div className="actions"><B primary onClick={() => {
-          if (!f.consent || !f.file) {
-            fail("\u8BF7\u9009\u62E9\u5141\u8BB8\u683C\u5F0F\u7684\u6587\u4EF6\u5E76\u786E\u8BA4\u6F14\u793A\u8303\u56F4\u3002");
-            return;
-          }
-          clearTimeout(timer.current);
-          setImportState("running");
-          timer.current = setTimeout(() => {
-            setImportState("done");
-            setForm((x) => ({ ...x, result: true }));
-          }, 600);
-        }}>开始 / 重试模拟解析</B><B onClick={() => {
-          clearTimeout(timer.current);
-          setImportState("failed");
-          fail("\u6A21\u62DF\u89E3\u6790\u670D\u52A1\u5931\u8D25\uFF0C\u53EF\u91CD\u8BD5\u6216\u6539\u624B\u586B\u3002");
-        }}>模拟解析失败</B><B onClick={() => {
-          clearTimeout(timer.current);
-          setImportState("cancelled");
-          setForm((x) => ({ ...x, result: false }));
-          tell("\u89E3\u6790\u5DF2\u53D6\u6D88\uFF0C\u4E0D\u4F1A\u665A\u5230\u56DE\u5199\u3002");
-        }}>取消作业</B></div>{f.result && importState === "done" && <><p>合成候选原文：“在课程练习中整理 Python 表格，贡献待本人说明。”</p><B primary onClick={() => {
-          if (!canAdopt()) return;
-          if (s.claims.some((c) => c.importKey === f.file)) {
-            tell("同一导入已有候选。可在对应档案中重新审阅已拒绝的候选。");
-          } else addCandidate({ title: "\u5BFC\u5165\u5019\u9009\uFF08\u5408\u6210\uFF0C\u4E0D\u6765\u81EA\u6587\u4EF6\u5185\u5BB9\uFF09", text: "\u5728\u8BFE\u7A0B\u7EC3\u4E60\u4E2D\u6574\u7406 Python \u8868\u683C\uFF0C\u8D21\u732E\u5F85\u672C\u4EBA\u8BF4\u660E\u3002", contribution: "", skill: "Python", type: "\u8BFE\u7A0B\u9879\u76EE", origin: "\u6A21\u62DF\u89E3\u6790", importKey: f.file });
-          onSaved();
-        }}>保存合成候选并逐项确认</B></>}<p>扫描型 PDF / OCR 不支持，不能生成空白成功。</p><B onClick={() => {
-          onManual();
-        }}>改用手填</B></>;
-  }
-  function renderBackgroundManual({navigate=go,onImport=()=>open('import'),link:contentLink=link,embedded=false}={}) {
-    return <><ExperienceWriter draft={s.claimDraft} change={claimDraft=>update({claimDraft})} importFile={onImport} save={candidate=>{update(x=>({...addClaim(x,candidate),claimDraft:{...fresh().claimDraft,skill:'未知'}}));navigate('/assessment?tab=原文确认#assessment-review');}}/>{embedded&&<div className="folder-full-entry">{contentLink('/assessment?tab=资料经历','打开完整资料录入 →')}</div>}</>;
-  }
-  function renderBackgroundImport({active,navigate,close:closePaper,onManual,link:contentLink}) {
-    if(SERVER_AUTH)return <ResumeImport active={active} s={s} update={update} link={contentLink} onClose={closePaper} onSaved={(record,added)=>{tell(added?'原稿与候选已保存，请逐项确认本人贡献。':'简历原稿已保存。');navigate(added?'/assessment?tab=原文确认#assessment-review':'/assessment?tab=当前简历#assessment-resumes');}}/>;
-    return <FolderImportContent active={active} render={renderPrototypeImport} onSaved={()=>navigate('/assessment?tab=原文确认#assessment-review')} onManual={onManual}/>;
-  }
   function renderBackgroundExperience(c, {inFolder=false}={}) {
     return <article className={inFolder ? "record folder-experience" : "record"} key={c.id}><div className="section-head">{inFolder ? <span className="muted">{c.type || '经历'}</span> : <h3 translate="no">{c.title}</h3>}<Pill>{c.status} · v{c.version}</Pill></div><div className="cols2"><div><span className="muted">原文 / {c.origin} / {c.id}</span><p translate="no">{c.text}</p></div><div><p>本人贡献：{c.contribution || "\u5F85\u8865\u5145"}</p><p>关联技能：{c.skill}；辅助：{c.aid || "\u672A\u8BF4\u660E"}</p><p>实际核验：未核验</p></div></div><CareerMaterialLinks claim={c} workspace={workspace} update={update} live={SERVER_AUTH}/><div className="actions">{!["\u5DF2\u786E\u8BA4", "\u5DF2\u64A4\u56DE"].includes(c.status) && <B primary data-folder-review={inFolder || undefined} onClick={() => open("claim", { claimId: c.id, text: c.text, contribution: c.contribution || "", skill: c.skill, resolve: c.status === "\u7591\u4F3C\u91CD\u590D" ? "\u4FDD\u7559\u4E3A\u72EC\u7ACB\u6750\u6599" : "\u4FEE\u6B63\u4E3A\u672C\u4EBA\u9648\u8FF0" })}>{c.status === "\u5DF2\u62D2\u7EDD" ? "\u660E\u786E\u91CD\u65B0\u5BA1\u9605" : "\u4FEE\u6B63 / \u786E\u8BA4\u6B64\u9879"}</B>}{canRejectClaim(c) && <B onClick={() => update((x) => rejectClaimCandidate(x,c.id))}>拒绝此候选</B>}{c.status === "\u5DF2\u786E\u8BA4" && <B onClick={() => open("claim", { claimId: c.id, text: c.text, contribution: c.contribution || "", skill: c.skill, resolve: "\u4FEE\u6B63\u4E3A\u672C\u4EBA\u9648\u8FF0" })}>编辑确认声明</B>}{c.status === "\u5DF2\u786E\u8BA4" && <B onClick={() => confirmAction("\u64A4\u56DE\u6B64\u58F0\u660E\uFF1F", "\u76F8\u5173\u5206\u6790\u3001\u62A5\u544A\u548C\u7B80\u5386\u5F15\u7528\u5C06\u5931\u6548\uFF1B\u65E7\u5FEB\u7167\u4FDD\u7559\u7248\u672C\u4F46\u4E0D\u80FD\u5BFC\u51FA\u53D7\u9650\u5185\u5BB9\u3002", () => {
       if(SERVER_AUTH){workspace.command('claim.withdraw',{claimId:c.id,claimVersion:c.version,confirmation:'WITHDRAW_CLAIM'}).then(()=>tell(authMessage('CLAIM_WITHDRAWN',language))).catch(error=>tell(authMessage(error.code,language)));return;}
@@ -758,15 +699,34 @@ function App() {
         onBack={()=>go(withMapReturn(assessmentSectionLink('analysis')))}/>
     </React.Suspense>;
   }
+  async function saveAssessmentMaterials(payload) {
+    const result = saveReviewedMaterials(s,payload);
+    if (SERVER_AUTH) {
+      try {
+        const receipt=await workspace.command('materials.save',{...payload,
+          confirmation:payload.action==='confirm'?'CONFIRM_SELF_REPORT':'SAVE_MATERIALS'});
+        return receipt.refs;
+      } catch(error) {
+        throw new Error(authMessage(error.code,language));
+      }
+    }
+    if (storageBlocked.current) throw new Error('档案尚未保存，请先处理本机存储问题。');
+    const saved=savePrototypeState(prototypeStorage,result.state);
+    setStorageStatus(saved.status);
+    if (saved.status!=='saved') throw new Error('档案尚未保存，请先处理本机存储问题。');
+    update(result.state);
+    return result.refs;
+  }
   function assessment() {
     const originMapTask=s.tasks.find(t=>t.id===s.originTask);
     const materialReturn=atlasReturn({atlas:{},source:urlObj.searchParams.get('mapReturn')});
     const isEntry=assessmentView==='materials';
     const goFromAssessment=to=>go(to,{assessmentAction:true});
-    const entryPanel=<>{['课程项目','实习（本人记录）','校园经历','技能记录','荣誉奖项','个人简介'].includes(urlObj.searchParams.get('resumeType'))&&<Notice>正在为简历补充：{urlObj.searchParams.get('resumeType')}。<B onClick={()=>{const type=urlObj.searchParams.get('resumeType');update({claimDraft:{...s.claimDraft,type,skill:'未知'}});requestAnimationFrame(()=>document.getElementById('resume-material-form')?.querySelector('select')?.focus());}}>选择此资料类型</B></Notice>}<ResumeSourceGroup search={urlObj.search}><ResumeProfileEditor s={s} update={update} link={link}/><EducationEditor s={s} update={update} link={link}/></ResumeSourceGroup><ResumeImportEntry s={s} update={update} link={link} go={go} tell={tell}/>{renderBackgroundManual()}<Panel title="材料状态"><p>{s.claims.length} 项记录；已确认 {confirmed(s).length} 项。未确认材料不参与确定结论。</p>{link("/assessment?tab=\u539F\u6587\u786E\u8BA4", "\u67E5\u770B\u539F\u6587\u4E0E\u5019\u9009 \u2192")}</Panel></>;
+    const entryPanel=<AssessmentMaterials key={authUser?.id||'demo'} s={s} search={urlObj.search} link={link} update={update}
+      save={saveAssessmentMaterials} renderExperience={renderBackgroundExperience}/>;
     const reviewReceipt = modal === null && s.lastReceipt && <Notice>{s.lastReceipt} {link(s.originTask ? `/work/${s.originTask}?tab=\u5B8C\u6210\u56DE\u6267` : "/plan", "\u8FD4\u56DE\u6765\u6E90\u4EFB\u52A1 / \u8BA1\u5212 \u2192")} · {link(assessmentSectionLink('analysis'), '查看能力评估 →')}</Notice>;
     return <>{materialReturn?<div className="atlas-material-return">{link(materialReturn,'返回刚才的地图位置 →')}</div>:<AtlasPracticeContext task={originMapTask} link={link}/>}
-<PageHead title="我的经历与职业准备"/><SegmentedControl className="tabs assessment-mode-tabs" aria-label="页面模式">{React.cloneElement(link('/assessment?tab=准备总览','准备总览'),{'aria-current':!isEntry&&!resumePage?'page':undefined})}{React.cloneElement(link('/assessment?tab=资料经历','资料与经历'),{'aria-current':isEntry?'page':undefined})}</SegmentedControl>{resumePage?<div id={hubSections.resume.id} tabIndex={-1}><CurrentResumes s={s} update={update} link={link} go={goFromAssessment} open={open} tell={tell}/></div>:isEntry?entryPanel:<AssessmentHub s={s} tab={tab} hash={urlObj.hash||location.hash} update={update} link={link} go={goFromAssessment} reviewReceipt={reviewReceipt} renderManual={args=>renderBackgroundManual({...args,embedded:true})} renderImport={renderBackgroundImport} renderExperience={renderBackgroundExperience}/>}</>;
+<PageHead title="我的经历与职业准备"/><SegmentedControl className="tabs assessment-mode-tabs" aria-label="页面模式">{React.cloneElement(link('/assessment?tab=准备总览','准备总览'),{'aria-current':!isEntry&&!resumePage?'page':undefined})}{React.cloneElement(link('/assessment?tab=资料经历','资料与经历'),{'aria-current':isEntry?'page':undefined})}</SegmentedControl>{resumePage?<div id={hubSections.resume.id} tabIndex={-1}><CurrentResumes s={s} update={update} link={link} go={goFromAssessment} open={open} tell={tell}/></div>:isEntry?entryPanel:<AssessmentHub s={s} tab={tab} hash={urlObj.hash||location.hash} update={update} link={link} go={goFromAssessment} reviewReceipt={reviewReceipt} renderExperience={renderBackgroundExperience}/>}</>;
   }
   function careerPage() {
     const modes=tabs(['职业方向','比较','企业与岗位','我的机会']);
@@ -977,11 +937,11 @@ function App() {
   }
 
   function settingsPage() {
-    return <AccountWorkspace s={s} user={authUser} update={update} link={link} live={SERVER_AUTH}><KnowledgeIndex accountRole="knowledge" link={link}/><PageHead accountRole="heading" title="个人设置与资料管理" description="管理个人背景、站内提醒、授权范围与本机资料。修改偏好后，可先预览对计划的影响。" />{tabs(["\u504F\u597D\u4E0E\u901A\u77E5", "资料与隐私"])}{SERVER_AUTH&&<AccountSecurityPanel accountRole="security" onNotice={tell} user={authUser} sync={workspace} download={download} onDeleted={()=>{clearTimeout(timer.current);authSubject.current=null;setAuthUser(null);setS(fresh());setForm({});setModal(null);setAiSide(false);sessionStorage.removeItem("intent");move("/");tell("账户及在线业务记录已删除；备份按 14 天保留策略到期清除。");}}/>}{activeTab("\u504F\u597D\u4E0E\u901A\u77E5", "\u504F\u597D\u4E0E\u901A\u77E5") && <SettingsPreferences live={SERVER_AUTH} onReceipt={async()=>{try{await workspace.flush();tell("偏好已保存至账户。");}catch(error){tell(authMessage(error.code,language));}}} s={s} update={update} tell={tell} link={link}/>}{tab === "资料与隐私" && <Panel id="settings-authorization" title="按用途选择范围"><p>目前：{SERVER_AUTH?(hasExternalConsent(s)?"已确认 DeepSeek 外发范围":"尚未同意外部模型处理"):(s.authorized?"允许模拟读取选中确认片段":"未授权个人片段，仅通用知识")}。{SERVER_AUTH?"确认外发授权后，问题及所选范围将发送至 DeepSeek。":"没有真实外部传输。"}</p><B onClick={() => open("scope")}>修改资料范围</B><B onClick={() => confirmAction("\u64A4\u56DE\u8D44\u6599\u5904\u7406\u6388\u6743\uFF1F", "停止后续外发，相关消息与笔记停止展示，未应用提议失效。已发送给外部模型的内容无法通过本地撤回追溯收回。", () => {
+    return <AccountWorkspace s={s} user={authUser} update={update} link={link} live={SERVER_AUTH}><KnowledgeIndex accountRole="knowledge" link={link}/><PageHead accountRole="heading" title="个人设置与资料管理" description="管理个人背景、站内提醒、授权范围与本机资料。修改偏好后，可先预览对计划的影响。" />{tabs(["\u504F\u597D\u4E0E\u901A\u77E5", "资料与隐私"])}{SERVER_AUTH&&<AccountSecurityPanel accountRole="security" onNotice={tell} user={authUser} sync={workspace} download={download} onDeleted={()=>{authSubject.current=null;setAuthUser(null);setS(fresh());setForm({});setModal(null);setAiSide(false);sessionStorage.removeItem("intent");move("/");tell("账户及在线业务记录已删除；备份按 14 天保留策略到期清除。");}}/>}{activeTab("\u504F\u597D\u4E0E\u901A\u77E5", "\u504F\u597D\u4E0E\u901A\u77E5") && <SettingsPreferences live={SERVER_AUTH} onReceipt={async()=>{try{await workspace.flush();tell("偏好已保存至账户。");}catch(error){tell(authMessage(error.code,language));}}} s={s} update={update} tell={tell} link={link}/>}{tab === "资料与隐私" && <Panel id="settings-authorization" title="按用途选择范围"><p>目前：{SERVER_AUTH?(hasExternalConsent(s)?"已确认 DeepSeek 外发范围":"尚未同意外部模型处理"):(s.authorized?"允许模拟读取选中确认片段":"未授权个人片段，仅通用知识")}。{SERVER_AUTH?"确认外发授权后，问题及所选范围将发送至 DeepSeek。":"没有真实外部传输。"}</p><B onClick={() => open("scope")}>修改资料范围</B><B onClick={() => confirmAction("\u64A4\u56DE\u8D44\u6599\u5904\u7406\u6388\u6743\uFF1F", "停止后续外发，相关消息与笔记停止展示，未应用提议失效。已发送给外部模型的内容无法通过本地撤回追溯收回。", () => {
       update((x) => ({ ...x, aiExternalConsent:null, authorized: false, aiClaimRefs: [], aiScope: ["\u804C\u4E1A\u539F\u521B\u77E5\u8BC6"], proposal: null, aiDraft: "", conversations: x.conversations.map((c) => ({ ...c, ...(c.discussion?{discussion:{...c.discussion,externalBasis:undefined,externalGrantId:undefined}}:{}), messages: c.messages.filter((m) => !m.scope?.includes("\u672C\u4EBA\u786E\u8BA4\u7247\u6BB5")) })) }));
       tell("\u6388\u6743\u5DF2\u64A4\u56DE\uFF0C\u4E2A\u4EBA\u4E0A\u4E0B\u6587\u5DF2\u505C\u6B62\u4F7F\u7528\u3002");
     })}>撤回授权</B></Panel>}{tab === "资料与隐私" && <><Panel id="settings-data" title="资料与相关分析、报告"><p>材料 {s.claims.length} 项、任务 {s.tasks.length} 项、报告 {s.reports.length} 份。{SERVER_AUTH?"记录保存至当前账户，其他账户无法访问。":"示例保存在当前浏览器，不具备真实账户隔离。"}</p><B onClick={() => download("\u672C\u4EBA\u6570\u636E_\u539F\u578B\u793A\u4F8B.json", JSON.stringify({ ...s, logged: void 0 }, null, 2), "application/json")}>导出本地示例 JSON</B><B onClick={() => confirmAction("\u5220\u9664\u672C\u4EBA\u6750\u6599\u4E0E\u6D3E\u751F\u5185\u5BB9\uFF1F", "\u6750\u6599\u3001\u5206\u6790\u3001\u4F1A\u8BDD\u6B63\u6587\u53CA\u62A5\u544A / \u7B80\u5386\u5F15\u7528\u505C\u6B62\u8BBF\u95EE\uFF1B\u4EFB\u52A1\u5386\u53F2\u4FDD\u7559\u8131\u654F\u72B6\u6001\u3002\u8FD9\u91CC\u53EA\u80FD\u5220\u9664\u672C\u6D4F\u89C8\u5668\u793A\u4F8B\uFF0C\u4E0D\u4EE3\u8868\u771F\u5B9E\u540E\u7AEF\u6216\u5907\u4EFD\u5DF2\u5220\u9664\u3002", async () => {
-      clearTimeout(timer.current);
+
       if(!SERVER_AUTH&&!await clearLocalResourceFiles())return;
       clearTrialRecovery(localStorage,authUser?.id||'local');
       if(!SERVER_AUTH)clearDemoSkillBank();
@@ -990,7 +950,7 @@ function App() {
       setForm({});
       setAiSide(false);
       tell("\u672C\u5730\u6750\u6599\u5904\u7406\u5B8C\u6210\uFF0C\u771F\u5B9E\u670D\u52A1\u5220\u9664\u672A\u5B9E\u73B0\u3002");
-    })}>查看影响并删除</B></Panel>{SERVER_AUTH?<Panel title="真实账户"><p>当前邮箱：{authUser?.email}。数据按账户保存；修改密码、导出、清空与注销请使用上方“账户安全与服务器数据”。邮件找回尚未接入。</p></Panel>:<Panel title="本机演示账户范围"><p>注销会清除当前浏览器中的演示设置、材料、任务、讨论、岗位和输出。已下载的文件不能远程收回；真实服务账户和备份不在本原型内。</p><B onClick={()=>confirmAction("注销本机演示账户？","将删除此浏览器中的全部演示数据，并返回首页。",async()=>{if(!await clearLocalResourceFiles())return;clearTimeout(timer.current);clearTrialRecovery(localStorage,'local');clearDemoSkillBank();setS(fresh());sessionStorage.removeItem("intent");setSearch("");setForm({});setAiSide(false);move("/");tell("本机演示账户已清空，未调用真实注销服务。");})}>注销本机演示账户</B></Panel>}{s.deletion && <Notice>处理状态：{s.deletion.status} · {s.deletion.date} · {s.deletion.detail}</Notice>}</>}{activeTab("偏好与通知","偏好与通知") && <details className="settings-feedback" id="settings-feedback" open={urlObj.searchParams.get("section")==="feedback"}><summary>反馈与回复（{s.feedback.length}）</summary><Panel title="本人反馈工单">{s.feedback.length ? s.feedback.map((f) => <article className="record" key={f.id}><h3>{f.id} · {f.status}</h3><p>{f.object} · {f.text}</p><p>处理回执：{f.reply || "\u5F85\u5904\u7406\uFF1B\u4E0D\u4F1A\u76F4\u63A5\u4FEE\u6539\u4E2A\u4EBA\u4E8B\u5B9E\u3002"}</p></article>) : <GuidedStart title="查看反馈进度与回复" description="可反馈某个结论、引用或操作问题。提交时说明具体对象与版本；未提交时，这里不会生成工单。" steps={['找到有疑问的页面、对象或版本。','只提交需要处理的片段，不附无关私人资料。','保留工单编号，在此查看状态与回复。']}><B primary onClick={feedback}>提交具体版本反馈</B>{link('/assessment?tab=四维与差距','回看评估依据','button')}{link('/assistant','回看AI讨论','button')}</GuidedStart>}</Panel></details>}</AccountWorkspace>;
+    })}>查看影响并删除</B></Panel>{SERVER_AUTH?<Panel title="真实账户"><p>当前邮箱：{authUser?.email}。数据按账户保存；修改密码、导出、清空与注销请使用上方“账户安全与服务器数据”。邮件找回尚未接入。</p></Panel>:<Panel title="本机演示账户范围"><p>注销会清除当前浏览器中的演示设置、材料、任务、讨论、岗位和输出。已下载的文件不能远程收回；真实服务账户和备份不在本原型内。</p><B onClick={()=>confirmAction("注销本机演示账户？","将删除此浏览器中的全部演示数据，并返回首页。",async()=>{if(!await clearLocalResourceFiles())return;clearTrialRecovery(localStorage,'local');clearDemoSkillBank();setS(fresh());sessionStorage.removeItem("intent");setSearch("");setForm({});setAiSide(false);move("/");tell("本机演示账户已清空，未调用真实注销服务。");})}>注销本机演示账户</B></Panel>}{s.deletion && <Notice>处理状态：{s.deletion.status} · {s.deletion.date} · {s.deletion.detail}</Notice>}</>}{activeTab("偏好与通知","偏好与通知") && <details className="settings-feedback" id="settings-feedback" open={urlObj.searchParams.get("section")==="feedback"}><summary>反馈与回复（{s.feedback.length}）</summary><Panel title="本人反馈工单">{s.feedback.length ? s.feedback.map((f) => <article className="record" key={f.id}><h3>{f.id} · {f.status}</h3><p>{f.object} · {f.text}</p><p>处理回执：{f.reply || "\u5F85\u5904\u7406\uFF1B\u4E0D\u4F1A\u76F4\u63A5\u4FEE\u6539\u4E2A\u4EBA\u4E8B\u5B9E\u3002"}</p></article>) : <GuidedStart title="查看反馈进度与回复" description="可反馈某个结论、引用或操作问题。提交时说明具体对象与版本；未提交时，这里不会生成工单。" steps={['找到有疑问的页面、对象或版本。','只提交需要处理的片段，不附无关私人资料。','保留工单编号，在此查看状态与回复。']}><B primary onClick={feedback}>提交具体版本反馈</B>{link('/assessment?tab=四维与差距','回看评估依据','button')}{link('/assistant','回看AI讨论','button')}</GuidedStart>}</Panel></details>}</AccountWorkspace>;
   }
   function adminPage() {
     if (s.role === "student") return <Empty title="当前演示角色没有管理职责"><p>请在演示设置中选择管理角色。</p><B onClick={() => open("fixture")}>选择演示职责</B>{link("/app", "\u8FD4\u56DE\u672C\u4EBA\u5DE5\u4F5C\u533A")}</Empty>;
@@ -1106,15 +1066,10 @@ function App() {
         }}>进入完整职业探索</B></>;
         break;
       }
-      case "import":
-        if(SERVER_AUTH){title='导入 PDF / 粘贴材料';body=<ResumeImport s={s} update={update} link={link} onClose={close} onSaved={(record,added)=>{close();tell(added?'原稿与候选已保存，请逐项确认本人贡献。':'简历原稿已保存。');go(added?'/assessment?tab=原文确认':'/assessment?tab=当前简历');}}/>;break;}
-        title = "\u5BFC\u5165\u6750\u6599 \xB7 \u6A21\u62DF\u89E3\u6790\u4F5C\u4E1A";
-        body = renderPrototypeImport({f,set,setForm,importState,setImportState,timer,fail,onSaved:()=>{close();go("/assessment?tab=原文确认");},onManual:()=>{close();go("/assessment");}});
-        break;
       case "claim": {
         title = "核对经历原文并确认";
         const c = s.claims.find((c2) => c2.id === f.claimId);
-        body = <><blockquote>{c?.text}</blockquote>{c?.supportScope && <p>技能：{c.skill}；支持范围：{c.supportScope}；产物位置：{c.artifactLocation}；辅助：{c.aid || "未知"}</p>}{area("\u4FEE\u6B63\u4E3A\u672C\u4EBA\u786E\u8BA4\u7684\u9648\u8FF0", "text")}{area("\u672C\u4EBA\u8D21\u732E\uFF08\u65E0\u5219\u7559\u7A7A\uFF0C\u4E0D\u7F16\u9020\uFF09", "contribution")}{select("\u91CD\u590D / \u77DB\u76FE\u5904\u7F6E", "resolve", ["\u4FEE\u6B63\u4E3A\u672C\u4EBA\u9648\u8FF0", "\u4FDD\u7559\u4E3A\u72EC\u7ACB\u6750\u6599", "\u5173\u8054\u5DF2\u6709\u6750\u6599\uFF0C\u4E0D\u91CD\u590D\u8BA1\u6570", "\u4ECD\u5F85\u5904\u7406"])}<Notice>确认只表示本人确认内容，不表示能力已被实际核验。</Notice><B primary onClick={async () => {
+        body = <><blockquote>{c?.text}</blockquote>{c?.supportScope && <p>技能：{c.skill}；支持范围：{c.supportScope}；产物位置：{c.artifactLocation}；辅助：{c.aid || "未知"}</p>}{area("\u4FEE\u6B63\u4E3A\u672C\u4EBA\u786E\u8BA4\u7684\u9648\u8FF0", "text")}{area("\u672C\u4EBA\u8D21\u732E\uFF08\u65E0\u5219\u7559\u7A7A\uFF0C\u4E0D\u7F16\u9020\uFF09", "contribution")}{['疑似重复','矛盾'].includes(c?.status)&&select("\u91CD\u590D / \u77DB\u76FE\u5904\u7F6E", "resolve", ["\u4FEE\u6B63\u4E3A\u672C\u4EBA\u9648\u8FF0", "\u4FDD\u7559\u4E3A\u72EC\u7ACB\u6750\u6599", "\u5173\u8054\u5DF2\u6709\u6750\u6599\uFF0C\u4E0D\u91CD\u590D\u8BA1\u6570", "\u4ECD\u5F85\u5904\u7406"])}<Notice>确认只表示本人确认内容，不表示能力已被实际核验。</Notice><B primary onClick={async () => {
           if (!f.text?.trim()) {
             fail("\u9648\u8FF0\u4E0D\u80FD\u4E3A\u7A7A\u3002");
             return;

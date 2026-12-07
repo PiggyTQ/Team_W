@@ -1,4 +1,4 @@
-export const experienceTypes=['课程项目','自主作品','科研成果','实习（本人记录）','工作经历','校园经历','志愿服务','社会实践','荣誉奖项','证书','技能记录','个人简介','外部行动'];
+export const experienceTypes=['课程项目','自主作品','科研成果','竞赛项目','实习（本人记录）','工作经历','校园经历','志愿服务','社会实践','荣誉奖项','证书','技能记录','个人简介','外部行动'];
 const guides={
  course:{context:'这是什么课或作业？当时需要解决什么问题？',action:'你具体做了哪一步？可以从整理、记录、查找或检查说起。',outcome:'留下了表格、代码、报告，还是一份尚未完成的草稿？',title:'例如：课程作业中的数据整理',example:['课程要求整理一份练习表。','我标记了空白字段，把处理理由记在表格旁。','留下问题清单；结论还没有重复检查。']},
  project:{context:'你为什么想做这件事？想验证或做出什么？',action:'你实际做了什么尝试？用了什么方法或材料？',outcome:'目前留下了什么？哪些还没做完、还不能确定？',title:'例如：个人网页的第一次实现',example:['想试着做一个展示作品的网页。','我画了页面草图，并实现了导航和作品列表。','页面可以打开；手机排版还没检查。']},
@@ -6,7 +6,7 @@ const guides={
  work:{context:'当时有什么任务？只写允许公开的背景。',action:'你实际承担了哪几步？不要把团队的工作都算作自己的。',outcome:'交付了什么、收到什么反馈？没有反馈就如实保留未知。',title:'例如：实习期间的一次资料整理',example:['团队需要整理一批允许使用的资料。','我按已有规则分类，并记录不确定的条目。','交接了整理清单；尚未收到反馈。']},
  fact:{context:'这条记录与什么事情有关？不知道的可以先留空。',action:'写清实际名称、内容或正在进行的练习，不把计划写成已经完成。',outcome:'有可核对的材料或日期吗？没有时可以留空。',title:'例如：一次工具练习的记录',example:['想学习一种新的表格工具。','我跟着公开教程整理了一份练习表。','保存了练习文件；还没有独立完成新任务。']}
 };
-export function experienceGuide(type){return guides[['校园经历','志愿服务','社会实践'].includes(type)?'team':['实习（本人记录）','工作经历'].includes(type)?'work':['自主作品','科研成果','外部行动'].includes(type)?'project':['荣誉奖项','证书','技能记录','个人简介'].includes(type)?'fact':'course'];}
+export function experienceGuide(type){return guides[['校园经历','志愿服务','社会实践'].includes(type)?'team':['实习（本人记录）','工作经历'].includes(type)?'work':['自主作品','科研成果','竞赛项目','外部行动'].includes(type)?'project':['荣誉奖项','证书','技能记录','个人简介'].includes(type)?'fact':'course'];}
 const emptyParts=()=>({context:'',action:'',outcome:''});
 export const experienceStorySteps=[
  {key:'context',label:'经历背景',field:'事情背景（选填）',empty:'未填写经历背景（选填）',lenses:[['任务要求','当时收到什么任务，或计划解决什么问题？'],['参与场景','这项经历属于哪门课、哪个活动或哪次练习？'],['目标问题','这项经历需要弄明白或解决什么问题？']]},

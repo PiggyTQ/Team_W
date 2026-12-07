@@ -1,0 +1,112 @@
+.assessment-materials {
+  --material-border: #d6e3ed;
+  --material-blue: #edf6fd;
+  --material-ink: #153b59;
+  display: grid;
+  gap: 24px;
+  margin-top: 24px;
+  min-width: 0;
+}
+.assessment-materials .material-entry-options,
+.assessment-materials .material-writing-method {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.assessment-materials .material-entry-options > a { margin-inline-start: auto; }
+#main.workspace .assessment-materials button[aria-pressed="true"] {
+  background: var(--material-blue);
+  border-color: #7aaccd;
+  color: var(--material-ink);
+}
+.assessment-materials #material-entry-panel:empty { display: none; }
+.assessment-materials .material-manual,
+.assessment-materials .material-import,
+.assessment-materials .material-existing,
+.assessment-materials .material-receipt {
+  border: 1px solid var(--material-border);
+  border-radius: 16px;
+  background: #fffefa;
+  padding: min(24px, 4vw);
+  min-width: 0;
+}
+.assessment-materials .material-receipt {
+  background: var(--material-blue);
+  scroll-margin-top: 20px;
+}
+.assessment-materials .material-receipt h2,
+.assessment-materials .material-existing h2 { margin: 0 0 8px; color: var(--material-ink); }
+.assessment-materials .material-receipt:focus { outline: 2px solid #39749f; outline-offset: 3px; }
+.assessment-materials fieldset {
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.assessment-materials legend {
+  padding: 0;
+  font-weight: 650;
+  color: var(--material-ink);
+}
+.assessment-materials :is(.material-manual, .material-review) > fieldset > legend,
+.assessment-materials .material-review > legend { font-size: 1.375rem; margin-bottom: 12px; }
+.assessment-materials .material-writing-method { margin-block: 8px 12px; }
+.assessment-materials .material-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  align-items: start;
+}
+.assessment-materials .material-fields > * { min-width: 0; }
+@media (min-width: 1200px) {
+  .assessment-materials .material-review-contact .material-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.assessment-materials :is(input:not([type="checkbox"]), select, textarea) { width: 100%; min-width: 0; }
+.assessment-materials :is(textarea, p, .material-saved-row span) { overflow-wrap: anywhere; }
+.assessment-materials .material-source details,
+.assessment-materials .material-manual details,
+.assessment-materials .material-save details { margin-block: 12px; }
+.assessment-materials .material-review-entry > details { margin-top: 10px; }
+.assessment-materials summary { cursor: pointer; }
+.assessment-materials .material-review-section,
+.assessment-materials .material-save {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--material-border);
+}
+.assessment-materials .material-review-section > h3 { margin: 0 0 8px; color: var(--material-ink); }
+.assessment-materials .material-review-entry + .material-review-entry {
+  border-top: 1px solid var(--material-border);
+}
+.assessment-materials .material-review-entry {
+  margin-bottom: 18px;
+  padding-block: 4px 12px;
+}
+.assessment-materials .material-existing > header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 16px;
+  align-items: baseline;
+}
+.assessment-materials .material-saved-fields { margin-block: 12px; }
+.assessment-materials .material-saved-fields ul { margin-block: 4px 8px; }
+.assessment-materials .material-saved-row button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  text-align: start;
+  width: 100%;
+  margin-block: 4px;
+}
+.assessment-materials .material-saved-row small { white-space: nowrap; }
+.assessment-materials .material-original { white-space: pre-wrap; }
+.assessment-materials #resume-education-source { scroll-margin-top: 16px; }
+
+@media (max-width: 650px) {
+  .assessment-materials .material-fields { grid-template-columns: minmax(0, 1fr); }
+  .assessment-materials .material-entry-options > a { margin-inline-start: 0; }
+  .assessment-materials .material-save .actions { align-items: stretch; }
+}
