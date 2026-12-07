@@ -134,9 +134,60 @@ async function checkExample(width, language) {
   }
 }
 
+async function checkInterestDisclosure() {
+  const page = await browser.newPage({viewport: {width: 1440, height: 1000}, reducedMotion: 'no-preference'});
+  page.on('pageerror', error => pageErrors.push(error.message));
+  const state = scenarioState('PT05');
+  state.preferences.interestAssessment = createAssessmentExample().preferences.interestAssessment;
+  await page.addInitScript(({key, state}) => {
+    localStorage.setItem(key, JSON.stringify(state));
+    localStorage.setItem('career-prototype-language', 'zh');
+    localStorage.setItem('career-prototype-operation-guide-v1', JSON.stringify({enabled: false, neverPrompt: true}));
+  }, {key: KEY, state});
+
+  try {
+    await page.goto(origin + '/assessment?tab=成果档案#assessment-profile');
+    const details = page.locator('.interest-summary-details');
+    const trigger = details.locator('summary');
+    await trigger.hover();
+    assert.equal(await trigger.evaluate(el => getComputedStyle(el).scale), 'none');
+    assert.equal(await trigger.evaluate(el => el.getAnimations().some(animation => animation.id === 'button-motion')), false);
+
+    const toggleHeights = () => details.evaluate(async el => {
+      const samples = [el.offsetHeight];
+      el.querySelector('summary').click();
+      const start = performance.now();
+      do {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        samples.push(el.offsetHeight);
+      } while (performance.now() - start < 400);
+      return samples;
+    });
+    const opening = await toggleHeights();
+    const collapsed = opening[0], expanded = opening.at(-1);
+    assert.ok(expanded > collapsed && opening.some(height => height > collapsed && height < expanded));
+    await expect(details).toHaveJSProperty('open', true);
+
+    const closing = await toggleHeights();
+    assert.equal(closing.at(-1), collapsed);
+    assert.ok(closing.some(height => height > collapsed && height < expanded));
+    await expect(details).toHaveJSProperty('open', false);
+
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await trigger.press('Enter');
+    assert.equal(await details.evaluate(el => el.offsetHeight), expanded);
+    await trigger.press('Space');
+    assert.equal(await details.evaluate(el => el.offsetHeight), collapsed);
+    console.log('PASS work-style disclosure hover, expand, collapse, keyboard and reduced motion');
+  } finally {
+    await page.close();
+  }
+}
+
 try {
   await checkExample(1440, 'zh');
   await checkExample(390, 'en');
+  await checkInterestDisclosure();
   assert.deepEqual(pageErrors, []);
 } finally {
   await browser.close();

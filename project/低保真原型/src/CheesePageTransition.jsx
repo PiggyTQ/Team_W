@@ -1,13 +1,20 @@
 import React,{useCallback,useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal,flushSync} from 'react-dom';
+import {assessmentEducationPath,assessmentPageView,hubSectionForTab,hubSections} from './assessment-hub-model';
 import {assistantTasks} from './assistant-task-model';
+import {workspaceAnchor} from './site-quality-model';
 import './cheese-page-transition.css';
 
 const planPaths=new Set(['/plan','/plan/goals','/plan/schedule']);
 const planMode=url=>url.searchParams.get('tab')==='复盘'?'review':url.searchParams.get('tab')==='执行'&&url.searchParams.get('view')!=='calendar'?'execution':'overview';
 const isAssistantHome=url=>url.pathname==='/assistant'&&!url.searchParams.get('discussion')&&['','咨询与方案'].includes(url.searchParams.get('tab')||'');
-const isPageChange=(from,to)=>{
+const isPageChange=(from,to,assessmentAction)=>{
  const current=new URL(from,location.origin),next=new URL(to,location.origin);
+ const assessment=assessmentPageView(current);
+ if(assessment){
+  const destination=assessmentPageView(next);
+  return destination?assessment!==destination:assessmentAction;
+ }
  const comparePath=assistantTasks.compare.path;
  if((isAssistantHome(current)&&next.pathname===comparePath)||(current.pathname===comparePath&&isAssistantHome(next)))return true;
  if(!planPaths.has(current.pathname)||!planPaths.has(next.pathname))return false;
@@ -45,10 +52,19 @@ function CheeseSheets({prefix}){
  </svg>)}</div>;
 }
 
+function assessmentFocus(url){
+ if(url.pathname===assessmentEducationPath)return document.getElementById('education-'+url.searchParams.get('field'));
+ if(url.pathname==='/assessment'){
+  const section=hubSectionForTab(url.searchParams.get('tab'));
+  return document.getElementById(workspaceAnchor(url.hash))||(section&&document.getElementById(hubSections[section].id));
+ }
+ return null;
+}
+
 function focusPage(){
  if(document.querySelector('dialog[open]'))return;
- const heading=document.querySelector('.plan-stage-view:not([hidden]) [data-stage-heading]')||document.querySelector('.screen-heading h1,#main h1')||document.getElementById('main');
- if(heading){if(!heading.hasAttribute('tabindex'))heading.tabIndex=-1;heading.focus({preventScroll:true});}
+ const target=assessmentFocus(new URL(location.href))||document.querySelector('.plan-stage-view:not([hidden]) [data-stage-heading]')||document.querySelector('.screen-heading h1,#main h1')||document.getElementById('main');
+ if(target){if(target.tabIndex<0&&!target.hasAttribute('tabindex'))target.tabIndex=-1;target.focus({preventScroll:true});}
 }
 
 function contentBounds(){
@@ -85,18 +101,20 @@ export default function useCheesePageTransition(url){
   release(transaction,{focus});
  },[release]);
 
- const transitionTo=useCallback((to,commit,{interrupt=false}={})=>{
+ const transitionTo=useCallback((to,commit,{interrupt=false,assessmentAction=false}={})=>{
   // Native history already moved. Never let an older delayed push overwrite it.
   if(active.current){
-   if(!interrupt&&isPageChange(route.current,to))return;
+   // Traversing to a fragment can fire both popstate and hashchange.
+   if(interrupt&&active.current.fromHistory&&active.current.to===to)return;
+   if(!interrupt&&isPageChange(route.current,to,assessmentAction))return;
    release(active.current,{focus:false});commit();focusPage();return;
   }
-  if(!isPageChange(route.current,to)||matchMedia('(prefers-reduced-motion: reduce)').matches||document.querySelector('dialog[open]')||!overlay.current?.animate){commit();return;}
+  if(!isPageChange(route.current,to,assessmentAction)||matchMedia('(prefers-reduced-motion: reduce)').matches||document.querySelector('dialog[open]')||!overlay.current?.animate){commit();return;}
   const bounds=contentBounds();
   if(!bounds){commit();return;}
   positionOverlay(overlay.current,bounds);
 
-  const root=document.getElementById('root'),transaction={commit,committed:false,animations:[],frame:null,root,wasInert:root?.inert,busy:root?.getAttribute('aria-busy')};
+  const root=document.getElementById('root'),transaction={to,fromHistory:interrupt,commit,committed:false,animations:[],frame:null,root,wasInert:root?.inert,busy:root?.getAttribute('aria-busy')};
   active.current=transaction;
   if(root){root.inert=true;root.setAttribute('aria-busy','true');if(root.contains(document.activeElement))document.activeElement.blur();}
   const width=bounds.right-bounds.left,height=bounds.bottom-bounds.top,diagonal=Math.hypot(width,height),plane=overlay.current.querySelector('.cheese-page-plane');

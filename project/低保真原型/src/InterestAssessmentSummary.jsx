@@ -2,13 +2,13 @@ import React from 'react';
 import {useLanguage} from './i18n/render';
 import quizCopy from './i18n/interest-quiz-copy.json';
 import {interestDimensions, interestSkills, interestWorkStyles} from './interest-quiz-model';
+import {interestAssessmentPath} from './assessment-hub-model';
 import InterestAssessmentEntry from './InterestAssessmentEntry';
 import InterestResultBackdrop, {InterestResultMascot} from './InterestResultBackdrop';
 import InterestTypeIcon from './InterestTypeIcon';
 import ProductIcon from './ProductIcon';
 import './interest-assessment-summary.css';
 
-const assessmentPath = '/assessment/interest';
 const directionIcons = {
   R: ['testing','server'], I: ['database','search'], A: ['browser','video'],
   S: ['graduation','collaboration'], E: ['briefcase','graph'], C: ['balance','clipboard'],
@@ -26,7 +26,7 @@ function DisclosureArt() {
 function ResponseDetails({workStyles, skills, language}) {
   const locale = language === 'en' ? 1 : 0;
   return <details className="interest-summary-details">
-    <summary>
+    <summary data-button-motion="press-only">
       <ProductIcon name="chevron" size={17} className="interest-summary-details-chevron"/>
       <span>查看工作方式与技能自评</span>
       <DisclosureArt/>
@@ -65,7 +65,7 @@ function ResponseDetails({workStyles, skills, language}) {
 
 export default function InterestAssessmentSummary({result, link, readOnly = false}) {
   const language = useLanguage();
-  if (!result) return <InterestAssessmentEntry {...{language,assessmentPath,link}}/>;
+  if (!result) return <InterestAssessmentEntry language={language} assessmentPath={interestAssessmentPath} link={link}/>;
 
   const {code, scores, workStyles, skills} = result;
   const type = code[0], primary = interestDimensions[type];
@@ -101,7 +101,7 @@ export default function InterestAssessmentSummary({result, link, readOnly = fals
       <div className="interest-summary-scores">
         <header className="interest-summary-scores-header">
           <h3><InterestTypeIcon type="E" className="interest-summary-scores-icon"/>六类兴趣得分</h3>
-          {!readOnly && link(assessmentPath + '?retake=1', <><ProductIcon name="refresh" size={18}/>重测</>, 'button interest-summary-retake')}
+          {!readOnly && link(interestAssessmentPath + '?retake=1', <><ProductIcon name="refresh" size={18}/>重测</>, 'button interest-summary-retake')}
         </header>
         <ul className="interest-summary-score-list">
           {Object.entries(interestDimensions).map(([id, {label}]) => <li key={id} data-score-type={id}>

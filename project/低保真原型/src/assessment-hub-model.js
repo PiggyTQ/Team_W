@@ -2,8 +2,11 @@ import {profileInsights} from './profile-insights-model.js';
 import {resumeLibrary} from './resume-import-model.js';
 export const assessmentEntry='/assessment?tab=资料经历';
 export const assessmentEducationPath='/assessment/education';
+export const interestAssessmentPath='/assessment/interest';
+export const mbtiAssessmentPath='/assessment/mbti';
 export const careerSimulationPath='/assessment/simulation';
 export const assessmentExamplePath='/assessment/example';
+const assessmentSubpages=new Set([assessmentEducationPath,interestAssessmentPath,mbtiAssessmentPath,careerSimulationPath,assessmentExamplePath]);
 export const hubSections={review:{tab:'原文确认',id:'assessment-review'},profile:{tab:'成果档案',id:'assessment-profile'},analysis:{tab:'四维与差距',id:'assessment-analysis'},recommendation:{tab:'综合评估',id:'assessment-recommendations'},resume:{tab:'当前简历',id:'assessment-resumes'}};
 export const assessmentCards=[
  {key:'review',title:'背景评估',icon:'folder',summary:'整理并核对课程项目、实习和自主作品。'},
@@ -17,6 +20,12 @@ export function assessmentSectionLink(key){
 }
 export const hubSectionForTab=tab=>Object.keys(hubSections).find(k=>hubSections[k].tab===tab)||null;
 export function assessmentEntryMode(tab,search=''){return tab==='资料经历'||(!tab&&new URLSearchParams(search).has('resumeType'));}
+export function assessmentPageView({pathname,searchParams}){
+ if(pathname!=='/assessment')return assessmentSubpages.has(pathname)?pathname:null;
+ const tab=searchParams.get('tab');
+ if(tab===hubSections.resume.tab)return 'resumes';
+ return assessmentEntryMode(tab,searchParams)?'materials':'overview';
+}
 export function assessmentEntryLink(to){if(!to.startsWith('/'))return to;const u=new URL(to,'http://prototype.local');if(u.pathname==='/assessment'&&!u.searchParams.get('tab'))u.searchParams.set('tab','资料经历');return u.pathname+u.search+u.hash;}
 export function assessmentHub(s){
  const profile=profileInsights(s),library=resumeLibrary(s),current=library.filter(r=>s.currentResumeByTarget?.[r.target||'']===r.key&&!r.unavailable&&(!r.target||s.jobs.some(j=>j.id===r.target))),blockedCurrent=library.filter(r=>s.currentResumeByTarget?.[r.target||'']===r.key&&!current.some(x=>x.key===r.key));

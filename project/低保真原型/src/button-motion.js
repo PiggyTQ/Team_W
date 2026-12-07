@@ -41,7 +41,7 @@ export function installButtonMotion(root) {
       return;
     }
     const state = pointerPress?.control === control || keyPress?.control === control ? 'press' :
-      hovered === control ? 'hover' : 'release';
+      hovered === control && control.getAttribute('data-button-motion') !== 'press-only' ? 'hover' : 'release';
     if (previous?.state === state || (!previous && state === 'release')) return;
 
     if (released && previous?.state === 'press' && previous.animation.playState === 'running') {

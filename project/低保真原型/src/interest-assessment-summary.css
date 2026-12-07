@@ -280,6 +280,25 @@ html:lang(en) .interest-summary-score-list {--interest-score-label-width: clamp(
 .interest-summary-details summary > :is(span,.interest-summary-details-chevron) {position: relative; z-index: 1;}
 .interest-summary-details[open] .interest-summary-details-chevron {transform: rotate(90deg);}
 
+.interest-summary-details::details-content {
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  overflow: clip;
+  opacity: 0;
+}
+
+.interest-summary-details[open]::details-content {
+  grid-template-rows: minmax(0, 1fr);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .interest-summary-details::details-content {
+    transition: grid-template-rows 320ms cubic-bezier(.22, .72, .28, 1), opacity 220ms ease-out, content-visibility 320ms allow-discrete;
+  }
+  .interest-summary-details-chevron {transition: transform 220ms ease-out;}
+}
+
 .interest-summary-disclosure-art {
   position: absolute;
   right: 6%;

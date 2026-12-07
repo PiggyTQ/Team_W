@@ -109,7 +109,7 @@ async function checkFlow(width, careerId) {
     const before = await readState(page);
 
     await hub.getByRole('link', {name: copy.title, exact: true}).click();
-    assert.equal(new URL(page.url()).pathname, simulationRoute);
+    await page.waitForURL(url => url.pathname === simulationRoute);
     await expect(simulation).toHaveAttribute('data-phase', 'setup');
     await expect(simulation.getByRole('heading', {name: copy.title, exact: true})).toBeVisible();
     await expect(page).toHaveTitle(copy.title + ' · chee');

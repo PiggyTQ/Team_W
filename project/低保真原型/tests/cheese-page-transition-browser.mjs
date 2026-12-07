@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {KEY,scenarioState} from '../src/model.js';
 import {blankGoal,emptyStageRecords,goalEditorUrl,savePeriodGoal,stageStorageKey} from '../src/plan-stage-model.js';
+import {createAssessmentExample} from '../src/assessment-example-model.js';
 
 const origin=process.env.CAREER_PREVIEW_ORIGIN||'http://127.0.0.1:5184';
 const output=process.env.CHEESE_TRANSITION_OUTPUT||'../设计参考与同步/芝士匀速连续转场_20261108';
@@ -18,6 +19,7 @@ const manager=page=>page.locator('.goal-manager').waitFor();
 const stage=(page,id='overview')=>page.locator(`.plan-stage[data-stage-view="${id}"][data-stage-phase="idle"]`).waitFor();
 const capture=(page,name)=>page.screenshot({path:output+'/实际截图/'+name+'.png',animations:'allow',caret:'hide'});
 const trace=page=>page.evaluate(()=>window.__cheeseTrace);
+const focus=(page,id)=>page.waitForFunction(id=>document.activeElement?.id===id,id);
 const freezeAt=(page,progress)=>page.evaluate(progress=>{
  const overlay=document.querySelector('.cheese-page-transition'),plane=overlay.querySelector('.cheese-page-plane');
  const animations=overlay.getAnimations({subtree:true}).filter(animation=>animation.effect.target.matches('.cheese-page-plane,.cheese-page-melt'));
@@ -66,6 +68,15 @@ async function declaredTiming(page){
  return timing;
 }
 
+async function assessmentClick(page,control,target){
+ const before=(await trace(page)).length;
+ await control.click();await idle(page);
+ const pushes=(await trace(page)).slice(before).filter(event=>event.kind==='push');
+ assert.deepEqual(pushes.map(event=>[event.phase,event.inert]),[['covered',true]]);
+ const {pathname,search}=new URL(page.url());
+ assert.equal(decodeURI(pathname+search),target);
+}
+
 async function installTrace(page){
  await page.evaluate(()=>{
   const root=document.querySelector('.cheese-page-transition');
@@ -88,7 +99,7 @@ async function installTrace(page){
  });
 }
 
-async function setup({width=1440,height=1000,reducedMotion='no-preference',route='/plan',collapsed=false}={}){
+async function setup({width=1440,height=1000,reducedMotion='no-preference',route='/plan',collapsed=false,state=scenarioState('PT04')}={}){
  const context=await browser.newContext({viewport:{width,height},reducedMotion});
  const page=await context.newPage();page.setDefaultTimeout(9000);page.on('pageerror',error=>errors.push(error.message));
  await page.goto(origin,{waitUntil:'networkidle'});
@@ -99,7 +110,7 @@ async function setup({width=1440,height=1000,reducedMotion='no-preference',route
   localStorage.setItem('career-prototype-language','zh');
   localStorage.setItem('career-prototype-sidebar-v1',collapsed?'collapsed':'expanded');
   localStorage.setItem('career-prototype-operation-guide-v1',JSON.stringify({enabled:false,neverPrompt:true}));
- },{KEY,s:scenarioState('PT04'),records,key:stageStorageKey('local'),collapsed});
+ },{KEY,s:state,records,key:stageStorageKey('local'),collapsed});
  await page.goto(origin+route);await page.locator('.cheese-page-transition').waitFor({state:'attached'});await idle(page);
  if(route==='/plan')await stage(page);else if(route.startsWith('/plan/goals'))await manager(page);
  await page.evaluate(()=>document.fonts.ready);await installTrace(page);
@@ -229,6 +240,92 @@ try{
   return{events:await trace(page)};
  });
 
+ await check('个人评估所有学历入口使用同一芝士波浪并恢复输入焦点',{route:'/assessment'},async page=>{
+  const fields=page.locator('.education-summary-link');
+  assert.equal(await fields.count(),3);
+  await capture(page,'1440-个人评估-学历入口');
+  await fields.first().click();
+  const sample=await freezeAt(page,.35);
+  assert.equal(sample.sameAnimation,true);
+  assert.equal(path(page),'/assessment');
+  assertContentBounds(await contentBounds(page));
+  await freezeAt(page,.65);
+  await page.waitForURL('**/assessment/education?field=entry1');
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await capture(page,'1440-个人评估-学历芝士转场');
+  await resumeSwipe(page);await idle(page);await focus(page,'education-entry1');
+  await capture(page,'1440-个人评估-填写学历');
+  assert.equal(await page.locator('.cheese-page-sheet').count(),4);
+  await declaredTiming(page);
+  const back=page.locator('.education-editor-actions a');
+  await assessmentClick(page,back,'/assessment?tab=原文确认');await focus(page,'assessment-review');
+  for(const index of [1,2]){
+   await assessmentClick(page,fields.nth(index),'/assessment/education?field=entry'+(index+1));
+   await focus(page,'education-entry'+(index+1));
+   await assessmentClick(page,back,'/assessment?tab=原文确认');await focus(page,'assessment-review');
+  }
+ });
+
+ await check('手机兴趣测评进入、返回和带锚点的历史前进后退使用完整转场',{width:390,height:844,route:'/assessment'},async page=>{
+  await assessmentClick(page,page.locator('.interest-summary-start'),'/assessment/interest');
+  await focus(page,'interest-quiz-title');
+  await assessmentClick(page,page.locator('.iq-exit'),'/assessment?tab=成果档案');
+  await focus(page,'assessment-profile');
+  for(const direction of ['back','forward']){
+   const before=(await trace(page)).length;
+   await page.evaluate(direction=>history[direction](),direction);
+   await page.waitForFunction(()=>document.querySelector('.cheese-page-transition').dataset.transitionPhase==='covering');
+   await idle(page);await focus(page,direction==='back'?'interest-quiz-title':'assessment-profile');
+   const phases=(await trace(page)).slice(before).map(event=>event.phase);
+   assert.ok(phases.includes('covering')&&phases.includes('revealing'));
+  }
+ });
+
+ await check('个人评估资料与经历、能力评估、综合示例及职业详情入口触发芝士波浪',{route:'/assessment'},async page=>{
+  const modes=page.locator('.assessment-mode-tabs');
+  await assessmentClick(page,modes.getByRole('link',{name:'资料与经历'}),'/assessment?tab=资料经历');
+  await assessmentClick(page,modes.getByRole('link',{name:'准备总览'}),'/assessment?tab=准备总览');
+  await assessmentClick(page,page.locator('.capability-simulation-link'),'/assessment/simulation');
+  await assessmentClick(page,page.locator('.career-sim-back'),'/assessment?tab=四维与差距');
+  await focus(page,'assessment-analysis');
+  const example=page.getByRole('link',{name:'查看固定示例'});
+  await assessmentClick(page,example,'/assessment/example');
+  await assessmentClick(page,page.locator('.assessment-example-back'),'/assessment?tab=综合评估');
+  await focus(page,'assessment-recommendations');
+  await assessmentClick(page,example,'/assessment/example');
+  const detail=page.locator('.hub-recommendation-card a').first();
+  await assessmentClick(page,detail,await detail.getAttribute('href'));
+ });
+
+ await check('个人评估重测入口从已保存结果进入测评',{route:'/assessment',state:{...createAssessmentExample(),logged:true,onboard:true}},async page=>{
+  await assessmentClick(page,page.locator('.interest-summary-retake'),'/assessment/interest?retake=1');
+  await focus(page,'interest-quiz-title');
+ });
+
+ await check('个人评估导入弹窗跳转、当前简历与制作按钮使用芝士波浪',{route:'/assessment?tab=资料经历'},async page=>{
+  await page.getByRole('button',{name:'导入文件（模拟解析）'}).click();
+  const dialog=page.locator('dialog[open]');
+  await dialog.waitFor();await noWave(page);
+  await assessmentClick(page,dialog.getByRole('button',{name:'改用手填'}),'/assessment');
+  await assessmentClick(page,page.locator('.assessment-mode-tabs').getByRole('link',{name:'资料与经历'}),'/assessment?tab=资料经历');
+  await page.getByRole('button',{name:'上传 PDF / 粘贴简历'}).click();
+  await page.locator('.resume-import-raw').fill('转场回归用简历原稿。');
+  await page.getByRole('textbox',{name:'简历原稿名称'}).fill('转场回归');
+  await assessmentClick(page,page.getByRole('button',{name:'仅保存原稿'}),'/assessment?tab=当前简历');
+  await focus(page,'assessment-resumes');
+  await assessmentClick(page,page.getByRole('button',{name:'制作岗位简历',exact:false}),'/reports?tab=岗位简历');
+ });
+
+ await check('个人评估区块、档案选择和全局侧栏按原交互切换',{route:'/assessment'},async page=>{
+  await page.locator('.assessment-hub-jumps a').first().click();await focus(page,'assessment-review');
+  await page.getByRole('button',{name:'添加相关经历'}).click();
+  await page.locator('.folder-entry-chooser[open]').waitFor();await noWave(page);
+  await page.keyboard.press('Escape');
+  await page.locator('.folder-entry-chooser[open]').waitFor({state:'hidden'});
+  await page.locator('#workspace-sidebar a[href="/learning"]').click();
+  assert.equal(path(page),'/learning');await noWave(page);
+ });
+
  await check('减少动态效果直接跳转且深链接无入场动画',{reducedMotion:'reduce'},async page=>{
   await page.locator('.plan-context-actions a').click();await manager(page);assert.equal(await phase(page),'idle');
   assert.equal((await trace(page)).filter(event=>event.phase!=='idle').length,0);
@@ -236,6 +333,9 @@ try{
   await page.goto(origin+'/plan/schedule');await idle(page);await page.locator('.plan-scheduler').waitFor();
   assert.equal(await page.locator('.cheese-page-transition').isVisible(),false);
   await capture(page,'1440-减少动态效果-计划排期');
+  await page.locator('#workspace-sidebar a[href="/assessment"]').click();
+  await page.locator('.interest-summary-start').click();await focus(page,'interest-quiz-title');
+  assert.equal(path(page),'/assessment/interest');assert.equal(await phase(page),'idle');
  });
 
  await check('动画中开启减少动态效果立即落地并解除锁定',{},async page=>{

@@ -43,7 +43,7 @@ import InterestAssessment from './InterestAssessment';
 import {getInterestAssessmentResult} from './interest-quiz-model';
 import {getInterestType} from './interest-assessment-model';
 import FolderImportContent from './FolderImportContent';
-import {assessmentEducationPath,assessmentEntryMode,assessmentExamplePath,assessmentSectionLink,careerSimulationPath,hubSections} from './assessment-hub-model';
+import {assessmentEducationPath,assessmentExamplePath,assessmentPageView,assessmentSectionLink,careerSimulationPath,hubSections,interestAssessmentPath,mbtiAssessmentPath} from './assessment-hub-model';
 import './assessment-hub.css';
 import ExperienceWriter from './ExperienceWriter';
 import WritingHint from './WritingHint';
@@ -64,6 +64,7 @@ import ReviewDesk from './ReviewDesk';
 import './action-cycle.css';
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
+import { flushSync } from "react-dom";
 import {matchesTaskTitle,taskCopy} from './native-task-copy.js';
 import {useLanguage,protectUserContent,getFormattingLocale,OriginalText,displayText} from './i18n/render';
 import LanguageSwitch from './i18n/LanguageSwitch';
@@ -276,12 +277,13 @@ function App() {
   const timer = useRef(null), urlObj = new URL(url, location.origin), path = urlObj.pathname, tab = urlObj.searchParams.get("tab") || "", id = path.split("/")[2];
   const aiSideTrigger=useRef(null);
   const projectPage=path.startsWith('/learning/projects/');
-  const mbtiPage=path==='/assessment/mbti',educationPage=path===assessmentEducationPath;
-  const interestPage=path==='/assessment/interest';
+  const mbtiPage=path===mbtiAssessmentPath,educationPage=path===assessmentEducationPath;
+  const interestPage=path===interestAssessmentPath;
   const simulationPage=path===careerSimulationPath;
   const assessmentExamplePage=path===assessmentExamplePath;
-  const assessmentSubpage=mbtiPage||educationPage||interestPage||simulationPage||assessmentExamplePage;
-  const resumePage=path==='/assessment'&&tab===hubSections.resume.tab;
+  const assessmentView=assessmentPageView(urlObj);
+  const assessmentSubpage=Boolean(assessmentView)&&path!=='/assessment';
+  const resumePage=assessmentView==='resumes';
   const taskPage=assistantTaskPage(path),assistantPath=path==='/assistant'||!!taskPage;
   const freeAssistantPage=path==='/assistant'&&(!tab||tab==='咨询与方案');
   const assistantDiscussionId=urlObj.searchParams.get('discussion');
@@ -443,7 +445,7 @@ function App() {
     setModal(null);
     setError("");
   };
-  const move = (to, replace = false, {preserveScroll = false} = {}) => {
+  const move = (to, replace = false, {preserveScroll = false, assessmentAction = false} = {}) => {
     if (!to.startsWith("/") || to.startsWith("//")) return;
     const canonical=normalizeWorkspaceRoute(to);
     sidebarLayout.settle();
@@ -456,17 +458,19 @@ function App() {
         window.scrollTo(0, 0);
         document.getElementById("main")?.scrollTo(0, 0);
       }
-    });
+    },{assessmentAction});
   };
-  const go = (to) => {
+  const go = (to, options) => {
     if (to.startsWith("/assistant") && !assistantPath) update({ aiReturn: url });
     if (to !== "/" && !s.logged) {
       open("auth", { intent: to });
       return;
     }
-    setModal(null);
+    // Dismiss the native import dialog before measuring the transition surface.
+    if (modal?.type === 'import' && assessmentView) flushSync(() => setModal(null));
+    else setModal(null);
     setError("");
-    move(to);
+    move(to,false,options);
   };
   const navigateSidebar = to => {
     if(to!==page[1]&&s.logged)preparePageReveal(normalizeWorkspaceRoute(to).to);
@@ -480,7 +484,8 @@ function App() {
   const link = (to, label, cls = "") => <a className={cls} href={withMapReturn(to)} onClick={(e) => {
     if (e.button===0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
       e.preventDefault();
-      go(withMapReturn(to));
+      const assessmentAction=Boolean(assessmentView&&e.currentTarget.closest('#main,.flow-progress'));
+      go(withMapReturn(to),{assessmentAction});
     }
   }}>{label}</a>;
   const activeTab = (n, first) => tab === n || !tab && n === first;
@@ -755,11 +760,12 @@ function App() {
   function assessment() {
     const originMapTask=s.tasks.find(t=>t.id===s.originTask);
     const materialReturn=atlasReturn({atlas:{},source:urlObj.searchParams.get('mapReturn')});
-    const isEntry=assessmentEntryMode(tab,urlObj.search);
+    const isEntry=assessmentView==='materials';
+    const goFromAssessment=to=>go(to,{assessmentAction:true});
     const entryPanel=<>{['课程项目','实习（本人记录）','校园经历','技能记录','荣誉奖项','个人简介'].includes(urlObj.searchParams.get('resumeType'))&&<Notice>正在为简历补充：{urlObj.searchParams.get('resumeType')}。<B onClick={()=>{const type=urlObj.searchParams.get('resumeType');update({claimDraft:{...s.claimDraft,type,skill:'未知'}});requestAnimationFrame(()=>document.getElementById('resume-material-form')?.querySelector('select')?.focus());}}>选择此资料类型</B></Notice>}<ResumeSourceGroup search={urlObj.search}><ResumeProfileEditor s={s} update={update} link={link}/><EducationEditor s={s} update={update} link={link}/></ResumeSourceGroup><ResumeImportEntry s={s} update={update} link={link} go={go} tell={tell}/>{renderBackgroundManual()}<Panel title="材料状态"><p>{s.claims.length} 项记录；已确认 {confirmed(s).length} 项。未确认材料不参与确定结论。</p>{link("/assessment?tab=\u539F\u6587\u786E\u8BA4", "\u67E5\u770B\u539F\u6587\u4E0E\u5019\u9009 \u2192")}</Panel></>;
     const reviewReceipt = modal === null && s.lastReceipt && <Notice>{s.lastReceipt} {link(s.originTask ? `/work/${s.originTask}?tab=\u5B8C\u6210\u56DE\u6267` : "/plan", "\u8FD4\u56DE\u6765\u6E90\u4EFB\u52A1 / \u8BA1\u5212 \u2192")} · {link(assessmentSectionLink('analysis'), '查看能力评估 →')}</Notice>;
     return <>{materialReturn?<div className="atlas-material-return">{link(materialReturn,'返回刚才的地图位置 →')}</div>:<AtlasPracticeContext task={originMapTask} link={link}/>}
-<PageHead title="我的经历与职业准备"/><SegmentedControl className="tabs assessment-mode-tabs" aria-label="页面模式">{React.cloneElement(link('/assessment?tab=准备总览','准备总览'),{'aria-current':!isEntry&&!resumePage?'page':undefined})}{React.cloneElement(link('/assessment?tab=资料经历','资料与经历'),{'aria-current':isEntry?'page':undefined})}</SegmentedControl>{resumePage?<div id={hubSections.resume.id} tabIndex={-1}><CurrentResumes s={s} update={update} link={link} go={go} open={open} tell={tell}/></div>:isEntry?entryPanel:<AssessmentHub s={s} tab={tab} hash={urlObj.hash||location.hash} update={update} link={link} go={go} reviewReceipt={reviewReceipt} renderManual={args=>renderBackgroundManual({...args,embedded:true})} renderImport={renderBackgroundImport} renderExperience={renderBackgroundExperience}/>}</>;
+<PageHead title="我的经历与职业准备"/><SegmentedControl className="tabs assessment-mode-tabs" aria-label="页面模式">{React.cloneElement(link('/assessment?tab=准备总览','准备总览'),{'aria-current':!isEntry&&!resumePage?'page':undefined})}{React.cloneElement(link('/assessment?tab=资料经历','资料与经历'),{'aria-current':isEntry?'page':undefined})}</SegmentedControl>{resumePage?<div id={hubSections.resume.id} tabIndex={-1}><CurrentResumes s={s} update={update} link={link} go={goFromAssessment} open={open} tell={tell}/></div>:isEntry?entryPanel:<AssessmentHub s={s} tab={tab} hash={urlObj.hash||location.hash} update={update} link={link} go={goFromAssessment} reviewReceipt={reviewReceipt} renderManual={args=>renderBackgroundManual({...args,embedded:true})} renderImport={renderBackgroundImport} renderExperience={renderBackgroundExperience}/>}</>;
   }
   function careerPage() {
     const modes=tabs(['职业方向','比较','企业与岗位','我的机会']);
