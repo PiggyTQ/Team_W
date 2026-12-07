@@ -4,8 +4,8 @@ import {canRejectClaim} from './model';
 import './background-folders.css';
 
 const entryFiles = [
-  {id: 'manual', title: '手填已有经历', stamp: '记录', tone: 'butter'},
-  {id: 'import', title: '导入文件（模拟解析）', stamp: '整理', tone: 'honey'},
+  {id: 'manual', title: '手动添加经历'},
+  {id: 'import', title: '从 PDF 导入'},
 ];
 
 const folderTones = ['butter', 'honey', 'vanilla', 'saffron', 'lemon', 'straw', 'gold', 'maize'];
@@ -86,12 +86,12 @@ function BackgroundProject({project}) {
   </article>;
 }
 
-export default function BackgroundFolders({claims, renderExperience, renderManual, renderImport, go, link, routeKey, live = false}) {
+export default function BackgroundFolders({claims, renderExperience, go, link, routeKey}) {
   const uid = useId(), root = useRef(null), buttons = useRef({}), documents = useRef({}), animation = useRef(null);
   const stage = useRef(null), createButton = useRef(null), entryChooser = useRef(null), filterControl = useRef(null);
   const operation = useRef(0), sourceRect = useRef(null), returnTo = useRef(null), closingFrom = useRef(null);
   const queued = useRef(null), afterClose = useRef(null), shouldRestore = useRef(true), pendingFocus = useRef(null);
-  const state = useRef({id: null, phase: 'closed'}), actions = useRef({}), latest = useRef({go, link});
+  const state = useRef({id: null, phase: 'closed'}), actions = useRef({});
   const [view, setView] = useState(state.current), [visited, setVisited] = useState([]);
   const [choosing, setChoosing] = useState(false);
   const [claimFilter, setClaimFilter] = useState('全部');
@@ -102,10 +102,8 @@ export default function BackgroundFolders({claims, renderExperience, renderManua
   const personalMatches = claimFilter === '全部' ? personalFolders : personalFolders.filter(file => file.claim.status === claimFilter);
   const folders = [...projectFolders, ...personalMatches];
   const noMatches = claims.length > 0 && personalMatches.length === 0;
-  const files = [...entryFiles, ...projectFolders.concat(personalFolders).filter(file => file.id === view.id)];
-  latest.current = {go, link};
+  const files = projectFolders.concat(personalFolders).filter(file => file.id === view.id);
   const change = value => {state.current = value; setView(value);};
-  const label = file => file.id === 'import' && live ? '导入 PDF / 粘贴材料' : file.title;
 
   function closeFolder(action, restore = true) {
     const current = state.current;
@@ -123,7 +121,6 @@ export default function BackgroundFolders({claims, renderExperience, renderManua
   }
 
   function openFolder(id, trigger = buttons.current[id]) {
-    if (entryFiles.some(file => file.id === id)) trigger = createButton.current;
     entryChooser.current?.close();
     setChoosing(false);
     const current = state.current;
@@ -136,28 +133,7 @@ export default function BackgroundFolders({claims, renderExperience, renderManua
     change({id, phase: 'opening'});
   }
 
-  function navigate(to) {
-    if (state.current.phase !== 'open') return;
-    const href = latest.current.link(to, '').props.href;
-    closeFolder(() => {
-      latest.current.go(href);
-      const destination = new URL(href, location.origin);
-      if (destination.pathname === '/assessment' && destination.hash) {
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          const target = document.getElementById(decodeURIComponent(destination.hash.slice(1)));
-          target?.scrollIntoView({block: 'start'}); target?.focus({preventScroll: true});
-        }));
-      }
-    }, false);
-  }
-  function paperLink(to, text, className) {
-    const anchor = link(to, text, className);
-    return React.cloneElement(anchor, {onClick: event => {
-      if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {event.preventDefault(); navigate(to);}
-      else anchor.props.onClick?.(event);
-    }});
-  }
-  actions.current = {open: openFolder, close: closeFolder, navigate};
+  actions.current = {open: openFolder, close: closeFolder};
 
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
@@ -321,18 +297,19 @@ export default function BackgroundFolders({claims, renderExperience, renderManua
         <div className="folder-entry-actions">
           {entryFiles.map(file => <button type="button" key={file.id} className={'folder-entry-button' + (file.id === 'manual' ? ' folder-add' : '')}
             data-action={file.id} ref={element => {buttons.current[file.id] = element;}}
-            aria-expanded={view.id === file.id && view.phase !== 'closing'} aria-controls={uid + '-' + file.id}
-            onClick={() => openFolder(file.id)}><FolderSymbol kind={file.id}/>{file.id === 'manual' ? '手填已有经历' : '导入文件'}</button>)}
+            onClick={() => {
+              entryChooser.current?.close();
+              setChoosing(false);
+              go(link('/assessment?tab=资料经历&material='+file.id,'').props.href);
+            }}><FolderSymbol kind={file.id}/>{file.title}</button>)}
         </div>
       </dialog>
       {files.map(file => <section key={file.id} id={uid + '-' + file.id} ref={element => {documents.current[file.id] = element;}}
         className="folder-document" data-folder={file.id} data-tone={file.tone} data-phase={view.id === file.id ? view.phase : 'closed'} hidden={view.id !== file.id} aria-labelledby={uid + '-' + file.id + '-title'}>
         <div className="folder-document-tab" aria-hidden="true">{file.number ? file.number + ' · ' : ''}{file.stamp}</div>
-        <header className="folder-document-heading"><div><h3 className="folder-document-title" id={uid + '-' + file.id + '-title'} tabIndex={-1} translate={file.claim ? 'no' : undefined} data-i18n={file.claim ? 'off' : undefined}>{label(file)}</h3></div><button type="button" className="folder-return" onClick={() => closeFolder()}>{file.claim || file.project ? '← 收回档案袋' : '← 返回档案'}</button></header>
+        <header className="folder-document-heading"><div><h3 className="folder-document-title" id={uid + '-' + file.id + '-title'} tabIndex={-1} translate={file.claim ? 'no' : undefined} data-i18n={file.claim ? 'off' : undefined}>{file.title}</h3></div><button type="button" className="folder-return" onClick={() => closeFolder()}>← 收回档案袋</button></header>
         <div className="folder-document-body" inert={view.phase !== 'open'} onSubmitCapture={event => {if (state.current.phase !== 'open') {event.preventDefault(); event.stopPropagation();}}}>
-          {visited.includes(file.id) && (file.project ? <BackgroundProject project={file.project}/> : file.claim ? renderExperience(file.claim, {inFolder: true})
-            : file.id === 'manual' ? renderManual({navigate, onImport: () => openFolder('import'), link: paperLink})
-              : renderImport({active: view.id === file.id && !['closed', 'closing'].includes(view.phase), navigate, close: () => closeFolder(), onManual: () => openFolder('manual'), link: paperLink}))}
+          {visited.includes(file.id) && (file.project ? <BackgroundProject project={file.project}/> : renderExperience(file.claim, {inFolder: true}))}
         </div>
       </section>)}
     </div>

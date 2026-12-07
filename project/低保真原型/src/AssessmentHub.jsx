@@ -1,5 +1,4 @@
 import React,{useState,useEffect} from 'react';
-import {SERVER_AUTH} from './auth-client';
 import {careers} from './model';
 import {assessmentCards,assessmentHub,hubSections,hubSectionForTab,assessmentEntryLink,assessmentSectionLink,assessmentExamplePath,careerSimulationPath} from './assessment-hub-model';
 import {ProfileEvidenceArchive} from './ProfileInsights';
@@ -14,7 +13,7 @@ import AssessmentRecommendations from './AssessmentRecommendations';
 import {assessmentRecommendations} from './assessment-recommendations.js';
 import CapabilityPuzzle from './CapabilityPuzzle';
 import {setCapabilityMastery} from './capability-puzzle-model';
-export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,renderManual,renderImport,renderExperience}){
+export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,renderExperience}){
  const data=assessmentHub(s),p=data.profile,target=hubSectionForTab(tab);
  const interest=getInterestAssessmentResult(s.preferences?.interestAssessment);
  const recommendation=assessmentRecommendations(s,{snapshot:data.snapshot,projects:backgroundProjects});
@@ -51,7 +50,16 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,r
   recommendation:recommendation.status==='ready'?'查看推荐职业':'查看评估进度',
  };
  const localLink=(to,label,cls)=>link(assessmentEntryLink(to),label,cls);
- return <div className="assessment-hub"><section className="hub-next" aria-label="本次优先行动"><div><h2>{data.next.title}</h2></div><img className="hub-peeking-cheese" src="/illustrations/workbench/peeking-cheese.png" alt="" aria-hidden="true"/>{link(data.next.to,data.next.action,'button primary')}</section>
+ const noExperience=!p.pending.length&&!p.facts.length;
+ return <div className="assessment-hub">
+ <section className="hub-next" aria-label="本次优先行动">
+  <div className="hub-next-copy">
+   <h2>{data.next.title}</h2>
+   {noExperience&&<p>完善你的学习、项目和实践经历，获得更准确的职业评估与建议。</p>}
+  </div>
+  <img className="hub-next-illustration" src="/illustrations/workbench/assessment-empty-desk.webp" width="960" height="284" alt="" decoding="async"/>
+  {link(data.next.to,data.next.action,'button primary')}
+ </section>
  <nav className="assessment-hub-jumps" aria-label="准备总览区块">
  {assessmentCards.map(({key,icon,title})=>React.cloneElement(jump(key,<>
   <span className="hub-jump-icon" aria-hidden="true"><HomeCapabilityIcon name={icon} size={28}/></span>
@@ -61,10 +69,10 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,r
  <section className="hub-section hub-review background-assessment" id="assessment-review" tabIndex={-1} aria-labelledby="hub-review-title">
  <header><h2 id="hub-review-title">背景评估</h2></header>
  <div className="background-profile-column">
-  <BackgroundEducation selections={s.educationBackground} link={link}/>
+  <BackgroundEducation selections={s.educationBackground} records={s.education} link={link}/>
   <BackgroundAwards claims={s.claims} update={update}/>
  </div>
- <BackgroundFolders claims={s.claims} renderExperience={renderExperience} renderManual={renderManual} renderImport={renderImport} go={go} link={link} routeKey={tab+(hash||'')} live={SERVER_AUTH}/>
+ <BackgroundFolders claims={s.claims} renderExperience={renderExperience} go={go} link={link} routeKey={tab+(hash||'')}/>
  {reviewReceipt}
  </section>
  <section className="hub-section hub-profile" id="assessment-profile" tabIndex={-1} aria-label="爱好评估" data-interest-intro={!interest||undefined}>

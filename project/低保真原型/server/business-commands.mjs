@@ -20,6 +20,7 @@ import {reviewSignature} from '../src/plan-stage-model.js';
 import {bankFor} from '../shared/skill-bank.js';
 import {createSkillBankStore} from './skill-bank/store.mjs';
 import {normalizeCareerLinks} from '../src/career-material-links.js';
+import {saveReviewedMaterials} from '../src/material-review-model.js';
 import {
   createProjectDeliverable,guidedTask,newProjectPractice,normalizeProjectPractice,
   PRACTICE_ROLES,PRACTICE_SCOPES,sameProjectPractice
@@ -29,6 +30,7 @@ const COMMANDS=new Set(['assessment.create','skill.check','skill.bank.start','sk
 const origin='server-command-v1';
 COMMANDS.add('plan.learning.confirm');
 COMMANDS.add('plan.records');
+COMMANDS.add('materials.save');
 const sorted=value=>Array.isArray(value)?value.map(sorted):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,sorted(value[key])])):value;
 const hash=value=>createHash('sha256').update(JSON.stringify(sorted(value))).digest('hex');
 const requireValue=(condition,code='INVALID_REQUEST',status=400)=>{if(!condition)throw businessError(code,status);};
@@ -67,7 +69,17 @@ export function createBusinessCommands({db,business,knowledge,learningPlanner,no
       requireValue(saved.revision===baseVersion||type==='plan.learning.confirm'&&baseVersion<saved.revision,'VERSION_CONFLICT',409);
       let next=s,refs={};
       const authority=stamp(mutationId,now());
-      if(type==='assessment.create'){
+      if(type==='materials.save'){
+        fields(payload,['mode','action','source','contact','education','claims','claim','confirmation']);
+        requireValue(payload.confirmation===(payload.action==='confirm'?'CONFIRM_SELF_REPORT':'SAVE_MATERIALS'),'CONFIRMATION_REQUIRED');
+        try {
+          const result=saveReviewedMaterials(s,payload);
+          next=result.state;
+          refs=result.refs;
+        } catch {
+          throw businessError('MATERIAL_REVIEW_INVALID',400);
+        }
+      }else if(type==='assessment.create'){
         fields(payload,[]);requireValue(!!knowledge,'CATALOG_UNAVAILABLE',503);
         const analysis={...knowledge.assess(s),authority,inputDigest:hash({career:s.assessmentCareer||s.goal||'data',claims:s.claims.filter(c=>c.status==='已确认'),reviews:s.reviews,profileVersion:s.profileVersion})};
         next={...s,analysis,analysisStale:false,analysisHistory:[...(s.analysisHistory||[]),...(s.analysis?[s.analysis]:[])].filter((row,index,all)=>all.findIndex(x=>x.id===row.id)===index)};

@@ -5,6 +5,7 @@ import {randomUUID} from 'node:crypto';
 import {createBusinessStore} from '../server/business-store.mjs';
 import {createBusinessCommands} from '../server/business-commands.mjs';
 import {reportReferencesUnavailable} from '../src/alignment-model.js';
+import {prepareResumeReview} from '../src/material-review-model.js';
 
 function fixture(t){
   const db=new DatabaseSync(':memory:');db.exec("CREATE TABLE users(id TEXT PRIMARY KEY); INSERT INTO users VALUES('alice'),('bob')");
@@ -26,6 +27,65 @@ test('commands save before acknowledging, replay exactly, isolate receipts and r
   assert.equal(f.business.read('alice').revision,1);assert.equal(f.db.prepare('SELECT count(*) n FROM business_command_receipts').get().n,1);
   assert.throws(()=>f.command('task.create',{...input.payload,draft:{...input.payload.draft,template:'unknown'}}),{code:'COURSE_NOT_READY'});
   assert.throws(()=>f.command('task.start',{taskId:receipt.refs.taskId,taskVersion:99}),{code:'VERSION_CONFLICT'});
+});
+test('reviewed résumé saves three record types atomically and repeated imports reuse existing records',t=>{
+  const f=fixture(t);
+  const text='Contact\nName: Example Student\nstudent@example.test\nEducation\nExample University | Bachelor\nMajor: Computing\n2023.09 - 2027.06\nProjects\n1. Sign-up form\nBuilt validation rules.\n2. Study dashboard\nChecked table output.';
+  const draft=prepareResumeReview(text);
+  assert.equal(draft.contact.email,'student@example.test');
+  assert.deepEqual(draft.education.map(({school,major,start,end})=>({school,major,start,end})),
+    [{school:'Example University',major:'Computing',start:'2023-09',end:'2027-06'}]);
+  assert.deepEqual(draft.claims.map(row=>row.title),['Sign-up form','Study dashboard']);
+  const source={text,title:'Synthetic resume',fileName:'synthetic.pdf'};
+  const payload={mode:'import',action:'confirm',source,contact:{...draft.contact,version:null},education:draft.education,
+    claims:draft.claims,confirmation:'CONFIRM_SELF_REPORT'};
+  assert.throws(()=>f.command('materials.save',{...payload,confirmation:'SAVE_MATERIALS'}),{code:'CONFIRMATION_REQUIRED'});
+  assert.throws(()=>f.command('materials.save',{...payload,education:[{...draft.education[0],school:''}]}),{code:'MATERIAL_REVIEW_INVALID'});
+  assert.equal(f.business.read('alice').revision,0);
+  const id=randomUUID();
+  const receipt=f.command('materials.save',payload,{mutationId:id});
+  assert.deepEqual(f.command('materials.save',payload,{mutationId:id,baseVersion:0}),{...receipt,duplicate:true});
+  let state=f.business.read('alice').state;
+  assert.equal(state.resumeProfile.email,'student@example.test');
+  assert.equal(state.education[0].id,receipt.refs.educationIds[0]);
+  assert.deepEqual(state.claims.map(row=>[row.id,row.status,row.skill]),receipt.refs.claimIds.map(id=>[id,'已确认','未知']));
+  assert.equal(state.resumeImports[0].id,receipt.refs.importId);
+  assert.equal(state.resumeImportDraft,null);
+  assert.equal(f.business.read('bob').state.claims.length,0);
+  const repeat=f.command('materials.save',{...payload,contact:{...draft.contact,version:state.resumeProfile.version}});
+  assert.deepEqual(repeat.refs.claimIds,[]);
+  assert.deepEqual(repeat.refs.reusedClaimIds,receipt.refs.claimIds);
+  state=f.business.read('alice').state;
+  assert.equal(state.education.length,1);
+  assert.equal(state.resumeImports.length,1);
+  assert.equal(state.claims.length,2);
+});
+
+test('archive-only and manual pending records remain available for later confirmation',t=>{
+  const f=fixture(t);
+  const source={title:'Synthetic resume',text:'Projects\nOne project\nWrote a report.'};
+  const archive=f.command('materials.save',{mode:'import',action:'archive',source,confirmation:'SAVE_MATERIALS'});
+  const state=f.business.read('alice').state;
+  assert.equal(state.resumeImports[0].id,archive.refs.importId);
+  assert.equal(state.claims.length,0);
+  const claim={title:'Report',text:'Wrote a report.',type:'课程项目'};
+  const pending=f.command('materials.save',{mode:'manual',action:'pending',claim,confirmation:'SAVE_MATERIALS'});
+  assert.equal(f.business.read('alice').state.claims[0].status,'待确认');
+  const confirmed=f.command('materials.save',{mode:'manual',action:'confirm',claim,confirmation:'CONFIRM_SELF_REPORT'});
+  assert.deepEqual(confirmed.refs.claimIds,pending.refs.claimIds);
+  assert.equal(f.business.read('alice').state.claims.length,1);
+  assert.equal(f.business.read('alice').state.claims[0].status,'已确认');
+});
+
+test('reviewing new contact details does not restore previously withdrawn fields',t=>{
+  const f=fixture(t);
+  f.save({resumeProfile:{name:'Old user',email:'old@example.invalid',status:'已撤回',version:2,withdrawnThrough:1}});
+  f.command('materials.save',{mode:'import',action:'confirm',source:{text:'Contact\nName: New user'},
+    contact:{name:'New user',version:2},confirmation:'CONFIRM_SELF_REPORT'});
+  const contact=f.business.read('alice').state.resumeProfile;
+  assert.equal(contact.name,'New user');
+  assert.equal(contact.email,'');
+  assert.equal(contact.withdrawnThrough,1);
 });
 test('submit, self-check and limited completion keep immutable attempts and cannot be forged by autosave',t=>{
   const f=fixture(t),created=f.command('task.create',{draft:{title:'练习',purpose:'核对一次练习',hours:1},confirmation:'CREATE_TASK'}),taskId=created.refs.taskId;

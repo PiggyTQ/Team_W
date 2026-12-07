@@ -22,11 +22,11 @@ export function operationSteps(flow,c,variant=''){
  step('explore.compare','职业比较','打开已选职业的比较页。',L(['比较','打开比较','打开已选比较']),c=>c.path==='/careers'&&c.tab==='比较',{route:'/careers?tab=比较',satisfied:c=>c.tab==='比较'}),
  step('explore.second','选择职业','选择 2–3 个职业。',T('.career-compare-picker input:not(:checked):not(:disabled)'),c=>c.s.compare.length>=2,{route:'/careers?tab=比较',satisfied:c=>c.s.compare.length>=2}),
  step('explore.save','比较笔记','记录理由和待验证问题。',B('保存笔记','.career-decision-notes'),c=>c.s.decision.saved,{route:'/careers?tab=比较',clickSuccess:true})];
- case 'materials':return [step('materials.entry','先进入经历录入','点这里记录一段已经做过的经历，保存候选后再回来逐项确认。',L('资料与经历','.tabs'),c=>c.path==='/assessment'&&c.tab==='资料经历',{route:'/assessment',satisfied:c=>c.path==='/assessment'&&c.tab==='资料经历'}),
- step('materials.save','保存经历，再逐项核对','分步填写经历或粘贴原文，再填写标题。保存后逐项核对，此时记录仍待确认。',B(['保存并核对经历','保存为待确认候选']),(c,b)=>c.s.claims.length>b.claims&&c.tab==='原文确认',{route:'/assessment?tab=资料经历'}),
- step('materials.queue','进入背景评估','在准备总览中定位待核对材料，接着逐项核对原文与本人贡献。',L('背景评估','.assessment-hub-jumps'),c=>c.tab==='原文确认',{route:'/assessment?tab=原文确认',satisfied:c=>c.tab==='原文确认'}),
+ case 'materials':return [step('materials.entry','先进入经历录入','打开资料与经历，选择导入或手动添加。',L('资料与经历','.tabs'),c=>c.path==='/assessment'&&c.tab==='资料经历',{route:'/assessment',satisfied:c=>c.path==='/assessment'&&c.tab==='资料经历'}),
+ step('materials.manual','打开手动填写','可以记录课程项目、作品或实践中的一件事。',B('手动添加'),()=>false,{route:'/assessment?tab=资料经历',pressed:true,satisfied:c=>new URLSearchParams(c.search).get('material')==='manual'}),
+ step('materials.save','核对并保存经历','填好标题和具体行动，核对后即可在本页保存。',B('确认并保存经历'),(c,b)=>c.s.claims.length>b.claims&&c.s.profileVersion>b.profile,{route:'/assessment?tab=资料经历&material=manual'}),
  step('materials.review','打开这一项，核对原文','在项目经历中打开待核对的档案袋，再点“修正 / 确认此项”核对原文和本人贡献。',T('.folder-trigger[data-reviewable="true"], .folder-document [data-folder-review]'),c=>c.modal==='claim',{route:'/assessment?tab=原文确认'}),
- step('materials.confirm','核对后，由本人确认','阅读弹窗中的原文、贡献和处置方式；确认无误再点这里。不要为了结束引导确认不真实的内容。',B('确认这一项并查看回执','dialog[open]'),(c,b)=>c.modal!=='claim'&&c.s.profileVersion>b.profile,{modal:'claim',route:'/assessment?tab=原文确认'}),
+ step('materials.confirm','核对后，由本人确认','核对原文和本人贡献，再确认这一项。',B('确认这一项并查看回执','dialog[open]'),(c,b)=>c.modal!=='claim'&&c.s.profileVersion>b.profile,{modal:'claim',route:'/assessment?tab=原文确认'}),
  step('materials.analysis-tab','查看职业技能','在准备总览中打开能力评估，查看所选职业的技能拼图。',T('a[href$="#assessment-analysis"]',null,'.assessment-hub-jumps'),c=>c.path==='/assessment'&&c.tab==='四维与差距',{route:'/assessment?tab=四维与差距',satisfied:c=>c.tab==='四维与差距'}),
  step('materials.analyze','开始能力评估','进入答题页，选择职业后开始评估。',T('.capability-simulation-link'),c=>c.path==='/assessment/simulation',{route:'/assessment?tab=四维与差距'})];
  case 'plan':return c.tab==='执行'?[step('plan.today','从今天的优先任务开始','查看预计用时和预期能力收获，点击去完成进入学习实践的对应任务。',L('去完成','.daily-execution'),c=>c.path==='/learning'&&new URLSearchParams(c.search).has('task'),{route:'/plan?tab=执行',handoff:'route'})]:variant==='continue'?[step('plan.continue','继续执行任务','开始或继续所选任务；受阻或暂停时，先处理阻塞或核对安排。',T('button,a',['开始任务','继续任务','查看任务成果','核对安排并恢复','记录并处理阻塞','开始实践','继续实践','开始 / 继续','查看成果','继续行动']),c=>c.path.startsWith('/work/')||new URLSearchParams(c.search).has('practice'),{route:'/plan?tab=执行',handoff:'practice'})]:[step('plan.add','创建任务','点这里填写一次行动的问题、交付物和预计投入，接着核对预算。',B(['添加任务','添加外部行动 / 独立探索','添加待办','添加一个小行动','安排自主行动']),c=>c.modal==='precheck',{route:'/plan'}),budgetCommit];
@@ -62,7 +62,12 @@ export function operationSteps(flow,c,variant=''){
 export function initialOperationStep(flow,c,steps){
  if(flow==='home')return 0;
  if(flow==='explore'&&c.tab==='比较')return c.s.compare.length>=2?5:4;
- if(flow==='materials'){if(c.tab==='四维与差距')return 6;if(pending(c.s).length)return c.tab==='原文确认'?3:2;if(confirmed(c.s).length)return 5;return c.tab==='原文确认'?0:1;}
+ if(flow==='materials'){
+  if(c.tab==='四维与差距')return 6;
+  if(c.tab==='资料经历')return new URLSearchParams(c.search).get('material')==='manual'?2:1;
+  if(pending(c.s).length)return 3;
+  return confirmed(c.s).length?5:0;
+ }
  if(flow==='resume')return confirmed(c.s).length||educationFacts(c.s).length?1:0;
  if(flow==='work')return c.tab==='完成回执'?5:c.tab==='贡献与表达'?4:c.tab==='尝试与反馈'?1:0;
  if(flow==='map'){const params=new URLSearchParams(c.search);return params.get('step')==='practice'?2:params.has('skill')?1:0;}
