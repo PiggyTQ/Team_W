@@ -67,8 +67,8 @@ async function wheelOn(page,selector,delta){
 }
 
 try{
- await check('普通状态摘要不会延迟个人评估的入场',{withAnalysis:true},async page=>{
-  await navigate(page,'/assessment');await page.locator('.hub-snapshot-state').waitFor();
+ await check('已有评估记录的总览可完成入场动画',{withAnalysis:true},async page=>{
+  await navigate(page,'/assessment');await page.locator('#assessment-analysis .capability-board').waitFor();
   assert.notEqual(await page.locator('#main').getAttribute('data-page-reveal-state'),'waiting');await settled(page);
  });
 

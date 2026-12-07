@@ -43,7 +43,7 @@ import InterestAssessment from './InterestAssessment';
 import {getInterestAssessmentResult} from './interest-quiz-model';
 import {getInterestType} from './interest-assessment-model';
 import FolderImportContent from './FolderImportContent';
-import {assessmentEducationPath,assessmentEntryMode,assessmentSectionLink,careerSimulationPath,hubSections} from './assessment-hub-model';
+import {assessmentEducationPath,assessmentEntryMode,assessmentExamplePath,assessmentSectionLink,careerSimulationPath,hubSections} from './assessment-hub-model';
 import './assessment-hub.css';
 import ExperienceWriter from './ExperienceWriter';
 import WritingHint from './WritingHint';
@@ -84,13 +84,13 @@ import {confirmedResumeProfile,resumeFactSection} from './resume-content-model';
 import {educationFacts,resumeUnavailable,dependencyBlock,tailoringError} from './completion-model';
 import {targetResumeStudio} from './report-studio-model';
 
-import { KEY, pages, careers, learning, fresh, uid, cname, confirmed, checkStart, makeTask, makeAnalysis, addClaim, invalidate, scenarioState } from "./model";
+import { KEY, pages, careers, learning, fresh, uid, cname, confirmed, checkStart, makeTask, addClaim, invalidate, scenarioState } from "./model";
 import spec from "./spec.json";
 import {purgePrivateMaterials,freezeReport,validScopeRefs,consultationBody,reportReferencesUnavailable,reportBasisKey} from './alignment-model';
 import {ReportRevision,ReportExport,ScopePicker,EvidencePicker,ReportPreflight} from './AlignmentDialogs';
 import './alignment.css';
 import "./style.css";
-import { Icon, navIcons, PageHead, Outcome, PublicView, DashboardView, CareerBrowser, RouteView, PlanOverview, LearningCatalogue, ProfileOverview, AssessmentResultView, WorkStatus, ReportWorkspace, OpportunitiesView, AssistantWorkbench } from "./experience";
+import { Icon, navIcons, PageHead, Outcome, PublicView, DashboardView, CareerBrowser, RouteView, PlanOverview, LearningCatalogue, ProfileOverview, WorkStatus, ReportWorkspace, OpportunitiesView, AssistantWorkbench } from "./experience";
 import "./experience.css";
 import "./landing-intro.css";
 import "./outcome-stage.css";
@@ -205,6 +205,7 @@ import './public-layout.css';
 const livePageRecords=new Map();
 const SkillTreePage=React.lazy(()=>import('./SkillTreePage'));
 const CareerSimulationPage=React.lazy(()=>import('./CareerSimulationPage'));
+const AssessmentExample=React.lazy(()=>import('./AssessmentExample'));
 const loadLocalSkillCheck=import.meta.env.VITE_AUTH_MODE==='server'?null:()=>import('./local-skill-tree');
 const prototypeStorage=SERVER_AUTH?{getItem:key=>livePageRecords.get(key)??null,setItem:(key,value)=>livePageRecords.set(key,value)}:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)};
 const fmt = (d) => new Intl.DateTimeFormat(getFormattingLocale(), { dateStyle: "medium" }).format(new Date(d));
@@ -278,14 +279,15 @@ function App() {
   const mbtiPage=path==='/assessment/mbti',educationPage=path===assessmentEducationPath;
   const interestPage=path==='/assessment/interest';
   const simulationPage=path===careerSimulationPath;
-  const assessmentSubpage=mbtiPage||educationPage||interestPage||simulationPage;
+  const assessmentExamplePage=path===assessmentExamplePath;
+  const assessmentSubpage=mbtiPage||educationPage||interestPage||simulationPage||assessmentExamplePage;
   const resumePage=path==='/assessment'&&tab===hubSections.resume.tab;
   const taskPage=assistantTaskPage(path),assistantPath=path==='/assistant'||!!taskPage;
   const freeAssistantPage=path==='/assistant'&&(!tab||tab==='咨询与方案');
   const assistantDiscussionId=urlObj.searchParams.get('discussion');
   const discussionView=freeAssistantPage&&!!assistantDiscussionId;
   const page = pages.find((p) => p[1] === (assessmentSubpage ? "/assessment" : projectPage ? "/learning" : taskPage ? "/assistant" : ["/plan/goals","/plan/schedule"].includes(path) ? "/plan" : path.startsWith("/work") ? "/work" : path.startsWith("/reports") ? "/reports" : path)) || pages[2];
-  const goalEditing=path==='/plan/goals',scheduling=path==='/plan/schedule',planSubpage=goalEditing||scheduling,pageTitle=simulationPage?'模拟评估':mbtiPage?'MBTI 兴趣偏好测评':educationPage?'填写学历':goalEditing?'目标编辑':scheduling?'计划排期':taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:page[2];
+  const goalEditing=path==='/plan/goals',scheduling=path==='/plan/schedule',planSubpage=goalEditing||scheduling,pageTitle=assessmentExamplePage?'综合评估示例':simulationPage?'能力评估':mbtiPage?'MBTI 兴趣偏好测评':educationPage?'填写学历':goalEditing?'目标编辑':scheduling?'计划排期':taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:page[2];
   const publicRoute=path==='/'||path==='/companion';
   const authPage=path==='/auth';
   const onAuthPage=useRef(authPage);
@@ -470,7 +472,7 @@ function App() {
     if(to!==page[1]&&s.logged)preparePageReveal(normalizeWorkspaceRoute(to).to);
     go(to);
   };
-  const withMapReturn=to=>{const back=(path==='/assessment'||assessmentSubpage)&&atlasReturn({source:urlObj.searchParams.get('mapReturn')});if(back&&/^\/assessment(?:\/(?:mbti|education|interest|simulation))?(?:[?#]|$)/.test(to)){const next=new URL(to,location.origin);if(!next.searchParams.has('mapReturn'))next.searchParams.set('mapReturn',back);return next.pathname+next.search+next.hash;}return to;};
+  const withMapReturn=to=>{const back=(path==='/assessment'||assessmentSubpage)&&atlasReturn({source:urlObj.searchParams.get('mapReturn')});if(back&&/^\/assessment(?:\/(?:mbti|education|interest|simulation|example))?(?:[?#]|$)/.test(to)){const next=new URL(to,location.origin);if(!next.searchParams.has('mapReturn'))next.searchParams.set('mapReturn',back);return next.pathname+next.search+next.hash;}return to;};
   const tabs = (names) => <SegmentedControl className="tabs" aria-label="页面模式">{names.map((n) => <a key={n} aria-current={(tab || names[0]) === n ? "page" : void 0} href={withMapReturn(`${path}?tab=${encodeURIComponent(n)}`)} onClick={(e) => {
     e.preventDefault();
     move(withMapReturn(`${path}?tab=${encodeURIComponent(n)}`));
@@ -745,7 +747,7 @@ function App() {
   }
   function careerSimulation() {
     const careerId=s.assessmentCareer||s.goal||careers[0].id;
-    return <React.Suspense fallback={<p role="status" data-page-reveal-pending="">正在加载模拟评估…</p>}>
+    return <React.Suspense fallback={<p role="status" data-page-reveal-pending="">正在加载能力评估…</p>}>
       <CareerSimulationPage careerId={careerId} language={language} onComplete={saveCareerSimulation}
         onBack={()=>go(withMapReturn(assessmentSectionLink('analysis')))}/>
     </React.Suspense>;
@@ -755,14 +757,9 @@ function App() {
     const materialReturn=atlasReturn({atlas:{},source:urlObj.searchParams.get('mapReturn')});
     const isEntry=assessmentEntryMode(tab,urlObj.search);
     const entryPanel=<>{['课程项目','实习（本人记录）','校园经历','技能记录','荣誉奖项','个人简介'].includes(urlObj.searchParams.get('resumeType'))&&<Notice>正在为简历补充：{urlObj.searchParams.get('resumeType')}。<B onClick={()=>{const type=urlObj.searchParams.get('resumeType');update({claimDraft:{...s.claimDraft,type,skill:'未知'}});requestAnimationFrame(()=>document.getElementById('resume-material-form')?.querySelector('select')?.focus());}}>选择此资料类型</B></Notice>}<ResumeSourceGroup search={urlObj.search}><ResumeProfileEditor s={s} update={update} link={link}/><EducationEditor s={s} update={update} link={link}/></ResumeSourceGroup><ResumeImportEntry s={s} update={update} link={link} go={go} tell={tell}/>{renderBackgroundManual()}<Panel title="材料状态"><p>{s.claims.length} 项记录；已确认 {confirmed(s).length} 项。未确认材料不参与确定结论。</p>{link("/assessment?tab=\u539F\u6587\u786E\u8BA4", "\u67E5\u770B\u539F\u6587\u4E0E\u5019\u9009 \u2192")}</Panel></>;
-    const reviewReceipt = modal === null && s.lastReceipt && <Notice>{s.lastReceipt} {link(s.originTask ? `/work/${s.originTask}?tab=\u5B8C\u6210\u56DE\u6267` : "/plan", "\u8FD4\u56DE\u6765\u6E90\u4EFB\u52A1 / \u8BA1\u5212 \u2192")} · {link("/assessment?tab=\u56DB\u7EF4\u4E0E\u5DEE\u8DDD", "\u6309\u9700\u66F4\u65B0\u5206\u6790")}</Notice>;
-    const analysisPanel=<>{!confirmed(s).length&&!s.analysis&&<Notice>先确认一段经历，再建立能力对照。{link('/assessment?tab=资料经历','补充已有经历 →')}</Notice>} {(confirmed(s).length>0||s.analysis)&&<Panel title="对照职业要求，查看准备差距">{!s.analysis&&<p>职业范围：{cname(s.assessmentCareer || s.goal || "data")} · 个人 v{s.profileVersion} · {SERVER_AUTH?"入库职业资料 · 材料对照规则 D1":"原创示例 v1 · 示例规则 R1"}</p>}{!confirmed(s).length || s.adminSource.status === "\u5DF2\u64A4\u56DE" ? <Notice>资料不足或来源已撤回，无法建立对照。{link("/assessment?tab=资料经历", "\u8865\u5145\u8D44\u6599")} · {link("/careers", "\u7EE7\u7EED\u63A2\u7D22")}</Notice> : <B primary onClick={async () => {
-      if(SERVER_AUTH){try{await workspace.command('assessment.create');tell('已按服务器保存材料与职业库建立规则对照，未调用 AI 或核验能力。');}catch(error){tell(error.code==='VERSION_CONFLICT'?'资料版本已变化，请先处理保存冲突后重试。':'材料对照失败，已有资料保留，请重试。');}return;}
-      update(prev => ({...prev, analysisHistory:[...(prev.analysisHistory || []), ...(prev.analysis ? [prev.analysis] : [])].filter((x,i,all)=>all.findIndex(y=>y.id===x.id)===i), analysis:makeAnalysis(prev), analysisStale:false}));
-      tell("\u5DF2\u51BB\u7ED3\u8F93\u5165\u5E76\u521B\u5EFA\u6A21\u62DF\u5206\u6790\u5FEB\u7167\uFF1B\u6CA1\u6709\u6267\u884C\u771F\u5B9E\u80FD\u529B\u5206\u6790\u3002");
-    }}>{SERVER_AUTH?(s.analysis?"更新职业材料对照":"建立职业材料对照"):(s.analysis ? "显式更新模拟分析" : "创建模拟差距快照")}</B>}{s.analysis && <><p>快照 {s.analysis.id} · 本人画像 v{s.analysis.profileVersion} · {fmt(s.analysis.date)}</p><AssessmentResultView s={s} link={link} precheck={precheck} feedback={feedback} /></>}</Panel>}</>;
+    const reviewReceipt = modal === null && s.lastReceipt && <Notice>{s.lastReceipt} {link(s.originTask ? `/work/${s.originTask}?tab=\u5B8C\u6210\u56DE\u6267` : "/plan", "\u8FD4\u56DE\u6765\u6E90\u4EFB\u52A1 / \u8BA1\u5212 \u2192")} · {link(assessmentSectionLink('analysis'), '查看能力评估 →')}</Notice>;
     return <>{materialReturn?<div className="atlas-material-return">{link(materialReturn,'返回刚才的地图位置 →')}</div>:<AtlasPracticeContext task={originMapTask} link={link}/>}
-<PageHead title="我的经历与职业准备"/><SegmentedControl className="tabs assessment-mode-tabs" aria-label="页面模式">{React.cloneElement(link('/assessment?tab=准备总览','准备总览'),{'aria-current':!isEntry&&!resumePage?'page':undefined})}{React.cloneElement(link('/assessment?tab=资料经历','资料与经历'),{'aria-current':isEntry?'page':undefined})}</SegmentedControl>{resumePage?<div id={hubSections.resume.id} tabIndex={-1}><CurrentResumes s={s} update={update} link={link} go={go} open={open} tell={tell}/></div>:isEntry?entryPanel:<AssessmentHub s={s} tab={tab} hash={urlObj.hash||location.hash} update={update} link={link} go={go} open={open} tell={tell} reviewReceipt={reviewReceipt} analysis={analysisPanel} renderManual={args=>renderBackgroundManual({...args,embedded:true})} renderImport={renderBackgroundImport} renderExperience={renderBackgroundExperience}/>}</>;
+<PageHead title="我的经历与职业准备"/><SegmentedControl className="tabs assessment-mode-tabs" aria-label="页面模式">{React.cloneElement(link('/assessment?tab=准备总览','准备总览'),{'aria-current':!isEntry&&!resumePage?'page':undefined})}{React.cloneElement(link('/assessment?tab=资料经历','资料与经历'),{'aria-current':isEntry?'page':undefined})}</SegmentedControl>{resumePage?<div id={hubSections.resume.id} tabIndex={-1}><CurrentResumes s={s} update={update} link={link} go={go} open={open} tell={tell}/></div>:isEntry?entryPanel:<AssessmentHub s={s} tab={tab} hash={urlObj.hash||location.hash} update={update} link={link} go={go} reviewReceipt={reviewReceipt} renderManual={args=>renderBackgroundManual({...args,embedded:true})} renderImport={renderBackgroundImport} renderExperience={renderBackgroundExperience}/>}</>;
   }
   function careerPage() {
     const modes=tabs(['职业方向','比较','企业与岗位','我的机会']);
@@ -1460,7 +1457,10 @@ function App() {
       onAuthFeedbackClear={clearAuthFeedback}
       onRestore={()=>{sessionStorage.setItem('intent',safeAuthTarget(intent));window.location.replace('/auth');}}/>;
   }
-  const content = () => path === "/" ? publicPage() : path === "/companion" ? <HomeCompanion standalone onBack={()=>go("/")} onExplore={()=>go("/careers")}/> : SERVER_AUTH&&!authReady ? <p role="status">正在验证账户会话…</p> : SERVER_AUTH&&s.logged&&!workspace.ready ? <p role="status">正在读取账户记录，请稍候。读取失败时可使用上方重试。</p> : !s.logged ? <Empty title={SERVER_AUTH?"登录后继续":"登录演示工作区后继续"}><B onClick={() => open("auth", { intent: url })}>{SERVER_AUTH?"打开登录":"打开演示登录"}</B></Empty> : path === "/onboarding" ? onboarding() : path === "/app" ? dashboard() : path === "/assessment" ? assessment() : simulationPage ? careerSimulation() : educationPage ? <EducationBackgroundEditor selections={s.educationBackground} update={update} link={link} field={urlObj.searchParams.get("field")}/> : mbtiPage ? mbtiAssessment() : path === "/careers" ? careerPage() : path === "/career-map" ? mapPage() : (path === "/plan" || planSubpage) ? planPage() : path === "/learning" ? learningPage() : projectPage ? learningProject() : path.startsWith("/work") ? workPage() : path.startsWith("/reports") ? reportPage() : assistantPath ? assistantPage() : path === "/settings" ? settingsPage() : path.startsWith("/admin/") ? SERVER_AUTH?<AdminConsole/>:adminPage() : <Empty title="页面不存在">{link("/app", "\u8FD4\u56DE\u5DE5\u4F5C\u533A")}</Empty>;
+  const assessmentExample = () => <React.Suspense fallback={<p role="status" data-page-reveal-pending="">正在加载综合评估示例…</p>}>
+    <AssessmentExample link={link} backTo={assessmentSectionLink('recommendation')}/>
+  </React.Suspense>;
+  const content = () => path === "/" ? publicPage() : path === "/companion" ? <HomeCompanion standalone onBack={()=>go("/")} onExplore={()=>go("/careers")}/> : SERVER_AUTH&&!authReady ? <p role="status">正在验证账户会话…</p> : SERVER_AUTH&&s.logged&&!workspace.ready ? <p role="status">正在读取账户记录，请稍候。读取失败时可使用上方重试。</p> : !s.logged ? <Empty title={SERVER_AUTH?"登录后继续":"登录演示工作区后继续"}><B onClick={() => open("auth", { intent: url })}>{SERVER_AUTH?"打开登录":"打开演示登录"}</B></Empty> : path === "/onboarding" ? onboarding() : path === "/app" ? dashboard() : path === "/assessment" ? assessment() : assessmentExamplePage ? assessmentExample() : simulationPage ? careerSimulation() : educationPage ? <EducationBackgroundEditor selections={s.educationBackground} update={update} link={link} field={urlObj.searchParams.get("field")}/> : mbtiPage ? mbtiAssessment() : path === "/careers" ? careerPage() : path === "/career-map" ? mapPage() : (path === "/plan" || planSubpage) ? planPage() : path === "/learning" ? learningPage() : projectPage ? learningProject() : path.startsWith("/work") ? workPage() : path.startsWith("/reports") ? reportPage() : assistantPath ? assistantPage() : path === "/settings" ? settingsPage() : path.startsWith("/admin/") ? SERVER_AUTH?<AdminConsole/>:adminPage() : <Empty title="页面不存在">{link("/app", "\u8FD4\u56DE\u5DE5\u4F5C\u533A")}</Empty>;
   const admin = path.startsWith("/admin/");
   const groups = [["工作区", ["U03"]], ["职业成长", ["U05", "U04", "U07", "U08", "U10"]], ["辅助工具", ["U06", "U11"]]];
   if(mailLink)return <MailTokenForm key={mailLink.token} link={mailLink} onBack={()=>{setMailLink(null);setAuthMode('登录');open('auth',{intent:'/app'});}}/>;
@@ -1478,7 +1478,7 @@ function App() {
   })}>退出</B></WorkspaceUtilities></header><WorkspaceSidebar s={s} page={page[0]} admin={admin} mobile={mobile} collapsed={sidebarLayout.collapsed} toggle={sidebarLayout.toggle} go={go} onNavigate={navigateSidebar} open={open} Icon={Icon} navIcons={navIcons} route={url} ai={{s,conv,update,onOpen:()=>setAiSide(false),send:sendAI,liveAgent:SERVER_AUTH?liveAgent:null}}/></>}
  <DiscussionEnvironment.Provider value={{state:s,workspace,user:authUser,update,link,open,liveAgent}}><PageGuidanceProvider routeKey={path+tab}><main ref={mainRef} id="main" className={publicRoute ? "publicmain" : `workspace ${!admin?"student-workspace":""} ${path==="/app"?"workbench-home":""} ${path === "/career-map" ? "atlas-workspace" : ""} ${assistantPath && (!tab || tab === "咨询与方案") ? "assistant-workspace" : ""}`}>{SERVER_AUTH&&authUser&&!publicRoute&&<ServerSaveStatus sync={workspace} onDownload={()=>download("职业成长_本页未保存记录.json",JSON.stringify(workspace.current().state||s,null,2),"application/json")} onReload={()=>confirmAction("重新载入账户记录？","这会用服务器最新记录替换本页未保存改动。请先下载本页记录；取消会保留当前输入。",()=>workspace.reload().catch(error=>tell(authMessage(error.code,language))))}/>} {!SERVER_AUTH&&storageRecovery}{!publicRoute && !assistantPath && (<WorkspaceContextBar s={s} path={path} tab={tab} search={urlObj.search} page={pageTitle} parentPage={assessmentSubpage?{to:"/assessment",label:page[2]}:planSubpage?{to:"/plan",label:page[2]}:undefined} admin={admin} hideGuide={path==="/career-map"||planSubpage||projectPage||assessmentSubpage} link={link}/>)}{navigationNotice&&<div role="status" className="notice route-recovery">该页签已不可用，已返回本页默认内容。请从页面页签继续。</div>}<div className={`page-surface surface-${page[0]}`}>{SERVER_AUTH&&authUser&&['/plan','/assessment'].includes(path)&&urlObj.searchParams.get('discussionDraft')&&<DiscussionDraftReview key={authUser.id+urlObj.searchParams.get('discussionDraft')} id={urlObj.searchParams.get('discussionDraft')} state={s} workspace={workspace} link={link} update={update}/>} {content()}</div>{!publicRoute&&<div id="learning-discussion-dock"/>}{!assistantPath && <footer>{publicRoute&&<div className="prototype-bar public-demo-tools">{demoTools}</div>}<B onClick={() => open("legal")}>数据与隐私</B></footer>}</main></PageGuidanceProvider></DiscussionEnvironment.Provider>
  {!publicRoute&&!projectPage&&<FlowNavigation s={s} path={path} tab={tab} search={urlObj.search} link={link} />}
- {!publicRoute&&!projectPage&&!assessmentSubpage&&<OperationGuide s={s} path={path} tab={tab} search={urlObj.search} modal={modal?.type} error={error} toast={toast} go={go}/>}
+ {!publicRoute&&!projectPage&&(!assessmentSubpage||simulationPage)&&<OperationGuide s={s} path={path} tab={tab} search={urlObj.search} modal={modal?.type} error={error} toast={toast} go={go} hidden={simulationPage}/>}
  {aiSide && s.logged && <Modal title="AI 上下文侧栏 · 同一会话" drawer className="cheese-context-drawer" companion="perch" returnFocus={aiSideTrigger.current} onClose={() => setAiSide(false)}>{aiContent(true)}{chatFiles.dragging&&<ChatFileDropOverlay/>}</Modal>}
  {!aiSide&&chatFiles.dragging&&<ChatFileDropOverlay workspaceRef={mainRef}/>}{dialogContent()}<StatusToast message={toast} revision={toastRevision} onDismiss={()=>setToast("")}/></>;
 }

@@ -3,6 +3,7 @@ import {resumeLibrary} from './resume-import-model.js';
 export const assessmentEntry='/assessment?tab=资料经历';
 export const assessmentEducationPath='/assessment/education';
 export const careerSimulationPath='/assessment/simulation';
+export const assessmentExamplePath='/assessment/example';
 export const hubSections={review:{tab:'原文确认',id:'assessment-review'},profile:{tab:'成果档案',id:'assessment-profile'},analysis:{tab:'四维与差距',id:'assessment-analysis'},recommendation:{tab:'综合评估',id:'assessment-recommendations'},resume:{tab:'当前简历',id:'assessment-resumes'}};
 export const assessmentCards=[
  {key:'review',title:'背景评估',icon:'folder',summary:'整理并核对课程项目、实习和自主作品。'},
@@ -20,6 +21,6 @@ export function assessmentEntryLink(to){if(!to.startsWith('/'))return to;const u
 export function assessmentHub(s){
  const profile=profileInsights(s),library=resumeLibrary(s),current=library.filter(r=>s.currentResumeByTarget?.[r.target||'']===r.key&&!r.unavailable&&(!r.target||s.jobs.some(j=>j.id===r.target))),blockedCurrent=library.filter(r=>s.currentResumeByTarget?.[r.target||'']===r.key&&!current.some(x=>x.key===r.key));
  const snapshot=!s.analysis?'none':s.adminSource.status==='已撤回'||!profile.facts.length?'unavailable':s.analysis.occupation!==profile.career.id?'other':s.analysisStale||s.analysis.profileVersion!==s.profileVersion?'stale':'current';
- const next=profile.pending.length?{title:'资料待确认',to:'/assessment?tab=原文确认#assessment-review',action:'核对待确认材料 →'}:!profile.facts.length?{title:'还没有确认经历',to:assessmentEntry,action:'记录第一段经历 →'}:{title:'确认材料已就绪',to:'/assessment?tab=四维与差距#assessment-analysis',action:'查看准备缺口 →'};
+ const next=profile.pending.length?{title:'资料待确认',to:'/assessment?tab=原文确认#assessment-review',action:'核对待确认材料 →'}:!profile.facts.length?{title:'还没有确认经历',to:assessmentEntry,action:'记录第一段经历 →'}:{title:'确认材料已就绪',to:assessmentSectionLink('analysis'),action:'查看能力评估 →'};
  return {profile,library,current,blockedCurrent,snapshot,next};
 }
