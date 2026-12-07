@@ -149,9 +149,10 @@ async function checkInterestDisclosure() {
     await page.goto(origin + '/assessment?tab=成果档案#assessment-profile');
     const details = page.locator('.interest-summary-details');
     const trigger = details.locator('summary');
+    const hasButtonMotion = () => trigger.evaluate(el => el.getAnimations().some(animation => animation.id === 'button-motion'));
     await trigger.hover();
     assert.equal(await trigger.evaluate(el => getComputedStyle(el).scale), 'none');
-    assert.equal(await trigger.evaluate(el => el.getAnimations().some(animation => animation.id === 'button-motion')), false);
+    assert.equal(await hasButtonMotion(), false);
 
     const toggleHeights = () => details.evaluate(async el => {
       const samples = [el.offsetHeight];
@@ -173,12 +174,19 @@ async function checkInterestDisclosure() {
     assert.ok(closing.some(height => height > collapsed && height < expanded));
     await expect(details).toHaveJSProperty('open', false);
 
+    await trigger.hover();
+    await page.mouse.down();
+    assert.equal(await hasButtonMotion(), false);
+    await page.mouse.up();
+    assert.equal(await hasButtonMotion(), false);
+    await expect(details).toHaveJSProperty('open', true);
+
     await page.emulateMedia({reducedMotion: 'reduce'});
-    await trigger.press('Enter');
-    assert.equal(await details.evaluate(el => el.offsetHeight), expanded);
     await trigger.press('Space');
     assert.equal(await details.evaluate(el => el.offsetHeight), collapsed);
-    console.log('PASS work-style disclosure hover, expand, collapse, keyboard and reduced motion');
+    await trigger.press('Enter');
+    assert.equal(await details.evaluate(el => el.offsetHeight), expanded);
+    console.log('PASS work-style disclosure without hover or press scaling, expand, collapse, keyboard and reduced motion');
   } finally {
     await page.close();
   }

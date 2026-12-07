@@ -26,7 +26,7 @@ function DisclosureArt() {
 function ResponseDetails({workStyles, skills, language}) {
   const locale = language === 'en' ? 1 : 0;
   return <details className="interest-summary-details">
-    <summary data-button-motion="press-only">
+    <summary data-button-motion="off">
       <ProductIcon name="chevron" size={17} className="interest-summary-details-chevron"/>
       <span>查看工作方式与技能自评</span>
       <DisclosureArt/>
