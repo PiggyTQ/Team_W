@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {assessmentRecommendations, interestCareerDirections} from '../src/assessment-recommendations.js';
+import {backgroundProjects} from '../src/background-projects.js';
 import {interestGroups} from '../src/interest-assessment-model.js';
 import {interestSkills, interestWorkStyles} from '../src/interest-quiz-model.js';
 import {careers, fresh, makeAnalysis} from '../src/model.js';
@@ -27,15 +28,85 @@ test('shows four distinct career exploration directions per preference and cover
   assert.deepEqual(seen, new Set(catalog.keys()));
 });
 
-test('requires three recorded inputs and never treats old or unconfirmed input as complete', () => {
-  for (const state of [fixture({claims: []}), fixture({claims: [claim('JavaScript', {status: '待确认'})]}),
-    fixture({interestType: 'Unknown'}), fixture({capabilityMastery: {}})]) {
+test('requires three recorded inputs for recommendations', () => {
+  for (const state of [fixture({claims: []}), fixture({interestType: 'Unknown'}), fixture({capabilityMastery: {}})]) {
     const result = assessmentRecommendations(state);
     assert.equal(result.status, 'incomplete');
     assert.deepEqual(result.careers, []);
   }
   const state = fixture({claims: [claim('JavaScript', {text: '未知'})]});
   assert.equal(assessmentRecommendations(state).backgroundCount, 0);
+});
+
+test('shows an exploration recommendation with five pending projects, one education entry and one unmastered skill', () => {
+  const claims = Array.from({length: 5}, (_, index) => claim('SQL', {id: `project-${index}`, status: '待确认'}));
+  const state = {...fixture({claims, capabilityMastery: {JavaScript: false}}), educationBackground: {entry1: '本科'}};
+  state.preferences.interestAssessment = {
+    version: 1, code: 'AES', scores: {A: 90, E: 75, S: 60, I: 20, R: 15, C: 10},
+    workStyles: interestWorkStyles.map(({id}) => ({id, value: 0})),
+    skills: interestSkills.map(({id}) => ({id, rating: 4})),
+  };
+
+  const pending = assessmentRecommendations(state);
+  assert.equal(pending.backgroundFilled, true);
+  assert.equal(pending.backgroundCount, 0);
+  assert.equal(pending.interest.code, 'AES');
+  assert.equal(pending.status, 'ready');
+  assert.equal(pending.exploratory, true);
+  assert.deepEqual(pending.careers.map(career => career.id), ['frontend']);
+  assert.deepEqual(pending.careers[0].backgroundSkills, []);
+  assert.deepEqual(pending.careers[0].masteredSkills, []);
+  assert.deepEqual(pending.careers[0].learningSkills, ['JavaScript']);
+  assert.deepEqual(pending.careers[0].preferenceFit, {matched: true, task: '实现组件', dimension: 'A'});
+  assert.equal(assessmentRecommendations({...state, educationBackground: {}}).status, 'ready');
+
+  const ready = assessmentRecommendations({...state, claims: [claim('JavaScript'), ...claims.slice(1)]});
+  assert.equal(ready.status, 'ready');
+  assert.equal(ready.backgroundCount, 1);
+  assert.deepEqual(ready.careers.map(career => career.id), ['frontend']);
+});
+
+test('recognizes standalone education and respects explicitly cleared legacy fields', () => {
+  const state = fixture({claims: []});
+  for (const educationBackground of [{entry1: '本科'}, {higherEducation: 'bachelor-studying'}, {master: 'completed'}]) {
+    const result = assessmentRecommendations({...state, educationBackground});
+    assert.equal(result.backgroundFilled, true);
+    assert.equal(result.status, 'ready');
+    assert.deepEqual(result.careers.map(career => career.id), ['frontend']);
+  }
+
+  const record = {id: 'degree', school: 'Synthetic university', status: '已确认'};
+  assert.equal(assessmentRecommendations({...state, education: [record]}).status, 'ready');
+  assert.equal(assessmentRecommendations({...state, education: [{...record, status: '已撤回'}]}).backgroundFilled, false);
+  assert.equal(assessmentRecommendations({...state, educationBackground: {
+    higherEducation: 'bachelor-studying', entry1: '', entry2: '  ', entry3: '未知',
+  }}).backgroundFilled, false);
+});
+
+test('includes all built-in projects in personal assessment and keeps personal evidence separate', () => {
+  const state = fixture({claims: [], capabilityMastery: {JavaScript: false}});
+  state.preferences.interestAssessment = {
+    version: 1, code: 'AES', scores: {R: 20, I: 16, A: 57, S: 37, E: 57, C: 32},
+    workStyles: interestWorkStyles.map(({id}) => ({id, value: 0})),
+    skills: interestSkills.map(({id}) => ({id, rating: 3})),
+  };
+  const original = structuredClone(state);
+  const result = assessmentRecommendations(state, {projects: backgroundProjects});
+  assert.equal(result.backgroundFilled, true);
+  assert.equal(result.backgroundCount, 4);
+  assert.equal(result.status, 'ready');
+  assert.equal(result.exploratory, true);
+  assert.deepEqual(new Set(result.careers.flatMap(career => career.projectTitles)),
+    new Set(backgroundProjects.map(project => project.title)));
+  assert.ok(result.careers.every(career => career.backgroundCount === 0 && career.masteredSkills.length === 0));
+  assert.deepEqual(state, original);
+});
+
+test('ignores an unsaved project draft, empty records and inactive experience', () => {
+  const claims = ['已拒绝', '已关联重复', '已撤回'].map((status, index) => claim('JavaScript', {id: `inactive-${index}`, status}));
+  const state = fixture({claims: [...claims, claim('未知', {status: '待确认', text: '  '})]});
+  state.claimDraft.title = '尚未保存的项目';
+  assert.equal(assessmentRecommendations(state).backgroundFilled, false);
 });
 
 test('uses saved group choices and records a learning status without awarding mastery', () => {

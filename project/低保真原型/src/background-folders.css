@@ -36,15 +36,13 @@ html body #root#root#root#root #main.workspace .background-assessment {
   & .folder-wall-decoration>svg {display:block;width:100%;height:100%}
   & .folder-desk-heading {display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
   & .folder-desk-heading h3 {font-size:18px!important;margin:0;color:var(--folder-ink)}
-  & .folder-heading-label {display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
   & .folder-filter {display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--folder-muted);font-size:12px}
   & .folder-filter select {width:auto;min-width:8em;max-width:100%;min-height:36px;font-size:13px}
-  & button.folder-collection-toggle {min-height:36px;padding:4px 6px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#496b88!important;font-size:11px!important;text-decoration:underline;text-underline-offset:3px}
   & .folder-entry-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
   & button.folder-entry-button {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 12px!important;border:1px solid #e1d9c9!important;border-radius:20px!important;background:#fffefa!important;color:var(--folder-ink)!important;box-shadow:none!important;font-size:12px!important;white-space:nowrap}
   & button.folder-add {border-color:#cadceb!important;background:#edf5fc!important}
   & .folder-entry-button svg {width:16px;height:16px;flex-shrink:0}
-  & :is(.folder-entry-button,.folder-practice-link,.folder-collection-toggle):focus-visible {outline:3px solid #779cbb!important;outline-offset:3px}
+  & :is(.folder-entry-button,.folder-practice-link):focus-visible {outline:3px solid #779cbb!important;outline-offset:3px}
   & .folder-stage {position:relative;flex:none;height:250px;margin-top:10px;isolation:isolate}
   & .folder-shelf {position:absolute;inset:0;transition:filter 180ms ease,opacity 180ms ease}
   & .folder-stage[data-choosing="true"] .folder-shelf {filter:blur(4px);opacity:.55;pointer-events:none}
@@ -143,13 +141,12 @@ html body #root#root#root#root #main.workspace .background-assessment {
   & .folder-experience p {margin:8px 0;line-height:1.8;white-space:pre-wrap}
   & .folder-experience .muted {font-size:12px;color:#62778b}
   & .folder-experience .actions {margin:12px 0 0;padding-top:12px;border-top:1px solid #e9edf1}
-  & .folder-demo-meta {display:flex;flex-wrap:wrap;gap:8px 14px;color:#62778b;font-size:12px}
-  & .folder-demo-meta span:first-child {color:var(--folder-accent);font-weight:600}
-  & .folder-demo-notice {margin:10px 0 16px;padding:8px 10px;border-radius:7px;background:#f6f7f8;color:#62778b;font-size:12px!important}
-  & .folder-demo-content dl {margin:0}
-  & .folder-demo-content dl>div {margin:0 0 17px}
-  & .folder-demo-content dt {font-size:13px;font-weight:600;color:#294d70;margin:0 0 5px}
-  & .folder-demo-content dd {margin:0;font-size:13px;line-height:1.85;color:#576f85}
+  & .folder-project-meta {display:flex;flex-wrap:wrap;gap:8px 14px;color:#62778b;font-size:12px}
+  & .folder-project-meta span:first-child {color:var(--folder-accent);font-weight:600}
+  & .folder-project-content dl {margin:16px 0 0}
+  & .folder-project-content dl>div {margin:0 0 17px}
+  & .folder-project-content dt {font-size:13px;font-weight:600;color:#294d70;margin:0 0 5px}
+  & .folder-project-content dd {margin:0;font-size:13px;line-height:1.85;color:#576f85}
   & .folder-desk-footer {display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;min-height:40px;margin-top:auto;padding-top:8px}
   & .folder-empty {margin:0;color:var(--folder-muted);font-size:13px!important}
   & .folder-practice-link {display:inline-flex;align-items:center;min-height:40px;margin-inline-start:auto;font-size:12px!important;color:#526f8c;text-decoration:underline;text-underline-offset:4px}
@@ -183,7 +180,6 @@ html body #root#root#root#root #main.workspace .background-assessment {
     & .folder-entry-actions {width:100%;gap:6px}
     & button.folder-entry-button {font-size:12px!important;min-height:44px;padding:7px 9px!important}
     & .folder-entry-button svg {width:14px;height:14px}
-    & button.folder-collection-toggle {min-height:44px}
     & .background-folders {--folder-width:64px;--folder-height:216px}
     & .folder-stage {height:250px}
     & .folder-label {top:15px;left:8px;right:8px;height:126px}

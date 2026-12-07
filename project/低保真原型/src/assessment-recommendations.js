@@ -1,6 +1,7 @@
-import {careers, confirmed} from './model.js';
+import {canRejectClaim, careers, confirmed} from './model.js';
 import {careerDetailContent} from './career-detail-content.js';
 import {capabilityMastery, capabilitySkills} from './capability-puzzle-model.js';
+import {educationEntryFields, educationEntryValue, educationFacts} from './completion-model.js';
 import {materialCareerLinks} from './career-material-links.js';
 import {getInterestGroup, getInterestType} from './interest-assessment-model.js';
 import {getInterestAssessmentResult} from './interest-quiz-model.js';
@@ -102,7 +103,6 @@ function claimLabels(claim) {
 }
 
 function claimEvidence(claim) {
-  // The user has confirmed this record. A mention is still only an experience clue.
   const passages = [claim.contribution, claim.title, claim.text].filter(hasProfileValue)
     .flatMap(value => value.normalize('NFKC').split(/[。！？；;!?，,\n]|\.(?=\s)/)).map(skillKey)
     .filter(value => value && !uncertainMention.test(value));
@@ -178,9 +178,14 @@ function skillStrength(career, skills) {
   return skills.reduce((count, skill) => count + (skill === career.skill || skillFrequency.get(skill) === 1 ? 2 : 1), 0);
 }
 
-export function assessmentRecommendations(state, {snapshot} = {}) {
+export function assessmentRecommendations(state, {snapshot, projects = []} = {}) {
   const preferences = state.preferences || {};
-  const facts = confirmed({claims: asArray(state.claims)}).filter(claim => hasProfileValue(claim.text));
+  const claims = asArray(state.claims);
+  const facts = confirmed({claims}).filter(claim => hasProfileValue(claim.text));
+  const backgroundFilled = projects.length > 0 || claims.some(claim => (claim.status === '已确认' || canRejectClaim(claim))
+    && [claim.title, claim.text, claim.contribution].some(hasProfileValue))
+    || Object.keys(educationEntryFields).some(entry => hasProfileValue(educationEntryValue(state.educationBackground, entry)))
+    || educationFacts(state).some(record => hasProfileValue(record.school));
   const interestAssessment = getInterestAssessmentResult(preferences.interestAssessment);
   const type = getInterestType(preferences.interestType);
   const group = type?.group || getInterestGroup(preferences.interestGroup);
@@ -193,13 +198,15 @@ export function assessmentRecommendations(state, {snapshot} = {}) {
   const supported = snapshotState === 'current' ? snapshotSkills(state.analysis, new Map(facts.map(claim => [claim.id, claim])),
     roleSkills[selectedCareer.id]) : new Set();
   const ability = {recordedCount, snapshot: snapshotState, ready: recordedCount > 0 || supported.size > 0};
-  const basis = {backgroundCount: facts.length, interest, ability};
-  if (!facts.length || !interest || !ability.ready) return {...basis, status: 'incomplete', careers: []};
+  const basis = {backgroundFilled, backgroundCount: facts.length + projects.length, projectCount: projects.length, interest, ability};
+  if (!backgroundFilled || !interest || !ability.ready) return {...basis, status: 'incomplete', careers: []};
 
   const evidence = facts.map(claimEvidence);
+  const projectEvidence = projects.map(project => claimEvidence({...project, text: [project.background, project.action, project.outcome].join('\n')}));
   const candidates = careers.map(career => {
     const skills = roleSkills[career.id];
     const background = backgroundForRole(career, skills, evidence);
+    const projectTitles = backgroundForRole(career, skills, projectEvidence).backgroundTitles;
     const assessedSkills = career.id === selectedCareer.id ? [...supported] : [];
     const masteredSkills = skills.filter(skill => mastery[skill] === true);
     const learningSkills = skills.filter(skill => mastery[skill] === false);
@@ -213,21 +220,23 @@ export function assessmentRecommendations(state, {snapshot} = {}) {
     const newSnapshotSkills = assessedSkills.filter(skill => !masteredSkills.includes(skill)
       && !background.backgroundSkills.includes(skill) && !background.mentionedSkills.includes(skill));
     const abilityFit = Math.min(4, skillStrength(career, masteredSkills) + Math.min(2, newSnapshotSkills.length));
-    const score = 3 * backgroundFit + 3 * abilityFit + interestFit - Math.min(2, learningSkills.length);
+    // Shared projects support exploration while personal evidence carries more weight.
+    const score = 3 * backgroundFit + 3 * abilityFit + interestFit + Number(projectTitles.length > 0)
+      - Math.min(2, learningSkills.length);
     return {
       career: {id: career.id, name: career.name, position, to: '/careers?career=' + career.id, ...background,
-        assessedSkills, masteredSkills, learningSkills, preferenceFit},
+        projectTitles, assessedSkills, masteredSkills, learningSkills, preferenceFit},
       score, interestFit,
       supported: background.backgroundCount > 0 || assessedSkills.length > 0 || masteredSkills.length > 0,
     };
   });
 
-  const supportedCandidates = candidates.filter(career => career.supported);
-  const exploratory = !supportedCandidates.length;
+  const exploratory = !candidates.some(({supported}) => supported);
   const ranked = exploratory
-    ? candidates.filter(({career}) => career.learningSkills.length > 0)
+    ? candidates.filter(({career}) => career.learningSkills.length > 0 || career.projectTitles.length > 0)
       .sort((a, b) => b.interestFit - a.interestFit || b.score - a.score)
-    : supportedCandidates.sort((a, b) => b.score - a.score);
+    : candidates.filter(({supported, career}) => supported || career.projectTitles.length > 0)
+      .sort((a, b) => b.score - a.score);
   return {...basis, status: ranked.length ? 'ready' : 'insufficient', exploratory: exploratory && ranked.length > 0,
     careers: ranked.slice(0, 3).map(({career}) => career)};
 }
