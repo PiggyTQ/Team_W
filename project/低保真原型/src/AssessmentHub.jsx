@@ -9,6 +9,7 @@ import HomeCapabilityIcon from './HomeCapabilityIcon';
 import BackgroundEducation from './BackgroundEducation';
 import BackgroundAwards from './BackgroundAwards';
 import BackgroundFolders from './BackgroundFolders';
+import {backgroundProjects} from './background-projects';
 import AssessmentRecommendations from './AssessmentRecommendations';
 import {assessmentRecommendations} from './assessment-recommendations.js';
 import CapabilityPuzzle from './CapabilityPuzzle';
@@ -16,7 +17,7 @@ import {setCapabilityMastery} from './capability-puzzle-model';
 export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,renderManual,renderImport,renderExperience}){
  const data=assessmentHub(s),p=data.profile,target=hubSectionForTab(tab);
  const interest=getInterestAssessmentResult(s.preferences?.interestAssessment);
- const recommendation=assessmentRecommendations(s,{snapshot:data.snapshot});
+ const recommendation=assessmentRecommendations(s,{snapshot:data.snapshot,projects:backgroundProjects});
  const {ability}=recommendation;
  const showArchive=target==='profile'&&hash==='#profile-evidence';
  const [jumpRequest,setJumpRequest]=useState(0);

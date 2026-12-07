@@ -1,18 +1,15 @@
 import React, {useEffect, useRef} from 'react';
 import {assessmentEducationPath, assessmentSectionLink} from './assessment-hub-model';
-import {educationEntryFields, legacyEducationEntryLabels} from './completion-model';
+import {educationEntryFields, educationEntryValue} from './completion-model';
 import {displayPublicText} from './i18n/render';
 import ProductIcon from './ProductIcon';
-
-const educationValue = (selections, id) =>
-  selections?.[id] ?? legacyEducationEntryLabels(selections, id).map(displayPublicText).join(' · ');
 
 export default function BackgroundEducation({selections, link}) {
   return <section className="background-education" aria-labelledby="background-education-title">
     <h3 id="background-education-title">学历背景</h3>
     <ul className="education-summary-list">
       {Object.entries(educationEntryFields).map(([id, label]) => {
-        const summary = educationValue(selections, id).trim();
+        const summary = educationEntryValue(selections, id, displayPublicText).trim();
         return <li key={id}>
           {link(assessmentEducationPath + '?field=' + id, <>
             <ProductIcon name="graduation" size={24} accent={false}/>
@@ -48,7 +45,7 @@ export function EducationBackgroundEditor({selections, update, link, field}) {
     <section className="panel education-background-editor" aria-label="学历背景">
       {Object.entries(educationEntryFields).map(([id, label]) => <label className="field" key={id}>
         <span>{label}</span>
-        <input type="text" id={'education-' + id} name={id} translate="no" value={educationValue(selections, id)}
+        <input type="text" id={'education-' + id} name={id} translate="no" value={educationEntryValue(selections, id, displayPublicText)}
           onChange={event => {
             const value = event.currentTarget.value;
             update(previous => ({...previous, educationBackground: {...previous.educationBackground, [id]: value}}));
