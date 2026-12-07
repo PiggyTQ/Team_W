@@ -7,14 +7,19 @@ import {LessonCode,LessonMaterial} from './SkillDeepLesson';
 import SkillPracticeWorkbook from './SkillPracticeWorkbook';
 import WebVitalsPractice from './WebVitalsPractice';
 import CanaryGatePractice from './CanaryGatePractice';
+import DesignPracticeReturn from './DesignPracticeReturn';
+import RegistrationWorkbench from './RegistrationWorkbench';
+import {checkFormDesign, FORM_CHECK, FORM_PROJECT, FORM_SKILL, formEvidence, updatePracticeRecord} from './registration-practice';
+import {projectRoute} from './practice-project-model';
 
 const handoffFields=[['facts','确认事实','Confirmed facts'],['evidence','证据引用','Evidence references'],['unknown','仍未知什么','What remains unknown'],['actions','已做与待做','Completed and next actions'],['owner','负责人','Owner'],['update','下次更新时间（UTC）','Next update (UTC)']];
 export default function SkillPracticeWorkspace({skillKey,work,onMode,onTaskChange,lesson,depth,language,label,onDownload,embedded=false}){
  const en=language==='en',tx=(z,e)=>en?e:z,kind=practiceKind(skillKey);
- const mode=embedded?'independent':work.practiceMode||(work.artifact?'independent':'guided');
+ const mode=embedded?'independent':work.practiceMode||(work.artifact||skillKey===FORM_SKILL?'independent':'guided');
  const reviewHintId=useId();
  const virtual=normalizeTask({kind,artifact:mode==='debug'&&kind==='sql'?rawQuery:mode==='independent'&&['sql','code','text'].includes(kind)?work.artifact:'',reflection:mode==='independent'?work.reflection:''});
  const task=work.tasks?.[mode]||virtual,fields=task.fields;
+ const useForm=skillKey===FORM_SKILL&&mode==='independent';
  const [busy,setBusy]=useState(false),[runError,setRunError]=useState('');const workerRef=useRef(null);
  useEffect(()=>()=>{workerRef.current?.terminate();workerRef.current=null;},[]);
  const change=patch=>onTaskChange(mode,skillKey==='frontend:web-vitals'&&task.artifact&&!task.previousArtifact&&!Object.keys(fields).some(k=>k.startsWith('v'))?{previousArtifact:task.artifact,...patch}:patch,kind,embedded);
@@ -41,6 +46,25 @@ export default function SkillPracticeWorkspace({skillKey,work,onMode,onTaskChang
  }
  const reviewHint=!task.check?.passed?tx('先通过本题核对。','Pass the task check first.'):
   task.reflection.trim().length<20?tx('复核说明至少需 20 字符。','Add at least 20 characters to the review rationale.'):'';
+ const projectLink=<a className="skill-control" href={projectRoute(FORM_PROJECT)}>{tx('继续到可访问表单项目','Continue to the accessible form project')}</a>;
+ const worksheet=<SkillPracticeWorkbook key={skillKey+mode} {...{skillKey,mode,task,language}} onChange={change}/>;
+ const formPractice=useForm&&<React.Fragment key={mode}>
+  <RegistrationWorkbench language={language} initialDesign={fields.formRecipe} initialReview={task.check?.kind===FORM_CHECK?task.reflection:''}
+   needsReview onSubmit={(design,reflection)=>{
+    const previousArtifact=task.check?.kind===FORM_CHECK?task.previousArtifact:task.artifact||task.previousArtifact;
+    change({fields:{formRecipe:JSON.stringify(design),...Object.fromEntries(Object.entries(fields).filter(([key])=>key!=='formRecipe'))},
+      artifact:formEvidence(design,language),reflection,previousArtifact,check:checkFormDesign(design),reviewed:true});
+   }} submitLabel={tx('提交练习并确认复核','Submit exercise and confirm review')} next={projectLink}
+   deliveryNote={tx('完成核对并提交后，可继续原来的技能检验。','Submit the reviewed exercise to continue to the skill check.')}/>
+  <details className="applied-workbook-alternative"><summary>{tx('使用原案例工作纸','Use the original case worksheet')}</summary>{worksheet}</details>
+  <DesignPracticeReturn language={language} savedText={fields.externalDesignUrl?updatePracticeRecord('','external-design',fields.externalDesignUrl+'\n'+fields.externalDesignNote):''}
+   onSave={record=>{
+    const newline=record.indexOf('\n');
+    change({fields:{...fields,externalDesignUrl:record.slice(0,newline),externalDesignNote:record.slice(newline+1)},
+      check:task.check,output:task.output,reviewed:task.reviewed});
+   }} button={tx('保存站外设计记录','Save external design record')} next={projectLink}
+   note={tx('链接与说明随本课练习保存。可在下面保存练习记录。','The link and notes are stored with this exercise. Save the practice record below.')}/>
+ </React.Fragment>;
  const feedback=code=>{
   const messages={columns:tx('请返回order_id、order_amount、line_total三列。','Return order_id,order_amount,line_total.'),grain:tx('订单被重复或行数不符：先按订单汇总明细，再关联。','Repeated orders or wrong row count:aggregate lines to order grain first.'),'missing-key':tx('有订单丢失：检查是否用了内关联或连接后筛掉空值。','An order is missing:inspect inner joins or null-filtering after joining.'),'order-amount':tx('原订单金额发生变化，回查orders输入。','Order amounts changed;compare the orders input.'),'line-total':tx('明细总额不符；无明细按本题要求保留NULL。','Line totals differ;retain NULL for no lines in this task.'),truncated:tx('结果超过展示范围，先缩小查询输出。','Result exceeds the display range;reduce output.'),reference:tx('证据说明没有引用本题日志编号。','Evidence does not reference the supplied log ID.'),timezone:tx('更新时间需明确UTC，例如02:20Z。','Use an explicit UTC update time,e.g.02:20Z.'),edge:tx('刚好达到阈值应免运费，检查>=与>的区别。','The exact threshold is free;compare >= and >.'),execution:tx('先修正查询执行错误，再核对输出。','Resolve execution errors before comparing output.')};
   if(/^r[0-3]$/.test(code)){const i=Number(code[1]);return tx('第','Rule ')+(i+1)+tx('行：',' — ')+(i<2?tx('会员条件本身就能免运费。','Membership alone waives shipping.'):i===2?tx('非会员达到阈值也免运费。','Nonmembers at the threshold qualify too.'):tx('两个免运费条件都不满足，使用基本运费。','Neither waiver applies;use the base fee.'));}
@@ -50,7 +74,7 @@ export default function SkillPracticeWorkspace({skillKey,work,onMode,onTaskChang
  if(!['sql','decision','handoff'].includes(kind))return <div className="practice-workbench" data-practice-kind={skillKey==='frontend:web-vitals'?'vitals':kind}>
   {practiceNavigation}
   {skillKey==='ops:canary-gate'&&mode==='independent'&&<CanaryGatePractice task={task} onChange={change} language={language}/>}
-  {skillKey==='frontend:web-vitals'?<><WebVitalsPractice key={mode} mode={mode} task={task} onChange={change} language={language}/>{task.previousArtifact&&<details><summary>{tx('此前保存的作答（保留原文）','Previous response (original retained)')}</summary><pre data-i18n="off">{task.previousArtifact}</pre></details>}</>:<SkillPracticeWorkbook key={skillKey+mode} {...{skillKey,mode,task,language}} onChange={change}/>}
+  {skillKey==='frontend:web-vitals'?<><WebVitalsPractice key={mode} mode={mode} task={task} onChange={change} language={language}/>{task.previousArtifact&&<details><summary>{tx('此前保存的作答（保留原文）','Previous response (original retained)')}</summary><pre data-i18n="off">{task.previousArtifact}</pre></details>}</>:useForm?formPractice:worksheet}
   {(work.legacy?.artifact||work.legacy?.reflection)&&<details className="follow-legacy"><summary>{tx('此前保存的工作稿（保留原文）','Previously saved draft (original text retained)')}</summary><pre data-i18n="off">{work.legacy.artifact}</pre><p data-i18n="off">{work.legacy.reflection}</p></details>}
   <div className="follow-practice-bottom"><button type="button" className="skill-control" onClick={onDownload}>{tx('下载材料与全部任务记录','Download material and all task records')}</button>{mode!=='independent'&&<button type="button" className="skill-control" onClick={()=>onMode('independent',kind)}>{tx('转到独立任务','Open the independent task')} →</button>}</div>
  </div>;

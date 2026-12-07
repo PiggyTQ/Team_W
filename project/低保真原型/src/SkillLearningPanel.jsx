@@ -1,6 +1,7 @@
 import LearningDiscussion from './LearningDiscussion';
 import {lessonSections,resolveLessonSection} from './skill-lesson-sequence';
 import {practiceKind} from './skill-practice-tasks';
+import {FORM_SKILL} from './registration-practice';
 import {currentPracticeEvidence,practiceRecordMaterials} from './skill-practice-workbook';
 import SkillLearningAlignment from './SkillLearningAlignment';
 import SkillLessonMaterials from './SkillLessonMaterials';
@@ -51,7 +52,7 @@ export default function SkillLearningPanel({tree,leaf,step,label,t,j,language,li
  const changeTask=(mode,patch,kind,embedded)=>commitWork(w=>{
   const updated=updatePracticeTask(w,mode,patch,kind);
   if(!embedded)return updated;
-  return {...updated,practiceMode:w.practiceMode||(w.artifact?'independent':'guided')};
+  return {...updated,practiceMode:w.practiceMode||(w.artifact||skillKey===FORM_SKILL?'independent':'guided')};
  });
  const onLessonState=patch=>commitWork(w=>({...w,lessonState:{...w.lessonState,...patch}}));
  const changeMode=(mode,kind)=>{
@@ -78,7 +79,7 @@ export default function SkillLearningPanel({tree,leaf,step,label,t,j,language,li
   !ready.artifact?tx('独立作答至少需 40 字符。','Add at least 40 characters to the independent response.'):
   !ready.checked?tx('先核对独立任务。','Check the independent task first.'):
   !ready.reflection||!ready.reviewed?tx('先确认独立任务已复核。','Confirm the independent task review first.'):'';
- const taskMode=isHandsOn?'independent':work.practiceMode||'guided';
+ const taskMode=isHandsOn?'independent':work.practiceMode||(skillKey===FORM_SKILL?'independent':'guided');
  const worksheetContext=[skillKey,step,section,taskMode].join('/');
  const tutorPosition={skillId:skillKey,...(step==='learn'?{section}:{}),
   ...(focusedWorksheet?.context===worksheetContext?{worksheetStep:focusedWorksheet.step}:{})};

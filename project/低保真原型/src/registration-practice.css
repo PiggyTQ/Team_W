@@ -1,0 +1,59 @@
+.applied-practice{
+  container-type:inline-size;
+  margin-block:1.25rem;
+  scroll-margin-block-start:6.5rem;
+  padding:clamp(1rem,3%,1.65rem);
+  border:1px solid #bbd4e4;
+  border-radius:14px;
+  background:#fffefb;
+  color:#163750;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.applied-practice :is(h3,h4,h5){color:inherit;margin:0 0 .5rem;line-height:1.25}
+.applied-practice h4{font-size:1rem}
+.applied-practice h5{font-size:1.2rem}
+.applied-practice p{margin:.45rem 0 .8rem;max-width:70ch}
+.registration-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.35rem;margin-block:1.15rem;align-items:start}
+.registration-builder,.registration-preview{min-width:0}
+.registration-builder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .65rem}
+.registration-builder > :is(h4,fieldset,.registration-field-wide){grid-column:1/-1}
+.registration-builder .registration-field{align-content:end}
+.registration-preview{padding:1rem;background:#edf6fc;border-radius:12px}
+.registration-preview form{display:grid;gap:.75rem;margin:0}
+.registration-preview form p{min-height:2.5em;margin:0}
+.applied-practice .registration-field{display:grid;gap:.3rem;margin:0 0 .7rem;font:inherit;font-weight:600;color:inherit}
+.registration-preview .registration-field{margin:0}
+.applied-practice .registration-field :is(input,select,textarea){
+  box-sizing:border-box;width:100%;min-width:0;min-height:2.6rem;border:1px solid #809fb3;
+  border-radius:8px;background:#fff;color:#163750;font:inherit;font-weight:400;padding:.5rem .65rem;
+}
+.applied-practice .registration-field :is(input,textarea)::placeholder{color:#4e6a7d}
+.applied-practice .registration-field textarea{resize:vertical}
+.applied-practice :is(button,a,summary,input,select,textarea):focus-visible{outline:2px solid #14679c;outline-offset:2px}
+.applied-practice .registration-behaviors{min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem .7rem;padding:.4rem 0 0;border:0;margin:.9rem 0 0}
+.registration-behaviors legend{font-weight:700;padding:0}
+.registration-behaviors label{display:flex;align-items:center;gap:.55rem;min-height:2rem;font:inherit}
+.registration-behaviors input{flex:none;width:1.1rem;height:1.1rem;accent-color:#14679c}
+.registration-delivery{border-top:1px solid #bbd4e4;padding-top:1rem}
+.applied-practice-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem .85rem}
+.applied-practice :is(button,a.button){min-height:2.6rem}
+.applied-practice a{color:#075684;text-underline-offset:.18em}
+.applied-practice button:disabled{cursor:not-allowed}
+.registration-passed{color:#175c47}
+.registration-issue{color:#9a3025}
+.registration-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;margin:.65rem 0 1rem;padding:0;gap:.5rem 1rem}
+.registration-checks li{display:flex;align-items:baseline;gap:.5rem}
+.registration-checks li strong{color:#175c47;flex:none;font-size:.875rem}
+.registration-checks li[data-issue] strong{color:#9a3025}
+.registration-note,.registration-field small{color:#456079;font-weight:400}
+.applied-practice .registration-review{margin:1rem 0}
+.design-practice summary{cursor:pointer;font-weight:700}
+.design-practice summary small{margin-inline-start:.55rem;color:#175c47;font-weight:600}
+.design-practice form,.design-practice .applied-practice-actions{margin-top:.8rem}
+.design-practice form{max-width:46rem}
+.practice-written-link{scroll-margin-block:2rem}
+.applied-workbook-alternative>summary{cursor:pointer;font-weight:650;margin-block:1rem}
+@container (max-width:40rem){
+  .registration-columns,.registration-builder,.applied-practice .registration-behaviors,.registration-checks{grid-template-columns:minmax(0,1fr)}
+}

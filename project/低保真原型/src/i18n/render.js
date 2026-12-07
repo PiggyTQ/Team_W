@@ -24,7 +24,8 @@ import skillCareerValueCopy from './skill-career-value-en.json' with {type:'json
 import skillBankCopy from './skill-bank-en.json' with {type:'json'};
 import canaryGatePracticeCopy from './canary-gate-practice-en.json' with {type:'json'};
 import careerGrowthJobsCopy from './career-growth-jobs-en.json' with {type:'json'};
-Object.assign(catalog,careerJobsExperienceCopy,careerReadingGuideTranslations,careerExperienceCopy,growthCopy,careerExplorationCopy,discussionCopy,agentCopy,stageCopy,goalManagerCopy,schedulerCopy,reviewedCopy,dailyExecutionCopy,resourceCentreCopy,learningPlanCopy,careerReportCopy,practiceProjectCopy,skillTreeCopy,skillLearningCopy,skillTeachingCopy,careerGrowthJobsCopy,skillPracticeActionCopy,skillCareerValueCopy,skillBankCopy,canaryGatePracticeCopy);
+import registrationPracticeCopy from './registration-practice-en.json' with {type:'json'};
+Object.assign(catalog,registrationPracticeCopy,careerJobsExperienceCopy,careerReadingGuideTranslations,careerExperienceCopy,growthCopy,careerExplorationCopy,discussionCopy,agentCopy,stageCopy,goalManagerCopy,schedulerCopy,reviewedCopy,dailyExecutionCopy,resourceCentreCopy,learningPlanCopy,careerReportCopy,practiceProjectCopy,skillTreeCopy,skillLearningCopy,skillTeachingCopy,careerGrowthJobsCopy,skillPracticeActionCopy,skillCareerValueCopy,skillBankCopy,canaryGatePracticeCopy);
 export const LANGUAGE_KEY='career-prototype-language';
 const initialLanguage=()=>{try{return globalThis.localStorage?.getItem(LANGUAGE_KEY)==='en'?'en':'zh';}catch{return 'zh';}};
 let language=initialLanguage();

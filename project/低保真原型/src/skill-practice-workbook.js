@@ -4,6 +4,7 @@ import guidedWeb from './skill-practice-guided-web.json' with {type:'json'};
 import careerData from './skill-career-practice-data.json' with {type:'json'};
 import careerWeb from './skill-career-practice-web.json' with {type:'json'};
 import {checkVitalsPractice,vitalsScenario,vitalsArtifact} from './web-vitals-practice.js';
+import {checkFormDesign, FORM_CHECK, FORM_SKILL, formDesign} from './registration-practice.js';
 
 const pair=(zh,en)=>[zh,en];
 // These are evidence-based case worksheets, not an arbitrary-code execution engine.
@@ -41,6 +42,9 @@ export function checkWorksheet(packet,fields={}){
 export function currentPracticeEvidence(key,task){
  if(['data:sql-joins','testing:decision-tables','security:incident-handoff','ops:four-signals'].includes(key))return true;
  if(!task)return false;
+ if(key===FORM_SKILL&&task.check?.kind===FORM_CHECK){
+  return task.check.passed&&!!task.fields?.formRecipe&&checkFormDesign(formDesign(task.fields.formRecipe)).passed;
+ }
  if(key==='frontend:web-vitals')return task.check?.kind==='vitals-simulation'&&task.check.passed&&checkVitalsPractice('independent',task.fields).passed;
  if(task.fields?.sheetRev){
   const p=practiceWorksheet(key,'independent');
@@ -49,7 +53,9 @@ export function currentPracticeEvidence(key,task){
  return false;
 }
 export function writeWorksheetStep(packet,task,index,value){
- const fields={...worksheetFields(packet,task),sheetRev:packet.revision,[worksheetField(index)]:value};
+ const {formRecipe,externalDesignUrl,externalDesignNote}=task.fields||{};
+ const fields={...worksheetFields(packet,task),sheetRev:packet.revision,[worksheetField(index)]:value,
+  ...(formRecipe?{formRecipe}:{}),...(externalDesignUrl?{externalDesignUrl,externalDesignNote}:{})};
  const artifact=packet.steps.map((s,i)=>'Step '+(i+1)+' — '+s.title[1]+'\n'+(fields[worksheetField(i)]||'')).join('\n\n');
  const previousArtifact=task.previousArtifact||(!task.fields?.sheetRev?task.artifact:task.fields.sheetRev!==packet.revision?task.artifact:'');
  return {fields,artifact,...(previousArtifact?{previousArtifact}:{}),reviewed:false};

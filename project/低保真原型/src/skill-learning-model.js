@@ -66,7 +66,7 @@ export function skillPreparation(record,workOverride,currentTaskCheck=true){
  const w=workOverride||readSkillWork(record?.draft),task=w.tasks?.independent;
  const artifact=w.artifact.trim().length>=40,reflection=w.reflection.trim().length>=20;
  const reviewed=!w.tasks||!!task?.reviewed;
- const structured=!!task?.fields?.sheetRev||!!task?.fields?.vOriginal||!!task?.fields?.vRetest;
+ const structured=!!task?.fields?.sheetRev||!!task?.fields?.vOriginal||!!task?.fields?.vRetest||!!task?.fields?.formRecipe;
  const checked=currentTaskCheck&&(!task||(!structured&&!['sql','decision','handoff','alert'].includes(task.kind))||!!task.check?.passed);
  return {read:!!record?.read,artifact,reflection,reviewed,checked,ready:!!record?.read&&artifact&&reflection&&reviewed&&checked};
 }

@@ -3,6 +3,8 @@ import ProductIcon from './ProductIcon';
 import Example from './CareerArtifactExamples';
 import CareerTrial from './CareerTrial';
 import CareerGrowthCollaboration from './CareerGrowthCollaboration';
+import {projectRoute} from './practice-project-model';
+import skillProjects from './skill-project-links.json';
 
 function ChapterHead({icon,title,description,children}){
  return <header className="career-chapter-head"><span className="career-chapter-symbol"><ProductIcon name={icon} size={29}/></span><div><h2>{title}</h2>{description&&<p>{description}</p>}</div>{children&&<div className="career-chapter-action">{children}</div>}</header>;
@@ -46,13 +48,15 @@ export function CareerPreparationSection({role,tx,evidence,link}){
 export function CareerGrowthSection({role}){return <CareerGrowthCollaboration key={role.id} role={role}/>;}
 
 export function CareerPracticeSection({role,tx,s,update,sync,ownerKey,link,open}){
+ const skill=new URLSearchParams(role.practice.route.split('?')[1]).get('skill');
+ const project=skillProjects[role.id+':'+skill]?.[0];
  return <section className="career-reading-section" id="career-practice" tabIndex={-1}>
   <ChapterHead icon="clipboard" title={role.practice.title} description={role.practice.brief}/>
   <div className="career-practice-sheet"><section><h3><ProductIcon name="file" size={22}/>{tx('练习输入','Exercise input')}</h3><p>{role.practice.input}</p><h3>{tx('练习步骤','Exercise steps')}</h3><ol>{role.practice.steps.map((v,i)=><li key={i}>{v}</li>)}</ol></section><section className="career-practice-outcome"><h3><ProductIcon name="bookmark" size={22}/>{tx('练习产物','Exercise deliverable')}</h3><p>{role.practice.deliverable}</p><h3>{tx('检查标准','Check criteria')}</h3><ul>{role.practice.checks.map((v,i)=><li key={i}>{v}</li>)}</ul></section></div>
   {role.practice.fork&&<section className="career-case-fork"><h3>{role.practice.fork.title}</h3><p>{role.practice.fork.question}</p>{role.practice.fork.example&&<Example value={role.practice.fork.example}/>}<small>{(()=>{const source=role.sourceRecords.find(r=>r.id===role.practice.fork.sourceId);return source&&<a href={source.url} target="_blank" rel="noreferrer">{source.title} · {role.practice.fork.section}</a>;})()}</small></section>}
   {role.practice.files&&<div className="career-file-links">{role.practice.files.map(f=><a key={f.url} href={f.url} download>{f.label}</a>)}</div>}
   <CareerTrial role={role} s={s} update={update} sync={sync} owner={ownerKey}/>
-  <section className="career-reading-next"><h3>{tx('相关学习','Related learning')}</h3><p className="career-skill-transition">{tx('相关课程使用另一套练习材料。','Related lessons use different exercise materials.')}</p><div className="career-practice-actions">{link(role.practice.route,tx('学习相关技能','Learn the related skill'),'button primary')}{role.id==='data'&&link('/learning/projects/quality',tx('数据质量项目','Data quality project'),'button')}{link('/career-map?career='+role.id,tx('技能地图','Skill map'))}<button type="button" onClick={()=>open('goal',{goal:role.id,reason:'',backup:s.backup||''})}>{tx('预览目标','Preview goal')}</button></div></section>
+  <section className="career-reading-next"><h3>{tx('相关学习','Related learning')}</h3><div className="career-practice-actions">{link(role.practice.route,tx('学习相关技能','Learn the related skill'),'button primary')}{role.id==='data'?link(projectRoute('quality'),tx('数据质量项目','Data quality project'),'button'):project&&link(projectRoute(project.id),project.title[tx(0,1)],'button')}{link('/career-map?career='+role.id,tx('技能地图','Skill map'))}<button type="button" onClick={()=>open('goal',{goal:role.id,reason:'',backup:s.backup||''})}>{tx('预览目标','Preview goal')}</button></div></section>
  </section>;
 }
 const sourceTypes={
