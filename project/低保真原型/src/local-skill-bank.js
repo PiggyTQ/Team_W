@@ -4,11 +4,8 @@ import {recordSkillBankAssessment,skillStudyKey,skillRecord} from './skill-tree-
 import {readLearningWork,skillPreparation} from './skill-learning-model.js';
 import {currentPracticeEvidence} from './skill-practice-workbook.js';
 import {practiceKind} from './skill-practice-tasks.js';
+import {runLocalSql} from './run-local-sql.js';
 const fail=(code,status=400)=>{throw Object.assign(new Error(code),{code,status});};
-function runSql(query,fixture){return new Promise((resolve,reject)=>{
- const worker=new Worker(new URL('./skill-bank-sql-worker.js',import.meta.url),{type:'module'}),timer=setTimeout(()=>{worker.terminate();reject({code:'QUERY_LIMIT'});},3000);
- worker.onmessage=({data})=>{clearTimeout(timer);worker.terminate();data.ok?resolve(data):reject({code:data.code||'SQL_QUERY_ERROR'});};worker.onerror=()=>{clearTimeout(timer);worker.terminate();reject({code:'SQL_EXECUTION_UNAVAILABLE'});};worker.postMessage({query,seed:fixture.seed});
-});}
 export function createLocalSkillBank({context,owner,key,storage=globalThis.localStorage}){
  let queue=Promise.resolve();
  const loadRows=()=>{try{return JSON.parse(storage.getItem(key)||'[]');}catch{fail('SKILL_BANK_STORAGE');}};
@@ -34,7 +31,7 @@ export function createLocalSkillBank({context,owner,key,storage=globalThis.local
    if(!Number.isInteger(answerRevision)||answerRevision<0)fail('SKILL_BANK_INVALID');
    const rows=loadRows(),index=rows.findIndex(a=>a.id===attemptId);if(index<0)fail('NOT_FOUND');let a=rows[index];if(a.status==='submitted')return status(rows,a.career,a.skill);
    if(answerRevision!==undefined&&a.answerRevision!==answerRevision)fail('SKILL_BANK_CONFLICT');
-   const executions=new Map();for(let i=0;i<a.privateItems.length;i++)if(a.privateItems[i].type==='sql'){const id=a.questions[i].id;try{executions.set(answers[id],await runSql(answers[id],a.privateItems[i].scoring.sql));}catch(error){executions.set(answers[id],{error});}}
+   const executions=new Map();for(let i=0;i<a.privateItems.length;i++)if(a.privateItems[i].type==='sql'){const id=a.questions[i].id;try{executions.set(answers[id],await runLocalSql(answers[id],a.privateItems[i].scoring.sql.seed));}catch(error){executions.set(answers[id],{error});}}
    a=submitBankAttempt(a,answers,new Date().toISOString(),{runSql:query=>{const result=executions.get(query);if(result.error)throw result.error;return result;}});rows[index]=a;persist(rows);
    const leaf=leafFor(a.career,a.skill),state=context().state,before=skillRecord(state.skillStudy,a.career,leaf),growthAwarded=a.mode==='verify'&&a.result.passed&&!before?.assessment?.passedAt;
    context().update(current=>({...current,skillStudy:recordSkillBankAssessment(current.skillStudy,skillStudyKey(a.career,leaf),a)}));

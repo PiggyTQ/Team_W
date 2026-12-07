@@ -1,0 +1,12 @@
+#main.workspace .assessment-example > .hub-section + .hub-section { margin-top: 16px; }
+#main.workspace .assessment-example .assessment-example-heading p { margin: 6px 0 0; }
+#main.workspace .assessment-example .assessment-example-back { display: inline-flex; align-items: center; gap: 8px; }
+#main.workspace .assessment-example .assessment-example-back svg { flex: none; }
+#main.workspace .assessment-example .assessment-example-background .hub-recommendation-card > p { margin: 0 0 10px; }
+#main.workspace .assessment-example .assessment-example-background .hub-recommendation-card > dl { margin: 0; }
+#main.workspace .assessment-example .assessment-example-career { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; }
+#main.workspace .assessment-example .assessment-example-career > span { color: var(--capability-muted); }
+
+@container workspace (max-width: 680px) {
+  #main.workspace .assessment-example .assessment-example-heading { align-items: flex-start; flex-direction: column; }
+}

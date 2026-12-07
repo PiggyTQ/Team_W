@@ -50,7 +50,7 @@ function RecommendationCard({career, interest, language, link}) {
   </li>;
 }
 
-export default function AssessmentRecommendations({result, section, jump, link}) {
+export default function AssessmentRecommendations({result, section, jump, link, exampleLink}) {
   const {status, backgroundCount, interest, ability, careers, exploratory} = result;
   const language = useLanguage();
   const interestName = interest?.code ? interestDimensions[interest.code[0]].label[language] : interest?.group.name;
@@ -70,6 +70,7 @@ export default function AssessmentRecommendations({result, section, jump, link})
     <section className="hub-section hub-recommendations" id={section.id} tabIndex={-1} aria-labelledby="hub-recommendation-title">
       <header>
         <h2 id="hub-recommendation-title">综合评估</h2>
+        {exampleLink}
       </header>
       <ul className="hub-recommendation-inputs">
         {inputCard('review', backgroundCount > 0, '背景评估',

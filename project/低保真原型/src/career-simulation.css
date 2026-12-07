@@ -8,12 +8,18 @@
   --sim-blue-border: #d4e0ec;
   --sim-blue: #295e93;
   --sim-gold-ink: #654b16;
+  --sim-correct: #226343;
+  --sim-correct-paper: #e6f4eb;
+  --sim-incorrect: #9a3734;
+  --sim-incorrect-paper: #fae9e6;
   width: min(100%, 1060px);
   margin-inline: auto;
   padding-block: clamp(8px, 2.5vw, 32px) 32px;
   color: var(--sim-ink);
   overflow-wrap: anywhere;
 }
+
+#main .career-simulation:is([data-phase="quiz"], [data-phase="result"]) { width: min(100%, 860px); }
 
 #main .career-sim-header {
   margin-bottom: clamp(14px, 2.7vw, 26px);
@@ -57,7 +63,7 @@
 #main .career-simulation .career-sim-secondary:hover:not(:disabled) { background: var(--sim-blue-paper); border-color: var(--sim-blue-border); }
 #main .career-simulation button:disabled { opacity: .5; cursor: default; }
 
-#main .career-simulation :is(button, select, summary):focus-visible,
+#main .career-simulation :is(button, select, input, textarea, summary):focus-visible,
 #main .career-sim-option:has(input:focus-visible) {
   outline: 2px solid var(--sim-blue);
   outline-offset: 3px;
@@ -108,6 +114,8 @@
 #main .career-sim-coverage-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 #main .career-sim-coverage-heading h2 { margin-bottom: 2px; font-size: 1.125rem; }
 #main .career-sim-coverage-heading p { font-size: .875rem; }
+#main .career-sim-coverage .career-sim-formats { margin-bottom: 14px; font-weight: 600; }
+#main .career-sim-coverage .career-sim-scoring { margin-top: 16px; font-size: .875rem; }
 #main .career-sim-icon {
   display: grid;
   flex: none;
@@ -129,10 +137,67 @@
 }
 
 #main .career-sim-quiz { width: min(100%, 860px); }
-#main .career-sim-progress { margin-bottom: clamp(18px, 3vw, 30px); }
+#main .career-sim-quiz-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(10px, 2vw, 18px);
+  margin: -8px 0 18px;
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--sim-border);
+  background: var(--sim-paper);
+}
+#main .career-sim-live-score {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  min-width: 96px;
+  padding: 7px 12px;
+  border: 1px solid var(--sim-blue-border);
+  border-radius: 11px;
+  background: var(--sim-blue-paper);
+  color: var(--sim-heading);
+  font-variant-numeric: tabular-nums;
+}
+#main .career-sim-live-label { font-size: .75rem; font-weight: 600; }
+#main .career-sim-live-value { font-size: .9rem; font-weight: 550; line-height: 1.2; white-space: nowrap; }
+#main .career-sim-points { display: inline-block; font-size: 1.5rem; font-weight: 700; transform-origin: center; }
+@layer type-system {
+  #root #main .career-sim-live-score .career-sim-points { font-size: 1.5rem !important; color: inherit !important; }
+  #root #main .career-simulation .career-sim-verdict { color: var(--sim-incorrect) !important; }
+  #root #main .career-simulation .career-sim-verdict[data-correct="true"] { color: var(--sim-correct) !important; }
+  #root #main .career-sim-verdict > span { color: inherit !important; }
+  #root #main .career-sim-entry .career-sim-code-input { font-family: ui-monospace, Consolas, monospace !important; }
+}
+#main .career-sim-live-score[data-feedback="correct"] {
+  color: var(--sim-correct);
+  background: var(--sim-correct-paper);
+  border-color: #9ec4aa;
+}
+#main .career-sim-live-score[data-feedback="incorrect"] {
+  color: var(--sim-incorrect);
+  background: var(--sim-incorrect-paper);
+  border-color: #dbada7;
+}
+#main .career-sim-live-score[data-feedback="correct"] .career-sim-points { animation: career-sim-score-gain 480ms ease-out; }
+#main .career-sim-live-score[data-feedback="incorrect"] .career-sim-points { animation: career-sim-score-miss 400ms ease-in-out; }
+@keyframes career-sim-score-gain {
+  0%, 100% { transform: scale(1); }
+  42% { transform: scale(1.32); }
+}
+@keyframes career-sim-score-miss {
+  0%, 100% { transform: translateX(0); }
+  18%, 55% { transform: translateX(-5px); }
+  36%, 73% { transform: translateX(5px); }
+  88% { transform: translateX(-2px); }
+}
+
 #main .career-sim-progress > div { display: flex; justify-content: space-between; gap: 8px 18px; flex-wrap: wrap; margin-bottom: 8px; }
 #main .career-sim-progress span { color: var(--sim-muted); font-size: .875rem; }
-#main .career-sim-progress progress {
+#main .career-simulation progress {
   display: block;
   width: 100%;
   height: 8px;
@@ -143,9 +208,9 @@
   accent-color: var(--sim-blue);
   overflow: hidden;
 }
-#main .career-sim-progress progress::-webkit-progress-bar { background: #e2edf7; }
-#main .career-sim-progress progress::-webkit-progress-value { border-radius: 8px; background: var(--sim-blue); }
-#main .career-sim-progress progress::-moz-progress-bar { border-radius: 8px; background: var(--sim-blue); }
+#main .career-simulation progress::-webkit-progress-bar { background: #e2edf7; }
+#main .career-simulation progress::-webkit-progress-value { border-radius: 8px; background: var(--sim-blue); }
+#main .career-simulation progress::-moz-progress-bar { border-radius: 8px; background: var(--sim-blue); }
 #main .career-sim-question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 10px; color: var(--sim-muted); font-size: .875rem; }
 #main .career-sim-question-meta span + span { border-radius: 6px; padding: 4px 8px; background: var(--sim-blue-paper); color: var(--sim-ink); }
 #main .career-simulation .career-sim-question { margin-bottom: 18px; font-size: clamp(1.125rem, 2.2vw, 1.4rem); line-height: 1.55; }
@@ -189,6 +254,52 @@
   font-weight: 650;
 }
 #main .career-sim-option input:checked + .career-sim-option-letter { border-color: var(--sim-heading); background: var(--sim-heading); color: white; }
+#main .career-sim-options-hint { font-size: .875rem; }
+#main .career-sim-entry { display: grid; gap: 8px; }
+#main .career-sim-entry label { color: var(--sim-heading); font-weight: 650; }
+#main .career-sim-number { position: relative; width: min(100%, 200px); }
+#main .career-sim-number > span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--sim-muted); }
+#main .career-sim-entry :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #c8d5e2;
+  border-radius: 9px;
+  background: var(--sim-paper);
+  color: var(--sim-ink);
+  font: inherit;
+  font-size: max(16px, 1rem);
+}
+#main .career-sim-number:has(> span) input { padding-inline-end: 32px; }
+#main .career-sim-entry .career-sim-code-input { resize: vertical; }
+#main .career-sim-code-example {
+  min-width: 0;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border: 1px solid var(--sim-blue-border);
+  border-radius: 10px;
+  background: var(--sim-blue-paper);
+}
+#main .career-sim-code-example > span { color: var(--sim-muted); font-size: .8rem; font-weight: 650; }
+#main .career-simulation pre {
+  min-width: 0;
+  margin: 5px 0 0;
+  color: var(--sim-ink);
+  font: .875rem/1.55 ui-monospace, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#main .career-simulation .career-sim-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  font-weight: 650;
+}
+#main .career-sim-delta { padding: 1px 7px; border-radius: 6px; background: var(--sim-incorrect-paper); font-variant-numeric: tabular-nums; }
+#main .career-sim-verdict[data-correct="true"] .career-sim-delta { background: var(--sim-correct-paper); }
 #main .career-sim-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px; }
 #main .career-sim-quiz .career-sim-actions { justify-content: space-between; }
 #main .career-simulation .career-sim-error { margin-top: 12px; color: #97372d; }
@@ -216,7 +327,21 @@
 }
 #main .career-sim-score h2 { margin-block: 3px; font-size: clamp(1.3rem, 3vw, 1.75rem); }
 #main .career-sim-result-role { font-size: .875rem; }
+#main .career-simulation .career-sim-result-count { color: var(--sim-heading); font-weight: 650; }
+#main .career-sim-breakdown h2,
 #main .career-sim-review h2 { margin-bottom: 10px; font-size: 1.15rem; }
+#main .career-sim-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+}
+#main .career-sim-groups li { min-width: 0; padding: 10px 12px; border: 1px solid var(--sim-blue-border); border-radius: 9px; }
+#main .career-sim-groups li > div { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; margin-bottom: 8px; }
+#main .career-sim-groups li span { color: var(--sim-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#main .career-sim-priority { margin-top: 16px; }
+#main .career-sim-priority h3 { margin: 0 0 7px; color: var(--sim-heading); font-size: 1rem; }
 #main .career-simulation .career-sim-result-row { padding: 0; margin: 0; border: 0; border-top: 1px solid var(--sim-border); background: transparent; }
 #main .career-simulation .career-sim-result-row summary {
   display: grid;
@@ -237,7 +362,9 @@
 #main .career-sim-explanation { padding-bottom: 14px; color: var(--sim-ink); }
 #main .career-sim-explanation dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin-block: 9px; font-size: .9rem; }
 #main .career-sim-explanation dt { font-weight: 650; }
-#main .career-sim-explanation dd { margin: 0; }
+#main .career-sim-explanation dd { min-width: 0; margin: 0; }
+#main .career-sim-explanation dd ul { padding-inline-start: 1.2rem; }
+#main .career-sim-explanation dd pre { margin: 0; }
 
 @container workspace (max-width: 650px) {
   #main .career-sim-setup { grid-template-columns: minmax(0, 1fr); }
@@ -246,6 +373,12 @@
   #main .career-sim-results .career-sim-actions button { flex: 1 1 auto; }
 }
 
+@container workspace (max-width: 420px) {
+  #main .career-sim-groups { grid-template-columns: minmax(0, 1fr); }
+  #main .career-sim-progress > div { gap: 4px 8px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #main .career-simulation button, #main .career-sim-option { transition: none; }
+  #main .career-simulation .career-sim-live-score[data-feedback] .career-sim-points { animation: none; }
 }

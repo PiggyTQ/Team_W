@@ -63,7 +63,7 @@ function ResponseDetails({workStyles, skills, language}) {
   </details>;
 }
 
-export default function InterestAssessmentSummary({result, link}) {
+export default function InterestAssessmentSummary({result, link, readOnly = false}) {
   const language = useLanguage();
   if (!result) return <InterestAssessmentEntry {...{language,assessmentPath,link}}/>;
 
@@ -101,7 +101,7 @@ export default function InterestAssessmentSummary({result, link}) {
       <div className="interest-summary-scores">
         <header className="interest-summary-scores-header">
           <h3><InterestTypeIcon type="E" className="interest-summary-scores-icon"/>六类兴趣得分</h3>
-          {link(assessmentPath + '?retake=1', <><ProductIcon name="refresh" size={18}/>重测</>, 'button interest-summary-retake')}
+          {!readOnly && link(assessmentPath + '?retake=1', <><ProductIcon name="refresh" size={18}/>重测</>, 'button interest-summary-retake')}
         </header>
         <ul className="interest-summary-score-list">
           {Object.entries(interestDimensions).map(([id, {label}]) => <li key={id} data-score-type={id}>

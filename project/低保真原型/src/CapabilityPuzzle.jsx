@@ -3,7 +3,7 @@ import {capabilityMastery, capabilitySkills, puzzleCell} from './capability-puzz
 import CapabilityPiece, {CapabilitySkillIcon} from './CapabilityPiece';
 import './capability-puzzle.css';
 
-export default function CapabilityPuzzle({careerId, preferences, onChange, careerPicker}) {
+export default function CapabilityPuzzle({careerId, preferences, onChange, careerPicker, readOnly = false}) {
   const skills = capabilitySkills(careerId), mastery = capabilityMastery(preferences);
   const [selectedId, setSelectedId] = useState(skills[0].id), [changed, setChanged] = useState(false);
   const [keyboardMode, setKeyboardMode] = useState(true), board = useRef(null);
@@ -63,14 +63,13 @@ export default function CapabilityPuzzle({careerId, preferences, onChange, caree
           <div className="capability-detail-heading"><div><span className="capability-level">{active.level}</span><h3 id={uid + '-detail-title'}>{active.name}</h3></div><span className="capability-detail-emblem" aria-hidden="true"><CapabilitySkillIcon name={active.name}/></span></div><p>{active.description}</p>
           <div className="capability-current"><span>当前状态</span><strong>{mastered ? '已掌握' : '未掌握'}</strong></div>
         </div></div>
-        <div className="capability-record" role="group" aria-label="记录掌握状态">
+        {!readOnly && <><div className="capability-record" role="group" aria-label="记录掌握状态">
           <button type="button" data-mastery-choice="true" aria-pressed={mastery[active.id] === true} onClick={() => record(true)}>已掌握</button>
           <button type="button" data-mastery-choice="false" aria-pressed={mastery[active.id] === false} onClick={() => record(false)}>未掌握</button>
         </div>
-        <p className="capability-record-status" role="status">{changed ? '自评已更新' : ''}</p>
+        <p className="capability-record-status" role="status">{changed ? '自评已更新' : ''}</p></>}
       </section>
     </div>
     <p className="capability-keyboard-help" id={uid + '-keyboard-help'}>使用方向键切换拼图，按 Enter 或空格选择。</p>
-    <p className="capability-puzzle-note">蓝色也包含尚未记录的技能。</p>
   </div>;
 }
