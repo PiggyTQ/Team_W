@@ -184,7 +184,7 @@ export default function DiscussionWorkbench({state:s,conv,workspace,user,update,
      <img className="discussion-avatar" src="/illustrations/workbench/ai-laptop.png" alt=""/>
      <div>
       {(message.ruleSource||['retrieval_fallback','insufficient_evidence'].includes(origin))&&<small>{message.ruleSource?tx('此前的站内规则提示','Earlier on-site rule guidance'):origin==='insufficient_evidence'?tx('站内资料缺口','On-site evidence gap'):tx('模型输出未通过校验，以下为站内检索回退','Model output failed validation; on-site retrieval fallback follows')}</small>}
-      <AssistantReply text={message.text} statements={response?.statements} animate={message.id===liveAgent.revealMessageId} onProgress={followAnswer} english={en}/>
+      <AssistantReply text={message.text} statements={response?.statements} reveal={message.id===liveAgent.replyReveal?.messageId?liveAgent.replyReveal:null} onProgress={followAnswer} english={en}/>
       {citations.length>0&&(reading?<DiscussionAnswerReferences response={response} railId={answerSourcesId}
        isOpen={referencedMessage?.id===message.id} activeSourceId={activeReference?.sourceId}
        onOpen={(sourceId,returnFocus)=>setActiveReference(current=>

@@ -11,6 +11,13 @@ export function targetResumeStudio(s,target){
  const d=resumeStudioDraft(s);
  return {...s,resumeTarget:target,resumeStudioDraft:{...d,target,targetSeed:target,tailoring:d.target===target?d.tailoring:{}}};
 }
+export function reviseResumeStudio(s,resume){
+ const next=targetResumeStudio(s,resume.target||''),facts=confirmed(s),education=educationFacts(s);
+ return {...next,resumeStudioDraft:{...next.resumeStudioDraft,name:resume.name||'',sourceResumeId:resume.id,
+   claimIds:resume.claimIds.filter(id=>facts.some(fact=>fact.id===id)),
+   educationIds:(resume.educationFacts||[]).filter(record=>education.some(fact=>fact.id===record.id)).map(record=>record.id),
+   placements:resume.placements||{},includeProfile:!!resume.profileSnapshot,tailoring:{}}};
+}
 export function selectResumeFact(d,id,selected){
  const ids=selected?[...new Set([...d.claimIds,id])]:d.claimIds.filter(x=>x!==id);
  const rows=Object.fromEntries(Object.entries(d.tailoring.rows||{}).map(([key,row])=>[key,!selected&&row.claimIds?.includes(id)?{...row,claimIds:row.claimIds.filter(x=>x!==id),wording:'',confirmed:false}:row]));

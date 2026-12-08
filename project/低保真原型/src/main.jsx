@@ -69,7 +69,6 @@ import {matchesTaskTitle,taskCopy} from './native-task-copy.js';
 import {useLanguage,protectUserContent,getFormattingLocale,OriginalText,displayText} from './i18n/render';
 import LanguageSwitch from './i18n/LanguageSwitch';
 import {GuidedStart,ComparePicker} from './GuidedStart';
-import {EducationOutput,JDTailor} from './CompletionPanels';
 import CurrentResumes from './CurrentResumes';
 import SkillPicker from './SkillPicker';
 import {AssessmentPreparation,PlanAdjustment,PlanChangePreview} from './WorkspacePreparation';
@@ -78,8 +77,8 @@ import {planBudgetOverage} from './plan-budget';
 import './workspace-focus.css';
 import './resume-import.css';
 import ResumeSections,{ResumeContactLine} from './ResumeSections';
-import {confirmedResumeProfile,resumeFactSection} from './resume-content-model';
-import {educationFacts,resumeUnavailable,dependencyBlock,tailoringError} from './completion-model';
+import {resumeFactSection} from './resume-content-model';
+import {resumeUnavailable,dependencyBlock} from './completion-model';
 import {targetResumeStudio} from './report-studio-model';
 
 import { KEY, pages, careers, learning, fresh, uid, cname, confirmed, checkStart, makeTask, addClaim, invalidate, scenarioState } from "./model";
@@ -146,7 +145,8 @@ import WorkspaceSearch from './WorkspaceSearch';
 import {PageGuidanceProvider} from './PageGuidance';
 import OperationGuide from './OperationGuide';
 import {beginOperationGuideSession} from './operation-guide-model';
-import {normalizeWorkspaceRoute} from './route-model';
+import {normalizeWorkspaceRoute,resumeEditorPath,resumePreviewPath} from './route-model';
+import ResumePreviewPage from './ResumePreviewPage';
 import './workspace-layout.css';
 import './workspace-density.css';
 import './workspace-type.css';
@@ -286,14 +286,14 @@ function App() {
   const assessmentExamplePage=path===assessmentExamplePath;
   const assessmentView=assessmentPageView(urlObj);
   const assessmentSubpage=Boolean(assessmentView)&&path!=='/assessment';
-  const resumePage=assessmentView==='resumes';
+  const resumePage=assessmentView==='resumes',resumePreview=path===resumePreviewPath;
   const taskPage=assistantTaskPage(path),assistantPath=path==='/assistant'||!!taskPage;
   const freeAssistantPage=path==='/assistant'&&(!tab||tab==='咨询与方案');
   const assistantDiscussionId=urlObj.searchParams.get('discussion');
   const discussionView=freeAssistantPage&&!!assistantDiscussionId;
   const page = pages.find((p) => p[1] === (assessmentSubpage ? "/assessment" : projectPage ? "/learning" : taskPage ? "/assistant" : path==='/plan/schedule' ? "/plan" : path.startsWith("/work") ? "/work" : path.startsWith("/reports") ? "/reports" : path)) || pages[2];
   const adjustingPlan=path==='/plan'&&(!tab||tab==='计划总览')&&urlObj.searchParams.get('adjust')==='1';
-  const scheduling=path==='/plan/schedule',planSubpage=scheduling||adjustingPlan,pageTitle=assessmentExamplePage?'综合评估示例':simulationPage?'能力评估':mbtiPage?'MBTI 兴趣偏好测评':educationPage?'填写学历':scheduling?'计划排期':adjustingPlan?'方案调整':taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:page[2];
+  const scheduling=path==='/plan/schedule',planSubpage=scheduling||adjustingPlan,pageTitle=assessmentExamplePage?'综合评估示例':simulationPage?'能力评估':mbtiPage?'MBTI 兴趣偏好测评':educationPage?'填写学历':scheduling?'计划排期':adjustingPlan?'方案调整':resumePreview?'成稿预览':taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:page[2];
   const publicRoute=path==='/'||path==='/companion';
   const authPage=path==='/auth';
   const onAuthPage=useRef(authPage);
@@ -1008,7 +1008,9 @@ function App() {
     })}>撤回内容版本</B></>}<AdminHistory record={s.adminContent}/></Panel></>;
   }
   function reportPage() {
-    return <ReportWorkspace s={reportState} tab={tab} id={id} accountId={authUser?.id} link={link} open={open} update={update} go={go} tell={tell} createReport={createReport} reportSnapshot={reportSnapshot} defaultBody={defaultBody} tabs={tabs} resumeSection={urlObj.searchParams.get('resumeSection')} />;
+    const resumeClaim=urlObj.searchParams.get('resumeClaim');
+    if(resumePreview)return <ResumePreviewPage s={s} update={update} link={link} tell={tell} initialClaim={resumeClaim}/>;
+    return <ReportWorkspace s={reportState} tab={tab} id={id} accountId={authUser?.id} link={link} open={open} update={update} go={go} tell={tell} createReport={createReport} reportSnapshot={reportSnapshot} defaultBody={defaultBody} tabs={tabs} resumeSection={urlObj.searchParams.get('resumeSection')} resumeClaim={resumeClaim} />;
   }
   function download(name, text, type = "text/plain;charset=utf-8") {
     const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type }));
@@ -1301,26 +1303,6 @@ function App() {
         title = "选择报告片段与导出范围";
         body = <ReportExport s={reportState} f={f} set={set} download={download} fail={fail} />;
         break;
-      case "resumePreview": {
-        title = "\u7B80\u5386\u539F\u6587\u4E0E\u63AA\u8F9E\u5DEE\u5F02\u9884\u89C8";
-        const list = f.claimIds.map((cid) => s.claims.find((c) => c.id === cid)).filter(Boolean);
-        body = <>{f.sourceResumeId&&<Notice>基于已有简历另存修订版；旧快照保持不变。本次只采用当前仍可访问的确认材料，不可访问的经历不会加入修订稿；版本与措辞需重新核对。</Notice>}<p>姓名：{f.name}；岗位：{s.jobs.find((j) => j.id === f.target)?.title || "\u901A\u7528"}；个人 v{s.profileVersion}</p><ResumeContactLine profile={f.includeProfile?confirmedResumeProfile(s):null}/>{select("\u63AA\u8F9E\u6A21\u677F\uFF08\u4E0D\u589E\u52A0\u4E8B\u5B9E\uFF09", "wording", ["\u4FDD\u7559\u539F\u6587", "\u6309\u8D21\u732E\u7EC4\u7EC7\u63AA\u8F9E\uFF08\u6A21\u62DF\uFF09"])}<EducationOutput facts={educationFacts(s).filter(e=>(f.educationIds||[]).includes(e.id))}/><JDTailor job={s.jobs.find(j=>j.id===f.target)} facts={list} value={f.tailoring||{}} change={v=>{set("tailoring",v);if(f.studio)update(x=>({...x,resumeStudioDraft:{...x.resumeStudioDraft,tailoring:v}}));}}/><div className="table-wrap"><table><thead><tr><th>原文事实</th><th>建议输出 / 顺序</th></tr></thead><tbody>{list.map((c, i) => <tr key={c.id}><td>{c.title}<br />{c.text}<br />贡献：{c.contribution || "\u672A\u586B\u5199"}</td><td>{f.wording === "\u4FDD\u7559\u539F\u6587" ? c.text : `\u672C\u4EBA\u8BB0\u5F55\uFF1A${c.contribution || "\u8D21\u732E\u5F85\u8865\u5145"}\uFF1B\u7ECF\u5386\u539F\u6587\uFF1A${c.text}`}<br /><B disabled={i === 0} onClick={() => {
-          const ids = [...f.claimIds];
-          [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]];
-          set("claimIds", ids);
-          if(f.studio)update(x=>({...x,resumeStudioDraft:{...x.resumeStudioDraft,claimIds:ids}}));
-        }}>上移此经历</B></td></tr>)}</tbody></table></div><B primary onClick={() => {
-          if(f.target&&!s.jobs.some(j=>j.id===f.target)){fail('原岗位已不可用，请回编排页重新选择。');return;}
-          if(f.includeProfile&&!confirmedResumeProfile(s)){fail('联系资料已不可用，请回简历重新选择。');return;}
-          const issue=tailoringError(s.jobs.find(j=>j.id===f.target),list,f.tailoring||{});if(issue){fail(issue);return;}
-          if(list.length!==f.claimIds.length||list.some(c=>c.status!=='已确认')||(f.educationIds||[]).some(id=>!educationFacts(s).some(e=>e.id===id))){fail("部分经历已不可用，请重新选择。");return;}
-          const r = { id: uid("resume"), prior:f.sourceResumeId||null, title: `${f.name} \xB7 ${f.target ? "\u5C97\u4F4D" : "\u901A\u7528"}\u7B80\u5386\uFF08\u793A\u4F8B\uFF09`, name: f.name, target: f.target, claimIds: f.claimIds, profileVersion: s.profileVersion, version: s.resumes.filter((r2) => r2.target === f.target).length + 1, educationFacts:educationFacts(s).filter(e=>(f.educationIds||[]).includes(e.id)).map(e=>({...e,history:undefined})),profileSnapshot:f.includeProfile?{...confirmedResumeProfile(s),history:undefined}:null,placements:{...f.placements},tailoring:JSON.parse(JSON.stringify(f.tailoring||{})),jobSnapshot:s.jobs.find(j=>j.id===f.target)?{...s.jobs.find(j=>j.id===f.target)}:null,wording: f.wording, facts: list.map((c) => ({ ...c })), date: today() };
-          update({ resumes: [...s.resumes, r] });
-          close();
-          tell("\u7B80\u5386\u7248\u672C\u5DF2\u4FDD\u5B58\uFF0C\u53EF\u9884\u89C8\u6253\u5370\uFF1B\u6CA1\u6709\u81EA\u52A8\u6295\u9012\u3002");
-        }}>本人确认并保存简历版本</B></>;
-        break;
-      }
       case "resumeExport": {
         title = "\u7B80\u5386 PDF \u8F93\u51FA\u9884\u89C8\uFF08\u6D4F\u89C8\u5668\u6253\u5370\uFF09";
         const r = s.resumes.find((x) => x.id === f.resumeId);
@@ -1457,8 +1439,8 @@ function App() {
     setAiSide(false);
     move("/");
   })}>退出</B></WorkspaceUtilities></header><WorkspaceSidebar s={s} page={page[0]} admin={admin} mobile={mobile} collapsed={sidebarLayout.collapsed} toggle={sidebarLayout.toggle} go={go} onNavigate={navigateSidebar} open={open} Icon={Icon} navIcons={navIcons} route={url} ai={{s,conv,update,onOpen:()=>setAiSide(false),send:sendAI,liveAgent:SERVER_AUTH?liveAgent:null}}/></>}
- <DiscussionEnvironment.Provider value={{state:s,workspace,user:authUser,update,link,open,liveAgent}}><PageGuidanceProvider routeKey={path+tab}><main ref={mainRef} id="main" className={publicRoute ? "publicmain" : `workspace ${!admin?"student-workspace":""} ${path==="/app"?"workbench-home":""} ${path === "/career-map" ? "atlas-workspace" : ""} ${assistantPath && (!tab || tab === "咨询与方案") ? "assistant-workspace" : ""}`}>{SERVER_AUTH&&authUser&&!publicRoute&&<ServerSaveStatus sync={workspace} onDownload={()=>download("职业成长_本页未保存记录.json",JSON.stringify(workspace.current().state||s,null,2),"application/json")} onReload={()=>confirmAction("重新载入账户记录？","这会用服务器最新记录替换本页未保存改动。请先下载本页记录；取消会保留当前输入。",()=>workspace.reload().catch(error=>tell(authMessage(error.code,language))))}/>} {!SERVER_AUTH&&storageRecovery}{!publicRoute && !assistantPath && (<WorkspaceContextBar s={s} path={path} tab={tab} search={urlObj.search} page={pageTitle} parentPage={assessmentSubpage?{to:"/assessment",label:page[2]}:planSubpage?{to:"/plan",label:page[2]}:undefined} admin={admin} hideGuide={path==="/career-map"||planSubpage||projectPage||assessmentSubpage} link={link}/>)}{navigationNotice&&<div role="status" className="notice route-recovery">该页签已不可用，已返回本页默认内容。请从页面页签继续。</div>}<div className={`page-surface surface-${page[0]}`}>{SERVER_AUTH&&authUser&&['/plan','/assessment'].includes(path)&&urlObj.searchParams.get('discussionDraft')&&<DiscussionDraftReview key={authUser.id+urlObj.searchParams.get('discussionDraft')} id={urlObj.searchParams.get('discussionDraft')} state={s} workspace={workspace} link={link} update={update}/>} {content()}</div>{!publicRoute&&<div id="learning-discussion-dock"/>}{publicRoute&&!assistantPath&&<footer><div className="prototype-bar public-demo-tools">{demoTools}</div></footer>}</main></PageGuidanceProvider></DiscussionEnvironment.Provider>
- {!publicRoute&&!projectPage&&<FlowNavigation s={s} path={path} tab={tab} search={urlObj.search} link={link} />}
+ <DiscussionEnvironment.Provider value={{state:s,workspace,user:authUser,update,link,open,liveAgent}}><PageGuidanceProvider routeKey={path+tab}><main ref={mainRef} id="main" className={publicRoute ? "publicmain" : `workspace ${!admin?"student-workspace":""} ${path==="/app"?"workbench-home":""} ${path === "/career-map" ? "atlas-workspace" : ""} ${assistantPath && (!tab || tab === "咨询与方案") ? "assistant-workspace" : ""}`}>{SERVER_AUTH&&authUser&&!publicRoute&&<ServerSaveStatus sync={workspace} onDownload={()=>download("职业成长_本页未保存记录.json",JSON.stringify(workspace.current().state||s,null,2),"application/json")} onReload={()=>confirmAction("重新载入账户记录？","这会用服务器最新记录替换本页未保存改动。请先下载本页记录；取消会保留当前输入。",()=>workspace.reload().catch(error=>tell(authMessage(error.code,language))))}/>} {!SERVER_AUTH&&storageRecovery}{!publicRoute && !assistantPath && (<WorkspaceContextBar s={s} path={path} tab={tab} search={urlObj.search} page={pageTitle} parentPage={assessmentSubpage?{to:"/assessment",label:page[2]}:planSubpage?{to:"/plan",label:page[2]}:resumePreview?{to:resumeEditorPath,label:"岗位简历"}:undefined} admin={admin} hideGuide={path==="/career-map"||planSubpage||projectPage||assessmentSubpage} link={link}/>)}{navigationNotice&&<div role="status" className="notice route-recovery">该页签已不可用，已返回本页默认内容。请从页面页签继续。</div>}<div className={`page-surface surface-${page[0]}`}>{SERVER_AUTH&&authUser&&['/plan','/assessment'].includes(path)&&urlObj.searchParams.get('discussionDraft')&&<DiscussionDraftReview key={authUser.id+urlObj.searchParams.get('discussionDraft')} id={urlObj.searchParams.get('discussionDraft')} state={s} workspace={workspace} link={link} update={update}/>} {content()}</div>{!publicRoute&&<div id="learning-discussion-dock"/>}{publicRoute&&!assistantPath&&<footer><div className="prototype-bar public-demo-tools">{demoTools}</div></footer>}</main></PageGuidanceProvider></DiscussionEnvironment.Provider>
+ {!publicRoute&&!projectPage&&!resumePreview&&<FlowNavigation s={s} path={path} tab={tab} search={urlObj.search} link={link} />}
  {!publicRoute&&!projectPage&&(!assessmentSubpage||simulationPage)&&<OperationGuide s={s} path={path} tab={tab} search={urlObj.search} modal={modal?.type} error={error} toast={toast} go={go} hidden={simulationPage}/>}
  {aiSide && s.logged && <Modal title="AI 上下文侧栏 · 同一会话" drawer className="cheese-context-drawer" companion="perch" returnFocus={aiSideTrigger.current} onClose={() => setAiSide(false)}>{aiContent(true)}{chatFiles.dragging&&<ChatFileDropOverlay/>}</Modal>}
  {!aiSide&&chatFiles.dragging&&<ChatFileDropOverlay workspaceRef={mainRef}/>}{dialogContent()}<StatusToast message={toast} revision={toastRevision} onDismiss={()=>setToast("")}/></>;

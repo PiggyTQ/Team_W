@@ -1,0 +1,179 @@
+[
+  {
+    "name": "desktop-account-zh",
+    "checks": [
+      "编辑器三个区块完整堆叠，原预览与三个旧操作已移除，文稿图标入口固定并避开流程栏",
+      "键盘打开独立页可看见当前姓名、通用目标和项目顺序，同时尊重未选的教育与联系方式",
+      "显式返回可继续编辑，目标、已确认联系资料和学历在预览刷新后继续保留",
+      "单项出处可打开项目原文，并返回预览定位原经历",
+      "预览页保存生成新版本并冻结选择与资料，编辑器版本列表可查看新旧版本",
+      "旧版简历仍按旧快照查看，浏览器打印动作和 TXT 下载均可用",
+      "旧版修订回到编辑区并带入快照中的材料，经同一文稿入口预览"
+    ],
+    "geometry": {
+      "editor": {
+        "viewport": [
+          1440,
+          1440,
+          1020
+        ],
+        "main": [
+          1150,
+          1150,
+          0
+        ],
+        "windowScroll": 0,
+        "anchor": {
+          "x": 1372,
+          "y": 883,
+          "width": 54,
+          "height": 54,
+          "right": 1426,
+          "bottom": 937
+        },
+        "linkFocus": false,
+        "linkPosition": "fixed",
+        "footer": {
+          "x": 280,
+          "y": 953,
+          "width": 1160,
+          "height": 67,
+          "right": 1440,
+          "bottom": 1020
+        },
+        "sections": [
+          {
+            "x": 304,
+            "y": 290.59375,
+            "width": 1034,
+            "height": 476.421875,
+            "right": 1338,
+            "bottom": 767.015625
+          },
+          {
+            "x": 304,
+            "y": 789.015625,
+            "width": 1034,
+            "height": 247.84375,
+            "right": 1338,
+            "bottom": 1036.859375
+          },
+          {
+            "x": 304,
+            "y": 1058.859375,
+            "width": 1034,
+            "height": 479.40625,
+            "right": 1338,
+            "bottom": 1538.265625
+          }
+        ],
+        "editor": {
+          "x": 304,
+          "y": 290.59375,
+          "width": 1034,
+          "height": 1247.671875,
+          "right": 1338,
+          "bottom": 1538.265625
+        },
+        "paper": null
+      },
+      "scrolledEditor": {
+        "viewport": [
+          1440,
+          1440,
+          1020
+        ],
+        "main": [
+          1150,
+          1150,
+          220
+        ],
+        "windowScroll": 0,
+        "anchor": {
+          "x": 1372,
+          "y": 883,
+          "width": 54,
+          "height": 54,
+          "right": 1426,
+          "bottom": 937
+        },
+        "linkFocus": false,
+        "linkPosition": "fixed",
+        "footer": {
+          "x": 280,
+          "y": 953,
+          "width": 1160,
+          "height": 67,
+          "right": 1440,
+          "bottom": 1020
+        },
+        "sections": [
+          {
+            "x": 304,
+            "y": 70.59375,
+            "width": 1034,
+            "height": 476.421875,
+            "right": 1338,
+            "bottom": 547.015625
+          },
+          {
+            "x": 304,
+            "y": 569.015625,
+            "width": 1034,
+            "height": 247.84375,
+            "right": 1338,
+            "bottom": 816.859375
+          },
+          {
+            "x": 304,
+            "y": 838.859375,
+            "width": 1034,
+            "height": 479.40625,
+            "right": 1338,
+            "bottom": 1318.265625
+          }
+        ],
+        "editor": {
+          "x": 304,
+          "y": 70.59375,
+          "width": 1034,
+          "height": 1247.671875,
+          "right": 1338,
+          "bottom": 1318.265625
+        },
+        "paper": null
+      },
+      "preview": {
+        "viewport": [
+          1440,
+          1440,
+          1020
+        ],
+        "main": [
+          1150,
+          1150,
+          0
+        ],
+        "windowScroll": 0,
+        "anchor": null,
+        "linkFocus": false,
+        "linkPosition": null,
+        "footer": null,
+        "sections": [],
+        "editor": null,
+        "paper": {
+          "x": 430,
+          "y": 254.984375,
+          "width": 850,
+          "height": 915.15625,
+          "right": 1280,
+          "bottom": 1170.140625
+        }
+      }
+    },
+    "pageErrors": [],
+    "modelRequests": [],
+    "externalRequests": [],
+    "passed": true
+  }
+]

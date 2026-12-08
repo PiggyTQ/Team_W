@@ -1,0 +1,76 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {uid} from './model';
+import {createResumeVersion,resumeReadiness} from './output-workspace-model';
+import {resumeStudioDraft} from './report-studio-model';
+import {resumeEditorPath} from './route-model';
+import ResumeSections,{ResumeContactLine} from './ResumeSections';
+import './resume-workbench.css';
+
+export default function ResumePreviewPage({s,update,link,tell,initialClaim}){
+ const draft=resumeStudioDraft(s);
+ const {facts,education,profile,job,expressions}=resumeReadiness(s,draft);
+ const name=draft.name.trim()||profile?.name||'';
+ const [error,setError]=useState(''),[saved,setSaved]=useState(false);
+ const heading=useRef(null),paper=useRef(null);
+ useEffect(()=>{
+  const row=Array.from(paper.current?.querySelectorAll('[data-claim-id]')||[])
+   .find(element=>element.dataset.claimId===initialClaim);
+  if(row){row.scrollIntoView({block:'center'});row.querySelector('a')?.focus({preventScroll:true});}
+  else heading.current?.focus({preventScroll:true});
+ },[initialClaim]);
+
+ const save=()=>{
+  if(saved)return;
+  try{
+   const version=createResumeVersion(s,draft,{id:uid('resume'),date:new Date().toISOString().slice(0,10)});
+   update(previous=>({...previous,resumes:[...previous.resumes,version]}));
+   setSaved(true);
+   setError('');
+   tell('简历版本已保存，可预览打印；没有自动投递。');
+  }catch(failure){setError(failure.message);}
+ };
+ const sourcePath=id=>resumeEditorPath+'&resumeSection=projects&resumeClaim='+encodeURIComponent(id);
+ const previewFact=(claim)=><section className="output-resume-experience" data-claim-id={claim.id} key={claim.id}>
+  <header>
+   <h4 translate="no">{claim.title}</h4>
+   {link(sourcePath(claim.id),<>依据 [{facts.indexOf(claim)+1}]<span className="sr-only" translate="no"> · {claim.title}</span></>,'resume-citation')}
+  </header>
+  <p translate="no">{claim.text}</p>
+  {claim.contribution&&<p>本人贡献：<span translate="no">{claim.contribution}</span></p>}
+ </section>;
+ const confirmedExpressions=expressions.filter(row=>row.confirmed);
+ return <div className="output-workspace">
+  <section className="output-resume resume-three-sections resume-preview-page" aria-labelledby="resume-preview-title">
+   <header className="resume-preview-page-heading">
+    <h1 id="resume-preview-title" ref={heading} tabIndex={-1}>成稿预览</h1>
+    <div className="resume-preview-page-actions">
+     {link(resumeEditorPath,'返回简历编辑','button')}
+     <button type="button" className="primary" disabled={saved} onClick={save}>{saved?'简历版本已保存':'保存简历版本'}</button>
+    </div>
+   </header>
+   {error&&<p className="notice" role="alert">{error}</p>}
+   <article className="resume-preview-paper output-resume-paper" ref={paper} aria-label="简历即时结构预览">
+    <header>
+     <h3>{name?<span translate="no">{name}</span>:'姓名待填写'}</h3>
+     <p>求职目标：{job?<span translate="no">{job.title}</span>:draft.target?'原岗位已不可用':'通用简历'}</p>
+     <ResumeContactLine profile={profile}/>
+    </header>
+    <ResumeSections facts={facts} education={education} placements={draft.placements} renderFact={previewFact}/>
+    {confirmedExpressions.length>0&&<section className="output-confirmed-wording">
+     <h4>岗位相关表达 · 本人确认</h4>
+     {confirmedExpressions.map(row=><div key={row.key}>
+      <p translate="no">{row.wording}</p>{link(sourcePath(row.claimIds[0]),'查看关联依据')}
+     </div>)}
+    </section>}
+    {!facts.length&&!education.length&&<div className="output-paper-empty">
+     <h4>暂无选入内容</h4>
+     <p>从已确认的学历背景或项目经历中选择要写进简历的内容。</p>
+     <div className="resume-paper-links">
+      {link(resumeEditorPath+'&resumeSection=education','选择学历背景','button')}
+      {link(resumeEditorPath+'&resumeSection=projects','选择项目经历','button')}
+     </div>
+    </div>}
+   </article>
+  </section>
+ </div>;
+}

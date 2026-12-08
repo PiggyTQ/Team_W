@@ -4,10 +4,10 @@ import {toggleResumeRelation} from './report-studio-model';
 import {resumeReadiness} from './output-workspace-model';
 import {resumeFactSection} from './resume-content-model';
 import {useLanguage} from './i18n/render';
-import ResumeSections,{ResumeContactLine} from './ResumeSections';
+import {resumePreviewPath} from './route-model';
 import ResumeEvidenceStudio from './ResumeEvidenceStudio';
 import {ResumeEducationFields,ResumePersonalFields,ResumeProjectFields} from './ResumeEditorFields';
-import DisclosureContent from './DisclosureContent';
+import ControlIcon from './ControlIcon';
 import useLazyDisclosure from './useLazyDisclosure';
 import './resume-workbench.css';
 
@@ -22,29 +22,17 @@ function ResumeEditorSection({section,title,action,children}){
  </section>;
 }
 
-function ResumeReadinessList({checks,preview}){
- return <section className="output-resume-check" aria-label="保存前检查">
-  <ul>{checks.map(check=><li key={check.id}>
-   <div><h4>{check.title}</h4><p>{check.text}</p></div>
-   <span className="status-chip">{check.ready?'已记录':check.required?'待处理':'可选补充'}</span>
-  </li>)}</ul>
-  <button type="button" className="primary" onClick={preview}>核对所选内容并保存 →</button>
- </section>;
-}
-
-export default function ResumeWorkbench({s,draft,change,link,preview,initialSection}){
+export default function ResumeWorkbench({s,draft,change,link,initialSection,initialClaim}){
  const data=resumeReadiness(s,draft);
- const {facts,education,profile,job,requirements,relations,expressions}=data;
+ const {facts,job,requirements,relations}=data;
  const en=useLanguage()==='en';
- const [projectTool,setProjectTool]=useState('list');
- const [inspected,setInspected]=useState('');
- const [checkOpen,setCheckOpen]=useState(false);
- const editor=useRef(null),paper=useRef(null),sourcePanel=useRef(null),returnTrigger=useRef(null);
- const id=useId();
+ const requestedFact=facts.some(item=>item.id===initialClaim)?initialClaim:'';
+ const [projectTool,setProjectTool]=useState(requestedFact?'source':'list');
+ const [inspected,setInspected]=useState(requestedFact);
+ const editor=useRef(null),sourcePanel=useRef(null),returnTrigger=useRef(null);
  const graph=useLazyDisclosure();
  const fact=facts.find(item=>item.id===inspected)||facts[0];
  const index=facts.findIndex(item=>item.id===fact?.id);
- const name=draft.name.trim()||profile?.name||'';
  const focusSection=useCallback((section,block='start')=>{
   const card=Array.from(editor.current?.children||[]).find(element=>element.dataset.resumeSection===section);
   card?.scrollIntoView({block});
@@ -52,14 +40,15 @@ export default function ResumeWorkbench({s,draft,change,link,preview,initialSect
  },[]);
  useEffect(()=>{
   if(!initialSection)return;
-  const frame=requestAnimationFrame(()=>focusSection(initialSection));
+  if(requestedFact){setInspected(requestedFact);setProjectTool('source');}
+  const frame=requestAnimationFrame(()=>{
+   if(requestedFact&&sourcePanel.current){
+    sourcePanel.current.scrollIntoView({block:'nearest'});
+    sourcePanel.current.focus({preventScroll:true});
+   }else focusSection(initialSection);
+  });
   return()=>cancelAnimationFrame(frame);
- },[initialSection,focusSection]);
-
- const showPreview=()=>{
-  paper.current?.scrollIntoView({block:'start'});
-  paper.current?.focus({preventScroll:true});
- };
+ },[initialSection,requestedFact,focusSection]);
  const showTailor=event=>{
   returnTrigger.current=event.currentTarget;
   setProjectTool('tailor');
@@ -83,14 +72,6 @@ export default function ResumeWorkbench({s,draft,change,link,preview,initialSect
    }else focusSection('projects','nearest');
   });
  };
- const returnToPreview=()=>{
-  const trigger=returnTrigger.current;
-  const matching=paper.current?.contains(trigger)&&trigger.closest('[data-claim-id]')?.dataset.claimId===fact?.id;
-  const row=[...(paper.current?.querySelectorAll('[data-claim-id]')||[])].find(node=>node.dataset.claimId===fact?.id);
-  const target=matching?trigger:row?.querySelector('button');
-  if(!target){showPreview();return;}
-  target.scrollIntoView({block:'center'});target.focus({preventScroll:true});
- };
  const reorder=(claimId,offset)=>{
   const current=facts.find(item=>item.id===claimId);
   if(!current)return;
@@ -101,38 +82,11 @@ export default function ResumeWorkbench({s,draft,change,link,preview,initialSect
   const ids=[...draft.claimIds],from=ids.indexOf(claimId),to=ids.indexOf(next.id);
   [ids[from],ids[to]]=[ids[to],ids[from]];change({claimIds:ids});
  };
- const previewFact=claim=>{
-  const number=facts.findIndex(item=>item.id===claim.id)+1;
-  return <section className="output-resume-experience" data-claim-id={claim.id} key={claim.id}>
-   <header>
-    <h4><button className="resume-experience-title" type="button"
-     aria-label={en?'View source for '+claim.title:'查看这段经历的依据：'+claim.title}
-     onClick={event=>inspect(claim.id,event)} translate="no">{claim.title}</button></h4>
-    <button className="resume-citation" type="button"
-     aria-label={en?'View source '+number+': '+claim.title:'查看依据 '+number+'：'+claim.title}
-     onClick={event=>inspect(claim.id,event)}>{en?'Source':'依据'} [{number}]</button>
-   </header>
-   <p translate="no">{claim.text}</p>
-   {claim.contribution&&<p>本人贡献：<span translate="no">{claim.contribution}</span></p>}
-  </section>;
- };
- return <section className="output-resume resume-three-sections" aria-label="岗位简历编辑工作台">
-  <header className="resume-document-toolbar output-resume-toolbar">
-   <div className="output-resume-actions">
-    <button type="button" className="output-text-button" onClick={showPreview}>查看成稿 ↓</button>
-    <button type="button" data-disclosure-trigger="" aria-expanded={checkOpen} aria-controls={id+'-check'}
-     onClick={()=>setCheckOpen(open=>!open)}>保存前检查</button>
-    <button type="button" className="primary" onClick={preview}>核对原文与措辞差异</button>
-   </div>
-  </header>
-  <DisclosureContent className="resume-readiness-panel" id={id+'-check'} open={checkOpen}>
-   <ResumeReadinessList checks={data.checks} preview={preview}/>
-  </DisclosureContent>
+ return <section className="output-resume resume-three-sections resume-workspace-shell resume-edit-page" aria-label="岗位简历编辑工作台">
   {relations.issue&&<div className="notice resume-invalid-relation">
    <p>{relations.issue}</p>
    <button type="button" onClick={()=>change({tailoring:{jobText:job?.text,rows:{}}})}>清空失效关联并重新编排</button>
   </div>}
-  <div className="output-resume-layout">
    <div className="output-resume-editor" ref={editor}>
     <ResumeEditorSection section="profile" title={en?'Personal information':'个人信息'}>
      <ResumePersonalFields s={s} draft={draft} change={change} link={link} job={job}/>
@@ -155,7 +109,7 @@ export default function ResumeWorkbench({s,draft,change,link,preview,initialSect
       <header><h3>这段经历的依据</h3>{fact&&<span>{index+1} / {facts.length}</span>}</header>
       <div className="output-source-nav">
        <button type="button" onClick={showProjectList}>返回项目经历</button>
-       <button type="button" onClick={returnToPreview}>返回成稿中的这段经历 →</button>
+       {fact&&link(resumePreviewPath+'?resumeClaim='+encodeURIComponent(fact.id),'返回成稿中的这段经历 →','button')}
       </div>
       {fact&&<>
        {facts.length>1&&<nav className="output-source-nav" aria-label="依据翻阅">
@@ -179,35 +133,10 @@ export default function ResumeWorkbench({s,draft,change,link,preview,initialSect
      </section>}
     </ResumeEditorSection>
    </div>
-   <section className="output-resume-preview" aria-label="简历成稿预览">
-    <h3 className="resume-preview-heading">成稿预览</h3>
-    <article className="resume-preview-paper output-resume-paper" ref={paper} tabIndex={-1} aria-label="简历即时结构预览">
-     <header>
-      <h3>{name?<span translate="no">{name}</span>:'姓名待填写'}</h3>
-      <p>求职目标：{job?<span translate="no">{job.title}</span>:draft.target?'原岗位已不可用':'通用简历'}</p>
-      <ResumeContactLine profile={profile}/>
-     </header>
-     <ResumeSections facts={facts} education={education} placements={draft.placements} renderFact={previewFact} onInspect={inspect}/>
-     {expressions.some(row=>row.confirmed)&&<section className="output-confirmed-wording">
-      <h4>岗位相关表达 · 本人确认</h4>
-      {expressions.filter(row=>row.confirmed).map(row=><div key={row.key}>
-       <p translate="no">{row.wording}</p><button type="button" onClick={event=>inspect(row.claimIds[0],event)}>查看关联依据</button>
-      </div>)}
-     </section>}
-     {!facts.length&&!education.length&&<div className="output-paper-empty">
-      <h4>暂无选入内容</h4>
-      <p>从已确认的学历背景或项目经历中选择要写进简历的内容。</p>
-      <div className="resume-paper-links">
-       <button type="button" onClick={()=>focusSection('education')}>选择学历背景</button>
-       <button type="button" onClick={()=>{setProjectTool('list');focusSection('projects');}}>选择项目经历</button>
-      </div>
-     </div>}
-    </article>
-   </section>
-  </div>
   {job&&<details className="resume-evidence-check output-relation-check" open={graph.open} onToggle={graph.onToggle}>
    <summary>展开依据连线检查<small>{relations.edges.length} 条本人关联</small></summary>
-   {graph.present&&<ResumeEvidenceStudio s={s} draft={draft} change={change} link={link} preview={preview} selectedId={fact?.id} onInspect={inspect}/>}
+   {graph.present&&<ResumeEvidenceStudio s={s} draft={draft} change={change} link={link} selectedId={fact?.id} onInspect={inspect}/>}
   </details>}
+  {link(resumePreviewPath,<><ControlIcon name="file" size={24} accent={false}/><span className="sr-only">打开成稿预览</span></>,'resume-preview-launch')}
  </section>;
 }

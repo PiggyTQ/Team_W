@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {scenarioState} from '../src/model.js';
-import {reportDecisionBrief,savedReportBrief,resumeReadiness} from '../src/output-workspace-model.js';
-import {resumeStudioDraft,toggleResumeRelation} from '../src/report-studio-model.js';
+import {createResumeVersion,reportDecisionBrief,savedReportBrief,resumeReadiness} from '../src/output-workspace-model.js';
+import {resumeStudioDraft,reviseResumeStudio,toggleResumeRelation} from '../src/report-studio-model.js';
 import {freezeReport} from '../src/alignment-model.js';
 import {planningReportBody} from '../src/continuity-model.js';
 import {readableReport,reportChanges} from '../src/report-studio-model.js';
@@ -24,4 +24,26 @@ test('岗位关联数量不是评分，未确认措辞与失效来源均进入�
  d.target='missing';r=resumeReadiness(s,d);assert.equal(r.checks.find(c=>c.id==='target').ready,false);assert.match(r.checks.find(c=>c.id==='target').text,/不可用/);
 });
 test('简历成稿按照用户选定的经历顺序呈现',()=>{const s=scenarioState('PT05'),d=resumeStudioDraft(s);d.claimIds.reverse();assert.deepEqual(resumeReadiness(s,d).facts.map(c=>c.id),d.claimIds);});
+test('独立成稿按草稿顺序保存快照，修订时只读取仍可用的经历',()=>{
+ const s=scenarioState('PT05'),draft=resumeStudioDraft(s);
+ draft.name=' 合成姓名 ';draft.includeProfile=false;draft.claimIds.reverse();
+ const version=createResumeVersion(s,draft,{id:'resume-snapshot',date:'2026-12-08'});
+ assert.equal(version.name,'合成姓名');
+ assert.equal(version.profileSnapshot,null);
+ assert.deepEqual(version.facts.map(fact=>fact.id),draft.claimIds);
+ const withdrawn=version.claimIds[0],next={...s,claims:s.claims.filter(claim=>claim.id!==withdrawn),resumes:[version]};
+ const revision=resumeStudioDraft(reviseResumeStudio(next,version));
+ assert.equal(revision.sourceResumeId,version.id);
+ assert.deepEqual(revision.claimIds,version.claimIds.slice(1));
+ assert.ok(version.claimIds.includes(withdrawn));
+});
+test('成稿页直接保存仍拒绝空稿、失效岗位和未确认的定向表达',()=>{
+ const snapshot={id:'resume-check',date:'2026-12-08'},empty=scenarioState('PT01');
+ assert.throws(()=>createResumeVersion(empty,resumeStudioDraft(empty),snapshot),/至少一项/);
+ const s=scenarioState('PT05');s.resumeTarget='job-a';let draft=resumeStudioDraft(s);
+ assert.throws(()=>createResumeVersion(s,{...draft,target:'missing'},snapshot),/原岗位已不可用/);
+ draft=toggleResumeRelation(s,draft,0,draft.claimIds[0]);
+ draft.tailoring.rows[0].wording='未确认的合成表达';
+ assert.throws(()=>createResumeVersion(s,draft,snapshot),/逐项确认/);
+});
 test('来源撤回后版本对照不读取报告缓存，现有材料不会解除来源限制',()=>{const s=scenarioState('PT05'),prior=freezeReport(s,'报告','材料与差距：SOURCE_PRIVATE_TEXT'),current=freezeReport(s,'报告','材料与差距：更新文本',prior);s.adminSource.status='已撤回';assert.equal(readableReport(s,prior),false);const diff=reportChanges(s,prior,current);assert.equal(diff.blocked,true);assert.deepEqual(diff.rows,[]);assert.doesNotMatch(JSON.stringify(diff),/SOURCE_PRIVATE_TEXT/);});

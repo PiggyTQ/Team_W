@@ -1,3 +1,24 @@
+/* Keep the texture stationary while two soft pools of light cross the conversation canvas. */
+html body #root#root#root#root#root #main.assistant-workspace:has(> .page-surface > .assistant-discussion-page:not(.assistant-task-page)) {
+  background-color: #fffdf5;
+  background-image:
+    radial-gradient(circle at 1px 2px, #82682913 0, transparent 1px),
+    radial-gradient(circle at 4px 5px, #b3964318 0, transparent .8px),
+    radial-gradient(ellipse at center, #ffecaa78, transparent 68%),
+    radial-gradient(ellipse at center, #ffe7a366, transparent 70%);
+  background-size: 7px 9px, 11px 7px, 120% 155%, 115% 140%;
+  background-position: 0 0, 3px 4px, -230% -95%, 255% 145%;
+  background-repeat: repeat, repeat, no-repeat, no-repeat;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: assistant-paper-light 26s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes assistant-paper-light {
+  to {background-position: 0 0, 3px 4px, -115% -45%, 165% 90%;}
+}
+
 html body #root#root#root#root#root #main.assistant-workspace .assistant-reference-page {
   &.assistant-discussion-page {
     --thread-ink: #133c63;
@@ -24,6 +45,41 @@ html body #root#root#root#root#root #main.assistant-workspace .assistant-referen
 
   &.assistant-discussion-page .assistant-chat-actions {justify-content: flex-end;}
   &.assistant-discussion-page .assistant-chat-top>h1 {white-space: nowrap;}
+
+  &.assistant-discussion-page:not(.assistant-task-page) {
+    --thread-copy: #203b53;
+    --thread-muted: #405c72;
+    --thread-paper: #fffdf5;
+
+    & .assistant-chat-top {
+      background: radial-gradient(ellipse 74% 110% at right 28%, var(--thread-paper) 40%, transparent 100%);
+    }
+
+    & .assistant-thread-log :is(.chat-message-user .chat-message-body, .discussion-user) {
+      background: #e6f2fc;
+      border-color: #cbdff0;
+    }
+
+    & .assistant-thread-log :is(.chat-message-assistant .chat-message-body, .discussion-answer>div) {
+      padding: 12px clamp(10px, 1.8cqi, 20px);
+      border-radius: 12px;
+      background: #fffefa;
+    }
+
+    & .assistant-thread-log .discussion-answer-references button {
+      background: #f8fbfe;
+      border-color: #c6d9e8;
+    }
+
+    & .assistant-thread-log .discussion-answer-references button:is(:hover, [aria-current=true], [aria-expanded=true]) {
+      background: #e7f2fb;
+      border-color: #a8c8df;
+    }
+
+    & .assistant-reading-composer {
+      background: linear-gradient(180deg, transparent, var(--thread-paper) 9px);
+    }
+  }
 
   & .assistant-discussion-return a {
     display: inline-flex;

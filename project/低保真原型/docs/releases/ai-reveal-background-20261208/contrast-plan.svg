@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360" role="img" aria-labelledby="title desc">
+  <title id="title">AI 对话背景和阅读层次</title>
+  <desc id="desc">实施前灰阶局部示意。工作区背景移过浅淡的光晕，用户提问、回答和追问框有各自的底色层次。</desc>
+  <defs>
+    <radialGradient id="light" cx="85%" cy="32%" r="82%">
+      <stop stop-color="#ededed"/>
+      <stop offset="1" stop-color="#fafafa"/>
+    </radialGradient>
+    <pattern id="grain" width="9" height="11" patternUnits="userSpaceOnUse">
+      <circle r=".55" cx="2" cy="3" fill="#000" fill-opacity=".07"/>
+      <circle r=".45" cx="7" cy="8" fill="#000" fill-opacity=".1"/>
+    </pattern>
+  </defs>
+  <rect x="8" y="8" width="904" height="344" rx="15" fill="url(#light)"/>
+  <rect x="8" y="8" width="904" height="344" rx="15" fill="url(#grain)"/>
+  <g fill="#444" font-family="Microsoft YaHei, sans-serif" font-size="13">
+    <text x="40" y="42">背景纹理与光晕</text>
+    <text x="40" y="62">光晕缓慢往返</text>
+    <rect x="579" y="72" width="207" height="44" rx="12" fill="#e6e6e6"/>
+    <text x="605" y="99">用户问题 · 浅蓝底</text>
+    <rect x="203" y="143" width="26" height="26" rx="7" fill="#ddd"/>
+    <rect x="244" y="141" width="542" height="122" rx="12" fill="#fff"/>
+    <text x="265" y="164">回答正文 · 暖白底、深色字</text>
+    <path d="M265 183h463 M265 194h386 M265 205h285" stroke="#b8b8b8" stroke-width="4" stroke-linecap="round"/>
+    <rect x="263" y="221" width="118" height="25" rx="5" fill="#fff" stroke="#bbb"/>
+    <text x="276" y="238">本次回答依据</text>
+    <rect x="203" y="292" width="583" height="40" rx="12" fill="#fff" stroke="#bbb"/>
+    <text x="223" y="317">追问输入框</text>
+  </g>
+</svg>

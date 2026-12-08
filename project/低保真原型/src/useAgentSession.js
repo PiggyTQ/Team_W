@@ -10,7 +10,7 @@ import {getAgentKnowledgeDigest,setAgentKnowledgeDigest} from './agent-knowledge
 export function useAgentSession({user,state,workspace,context,update,language}){
   const [capability,setCapability]=useState({owner:null,loading:false,enabled:false,error:null});
   const [status,setStatus]=useState({pending:false,error:null});
-  const [outgoing,setOutgoing]=useState(null),[revealMessageId,setRevealMessageId]=useState(null);
+  const [outgoing,setOutgoing]=useState(null),[replyReveal,setReplyReveal]=useState(null);
   const [preparing,setPreparing]=useState(false),[prepareError,setPrepareError]=useState('');
   const sender=useRef(null),cancelledReply=useRef(false);
   const [capabilityEpoch,setCapabilityEpoch]=useState(0);
@@ -26,7 +26,7 @@ export function useAgentSession({user,state,workspace,context,update,language}){
     onStatus:next=>{if(!next.pending)handoffContext.current=null;setStatus(next);},
     onResult:({userMessage,assistantMessage,conversationId,ownerId})=>{
       if(current.current.user?.id!==ownerId||cancelledReply.current)return;
-      setRevealMessageId(assistantMessage.id);
+      setReplyReveal({messageId:assistantMessage.id});
       if(assistantMessage.agentResponse?.meta?.knowledgeUsed&&assistantMessage.agentResponse.knowledgeDigest!==getAgentKnowledgeDigest())setCapabilityEpoch(value=>value+1);
       current.current.update(previous=>{
         if(!previous.logged||previous.conversationId!==conversationId||!agentMessageAvailable(previous,assistantMessage))return previous;
@@ -74,7 +74,7 @@ export function useAgentSession({user,state,workspace,context,update,language}){
   });
   return {
     enabled,loading:capability.loading,pending:status.pending||preparing,
-    outgoing:outgoing?.conversationId===state.conversationId?outgoing:null,revealMessageId,
+    outgoing:outgoing?.conversationId===state.conversationId?outgoing:null,replyReveal,
     error:prepareError?authMessage(prepareError,language):status.error?authMessage(status.error,language):capability.error?authMessage(capability.error,language):'',
     draft,setDraft,
     // Keep the original context when expanding the same conversation into the workspace.

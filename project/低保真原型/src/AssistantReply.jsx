@@ -1,5 +1,8 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
+import React,{useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {assistantReplyBlocks} from './assistant-reply-model.js';
+
+// A delivered reply can be remounted while its sources are revalidated.
+const startedReveals=new WeakSet();
 
 function inlineText(parts,text,visible) {
   return parts.map(({tag,start,end})=>{
@@ -22,30 +25,45 @@ function ReplyBlock({block,text,visible}) {
     <p className={block.indent?'has-chinese-indent':undefined}>{content}</p>;
 }
 
-export default function AssistantReply({text,statements,animate=false,onProgress,english=false}) {
+export default function AssistantReply({text,statements,reveal,onProgress,english=false}) {
   const animationFrame=useRef(null);
-  const [visible,setVisible]=useState(animate?0:text.length);
+  const [visible,setVisible]=useState(text.length);
   const blocks=useMemo(()=>assistantReplyBlocks(text,statements),[text,statements]);
-  useEffect(()=>{
-    if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){setVisible(text.length);return;}
+  useLayoutEffect(()=>{
+    if(!reveal||startedReveals.has(reveal)){setVisible(text.length);return;}
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+      startedReveals.add(reveal);
+      setVisible(text.length);
+      return;
+    }
+    setVisible(0);
     const offsets=[0];
     for(const character of text)offsets.push(offsets.at(-1)+character.length);
     const length=offsets.length-1,duration=Math.min(6500,Math.max(900,length*14));
-    let frame,start;
+    let start;
     const tick=time=>{
-      start??=time;
+      if(start===undefined){
+        if(startedReveals.has(reveal)){setVisible(text.length);return;}
+        startedReveals.add(reveal);
+        start=time;
+      }
       const count=Math.min(length,Math.ceil((time-start)/duration*length));
       setVisible(offsets[count]);
       onProgress?.();
-      if(count<length)animationFrame.current=frame=requestAnimationFrame(tick);
+      if(count<length)animationFrame.current=requestAnimationFrame(tick);
     };
-    animationFrame.current=frame=requestAnimationFrame(tick);
-    return()=>cancelAnimationFrame(frame);
-  },[text,animate]);
+    animationFrame.current=requestAnimationFrame(tick);
+    return()=>cancelAnimationFrame(animationFrame.current);
+  },[text,reveal,onProgress]);
+  const showFullAnswer=()=>{
+    if(reveal)startedReveals.add(reveal);
+    cancelAnimationFrame(animationFrame.current);
+    setVisible(text.length);
+  };
   const typing=visible<text.length;
   return <div className="assistant-rich-reply" translate="no">
     <div aria-hidden={typing||undefined}>{blocks.filter(block=>block.start<visible).map(block=>
       <ReplyBlock key={block.start} {...{block,text,visible}}/>)}{typing&&<span className="assistant-typing-caret"/>}</div>
-    {typing&&<><span className="sr-only">{text}</span><button type="button" className="assistant-show-answer" onClick={()=>{cancelAnimationFrame(animationFrame.current);setVisible(text.length);}}>{english?'Show full answer':'显示全文'}</button></>}
+    {typing&&<><span className="sr-only">{text}</span><button type="button" className="assistant-show-answer" onClick={showFullAnswer}>{english?'Show full answer':'显示全文'}</button></>}
   </div>;
 }

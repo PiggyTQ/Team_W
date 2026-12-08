@@ -1,9 +1,7 @@
 import React,{useEffect,useId,useRef,useState} from 'react';
 import {resumeLibrary,setCurrentResume} from './resume-import-model.js';
 import {structureResumeDraft} from './ResumeImport';
-import {targetResumeStudio} from './report-studio-model.js';
-import {confirmed} from './model.js';
-import {educationFacts} from './completion-model.js';
+import {reviseResumeStudio,targetResumeStudio} from './report-studio-model.js';
 import {ResumeStart} from './WorkspacePreparation';
 import DisclosureContent from './DisclosureContent';
 export default function CurrentResumes({s,update,link,go,open,tell,embedded=false}){
@@ -40,7 +38,7 @@ export default function CurrentResumes({s,update,link,go,open,tell,embedded=fals
    finally{if(reviewRequest.current===request)setOrganizing(false);}
  };
  const create=()=>{update(x=>({...targetResumeStudio(x,target==='*'?'':target),resumeStudioDraft:{...targetResumeStudio(x,target==='*'?'':target).resumeStudioDraft,sourceResumeId:null}}));go('/reports?tab=岗位简历');};
- const edit=r=>{const base=targetResumeStudio(s,r.target||'');update({...base,resumeStudioDraft:{...base.resumeStudioDraft,name:r.name||'',claimIds:r.claimIds.filter(id=>confirmed(s).some(c=>c.id===id)),educationIds:(r.educationFacts||[]).filter(e=>educationFacts(s).some(x=>x.id===e.id)).map(e=>e.id),placements:r.placements||{},includeProfile:!!r.profileSnapshot,tailoring:{},sourceResumeId:r.id}});go('/reports?tab=岗位简历');};
+ const edit=r=>{update(previous=>reviseResumeStudio(previous,r));go('/reports?tab=岗位简历');};
  const mark=r=>{try{update(setCurrentResume(s,r.key));setError('');tell('已设置此目标的当前简历，其他目标的选择保留。');}catch(e){setError(e.message);}};
  const rename=()=>{try{const title=editing.title.trim(),job=s.jobs.find(j=>j.id===editing.target);if(!title)throw Error('请填写简历名称。');if(editing.target&&!job)throw Error('所选岗位已不可用，请重新选择。');const current={...s.currentResumeByTarget};for(const key of Object.keys(current))if(current[key]===editing.key&&key!==editing.target)delete current[key];update({...s,currentResumeByTarget:current,resumeImports:(s.resumeImports||[]).map(r=>r.id===editing.id?{...r,title,target:editing.target,jobSnapshot:job?{id:job.id,title:job.title}:null}:r)});closeEditing();setError('');}catch(e){setError(e.message);}};
  return <section className="current-resumes" aria-label="当前简历档案"><header className="resume-feature-heading"><div>{embedded?<h3>管理原稿与本站版本</h3>:<h2>当前简历</h2>}<p>按目标岗位整理上传原稿与本站版本。每个目标可单独选择一份当前使用的简历。</p></div>{all.length>0&&<div className="actions"><button onClick={openImport}>上传 PDF 简历</button><button className="primary" onClick={create}>制作岗位简历 →</button></div>}</header>

@@ -1,5 +1,5 @@
 import {confirmed,careers,cname} from './model.js';
-import {educationFacts,jdRequirements} from './completion-model.js';
+import {educationFacts,jdRequirements,tailoringError} from './completion-model.js';
 import {confirmedResumeProfile} from './resume-content-model.js';
 import {resumeExpressionRows,resumeRelations} from './report-studio-model.js';
 import {hasProfileValue} from './profile-insights-model.js';
@@ -38,4 +38,20 @@ export function resumeReadiness(s,draft){
     {id:'wording',title:'核对岗位表达',ready:!expressions.some(r=>!r.confirmed),text:expressions.some(r=>!r.confirmed)?'仍有岗位表达待本人核对。':'仅将本人确认的岗位表达放入成稿。',required:true},
     {id:'profile',title:'联系资料（可选）',ready:!!profile,text:profile?'采用本人确认的联系资料。':'可回资料页补充，暂不生成联系方式。',required:false}
    ]};
+}
+
+export function createResumeVersion(s,draft,{id,date}){
+ const {facts,education,job,profile}=resumeReadiness(s,draft);
+ if(draft.target&&!job)throw Error('原岗位已不可用，请回编排页重新选择。');
+ if(facts.length!==draft.claimIds.length||education.length!==draft.educationIds.length)throw Error('部分经历已不可用，请重新选择。');
+ if(!facts.length&&!education.length)throw Error('请选择至少一项确认经历或教育记录；缺材料可返回事实源补充。');
+ const issue=tailoringError(job,facts,draft.tailoring);
+ if(issue)throw Error(issue);
+ const name=draft.name.trim()||profile?.name||'';
+ const title=(name?name+' · ':'')+(draft.target?'岗位简历（示例）':'通用简历（示例）');
+ return {id,prior:draft.sourceResumeId||null,title,name,target:draft.target,claimIds:facts.map(fact=>fact.id),
+   profileVersion:s.profileVersion,version:s.resumes.filter(resume=>resume.target===draft.target).length+1,
+   educationFacts:education.map(record=>({...record,history:undefined})),profileSnapshot:profile?{...profile,history:undefined}:null,
+   placements:{...draft.placements},tailoring:JSON.parse(JSON.stringify(draft.tailoring)),
+   jobSnapshot:job?{...job}:null,wording:'保留原文',facts:facts.map(fact=>({...fact})),date};
 }

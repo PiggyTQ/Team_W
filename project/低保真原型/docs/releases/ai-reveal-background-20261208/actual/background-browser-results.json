@@ -1,0 +1,76 @@
+[
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "welcome": {
+      "color": "rgb(252, 249, 242)",
+      "image": "radial-gradient(at 85% 0%, rgba(255, 249, 233, 0.667), rgba(0, 0, 0, 0) 55%), none",
+      "position": "0% 0%, 0% 0%",
+      "animation": "none",
+      "clientWidth": 1150,
+      "scrollWidth": 1150
+    },
+    "canvas": {
+      "color": "rgb(255, 253, 245)",
+      "image": "radial-gradient(circle at 1px 2px, rgba(130, 104, 41, 0.075) 0px, rgba(0, 0, 0, 0) 1px), radial-gradient(circle at 4px 5px, rgba(179, 150, 67, 0.094) 0px, rgba(0, 0, 0, 0) 0.8px), radial-gradient(rgba(255, 236, 170, 0.47), rgba(0, 0, 0, 0) 68%), radial-gradient(rgba(255, 231, 163, 0.4), rgba(0, 0, 0, 0) 70%)",
+      "position": "0px 0px, 3px 4px, -229.998% -94.999%, 254.998% 144.999%",
+      "animation": "assistant-paper-light",
+      "clientWidth": 1150,
+      "scrollWidth": 1150
+    },
+    "frame": {
+      "color": "rgb(255, 253, 245)",
+      "image": "radial-gradient(circle at 1px 2px, rgba(130, 104, 41, 0.075) 0px, rgba(0, 0, 0, 0) 1px), radial-gradient(circle at 4px 5px, rgba(179, 150, 67, 0.094) 0px, rgba(0, 0, 0, 0) 0.8px), radial-gradient(rgba(255, 236, 170, 0.47), rgba(0, 0, 0, 0) 68%), radial-gradient(rgba(255, 231, 163, 0.4), rgba(0, 0, 0, 0) 70%)",
+      "position": "0px 0px, 3px 4px, -146.993% -58.9099%, 190.038% 105.301%",
+      "animation": "assistant-paper-light",
+      "clientWidth": 1150,
+      "scrollWidth": 1150
+    },
+    "reply": {
+      "paper": "rgb(255, 254, 250)",
+      "color": "rgb(32, 59, 83)",
+      "border": "0px",
+      "composer": "rgb(255, 254, 250)"
+    },
+    "errors": []
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "welcome": {
+      "color": "rgb(252, 249, 242)",
+      "image": "radial-gradient(at 85% 0%, rgba(255, 249, 233, 0.667), rgba(0, 0, 0, 0) 55%), none",
+      "position": "0% 0%, 0% 0%",
+      "animation": "none",
+      "clientWidth": 390,
+      "scrollWidth": 390
+    },
+    "canvas": {
+      "color": "rgb(255, 253, 245)",
+      "image": "radial-gradient(circle at 1px 2px, rgba(130, 104, 41, 0.075) 0px, rgba(0, 0, 0, 0) 1px), radial-gradient(circle at 4px 5px, rgba(179, 150, 67, 0.094) 0px, rgba(0, 0, 0, 0) 0.8px), radial-gradient(rgba(255, 236, 170, 0.47), rgba(0, 0, 0, 0) 68%), radial-gradient(rgba(255, 231, 163, 0.4), rgba(0, 0, 0, 0) 70%)",
+      "position": "0px 0px, 3px 4px, -230% -95%, 255% 145%",
+      "animation": "none",
+      "clientWidth": 390,
+      "scrollWidth": 390
+    },
+    "frame": {
+      "color": "rgb(255, 253, 245)",
+      "image": "radial-gradient(circle at 1px 2px, rgba(130, 104, 41, 0.075) 0px, rgba(0, 0, 0, 0) 1px), radial-gradient(circle at 4px 5px, rgba(179, 150, 67, 0.094) 0px, rgba(0, 0, 0, 0) 0.8px), radial-gradient(rgba(255, 236, 170, 0.47), rgba(0, 0, 0, 0) 68%), radial-gradient(rgba(255, 231, 163, 0.4), rgba(0, 0, 0, 0) 70%)",
+      "position": "0px 0px, 3px 4px, -230% -95%, 255% 145%",
+      "animation": "none",
+      "clientWidth": 390,
+      "scrollWidth": 390
+    },
+    "reply": {
+      "paper": "rgb(255, 254, 250)",
+      "color": "rgb(32, 59, 83)",
+      "border": "0px",
+      "composer": "rgb(255, 254, 250)"
+    },
+    "errors": []
+  }
+]
