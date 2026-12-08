@@ -15,7 +15,9 @@ export function previewPlanChange(s,d){
  }
  const tasks=s.tasks.map(t=>{
   if(!valid||t.status==='完成'||!countsTowardPlanBudget(t))return t;
-  const week=planWeekStart(t.due),available=remaining.get(week)??limit,minutes=planMinutes(t.hours);
+  const week=planWeekStart(t.due);
+  if(week&&Object.hasOwn(s.weekBudgets??{},week))return t;
+  const available=remaining.get(week)??limit,minutes=planMinutes(t.hours);
   if(minutes<=available){remaining.set(week,available-minutes);return t;}
   if(d.policy==='缩小后续任务范围'&&available>0){remaining.set(week,0);return {...t,hours:available/60,standard:`缩范围草稿，待本人复核：${t.standard}`,scopeReview:true};}
   return {...t,status:'延期'};

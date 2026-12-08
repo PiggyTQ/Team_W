@@ -1008,7 +1008,7 @@ function App() {
     })}>撤回内容版本</B></>}<AdminHistory record={s.adminContent}/></Panel></>;
   }
   function reportPage() {
-    return <ReportWorkspace s={reportState} tab={tab} id={id} accountId={authUser?.id} link={link} open={open} update={update} go={go} tell={tell} createReport={createReport} reportSnapshot={reportSnapshot} defaultBody={defaultBody} tabs={tabs} />;
+    return <ReportWorkspace s={reportState} tab={tab} id={id} accountId={authUser?.id} link={link} open={open} update={update} go={go} tell={tell} createReport={createReport} reportSnapshot={reportSnapshot} defaultBody={defaultBody} tabs={tabs} resumeSection={urlObj.searchParams.get('resumeSection')} />;
   }
   function download(name, text, type = "text/plain;charset=utf-8") {
     const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type }));

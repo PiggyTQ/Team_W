@@ -1,3 +1,5 @@
+import {planBudgetHours,planDateAt,planTimeZone} from './plan-budget.js';
+
 // No polling, provider calls or persistent private browser cache.
 const supplementalStoragePrefix = 'career-prototype-supplemental-dismissals-v1:';
 const isSupplementalId = id => typeof id === 'string' && /^[a-z][a-z-]{0,79}$/.test(id);
@@ -7,7 +9,8 @@ function browserStorage(){
 }
 
 export function personalSignalKey(s){
-  return JSON.stringify([s.goal,s.budget,s.stage,(s.claims||[]).map(c=>[c.id,c.version,c.status,c.taskId,c.status==='已确认'?[c.text,c.contribution,c.skill,c.withdrawnThrough]:null]),
+  const today=planDateAt(Date.now(),planTimeZone(s));
+  return JSON.stringify([s.goal,s.budget,planBudgetHours(s,today),s.stage,(s.claims||[]).map(c=>[c.id,c.version,c.status,c.taskId,c.status==='已确认'?[c.text,c.contribution,c.skill,c.withdrawnThrough]:null]),
     (s.education||[]).map(e=>[e.id,e.version,e.status]),(s.tasks||[]).map(t=>[t.id,t.version,t.status,t.completed,t.hours,t.dependsOn,t.attempts?.map(a=>[a.id,a.version,a.result]),t.claimStatus]),(s.reviews||[]).map(r=>[r.id,r.version,r.taskId])]);
 }
 export function createSuggestionsController({request,onChange,storage=browserStorage()}){

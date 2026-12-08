@@ -74,7 +74,7 @@ export function createWorkspaceSync({request,onSnapshot,onStatus=()=>{},delay=60
       if(current!==generation||actor!==owner)throw Object.assign(new Error('ACCOUNT_CHANGED'),{code:'ACCOUNT_CHANGED'});
       const local=JSON.parse(latest),changed=Object.keys(local).filter(key=>JSON.stringify(local[key])!==JSON.stringify(base[key]));
       const remoteChanged=Object.keys(remote.state).filter(key=>JSON.stringify(remote.state[key])!==JSON.stringify(base[key]));
-      const dependentGroups=[['tasks','planVersion','planRecords','budget','goal'],['claims','education','profileVersion','analysis','analysisHistory','assessmentCareer','goal']];
+      const dependentGroups=[['tasks','planVersion','planRecords','budget','weekBudgets','goal'],['claims','education','profileVersion','analysis','analysisHistory','assessmentCareer','goal']];
       if(changed.some(key=>remoteChanged.includes(key))||dependentGroups.some(group=>changed.some(key=>group.includes(key))&&remoteChanged.some(key=>group.includes(key)))){failed={conflict:true};notify('conflict',{code:'VERSION_CONFLICT'});throw Object.assign(new Error('VERSION_CONFLICT'),{code:'VERSION_CONFLICT',receipt});}
       const merged={...remote.state};for(const key of changed)merged[key]=local[key];
       revision=remote.revision;saved=JSON.stringify(workspacePayload(remote.state));latest=JSON.stringify(workspacePayload(merged));

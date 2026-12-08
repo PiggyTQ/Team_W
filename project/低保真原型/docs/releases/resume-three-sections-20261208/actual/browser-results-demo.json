@@ -1,0 +1,67 @@
+[
+  {
+    "name": "desktop-demo-zh",
+    "checks": [
+      "Personal name and confirmed contact selection update the persistent preview",
+      "Education sources include only confirmed rows and controls toggle the selected record",
+      "Projects include only confirmed source material, preserve ordering, and open then return from evidence",
+      "Existing job-wording workflow remains reachable from projects",
+      "Existing readiness checklist remains reachable",
+      "Shared original-text check saves a version with the right facts, order, education, optional contacts and target",
+      "Old resume route alias keeps a direct section link and reload keeps draft and saved version"
+    ],
+    "screenshots": [
+      "personal-desktop.png",
+      "education-desktop.png",
+      "projects-desktop.png"
+    ],
+    "passed": true,
+    "tabKeyboard": true,
+    "pageErrors": [],
+    "modelRequests": [],
+    "externalRequests": []
+  },
+  {
+    "name": "narrow-demo-en",
+    "checks": [
+      "English 390px direct Projects and tab switch leave preview intact and cause no horizontal overflow"
+    ],
+    "screenshots": [
+      "projects-en-390.png"
+    ],
+    "passed": true,
+    "geometry": {
+      "width": 390,
+      "scrollWidth": 390,
+      "tabX": 18,
+      "tabWidth": 354,
+      "paperX": 18,
+      "paperWidth": 354
+    },
+    "pageErrors": [],
+    "modelRequests": [],
+    "externalRequests": []
+  },
+  {
+    "name": "empty-demo-zh",
+    "checks": [
+      "No available facts: education and project actions point back to existing source entry positions"
+    ],
+    "screenshots": [],
+    "passed": true,
+    "pageErrors": [],
+    "modelRequests": [],
+    "externalRequests": []
+  },
+  {
+    "name": "source-routes-demo-zh",
+    "checks": [
+      "Personal and education editors open the matching sources and return to the matching module; Projects opens manual entry for a course project"
+    ],
+    "screenshots": [],
+    "passed": true,
+    "pageErrors": [],
+    "modelRequests": [],
+    "externalRequests": []
+  }
+]

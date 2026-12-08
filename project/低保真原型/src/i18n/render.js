@@ -27,13 +27,14 @@ import registrationPracticeCopy from './registration-practice-en.json' with {typ
 import assessmentMaterialsCopy from './assessment-materials-en.json' with {type:'json'};
 import careerReportModulesCopy from './career-report-modules-en.json' with {type:'json'};
 import careerReportAssessmentCopy from './career-report-assessment-en.json' with {type:'json'};
+import resumeWorkbenchCopy from './resume-workbench-en.json' with {type:'json'};
 Object.assign(catalog,registrationPracticeCopy,careerJobsExperienceCopy,careerReadingGuideTranslations,careerExperienceCopy,growthCopy,careerExplorationCopy,discussionCopy,agentCopy,stageCopy,schedulerCopy,reviewedCopy,dailyExecutionCopy,resourceCentreCopy,learningPlanCopy,careerReportCopy,practiceProjectCopy,skillTreeCopy,skillLearningCopy,skillTeachingCopy,careerGrowthJobsCopy,skillPracticeActionCopy,skillCareerValueCopy,skillBankCopy,canaryGatePracticeCopy);
 export const LANGUAGE_KEY='career-prototype-language';
 const initialLanguage=()=>{try{return globalThis.localStorage?.getItem(LANGUAGE_KEY)==='en'?'en':'zh';}catch{return 'zh';}};
 let language=initialLanguage();
 const listeners=new Set(),cache=new Map();
 // Public catalog dictionaries are registered before response data is rendered.
-Object.assign(catalog,assessmentMaterialsCopy,careerReportModulesCopy,careerReportAssessmentCopy);
+Object.assign(catalog,assessmentMaterialsCopy,careerReportModulesCopy,careerReportAssessmentCopy,resumeWorkbenchCopy);
 export const getEnglishTranslations=()=>({...catalog});
 export function registerPublicTranslations(entries){
   if(!entries||typeof entries!=='object'||Array.isArray(entries))return;

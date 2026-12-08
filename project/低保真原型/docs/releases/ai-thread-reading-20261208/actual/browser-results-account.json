@@ -1,0 +1,159 @@
+{
+  "localOnly": true,
+  "browser": "Microsoft Edge",
+  "provider": "injected fixture",
+  "realProviderCalls": 0,
+  "providerRequests": [
+    {
+      "message": "我想应聘前端开发，还要补足哪些 HTML、CSS、JavaScript 技能？",
+      "citations": [
+        {
+          "id": "knowledge:foundation-SW_FE-learning-whole",
+          "title": "前端开发工程师 · 入门学习方向"
+        },
+        {
+          "id": "knowledge:foundation-SW_FE-definition-whole",
+          "title": "前端开发工程师 · 项目整理的功能定义"
+        },
+        {
+          "id": "knowledge:foundation-SW_FE-tasks-whole",
+          "title": "前端开发工程师 · 项目整理的典型任务"
+        },
+        {
+          "id": "knowledge:foundation-SW_BE-learning-whole",
+          "title": "后端开发工程师 · 入门学习方向"
+        },
+        {
+          "id": "knowledge:foundation-SW_BE-definition-whole",
+          "title": "后端开发工程师 · 项目整理的功能定义"
+        }
+      ]
+    },
+    {
+      "message": "页面交互的实践项目里，怎样检查键盘操作与错误状态？",
+      "citations": [
+        {
+          "id": "knowledge:public-lesson-backend-api-contract-zh",
+          "title": "OpenAPI 与错误契约"
+        },
+        {
+          "id": "knowledge:foundation-SW_FE-definition-whole",
+          "title": "前端开发工程师 · 项目整理的功能定义"
+        },
+        {
+          "id": "knowledge:public-lesson-frontend-form-errors-zh",
+          "title": "表单错误与提示"
+        },
+        {
+          "id": "knowledge:foundation-SW_FE-tasks-whole",
+          "title": "前端开发工程师 · 项目整理的典型任务"
+        },
+        {
+          "id": "knowledge:public-lesson-frontend-web-vitals-zh",
+          "title": "加载与交互体验"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    "existing account-mode welcome layout and DeepSeek capability shown",
+    "real discussion workbench loads after first send, pending state appears, then rich unboxed answer and upper-right Back",
+    "desktop right source rail opens on demand with actual sources, exact source selection, opener toggle, Escape/button close and focus restoration",
+    "390px mobile uses a body-portal native modal with native keyboard containment, Escape and focus restoration",
+    "motion-enabled new reply reveals text progressively and “显示全文” completes it instantly",
+    "follow-up retains both answers and opens only that answer’s source records",
+    "top-right Back returns to the original AI workbench welcome",
+    "history reopens both stored answers; a page reload restores rich content and its original sources without replaying the animation",
+    "no page exceptions, new console errors, paid-provider calls or private test data disclosed"
+  ],
+  "viewport": {
+    "desktopTranscript": {
+      "x": 375,
+      "y": 163.390625,
+      "width": 960,
+      "height": 722.5625,
+      "right": 1335,
+      "bottom": 885.953125,
+      "border": "0px",
+      "background": "rgba(0, 0, 0, 0)",
+      "overflow": "visible"
+    },
+    "desktopAnswer": {
+      "width": 1440,
+      "document": 1440,
+      "height": 1000
+    },
+    "desktopRail": {
+      "rail": {
+        "x": 1106.625,
+        "y": 169,
+        "width": 295.375,
+        "height": 665,
+        "right": 1402,
+        "bottom": 834,
+        "border": "1px",
+        "background": "rgb(255, 253, 248)",
+        "overflow": "hidden"
+      },
+      "thread": {
+        "x": 308,
+        "y": 163.390625,
+        "width": 776.75,
+        "height": 822,
+        "right": 1084.75,
+        "bottom": 985.390625,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "overflow": "visible"
+      }
+    },
+    "desktopRailClosed": {
+      "width": 1440,
+      "document": 1440,
+      "height": 1000
+    },
+    "mobileAnswer": {
+      "width": 390,
+      "document": 390,
+      "height": 844
+    },
+    "mobileRail": {
+      "x": 0,
+      "y": 270.21875,
+      "width": 390,
+      "height": 573.78125,
+      "right": 390,
+      "bottom": 844,
+      "border": "1px",
+      "background": "rgb(255, 253, 248)",
+      "overflow": "hidden"
+    },
+    "mobileRailClosed": {
+      "width": 390,
+      "document": 390,
+      "height": 844
+    }
+  },
+  "pageErrors": [],
+  "consoleErrors": [
+    "Each child in a list should have a unique \"key\" prop.%s%s See https://react.dev/link/warning-keys for more information. \n\nCheck the render method of `B`.  It was passed a child from App.",
+    "Each child in a list should have a unique \"key\" prop.%s%s See https://react.dev/link/warning-keys for more information. \n\nCheck the render method of `B`.  It was passed a child from App."
+  ],
+  "consoleWarnings": [],
+  "blockedExternalRequests": [],
+  "screenshots": [
+    "desktop-welcome.png",
+    "desktop-pending.png",
+    "desktop-answer.png",
+    "desktop-sources.png",
+    "mobile-answer.png",
+    "mobile-answer-full.png",
+    "mobile-sources.png"
+  ],
+  "passed": true,
+  "baselineConsoleComparison": {
+    "gitRevision": "a000ea0",
+    "result": "Same existing React key warning appeared on the original welcome route, before sending"
+  },
+  "newConsoleErrors": []
+}

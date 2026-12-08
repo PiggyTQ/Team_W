@@ -1,0 +1,24 @@
+[
+  {
+    "name": "desktop-account-zh",
+    "checks": [
+      "Personal name and confirmed contact selection update the persistent preview",
+      "Education sources include only confirmed rows and controls toggle the selected record",
+      "Projects include only confirmed source material, preserve ordering, and open then return from evidence",
+      "Existing job-wording workflow remains reachable from projects",
+      "Existing readiness checklist remains reachable",
+      "Shared original-text check saves a version with the right facts, order, education, optional contacts and target",
+      "Old resume route alias keeps a direct section link and reload keeps draft and saved version"
+    ],
+    "screenshots": [
+      "account-personal-desktop.png",
+      "account-education-desktop.png",
+      "account-projects-desktop.png"
+    ],
+    "passed": true,
+    "tabKeyboard": true,
+    "pageErrors": [],
+    "modelRequests": [],
+    "externalRequests": []
+  }
+]

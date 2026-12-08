@@ -4,7 +4,7 @@ import {careers, makeTask} from '../../src/model.js';
 import {learningLibraryRoute} from '../../shared/learning-library.mjs';
 import {applyTaskEdit, validateTaskEdit} from '../../src/task-edit-model.js';
 import {learningQuestionKind, learningRequest} from '../../src/learning-plan-question.js';
-import {addPlanDays, isPlanDate, planBudgetOverage, planDateAt, planMinutes, planTimeZone, planWeekStart, weeklyPlanBudget} from '../../src/plan-budget.js';
+import {addPlanDays, isPlanDate, planBudgetHours, planBudgetOverage, planDateAt, planMinutes, planTimeZone, planWeekStart, weeklyPlanBudget} from '../../src/plan-budget.js';
 
 const PREVIEW_LIFETIME = 20 * 60_000;
 const released = new Set(['取消','跳过','延期']);
@@ -238,11 +238,13 @@ export function createLearningPlanner({business, library, now = Date.now, key = 
     const language = input.language;
     const [start,end]=planningWindow(question,today,request.duration);
     const limit = {minutes:request.minutes,extra:request.extra&&request.minutes!==null};
-    if(limit.extra){
-      limit.weekCaps={};
-      for(let week=planWeekStart(start);week<=end;week=addPlanDays(week,7)) limit.weekCaps[week]=weeklyPlanBudget(state,week).allocatedMinutes+limit.minutes;
+    if(limit.extra)limit.weekCaps={};
+    let maxBudgetMinutes=0;
+    for(let week=planWeekStart(start);week<=end;week=addPlanDays(week,7)){
+      maxBudgetMinutes=Math.max(maxBudgetMinutes,planMinutes(planBudgetHours(state,week)));
+      if(limit.extra)limit.weekCaps[week]=weeklyPlanBudget(state,week).allocatedMinutes+limit.minutes;
     }
-    const limitMinutes = Math.min(planMinutes(state.budget),request.extra?Infinity:request.minutes??Infinity);
+    const limitMinutes = Math.min(maxBudgetMinutes,request.extra?Infinity:request.minutes??Infinity);
     const search = library.search({career:request.career});
     const existing = new Set(state.tasks.filter(activeResource).map(task=>task.learningResource.id));
     const lesson = item => item.kind==='lesson'||item.kind==='project';

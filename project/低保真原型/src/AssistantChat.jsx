@@ -7,6 +7,7 @@ import {agentResponseUsesKnowledge,agentMessageAvailable,hasExternalConsent} fro
 import AgentMessage from './AgentMessage';
 import {ChatFileDraft,ChatFilePicker} from './ChatAttachments';
 import {AssistantDiscussionLayout,DiscussionContext} from './AssistantDiscussionLayout';
+import useDiscussionScroll from './useDiscussionScroll';
 import './agent-live.css';
 
 const taskStarts = [
@@ -27,6 +28,7 @@ export default function AssistantChat({ s, conv, update, open, send, link, propo
   const inlineError=live?liveAgent.error:error;
   const chooseScope=()=>{if(pending)liveAgent.cancel();open('scope');};
   const surface = useRef(null), stream = useRef(null), input = useRef(null), focusAfterSend = useRef(false);
+  const {follow:followDiscussion}=useDiscussionScroll(stream,discussionView);
   useLayoutEffect(() => {
     const field = input.current;
     if (!field) return;
@@ -64,8 +66,9 @@ export default function AssistantChat({ s, conv, update, open, send, link, propo
     return () => { observer.disconnect(); window.removeEventListener('resize', fit); };
   }, [conv.id, conv.messages.length,pending]);
   useEffect(() => {
-    if (stream.current) stream.current.scrollTop = conv.messages.length ? stream.current.scrollHeight : 0;
-  }, [conv.id, conv.messages.length]);
+    if (discussionView) followDiscussion();
+    else if (stream.current) stream.current.scrollTop = conv.messages.length ? stream.current.scrollHeight : 0;
+  }, [conv.id, conv.messages.length, discussionView, followDiscussion]);
   useLayoutEffect(() => {
     if (discussionView && focusAfterSend.current) {
       focusAfterSend.current = false;
@@ -91,7 +94,7 @@ export default function AssistantChat({ s, conv, update, open, send, link, propo
       {live&&!consent&&<><p className="agent-inline-status">发送前请先确认资料范围与 DeepSeek 外发授权。</p><button type="button" className="agent-status-action" onClick={chooseScope}>选择并确认资料范围</button></>}
       {live&&!supported&&<p className="agent-inline-status">此模式尚未开放真实 AI。请切换到职业咨询、评估解释或计划推演。</p>}
       {pending&&<p className="agent-inline-status" role="status">正在请求 DeepSeek，可以取消。取消后问题仍保留。</p>}
-      <div className={'chat-composer-heading'+(discussionView?'':' sr-only')}><label className="chat-input-label" htmlFor="assistant-question">{discussionView?tx('继续讨论','Continue the discussion'):'你的问题'}</label></div>
+      <div className="chat-composer-heading sr-only"><label className="chat-input-label" htmlFor="assistant-question">{discussionView?tx('继续讨论','Continue the discussion'):'你的问题'}</label></div>
       <ChatFileDraft attachments={chatFiles} demo/><textarea ref={input} id="assistant-question" aria-label={displayText(live?'当前问题':'当前问题（本机自动保留）')} value={draft} onChange={e => setDraft(e.target.value)} placeholder={tx('说说你现在想理清的事…','What would you like to work through?')} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing&&e.keyCode!==229) { e.preventDefault(); submit(); } }} />
       <div className="composer-controls"><ChatFilePicker attachments={chatFiles}/>{empty&&!discussionView?<>{live&&<button className="chat-source-trigger" type="button" onClick={chooseScope}><AssistantSymbol name="attachment" size={22}/>{tx('本次资料','Sources')}</button>}<details className="chat-options"><summary>{tx('讨论选项','Discussion options')}</summary><div className="chat-options-panel">{modeControl}{demoControl}</div></details></>:<>{modeControl}{demoControl}</>}{pending&&<button className="agent-cancel" type="button" onClick={()=>liveAgent.cancel()}>取消请求</button>}<button className="primary chat-send" type="submit" disabled={!canSend} aria-describedby="assistant-input-requirement" aria-label={live?'发送至 DeepSeek':'发送并显示模拟结果'}>{(!empty||discussionView)&&(pending?'请求中':'发送')}<AssistantSymbol name="up" size={empty&&!discussionView?22:18}/></button></div>
       <p id="assistant-input-requirement" className={'composer-disclaimer'+(empty&&!discussionView?' sr-only':'')}>{live?'Enter 发送 · Shift + Enter 换行 · 仅发送已选范围 · 建议尚未应用':discussionView||conv.messages.length ? <>{!draft.trim() && <span className="sr-only">先输入问题后再发送。 </span>}Enter 发送 · Shift + Enter 换行 · 业务变更需本人确认</> : <>{!draft.trim() && <>先输入问题后再发送。 </>}Enter 发送，Shift + Enter 换行 · 回答为模拟示例，业务变更需本人确认</>}</p>
@@ -101,7 +104,7 @@ export default function AssistantChat({ s, conv, update, open, send, link, propo
   const scopeDescription=scopeCount
     ? tx(`已选 ${scopeCount} 项确认片段`,`${scopeCount} confirmed excerpts selected`)
     : tx('未选用个人资料','No personal materials selected');
-  const messages=conv.messages.map(m => <AgentMessage key={m.id} s={s} message={m} onSave={saveAnswer} onReport={live&&liveAgent.report?category=>liveAgent.report({answerRef:{conversationId:conv.id,messageId:m.id},category}):null} saved={(s.aiNotes||[]).some(n=>n.messageId===m.id)}/>);
+  const messages=conv.messages.map(m => <AgentMessage key={m.id} s={s} message={m} reading={discussionView} onSave={saveAnswer} onReport={live&&liveAgent.report?category=>liveAgent.report({answerRef:{conversationId:conv.id,messageId:m.id},category}):null} saved={(s.aiNotes||[]).some(n=>n.messageId===m.id)}/>);
   if (discussionView) return <AssistantDiscussionLayout context={live&&
     <DiscussionContext status={serviceStatus}>
       <dl className="assistant-context-facts">
@@ -112,11 +115,10 @@ export default function AssistantChat({ s, conv, update, open, send, link, propo
         {tx('选择本次可用资料','Choose discussion sources')}<AssistantSymbol name="arrow" size={16}/>
       </button>
     </DiscussionContext>
-  } actions={!live&&proposal}>
+  } actions={!live&&proposal} composer={composer}>
     <div ref={stream} className="assistant-thread-log chat-stream" role="log" aria-label="当前讨论消息" aria-live="polite" tabIndex={empty?undefined:0}>
       {empty?<p className="assistant-thread-empty">{tx('暂无消息。输入一个问题开始讨论。','No messages yet. Enter a question to begin.')}</p>:messages}
     </div>
-    {composer}
   </AssistantDiscussionLayout>;
   return <div ref={surface} className={`ai-chat-surface ${conv.messages.length ? "has-messages" : "is-empty"}${live?' is-live':''}`}>
     {!empty&&<><header className="chat-toolbar"><div className="chat-session-title"><span className="chat-session-symbol"><AssistantSymbol name="identity" size={38}/></span><div><h2>{conv.title}</h2><span className={`chat-service-status${live&&!liveAgent.enabled?' is-disabled':''}`}><i aria-hidden="true"/>{live?(liveAgent.loading?'正在检查 AI 服务':liveAgent.enabled?'DeepSeek · 只读建议':'AI 服务尚未启用'):'模拟 AI · 未连接模型'}</span></div></div><button onClick={chooseScope} aria-label="选择本次可用资料" title="选择本次可用资料"><AssistantSymbol name="files" size={17}/><span className="chat-scope-button-label">选择本次可用资料</span></button></header>

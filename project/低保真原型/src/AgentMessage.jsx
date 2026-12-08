@@ -29,7 +29,7 @@ function Citation({citation,index}){
   </section>;
 }
 
-export default function AgentMessage({s,message,onSave,onReport,saved=false}){
+export default function AgentMessage({s,message,onSave,onReport,saved=false,reading=false}){
   const [reportState,setReportState]=useState('');
   const m=message,assistant=m.role!=='user',real=m.provider==='deepseek',response=m.agentResponse;
   const digest=useAgentKnowledgeDigest(),privacyAvailable=agentMessageAvailable(s,m),available=privacyAvailable&&agentKnowledgeAvailable(m,digest);
@@ -43,8 +43,8 @@ export default function AgentMessage({s,message,onSave,onReport,saved=false}){
       {!available?<p className="agent-retracted">{privacyAvailable?'知识版本尚未核对或已变化，此回答与缓存引用暂不展示。请重新核对知识后生成。':'引用或授权已变化，原消息与缓存依据已隐藏。请重新选择资料后提问。'}</p>:invalid?<p className="agent-retracted">回答记录格式不可用，未显示正文。请重新提问。</p>:<>
         {!assistant&&<ChatFileNames names={m.attachmentNames}/>}
         {structured?<div className="agent-statements">{statements.map((row,index)=><section key={index} className={`agent-statement agent-statement-${row.kind}`}>
-          <h4>{labels[row.kind]}</h4><AssistantReply text={row.text}/>
-        </section>)}</div>:<p translate="no">{assistant&&!real?displayPublicText(m.text):m.text}</p>}
+          <h4>{labels[row.kind]}</h4><AssistantReply text={row.text} statements={[row]}/>
+        </section>)}</div>:reading&&assistant?<AssistantReply text={displayPublicText(m.text)}/>:<p translate="no">{assistant&&!real?displayPublicText(m.text):m.text}</p>}
         {assistant&&<details className="agent-reference-details"><summary>引用与使用范围</summary>
           {structured?<>
             {response.citations.length?response.citations.filter(c=>c&&typeof c.id==='string').map((citation,index)=><Citation key={citation.id} citation={citation} index={index}/>):<p>本次回答暂无引用。</p>}

@@ -1,0 +1,64 @@
+{
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "language": "en",
+  "account": false,
+  "checks": [
+    {
+      "text": "Both same-style actions stack inside the budget card and the mode switch is outside both cards.",
+      "details": {
+        "card": {
+          "x": 320,
+          "y": 173.390625,
+          "width": 1246,
+          "height": 162.171875
+        },
+        "actions": [
+          {
+            "x": 1377.78125,
+            "y": 202.078125,
+            "width": 167.21875,
+            "height": 48.390625
+          },
+          {
+            "x": 1377.78125,
+            "y": 258.46875,
+            "width": 167.21875,
+            "height": 48.390625
+          }
+        ],
+        "style": {
+          "background": "rgb(245, 183, 10)",
+          "color": "rgb(1, 62, 117)",
+          "border": "rgb(197, 147, 8)",
+          "radius": "999px",
+          "fontWeight": "500"
+        }
+      }
+    },
+    {
+      "text": "Arrange action opens the existing precheck without creating a task on cancel."
+    },
+    {
+      "text": "Week/day tabs, a date tile and arrows keep title, range, scope, task count and budget in sync."
+    },
+    {
+      "text": "Budget edit prefills the week total, cancel restores focus, and too-low input leaves calendar tasks intact."
+    },
+    {
+      "text": "Budget override persists on reload, preserves tasks, and does not affect the next week."
+    },
+    {
+      "text": "Day view reflects the saved weekly edit at one-seventh capacity."
+    },
+    {
+      "text": "A date change from the waiting list cannot overfill the edited week capacity."
+    }
+  ],
+  "pages": [],
+  "pageErrors": [],
+  "realProviderCalls": 0,
+  "passed": true
+}

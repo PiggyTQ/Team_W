@@ -5,6 +5,7 @@ import {normalizeCareerLinks} from './career-material-links.js';
 import {normalizeCareerTrials} from './career-trial-model.js';
 import {normalizeComparisonNotes} from './career-comparison-notes.js';
 import {educationEntryFields,educationStages,educationStageStatuses,higherEducationStatuses} from './completion-model.js';
+import {normalizePlanWeekBudgets} from './plan-budget.js';
 
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const own=(value,key)=>Object.hasOwn(value,key);
@@ -80,7 +81,7 @@ export function normalizePrototypeState(value){
     audit:item=>checkedRecord(item),conversations:conversation,resumeImports:item=>checkedRecord(item),aiNotes:item=>checkedRecord(item),analysisHistory:analysis
   };
   const types={
-    budget:numeric,goal:nullable(string),backup:nullable(string),compare:strings,favorites:strings,aiScope:strings,skillStudy:normalizeSkillStudy,careerTrials:normalizeCareerTrials,comparisonNotes:normalizeComparisonNotes,
+    budget:numeric,weekBudgets:normalizePlanWeekBudgets,goal:nullable(string),backup:nullable(string),compare:strings,favorites:strings,aiScope:strings,skillStudy:normalizeSkillStudy,careerTrials:normalizeCareerTrials,comparisonNotes:normalizeComparisonNotes,
     educationBackground,
     preferences:item=>fields(item,base.preferences),claimDraft:item=>fields(item,base.claimDraft,{guidedParts:parts=>fields(parts,{context:'',action:'',outcome:''}),rawText:string}),decision:item=>fields(item,base.decision),
     adminSource:item=>fields(item,base.adminSource),adminContent:item=>fields(item,base.adminContent),

@@ -103,6 +103,17 @@ test('Each Web intent uses its own prompt while the JSON and evidence rules rema
   assert.equal(buildAgentPrompt({projectRows: []}).playbook, 'tutor');
 });
 
+test('Full workbench conversation requests an answer hierarchy while compact replies stay concise',()=>{
+  const full=buildAgentPrompt({discussion:resolvedIntent('direction')});
+  assert.match(full.system,/### 小标题/);
+  assert.match(full.system,/编号列表/);
+  assert.match(full.system,/不写命中率或置信度/);
+  assert.match(full.system,/fact 必须保持引用原文/);
+  const compact=buildAgentPrompt({request:{context:{surface:'sidebar'}},discussion:resolvedIntent('direction')});
+  assert.doesNotMatch(compact.system,/### 小标题/);
+  assert.match(compact.system,/一到两条回应/);
+});
+
 test('Draft permissions use only appropriate source rows actually included in the model evidence', () => {
   const selected = [task('a'), task('b'), task('done', '完成')];
   const next = resolvedIntent('plan', 'next-step', selected);

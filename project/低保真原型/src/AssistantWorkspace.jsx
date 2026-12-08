@@ -10,6 +10,7 @@ import './assistant-discussion-layout.css';
 
 export default function AssistantWorkspace({ s, conv, link, update, open, aiContent, tabs, confirmAction, taskPage=null, navigate, discussionView=false }) {
   const en=useLanguage()==='en',config=assistantTasks[taskPage];
+  const reading=discussionView&&!taskPage;
   const [history, setHistory] = useState(false), [query, setQuery] = useState('');
   const historyRows = s.conversations.filter(c => (!c.assistantHomeDraft || c.messages.length) && c.title.includes(query));
   const dialog = useRef(null), trigger = useRef(null);
@@ -26,16 +27,23 @@ export default function AssistantWorkspace({ s, conv, link, update, open, aiCont
     update(prev=>({...prev,conversations:[...prev.conversations,item]}));
     close();navigate?.(discussionRoute(item));
   };
-  const management=<><button ref={trigger} onClick={() => setHistory(true)}><AssistantSymbol name="history" size={17}/>历史讨论</button><button onClick={()=>open('aiNotes')}><AssistantSymbol name="note" size={17}/>本人笔记</button><button className="assistant-create" onClick={create}><AssistantSymbol name="plus" size={19}/>新讨论</button></>;
+  const management=<>
+    <button ref={trigger} className={reading?'assistant-reading-tool':undefined} title={reading?(en?'History':'历史讨论'):undefined} onClick={() => setHistory(true)}>
+      <AssistantSymbol name="history" size={17}/>{reading?<span>历史讨论</span>:'历史讨论'}
+    </button>
+    <button className={reading?'assistant-reading-tool':undefined} title={reading?(en?'My notes':'本人笔记'):undefined} onClick={()=>open('aiNotes')}>
+      <AssistantSymbol name="note" size={17}/>{reading?<span>本人笔记</span>:'本人笔记'}
+    </button>
+    <button className="assistant-create" onClick={create}><AssistantSymbol name="plus" size={19}/>新讨论</button>
+  </>;
+  const backLink=link('/assistant',<><AssistantSymbol name="arrowBack" size={18}/>{en?'Back':'返回'}</>);
   return <div className={"assistant-page assistant-page-focused assistant-reference-page"+(taskPage?" assistant-task-page":"")+(discussionView?" assistant-discussion-page":"")}>
-    {(taskPage||discussionView)&&<nav className="assistant-task-back" aria-label={en?'AI workspace navigation':'AI 工作台导航'}>
-      {link('/assistant',<><AssistantSymbol name="arrowBack" size={18}/>{en?'Back':'返回'}</>)}
-    </nav>}
+    {taskPage&&<nav className="assistant-task-back" aria-label={en?'AI workspace navigation':'AI 工作台导航'}>{backLink}</nav>}
     <div className="assistant-chat-top">
       {taskPage?<header className="assistant-task-heading"><div><AssistantSymbol name={config.icon} size={36}/><h1>{config.title[en?1:0]}</h1></div><p>{config.description[en?1:0]}</p></header>
-        :discussionView?<header className="assistant-discussion-heading"><h1>{conv.title}</h1></header>
+        :reading?<h1 className="sr-only" translate="no">{conv.title}</h1>
         :<AssistantPageHeader s={s} link={link}/>}
-      <div className="assistant-chat-actions">{management}</div>
+      <div className="assistant-chat-actions">{management}{reading&&<nav className="assistant-discussion-return" aria-label={en?'AI workspace navigation':'AI 工作台导航'}>{backLink}</nav>}</div>
     </div>
     <section className="assistant-main" aria-label="AI 职业咨询">{aiContent()}</section>
     <dialog ref={dialog} className="chat-history-drawer" aria-labelledby="history-title" onCancel={e => { e.preventDefault(); close(); }}>

@@ -1,5 +1,5 @@
 import {dependencyBlock} from './completion-model.js';
-import {isPlanDate,planBudgetOverage} from './plan-budget.js';
+import {isPlanDate,planBudgetHours,planBudgetOverage} from './plan-budget.js';
 export const stoppedTask=t=>['延期','跳过','取消'].includes(t.status);
 export const closedTask=t=>t.status==='完成'||stoppedTask(t);
 export function validateTaskEdit(s,t,d) {
@@ -13,11 +13,11 @@ export function validateTaskEdit(s,t,d) {
   if(d.status==='完成'&&!t.completed&&(t.mode==='S2'||!t.note?.trim()))return '先在实践页记录实际结果并检查完成条件，不能通过编辑安排跳过完成要求。';
   if(!closedTask(d)) {
     if(Number(d.hours)<=0)return '活动任务的预计投入须大于0小时。';
-    if(!s.budget||Number(s.budget)<=0)return '总预算未定，请先设置预算；不会直接恢复任务。';
+    if(!(Number(planBudgetHours(s,d.due))>0))return '总预算未定，请先设置预算；不会直接恢复任务。';
   }
   const updated={...t,due:d.due||'',hours:Number(d.hours),status:d.status};
   const overage=planBudgetOverage(s,{...s,tasks:s.tasks.map(task=>task.id===t.id?updated:task)});
-  if(overage)return `调整后共 ${overage.allocatedMinutes/60} 小时，超过本周期预算 ${s.budget} 小时；请缩小投入或先调整预算。`;
+  if(overage)return `调整后共 ${overage.allocatedMinutes/60} 小时，超过本周期预算 ${planBudgetHours(s,overage.weekStart)} 小时；请缩小投入或先调整预算。`;
   return '';
 }
 export function applyTaskEdit(s,id,d,base) {

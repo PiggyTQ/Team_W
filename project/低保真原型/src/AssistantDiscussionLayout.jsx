@@ -2,17 +2,16 @@ import React from 'react';
 import AssistantSymbol from './AssistantSymbols';
 import {useLanguage} from './i18n/render';
 
-export function AssistantDiscussionLayout({context, actions, children}) {
+export function AssistantDiscussionLayout({context, actions, evidence, composer, children}) {
   const en = useLanguage() === 'en';
-  return <><div className={'assistant-discussion-layout'+(context?'':' assistant-discussion-layout--single')}>
-    {context&&<aside className="assistant-discussion-context">{context}</aside>}
+  return <><div className="assistant-discussion-layout assistant-reading-layout" data-evidence={evidence ? 'open' : undefined}>
     <section className="assistant-discussion-thread" aria-labelledby="assistant-thread-heading">
-      <header className="assistant-thread-heading">
-        <AssistantSymbol name="identity" size={22}/>
-        <h2 id="assistant-thread-heading">{en ? 'Conversation' : '对话记录'}</h2>
-      </header>
+      <h2 className="sr-only" id="assistant-thread-heading">{en ? 'Conversation' : '对话记录'}</h2>
       {children}
+      {composer&&<div className="assistant-reading-composer">{composer}</div>}
     </section>
+    {evidence&&<div className="assistant-reading-evidence">{evidence}</div>}
+    {context&&<aside className="assistant-discussion-context">{context}</aside>}
     {actions && <aside className="assistant-discussion-actions">{actions}</aside>}
   </div><div id="assistant-discussion-guide-dock"/></>;
 }

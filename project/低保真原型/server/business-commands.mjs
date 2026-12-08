@@ -17,6 +17,7 @@ import {currentPracticeEvidence} from '../src/skill-practice-workbook.js';
 import {practiceKind} from '../src/skill-practice-tasks.js';
 import {changeAccountPlanRecords,mergeLegacyAccountPlan,normalizeAccountPlanRecords} from '../src/account-plan-records.js';
 import {reviewSignature} from '../src/plan-stage-model.js';
+import {applyPlanWeekBudget} from '../src/plan-budget.js';
 import {bankFor} from '../shared/skill-bank.js';
 import {createSkillBankStore} from './skill-bank/store.mjs';
 import {normalizeCareerLinks} from '../src/career-material-links.js';
@@ -30,6 +31,7 @@ const COMMANDS=new Set(['assessment.create','skill.check','skill.bank.start','sk
 const origin='server-command-v1';
 COMMANDS.add('plan.learning.confirm');
 COMMANDS.add('plan.records');
+COMMANDS.add('plan.budget');
 COMMANDS.add('materials.save');
 const sorted=value=>Array.isArray(value)?value.map(sorted):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,sorted(value[key])])):value;
 const hash=value=>createHash('sha256').update(JSON.stringify(sorted(value))).digest('hex');
@@ -191,6 +193,10 @@ export function createBusinessCommands({db,business,knowledge,learningPlanner,no
         const result={...checkGrowthArtifact(course.growth,input,task.draft,{now,expected}),packHash:course.packHash,expectedDigest:artifactDigest(JSON.stringify(expected)),instance:task.practiceInstance||null};
         next=withTask(s,{...task,projectCheck:{...result,authority},version:task.version+1,selfcheck:false});
         refs={taskId:task.id,result};
+      }else if(type==='plan.budget'){
+        fields(payload,['weekStart','hours','planVersion']);
+        next=applyPlanWeekBudget(s,payload);
+        refs={weekStart:payload.weekStart,hours:payload.hours,planVersion:next.planVersion};
       }else if(type==='plan.records'){
         fields(payload,['baseRecordsRevision','confirmation','changes','legacy']);
         const current=normalizeAccountPlanRecords(s.planRecords);
@@ -337,6 +343,7 @@ export function createBusinessCommands({db,business,knowledge,learningPlanner,no
 /** Draft synchronization must not rewrite server-issued results or receipts. */
 export function guardCommandRecords(previous,next){
   requireValue(hash(previous.planRecords??null)===hash(next.planRecords??null),'COMMAND_REQUIRED',409);
+  requireValue(hash(previous.weekBudgets??{})===hash(next.weekBudgets??{}),'COMMAND_REQUIRED',409);
   const isServer=row=>row?.authority?.origin===origin;
   const identical=(a,b)=>hash(a)===hash(b);
   for(const claim of next.claims){

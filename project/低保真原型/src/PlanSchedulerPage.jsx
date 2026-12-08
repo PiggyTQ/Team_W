@@ -22,23 +22,22 @@ function PlanEditor({editor,today,busy,error,onChange,onSave,onCancel}){
  useEffect(()=>{name.current?.focus({preventScroll:true});name.current?.scrollIntoView({block:'nearest'});},[]);
  return <>
   <div className="scheduler-detail-heading"><h2 id="scheduler-editor-title" className="scheduler-title">{draft.id?'编辑计划':'新增计划'}</h2></div>
-  {!draft.id&&<p className="scheduler-detail-copy">保存后可继续安排执行日期和时间。</p>}
   <form className="scheduler-form scheduler-editor" aria-labelledby="scheduler-editor-title" onSubmit={onSave}>
    <div className="scheduler-fields scheduler-editor-fields">
     <label className="scheduler-editor-wide"><span>计划名称</span><input ref={name} name="title" value={draft.title} onChange={change} maxLength={160} required disabled={busy}/></label>
-    {!draft.id&&<label><span>计划周期</span><select name="period" value={period} onChange={change} disabled={busy}>
-     {goalPeriods.map(option=><option key={option.id} value={option.id}>{option.label}</option>)}
-    </select></label>}
     <label><span>优先级</span><select name="priority" value={draft.priority} onChange={change} disabled={busy}>
      {['高','中','低'].map(priority=><option key={priority} value={priority}>{priority}</option>)}
     </select></label>
     <label><span>截止日期</span><input name="due" type="date" lang={getFormattingLocale()} min={range.start} max={range.end} value={draft.due} onChange={change} required disabled={busy}/></label>
     {draft.id&&<label><span>完成进度（%）</span><input name="progress" type="number" min="0" max="100" value={draft.progress} onChange={change} required disabled={busy}/></label>}
-    <label className="scheduler-editor-wide"><span>计划说明</span><textarea name="notes" value={draft.notes} onChange={change} maxLength={4000} rows={3} disabled={busy}/></label>
+    <label className="scheduler-editor-wide"><span>计划说明（选填）</span><textarea name="notes" value={draft.notes} onChange={change} maxLength={4000} rows={3} disabled={busy}/></label>
     {period==='year'&&<label className="scheduler-editor-wide"><span>关键里程碑（每行一项）</span><textarea name="milestoneText" value={draft.milestoneText} onChange={change} maxLength={4000} rows={3} disabled={busy}/></label>}
    </div>
    {error&&<p className="scheduler-error" role="alert">{error}</p>}
-   <div className="scheduler-form-actions"><button type="submit" className="scheduler-primary" disabled={busy}>{busy?'正在保存…':draft.id?'保存修改':'保存并加入待排期'}</button><button type="button" onClick={onCancel} disabled={busy}>取消</button></div>
+   <div className="scheduler-form-actions">
+    <button type="button" onClick={onCancel} disabled={busy}>取消</button>
+    <button type="submit" className="scheduler-primary" disabled={busy}>{busy?'正在保存…':draft.id?'保存修改':'保存并加入待排期'}</button>
+   </div>
   </form>
  </>;
 }
@@ -92,9 +91,9 @@ export default function PlanSchedulerPage({s,records,store,storageStatus,update,
   const trigger=editor.draft.id?editButton:addButton;
   requestAnimationFrame(()=>trigger.current?.focus());
  };
- const changeEditor=({period:nextPeriod,...patch})=>{
+ const changeEditor=patch=>{
   setError('');
-  setEditor(previous=>nextPeriod?{period:nextPeriod,draft:{...previous.draft,due:periodRange(nextPeriod,today).end}}:{...previous,draft:{...previous.draft,...patch}});
+  setEditor(previous=>({...previous,draft:{...previous.draft,...patch}}));
  };
  const savePlan=async event=>{
   event.preventDefault();if(busy)return;

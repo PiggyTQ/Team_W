@@ -79,7 +79,6 @@
  & .schedule-caption{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
  & .schedule-caption h2{margin:0 0 4px}
  & .schedule-caption p{margin:0;color:#686d60}
- & .schedule-caption>.primary{flex-shrink:0}
  & .schedule-layout{display:flex;flex-direction:column;gap:16px;align-items:stretch;min-width:0}
  & .schedule-layout>section{min-width:0;margin:0}
  & .calendar-area{padding:0;background:white;border:1px solid var(--surface-border);border-radius:16px;overflow:hidden;min-width:0}
@@ -120,9 +119,32 @@
  & .calendar-empty-guide{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0;padding:16px 20px;background:#faf7f0;border-bottom:1px solid var(--surface-border)}
  & .calendar-empty-guide p{flex:1 1 180px;margin:0;color:#686d60}
  & .calendar-empty-guide :is(button,a){flex-shrink:0;background:transparent;box-shadow:none;border:0;padding:0;color:#8c4937;text-decoration:none}
- & .schedule-budget{background:#f5f1e7;border:1px solid var(--surface-border);border-radius:16px;padding:14px 20px}
- & .schedule-budget-heading{margin:0 0 10px}
- & .schedule-budget>.budget-capacity{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr);gap:2px 32px;margin:0}
+ & .schedule-budget{
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:0 24px;
+  background:#f5f1e7;border:1px solid var(--surface-border);border-radius:16px;padding:16px 20px;
+ }
+ & .schedule-budget-heading{grid-column:1;grid-row:1;margin:0 0 10px}
+ & .schedule-budget>.budget-capacity{
+  grid-column:1;grid-row:2;display:grid;grid-template-columns:minmax(194px,.8fr) minmax(0,1.2fr);
+  align-content:center;min-width:0;gap:2px 32px;margin:0;
+ }
+ & .schedule-budget-actions{grid-column:2;grid-row:1 / 3;display:grid;align-self:center;gap:8px}
+ & .schedule-budget-actions>button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-width:116px;min-height:42px;margin:0;white-space:nowrap;
+ }
+ & .schedule-budget-editor-motion,& .schedule-budget-receipt{grid-column:1 / -1;min-width:0}
+ & .schedule-budget-editor{
+  display:flex;flex-wrap:wrap;align-items:end;gap:8px 14px;
+  margin-top:14px;padding-top:12px;border-top:1px solid var(--surface-border);
+ }
+ & .schedule-budget-editor>.field{flex:0 1 210px;min-width:0;margin:0}
+ & .schedule-budget-dates{flex-basis:100%;font-variant-numeric:tabular-nums;color:var(--muted)}
+ & .schedule-budget-editor-actions{display:flex;flex-wrap:wrap;gap:8px}
+ & .schedule-budget-editor-actions button{min-height:42px}
+ & .schedule-budget-editor>.error{flex-basis:100%;margin:2px 0 0}
+ & .schedule-budget-receipt{margin:10px 0 0}
+ & .schedule-budget .capacity-detail-note{grid-column:1;grid-row:2;margin:0}
  & .capacity-header{display:flex;justify-content:flex-start;align-items:end;gap:32px;grid-column:1;grid-row:1}
  & .capacity-header>div{display:flex;flex-direction:column;gap:3px}
  & .capacity-header>div>span{color:#686d60}
@@ -209,12 +231,13 @@
  & .calendar-range-summary{padding:0 14px 12px;flex-wrap:wrap;gap:4px}
  & .calendar-day{flex-direction:column;min-height:72px;padding:8px 4px}
  & .week-grid>section{padding:0;border-bottom:0}
- & .schedule-budget{padding:14px 16px}
+ & .schedule-budget{padding:14px 16px;column-gap:14px}
  & .schedule-budget>.budget-capacity{grid-template-columns:minmax(0,1fr);gap:6px}
  & .capacity-header{grid-column:1;grid-row:auto;justify-content:space-between}
  & .capacity-plot{grid-column:1;grid-row:auto;margin:6px 0}
  & .capacity-legend{grid-column:1;grid-row:auto}
  & .capacity-note{grid-column:1;grid-row:auto}
+ & .schedule-budget .capacity-detail-note{grid-row:auto}
  & .schedule-editor{padding:16px}
  & .schedule-editor-content{grid-template-columns:minmax(0,1fr);gap:16px}
  & .schedule-task-lists{padding:0 16px}
@@ -224,4 +247,9 @@
  & .schedule-task-list .schedule-task>span{grid-column:1/-1;grid-row:2}
  & .plan-draft-strip{flex-wrap:wrap}
  & .calendar-empty-guide{padding:16px}
+}}
+@container plan (max-width:500px){#root #main.student-workspace .unified-plan{
+ & .schedule-budget{grid-template-columns:minmax(0,1fr)}
+ & .schedule-budget-actions{grid-column:1;grid-row:auto;grid-auto-flow:column;justify-content:start;margin-top:10px}
+ & .schedule-budget-actions>button{min-width:0;white-space:normal}
 }}

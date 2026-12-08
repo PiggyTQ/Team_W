@@ -12,6 +12,8 @@ import DisclosureContent from './DisclosureContent';
 import AssistantReply from './AssistantReply';
 import {ChatFileDraft,ChatFileNames,ChatFilePicker} from './ChatAttachments';
 import {AssistantDiscussionLayout,DiscussionContext} from './AssistantDiscussionLayout';
+import DiscussionAnswerSources,{DiscussionAnswerReferences} from './DiscussionAnswerSources';
+import useDiscussionScroll from './useDiscussionScroll';
 import './discussion-workbench.css';
 import {TaskPreparation,TaskSources} from './AssistantTaskPanels';
 import LearningPlanPanel from './LearningPlanPanel';
@@ -37,15 +39,18 @@ export function SourceText({value,language,depth=0,publicText=false}){
 export default function DiscussionWorkbench({state:s,conv,workspace,user,update,link,open,liveAgent,compact=false,onExpand,onClose,taskPage=null,onTaskObject,onTaskPair,discussionView,onOpenDiscussion,replySurface,chatFiles}){
  const [sendConfirmation,setSendConfirmation]=useState(null);
  const [learningReply,setLearningReply]=useState(null);
+ const [activeReference,setActiveReference]=useState(null);
  const language=useLanguage(),knowledgeDigest=useAgentKnowledgeDigest(),en=language==='en',tx=(z,e)=>en?e:z;
  const d=conv.discussion||{intent:'direction',career:s.goal||'data',refs:[],question:s.aiDraft||''};
  const isSidebar=replySurface==='sidebar';
+ const reading=!!discussionView&&!taskPage&&!compact&&!isSidebar;
  const directChat=(discussionView!==undefined||isSidebar)&&!taskPage&&!compact&&d.intent==='direction'&&!d.task&&!d.compareCareer&&!d.refs.length;
  const [items,setItems]=useState([]),[sourcesOpen,setSourcesOpen]=useState(false),[view,setView]=useState(null),[hints,setHints]=useState(null),[drafts,setDrafts]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[sourceError,setSourceError]=useState(false),[sourceRetry,setSourceRetry]=useState(0);
  const req=useRef(null),latest=useRef(null),input=useRef(null),log=useRef(null),catalogScope=useRef('');
- const composerOrigin=useRef(null),followReply=useRef(true);
+ const composerOrigin=useRef(null);
+ const {follow:followAnswer,following:followReply}=useDiscussionScroll(log,reading);
  const sourcePanel=useRef(null),sourceTrigger=useRef(null);
- const instanceId=useId(),sourcePanelId='discussion-sources-'+instanceId,questionId='discussion-question-'+instanceId;
+ const instanceId=useId(),sourcePanelId='discussion-sources-'+instanceId,questionId='discussion-question-'+instanceId,answerSourcesId='answer-sources-'+instanceId;
  const toggleSources=event=>{
   if(sourcesOpen){setSourcesOpen(false);return;}
   sourceTrigger.current=event.currentTarget;
@@ -67,8 +72,7 @@ export default function DiscussionWorkbench({state:s,conv,workspace,user,update,
   return()=>{controller.abort();req.current?.abort();};
  },[user?.id,conv.id,catalogKey,sourceRetry,directChat]);
  useEffect(()=>{if(compact)input.current?.focus({preventScroll:true});},[compact,conv.id]);
- const followAnswer=()=>{if(followReply.current&&log.current)log.current.scrollTop=log.current.scrollHeight;};
- useEffect(followAnswer,[conv.messages.length,liveAgent.outgoing?.text]);
+ useEffect(followAnswer,[followAnswer,conv.messages.length,liveAgent.outgoing?.text]);
  useLayoutEffect(()=>{
   const origin=composerOrigin.current,node=input.current?.closest('form');
   if(!origin||!node||!discussionView)return;
@@ -102,6 +106,8 @@ export default function DiscussionWorkbench({state:s,conv,workspace,user,update,
  const createDraft=payload=>run('draftCreate',payload,r=>setDrafts(prev=>[r,...prev.filter(p=>p.id!==r.id)]));
  const messageAvailable=m=>agentMessageAvailable(s,m)&&agentKnowledgeAvailable(m,knowledgeDigest)&&(!m.sourceDiscussionKey||m.sourceDiscussionKey===key);
  const messages=invalidRefs?[]:conv.messages.filter(messageAvailable),hiddenCount=conv.messages.length-messages.length;
+ const referencedMessage=reading&&messages.find(message=>message.id===activeReference?.messageId&&message.role!=='user'&&Array.isArray(message.agentResponse?.citations)&&message.agentResponse.citations.length);
+ useEffect(()=>{if(activeReference&&!referencedMessage)setActiveReference(null);},[activeReference,referencedMessage]);
  const stagedFiles=chatFiles?.files||[],sending=busy||liveAgent.pending||!!liveAgent.outgoing;
  const questionReady=!!draft.trim()||liveAgent.enabled&&stagedFiles.length>0;
  const plannerAvailable=!!user&&!compact&&(!taskPage||taskPage==='next-step');
@@ -156,14 +162,45 @@ export default function DiscussionWorkbench({state:s,conv,workspace,user,update,
    <div className="discussion-inline-actions"><button type="button" disabled={busy||!taskReady} onClick={review}>{tx('预览选中资料','Preview selected sources')}</button></div>
  </DisclosureContent>;
  const draftLinks=drafts.length>0&&<section className="discussion-draft-links"><h3>{tx('这次讨论的草稿','Drafts from this discussion')}</h3>{drafts.map(original=>{const p={...original,valid:original.valid&&discussionLocalKey(s,original.context)===key};return <div key={p.id}><span>{p.payload.kind==='plan'?tx('原计划调整','Original plan adjustment'):tx('经历候选','Experience candidate')} · {p.receipt?tx('已应用','Applied'):p.valid?tx('可编辑，待确认','Editable, pending confirmation'):tx('依据已变化','Sources changed')}</span>{link(p.to,p.receipt?tx('查看应用记录','View receipt'):p.valid?tx('到原业务页编辑与预览','Edit and preview on the original page'):tx('查看保留原稿','View retained draft'))}</div>;})}</section>;
+ const feedback=<>
+  <div className="discussion-service" role="status">{notice||((learningIntent||learningReply||activeTaskPage==='next-step'&&plannerAvailable)?tx('学习计划使用站内资料库与当前账户安排。','Study planning uses the on-site library and your account schedule.'):liveAgent.enabled?(directChat?tx('由 DeepSeek 回答 · 发送当前问题与本次对话','Answered by DeepSeek · Sends your question and this conversation'):tx('由 DeepSeek 回答 · 发送当前问题与本次对话，个人资料需另行选择。','Answered by DeepSeek · Sends your question and this conversation. Personal records are optional.')):tx('AI 暂未启用，问题可保留。','AI is unavailable. Your question can be saved.'))}</div>
+  {sourceError&&<button type="button" onClick={()=>setSourceRetry(v=>v+1)}>{tx('重新读取本次资料','Reload discussion sources')}</button>}
+  {(error||liveAgent.error)&&<p role="alert">{error||liveAgent.error}</p>}
+ </>;
+ const ComposerFrame=reading?'div':React.Fragment;
  const thread=<>
   {sourcesPanel}
   {invalidRefs&&<p role="alert">{tx('资料已修改或撤回，旧回答与草稿已停用。请重新选择资料。','A source changed or was withdrawn. Old responses and drafts are unavailable; reselect sources.')} <button type="button" onClick={()=>change({refs:d.refs.flatMap(ref=>{const row=items.find(i=>refKey(i.ref)===refKey(ref));return row?[row.ref]:[];})})}>{tx('重新核对引用','Review references again')}</button></p>}
   {conv.workbenchDraft&&<details className="discussion-old-context"><summary>{tx('此前未绑定来源的工作稿（仅回看）','Earlier unbound draft (reference only)')}</summary><p>{tx('旧稿未记录可靠来源，不会自动应用；请重新选择资料起草。','This older draft has no reliable source binding. It cannot apply automatically; select sources and draft again.')}</p><SourceText value={conv.workbenchDraft} language={language}/></details>}
-  <div className={'discussion-transcript'+(discussionView?' assistant-thread-log':'')} ref={log} onScroll={()=>{const node=log.current;followReply.current=node.scrollHeight-node.scrollTop-node.clientHeight<80;}} role="log" aria-label={tx('当前讨论','Current discussion')} tabIndex={0}>
+  <div className={'discussion-transcript'+(discussionView?' assistant-thread-log':'')} ref={log} role="log" aria-label={tx('当前讨论','Current discussion')} tabIndex={0}>
    {(discussionView||isSidebar)&&!conv.messages.length&&!view&&!liveAgent.outgoing&&<p className="assistant-thread-empty">{directChat?tx('暂无消息。输入一个问题开始讨论。','No messages yet. Enter a question to begin.'):tx('暂无消息。可以输入问题或先核对本次资料。','No messages yet. Enter a question or review your sources first.')}</p>}
    {hiddenCount>0&&<details className="discussion-old-context"><summary>{tx('旧上下文消息','Earlier context messages')} · {hiddenCount}</summary><p>{tx('依据已变化，保留历史位置但停止展示旧正文。','Sources changed. The history entry remains; its old body is hidden.')}</p></details>}
-   {messages.map(m=><article key={m.id} className={m.role==='user'?'discussion-user':'discussion-answer'}>{m.role!=='user'&&<img className="discussion-avatar" src="/illustrations/workbench/ai-laptop.png" alt=""/>}<div>{(m.ruleSource||['retrieval_fallback','insufficient_evidence'].includes(m.agentResponse?.meta?.responseOrigin))&&<small>{m.ruleSource?tx('此前的站内规则提示','Earlier on-site rule guidance'):m.agentResponse.meta.responseOrigin==='insufficient_evidence'?tx('站内资料缺口','On-site evidence gap'):tx('模型输出未通过校验，以下为站内检索回退','Model output failed validation; on-site retrieval fallback follows')}</small>}{m.role==='user'?<><ChatFileNames names={m.attachmentNames}/><p translate="no">{m.text}</p></>:<AssistantReply text={m.text} animate={m.id===liveAgent.revealMessageId} onProgress={followAnswer} english={en}/>}{m.agentResponse?.citations?.length>0&&<details><summary>{tx('本次回答依据','Sources for this response')}</summary>{m.agentResponse.citations.map(c=>{let value=c.text;try{value=JSON.parse(c.text);}catch{}return <div key={c.id}><h4>{c.sourceTitle}</h4><SourceText value={value} language={language}/>{typeof c.sourceUrl==='string'&&/^\/(?:career-map|careers|learning|plan|assessment|reports)(?:[/?#]|$)/.test(c.sourceUrl)&&link(c.sourceUrl,tx('打开来源','Open source'))}</div>;})}</details>}{m.role!=='user'&&<div className="discussion-message-actions"><button type="button" disabled={(s.aiNotes||[]).some(n=>n.messageId===m.id)} onClick={()=>saveNote(m)}>{(s.aiNotes||[]).some(n=>n.messageId===m.id)?tx('已存笔记','Saved as note'):tx('存为本人笔记','Save as personal note')}</button>{m.agentResponse?.suggestionRefs?.map(r=><button type="button" key={r.id} disabled={busy} onClick={()=>createDraft({suggestionId:r.id})}>{tx('整理成可编辑草稿','Make an editable draft')}{m.agentResponse.suggestionRefs.length>1?' '+(r.index+1):''}</button>)}</div>}</div></article>)}
+   {messages.map(message=>{
+    if(message.role==='user')return <article key={message.id} className="discussion-user"><div><ChatFileNames names={message.attachmentNames}/><p translate="no">{message.text}</p></div></article>;
+    const response=message.agentResponse,citations=Array.isArray(response?.citations)?response.citations:[];
+    const origin=response?.meta?.responseOrigin;
+    const saved=(s.aiNotes||[]).some(note=>note.messageId===message.id);
+    return <article key={message.id} className="discussion-answer" aria-label={tx('AI 回答','AI answer')}>
+     <img className="discussion-avatar" src="/illustrations/workbench/ai-laptop.png" alt=""/>
+     <div>
+      {(message.ruleSource||['retrieval_fallback','insufficient_evidence'].includes(origin))&&<small>{message.ruleSource?tx('此前的站内规则提示','Earlier on-site rule guidance'):origin==='insufficient_evidence'?tx('站内资料缺口','On-site evidence gap'):tx('模型输出未通过校验，以下为站内检索回退','Model output failed validation; on-site retrieval fallback follows')}</small>}
+      <AssistantReply text={message.text} statements={response?.statements} animate={message.id===liveAgent.revealMessageId} onProgress={followAnswer} english={en}/>
+      {citations.length>0&&(reading?<DiscussionAnswerReferences response={response} railId={answerSourcesId}
+       isOpen={referencedMessage?.id===message.id} activeSourceId={activeReference?.sourceId}
+       onOpen={(sourceId,returnFocus)=>setActiveReference(current=>
+        current?.messageId===message.id&&sourceId===undefined?null:{messageId:message.id,sourceId,returnFocus})}/>:<details>
+        <summary>{tx('本次回答依据','Sources for this response')}</summary>{citations.map(citation=>{
+         let value=citation.text;try{value=JSON.parse(value);}catch{}
+         return <div key={citation.id}><h4>{citation.sourceTitle}</h4><SourceText value={value} language={language}/>
+          {typeof citation.sourceUrl==='string'&&/^\/(?:career-map|careers|learning|plan|assessment|reports)(?:[/?#]|$)/.test(citation.sourceUrl)&&link(citation.sourceUrl,tx('打开来源','Open source'))}</div>;
+        })}
+       </details>)}
+      <div className="discussion-message-actions"><button type="button" disabled={saved} onClick={()=>saveNote(message)}>{saved?tx('已存笔记','Saved as note'):tx('存为本人笔记','Save as personal note')}</button>
+       {response?.suggestionRefs?.map(ref=><button type="button" key={ref.id} disabled={busy} onClick={()=>createDraft({suggestionId:ref.id})}>{tx('整理成可编辑草稿','Make an editable draft')}{response.suggestionRefs.length>1?' '+(ref.index+1):''}</button>)}
+      </div>
+     </div>
+    </article>;
+   })}
    {liveAgent.outgoing&&<><article className="discussion-user"><ChatFileNames names={liveAgent.outgoing.attachmentNames}/><p translate="no">{liveAgent.outgoing.text}</p></article><article className="discussion-answer assistant-pending-answer">{activeTaskPage!=='compare'&&<img className="discussion-avatar" src="/illustrations/workbench/ai-laptop.png" alt=""/>}<div role="status"><strong>{tx('正在整理回答','Preparing your answer')}</strong><span className="assistant-wait-dots" aria-hidden="true">•••</span></div></article></>}
    {view&&!taskPage&&<details className="discussion-summary-disclosure" open={!messages.length}><summary>{tx('选中资料概况','Selected source summary')}</summary><section className="discussion-summary" aria-label={tx('选中资料概况','Selected source summary')}><h3>{tx('从这次选中的资料看','From the sources you selected')}</h3><h4>{tx('已经有的','What is recorded')}</h4>{view.sources.length?view.sources.map(row=><details key={refKey(row.ref)} open={view.sources.length<=2}><summary translate="no">{sourceName(row)}{row.ref.part?' · '+partLabel(row.ref.part):''}</summary><SourceText value={row.content} language={language}/>{link(row.to,tx('打开来源','Open source'))}</details>):<p>{tx('这次还未选择资料，仍可以提出问题。','No sources selected yet. You can still ask a question.')}</p>}<h4>{tx('还需澄清','What needs clarification')}</h4><p>{d.intent==='expression'&&view.sources.some(r=>r.personal)&&!view.sources.some(r=>r.content.contribution)?tx('本次选中的资料尚未写明本人贡献，可以先补充说明。','The selected sources do not yet state your contribution. You can add it first.'):tx('可以根据已选资料提出更具体的问题。','Use the selected materials to ask a more specific question.')}</p><h4>{tx('可以先尝试','What you can try next')}</h4><div className="discussion-inline-actions">{object&&link(returnTo,compact?tx('回到当前练习','Return to this exercise'):tx('继续原工作','Continue your work'))}{d.intent==='plan'&&<button type="button" disabled={busy||invalidRefs} onClick={()=>createDraft({kind:'plan'})}>{tx('从原任务手动起草调整','Draft an adjustment from original tasks')}</button>}{d.intent==='expression'&&<button type="button" disabled={busy||invalidRefs} onClick={()=>createDraft({kind:'candidate'})}>{tx('从选中原文手动起草经历','Draft an experience from selected text')}</button>}</div></section></details>}
     {learningReply&&<LearningPlanPanel key={learningReply.id} result={learningReply.result} question={learningReply.question} workspace={workspace} link={link} onGenerate={question=>sendLearning(question,true)}/>}
@@ -173,20 +210,21 @@ export default function DiscussionWorkbench({state:s,conv,workspace,user,update,
    {!discussionView&&draftLinks}
   </div>
   {sendConfirmation&&<section className="discussion-send-confirmation" role="region" aria-label={tx('确认发送资料','Confirm source sharing')}><strong>{tx('将这些资料发送至 DeepSeek？','Send these sources to DeepSeek?')}</strong><ul>{sendConfirmation.sources.map((row,i)=><li key={i}>{en?(row.labelEn||row.label):row.label}</li>)}</ul><div className="discussion-inline-actions"><button type="button" onClick={()=>submit(sendConfirmation.basis)}>{tx('确认并发送','Confirm and send')}</button><button type="button" onClick={()=>setSendConfirmation(null)}>{tx('取消','Cancel')}</button></div></section>}
+  <ComposerFrame {...(reading?{className:'assistant-reading-composer'}:{})}>
   <form className="discussion-composer" onSubmit={e=>{e.preventDefault();submit();}}>
    {isSidebar&&!taskReady&&<p className="discussion-drawer-task-note">{activeTaskPage==='compare'?tx('请先在比较页选定两个职业，再发送问题。','Choose two careers on the comparison page before sending.'):tx('请先在成果表达页选定讨论对象，再发送问题。','Choose an achievement on the discussion page before sending.')}</p>}
-   <label className={discussionView||isSidebar?'assistant-composer-label':'sr-only'} htmlFor={questionId}>{discussionView?tx('继续讨论','Continue the discussion'):tx('当前问题','Current question')}</label><ChatFileDraft attachments={chatFiles} disabled={sending}/><textarea ref={input} id={questionId} placeholder={compact?tx('说说你卡在哪一步…','Where are you getting stuck?'):taskPage==='compare'?tx('想比较这两个方向的哪一点？','What would you like to compare about these two careers?'):tx('说说你现在想理清的事…','What would you like to work through?')} value={liveAgent.outgoing?'':draft} readOnly={!!liveAgent.outgoing} maxLength={4000} rows={compact||discussionView||isSidebar?3:4} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229){e.preventDefault();submit();}}}/>
+   <label className={isSidebar||discussionView&&!reading?'assistant-composer-label':'sr-only'} htmlFor={questionId}>{discussionView?tx('继续讨论','Continue the discussion'):tx('当前问题','Current question')}</label><ChatFileDraft attachments={chatFiles} disabled={sending}/><textarea ref={input} id={questionId} placeholder={compact?tx('说说你卡在哪一步…','Where are you getting stuck?'):taskPage==='compare'?tx('想比较这两个方向的哪一点？','What would you like to compare about these two careers?'):tx('说说你现在想理清的事…','What would you like to work through?')} value={liveAgent.outgoing?'':draft} readOnly={!!liveAgent.outgoing} maxLength={4000} rows={reading?1:compact||discussionView||isSidebar?3:4} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229){e.preventDefault();submit();}}}/>
     <div className="discussion-composer-tools"><div className="chat-file-actions"><ChatFilePicker attachments={chatFiles} disabled={sending}/>{!directChat&&<button type="button" onClick={toggleSources} aria-expanded={sourcesOpen} aria-controls={sourcePanelId}><AssistantSymbol name="files" size={20}/>{tx('添加资料','Add sources')}{selected.length?' · '+selected.length:''}</button>}{plannerAvailable&&activeTaskPage==='next-step'&&<button type="button" disabled={sending||!workspace.ready||!draft.trim()} onClick={()=>sendLearning(draft,true)}>{tx('生成学习计划','Preview study plan')}</button>}{compact&&<button type="button" disabled={busy||invalidRefs} onClick={()=>run('review',{},r=>setHints(r))}>{tx('本步提示','Step hint')}</button>}</div>{sending?<button key="cancel-request" type="button" onClick={()=>{req.current?.abort();req.current=null;setBusy(false);liveAgent.cancel();}}>{tx('取消请求','Cancel request')}</button>:<button key="send-message" type="submit" className="discussion-send" disabled={!questionReady||chatFiles?.pending||invalidRefs&&!learningIntent||!taskReady||liveAgent.loading||!workspace.ready} aria-label={learningIntent?tx('发送学习计划问题','Send study-plan question'):liveAgent.enabled?tx('发送至 DeepSeek','Send to DeepSeek'):tx('保存问题','Save question')} title={learningIntent||liveAgent.enabled?tx('发送问题','Send question'):tx('保存问题','Save question')}><AssistantSymbol name={learningIntent||liveAgent.enabled?'arrowUp':'note'} size={20}/>{discussionView&&(learningIntent||liveAgent.enabled?tx('发送','Send'):tx('保存问题','Save question'))}</button>}</div>
   </form>
+  {reading&&feedback}
+  </ComposerFrame>
   {isHome&&<><div className="discussion-starters">{[
    ['/assistant/next-step','signpost',tx('梳理我的下一步','Work out my next step'),tx('根据选中资料一起想','Think it through with selected sources')],
    ['/assistant/compare','balance',tx('比较职业方向','Compare career directions'),tx('看清差异与取舍','Understand differences and trade-offs')],
    ['/assistant/expression','edit',tx('整理成果表达','Explain my achievements'),tx('讲清做法和贡献','Describe actions and your contribution')]
   ].map(([to,icon,title,description])=><React.Fragment key={to}>{link(to,<><AssistantSymbol name={icon} size={38}/><span><strong>{title}</strong><small>{description}</small></span></>)}</React.Fragment>)}</div>{!directChat&&<p className="discussion-agency">{tx('资料由你选择，建议由你决定是否采用。','You choose the sources and decide which suggestions to use.')}</p>}</>}
 
-   <div className="discussion-service" role="status">{notice||((learningIntent||learningReply||activeTaskPage==='next-step'&&plannerAvailable)?tx('学习计划使用站内资料库与当前账户安排。','Study planning uses the on-site library and your account schedule.'):liveAgent.enabled?(directChat?tx('由 DeepSeek 回答 · 发送当前问题与本次对话','Answered by DeepSeek · Sends your question and this conversation'):tx('由 DeepSeek 回答 · 发送当前问题与本次对话，个人资料需另行选择。','Answered by DeepSeek · Sends your question and this conversation. Personal records are optional.')):tx('AI 暂未启用，问题可保留。','AI is unavailable. Your question can be saved.'))}</div>
-  {sourceError&&<button type="button" onClick={()=>setSourceRetry(v=>v+1)}>{tx('重新读取本次资料','Reload discussion sources')}</button>}
-  {(error||liveAgent.error)&&<p role="alert">{error||liveAgent.error}</p>}
+  {!reading&&feedback}
  </>;
  const context=!directChat&&<DiscussionContext status={liveAgent.enabled?'DeepSeek':tx('AI 暂未启用','AI unavailable')}>
   <dl className="assistant-context-facts">
@@ -199,7 +237,11 @@ export default function DiscussionWorkbench({state:s,conv,workspace,user,update,
   {object&&<div className="assistant-context-return">{link(returnTo,tx('返回原工作页','Return to your work'))}</div>}
  </DiscussionContext>;
  return <div className={'discussion-workbench chat-first'+(compact?' discussion-compact':'')+(isSidebar?' discussion-drawer':'')+(isHome?' discussion-home':'')+(taskPage?' task-workbench task-'+taskPage:'')+(directChat?' discussion-direct':'')} data-i18n="off">
-  {discussionView?<AssistantDiscussionLayout context={context} actions={draftLinks}>{thread}</AssistantDiscussionLayout>:<>
+  {discussionView?<AssistantDiscussionLayout context={context} actions={draftLinks} evidence={referencedMessage&&<DiscussionAnswerSources
+    key={referencedMessage.id} id={answerSourcesId} response={referencedMessage.agentResponse} activeSourceId={activeReference.sourceId}
+    returnFocus={activeReference.returnFocus} onSelect={sourceId=>setActiveReference(previous=>({...previous,sourceId}))}
+    onClose={()=>setActiveReference(null)} renderSource={value=><SourceText value={value} language={language}/>} link={link}
+   />}>{thread}</AssistantDiscussionLayout>:<>
    {taskPage&&<TaskPreparation {...taskProps}/>}
    <div className={taskPage?'task-conversation':isSidebar?'discussion-drawer-content':undefined}>
     {compact&&<header className="discussion-sidebar-heading"><img src="/illustrations/workbench/ai-laptop.png" alt=""/><div><strong>{tx('芝识分子','Cheese Scholar')}</strong><span>{object?sourceName(object):tx('当前学习','Current learning')}</span></div><button type="button" onClick={onExpand} aria-label={tx('展开同一讨论','Expand this discussion')} title={tx('展开同一讨论','Expand this discussion')}><AssistantSymbol name="external"/></button><button type="button" data-disclosure-trigger onClick={onClose} aria-label={tx('关闭学习侧栏','Close learning sidebar')}><AssistantSymbol name="close"/></button></header>}

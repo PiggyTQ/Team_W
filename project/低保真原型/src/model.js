@@ -1,5 +1,5 @@
 import {growthLearning} from './practice-registry.js';
-import {DEFAULT_PLAN_TIME_ZONE,isPlanDate,planBudgetOverage} from './plan-budget.js';
+import {DEFAULT_PLAN_TIME_ZONE,isPlanDate,planBudgetHours,planBudgetOverage} from './plan-budget.js';
 export const KEY='career-lowfi-v1';
 export const pages=[['U01','/','公开首页'],['U02','/onboarding','首次设置'],['U03','/app','工作区首页'],['U04','/assessment','个人评估'],['U05','/careers','职业探索'],['U06','/career-map','职业与技能地图'],['U07','/plan','目标计划'],['U08','/learning','学习实践'],['U09','/work','任务工作区'],['U10','/reports','职业报告'],['U11','/assistant','AI 工作台'],['U12','/settings','账户与数据'],['B01','/admin/quality','运营质量与反馈'],['B02','/admin/data','来源与岗位审核'],['B03','/admin/content','职业与学习内容']];
 export const careers=[
@@ -32,10 +32,11 @@ export function checkStart(s,d){
  if(!d.purpose?.trim())return '请填写要回答的问题或实践目的。';
  if(d.association==='主计划'&&!s.goal)return '没有主目标，请选择独立探索，或先确认主目标。';
  if(!Number.isFinite(Number(d.hours))||Number(d.hours)<=0)return '预计投入须大于 0 小时。';
- if(!s.budget||Number(s.budget)<=0)return '每周预算未定，请在个人设置中填写。';
  if(d.due!==undefined&&d.due!==''&&!isPlanDate(d.due))return '请选择有效的计划日期。';
+ const budget=planBudgetHours(s,d.due);
+ if(!budget||Number(budget)<=0)return '每周预算未定，请在个人设置中填写。';
  const overage=planBudgetOverage(s,{...s,tasks:[...s.tasks,{due:d.due,hours:d.hours,status:'待开始'}]});
- if(overage)return `总投入 ${overage.allocatedMinutes/60} 小时超过每周预算 ${s.budget} 小时，请缩小范围或调整预算。`;
+ if(overage)return `总投入 ${overage.allocatedMinutes/60} 小时超过每周预算 ${budget} 小时，请缩小范围或调整预算。`;
  if(d.unavailable)return '当前资源不可用，请选择可用的离线材料。';
  return '';
 }

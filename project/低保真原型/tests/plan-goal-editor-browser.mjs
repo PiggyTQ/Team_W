@@ -42,6 +42,21 @@ async function capture(locator,name){
  if(output)await locator.screenshot({path:join(output,'actual',name+'.png'),animations:'disabled'});
 }
 
+async function verifyEditorLayout(page,{notes,cancel,submit}){
+ const form=editor(page),buttons=form.locator('.scheduler-form-actions button');
+ assert.equal(await form.locator('select[name=period]').count(),0);
+ assert.doesNotMatch(await panel(page).innerText(),/计划周期|保存后可继续安排执行日期和时间|Plan period|Set the execution date and time after saving/);
+ const description=form.getByRole('textbox',{name:notes,exact:true});
+ assert.equal(await description.count(),1);
+ assert.equal(await description.getAttribute('required'),null);
+ assert.deepEqual(await buttons.allTextContents(),[cancel,submit]);
+ const [formBox,cancelBox,saveBox]=await Promise.all([form.boundingBox(),buttons.nth(0).boundingBox(),buttons.nth(1).boundingBox()]);
+ assert.ok(formBox&&cancelBox&&saveBox);
+ assert.ok(Math.abs(saveBox.x+saveBox.width-formBox.x-formBox.width)<=1,'save aligns to the right edge of the form');
+ assert.ok(cancelBox.x>formBox.x&&cancelBox.x+cancelBox.width<saveBox.x,'buttons stay together on the right in cancel, save order');
+ assert.ok(Math.abs(cancelBox.y-saveBox.y)<=1,'both actions share the same row');
+}
+
 try{
  if(output)await mkdir(join(output,'actual'),{recursive:true});
  const desktop=await setup('/plan/schedule');
@@ -53,20 +68,20 @@ try{
  await editor(page).waitFor();
  assert.equal(await editName(page).evaluate(el=>el===document.activeElement),true);
  assert.deepEqual(await read(page),desktop.records);
+ await verifyEditorLayout(page,{notes:'计划说明（选填）',cancel:'取消',submit:'保存并加入待排期'});
  await capture(panel(page),'desktop-add-plan');
  await editor(page).getByRole('button',{name:'取消',exact:true}).click();
  assert.equal(await add.evaluate(el=>el===document.activeElement),true);
  assert.deepEqual(await read(page),desktop.records);
  await add.click();
- await editor(page).locator('select[name=period]').selectOption('month');
- assert.equal(await editor(page).locator('input[name=due]').inputValue(),periodRange('month',desktop.today).end);
+ assert.equal(await editor(page).locator('input[name=due]').inputValue(),periodRange('week',desktop.today).end);
  await editName(page).fill('准备项目交付');
  await editor(page).locator('textarea[name=notes]').fill('整理材料与交付清单');
  await editor(page).locator('button[type=submit]').click();
  await panel(page).getByRole('heading',{name:'准备项目交付',exact:true}).waitFor();
  await panel(page).getByRole('status').getByText('计划已保存，并加入待排期。').waitFor();
  const [created]= (await read(page)).goals;
- assert.equal(created.period,'month');
+ assert.equal(created.period,'week');
  assert.equal(created.schedule,undefined);
  assert.equal(new URL(page.url()).searchParams.get('goal'),created.id);
  await page.reload();
@@ -91,13 +106,17 @@ try{
  const old=legacy.page;
  await editor(old).waitFor();
  assert.equal(new URL(old.url()).pathname,'/plan/schedule');
- assert.equal(await editor(old).locator('select[name=period]').inputValue(),'year');
+ assert.equal(await editor(old).locator('select[name=period]').count(),0);
+ const legacyDue=editor(old).locator('input[name=due]');
+ assert.equal(await legacyDue.inputValue(),periodRange('year',legacy.today).end);
+ assert.equal(await legacyDue.getAttribute('min'),periodRange('year',legacy.today).start);
  assert.equal(await editName(old).inputValue(),'旧版未保存计划');
  await editor(old).getByRole('button',{name:'取消',exact:true}).click();
  assert.deepEqual(await read(old),legacy.records);
  const [existing]=legacy.records.goals;
  await scheduler(old).locator(`[data-schedule-goal="${existing.id}"] a`).click();
  await panel(old).getByRole('button',{name:'编辑计划',exact:true}).click();
+ await verifyEditorLayout(old,{notes:'计划说明（选填）',cancel:'取消',submit:'保存修改'});
  assert.equal(await editor(old).locator('textarea[name=milestoneText]').inputValue(),'交付材料');
  await editName(old).fill('已修改的年度计划');
  await editor(old).locator('input[name=progress]').fill('25');
@@ -123,11 +142,14 @@ try{
  assert.equal(await panel(narrow).getByRole('heading',{name:'New plan',exact:true}).count(),1);
  assert.deepEqual(await narrow.evaluate(()=>[innerWidth,document.documentElement.scrollWidth]),[390,390]);
  assert.doesNotMatch(await editor(narrow).innerText(),/[\u3400-\u9fff]/);
+ await verifyEditorLayout(narrow,{notes:'Plan notes (optional)',cancel:'Cancel',submit:'Save to unscheduled'});
  await capture(panel(narrow),'mobile-en-add-plan');
  await editName(narrow).fill('Practice a design review');
  await editor(narrow).locator('button[type=submit]').tap();
  await panel(narrow).getByRole('heading',{name:'Practice a design review',exact:true}).waitFor();
- assert.equal((await read(narrow)).goals.length,1);
+ const [mobilePlan,...otherPlans]=(await read(narrow)).goals;
+ assert.equal(otherPlans.length,0);
+ assert.equal(mobilePlan.notes,'');
  results.push({case:'English touch layout and explicit submission'});
  await mobile.context.close();
 

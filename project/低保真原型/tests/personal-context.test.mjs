@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {randomUUID} from 'node:crypto';
 import {fresh,makeTask} from '../src/model.js';
+import {planDateAt,planTimeZone,planWeekStart} from '../src/plan-budget.js';
 import {createBusinessStore} from '../server/business-store.mjs';
 import {createBusinessCommands} from '../server/business-commands.mjs';
 import {createAgentWorkflow} from '../server/agent/workflow.mjs';
@@ -42,6 +43,22 @@ test('existing active-task rules stay ahead of fallbacks and confirmed evidence 
  assert.ok(!rows.some(row=>['plan-weekly-time','collect-evidence'].includes(row.id)));
  assert.equal(rows.find(row=>row.id==='explore-skill-prerequisites')?.action.route,'/career-map?view=overview&career=backend');
  assert.deepEqual(rows.find(row=>row.id==='review-confirmed-evidence')?.refs,[{kind:'claim',id:'claim',version:1}]);
+});
+test('budget suggestions use the current week’s cap and the separate undated default',t=>{
+ const f=setup(t),state=fresh(),today=planDateAt(Date.now(),planTimeZone(state));
+ const task=makeTask(state,{title:'核对任务',hours:2,purpose:'合成测试'});
+ f.save({...state,tasks:[{...task,id:'dated',due:today},{...task,id:'undated'}]});
+ const before=f.read(),saved=f.business.read('a');
+ assert.equal(before.suggestions.some(row=>row.id==='budget-full'),false);
+ const commands=createBusinessCommands({db:f.db,business:f.business});
+ commands.execute('a',{type:'plan.budget',baseVersion:saved.revision,mutationId:randomUUID(),payload:{
+   weekStart:planWeekStart(today),hours:2,planVersion:saved.state.planVersion,
+ }});
+ const after=f.read();
+ assert.notEqual(after.adviceKey,before.adviceKey);
+ assert.equal(after.snapshot.budget,2);
+ assert.equal(after.snapshot.weekBudgets,undefined);
+ assert.deepEqual(after.suggestions.find(row=>row.id==='budget-full').refs.map(ref=>ref.id),['dated']);
 });
 test('confirmed materials, goal and completion refresh context; drafts, conversations and reading positions do not',t=>{
  const f=setup(t);let s=fresh();f.save(s);const first=f.read();assert.ok(first.suggestions.some(s=>s.id==='explore-goal'));

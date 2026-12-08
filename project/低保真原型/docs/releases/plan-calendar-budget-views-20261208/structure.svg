@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="726" viewBox="0 0 1360 726" role="img" aria-labelledby="title description">
+  <title id="title">目标与行动计划的周／日预算桌面线框</title>
+  <desc id="description">周视图和日视图各有一个标题，右侧的周日开关始终在预算与日历之外。预算内部右侧为上下排列的安排行动和编辑预算。</desc>
+  <style>
+    text { fill: #292929; font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    .title { font-size: 28px; font-weight: 700; }
+    .heading { font-size: 22px; font-weight: 700; }
+    .label { font-size: 16px; font-weight: 600; }
+    .hint { fill: #575757; font-size: 14px; }
+    .card { fill: #fff; stroke: #aaa; }
+    .budget { fill: #f1f1f1; stroke: #aaa; }
+    .control { fill: #fff; stroke: #888; }
+    .selected, .action { fill: #d9d9d9; stroke: #777; }
+    .line { stroke: #bbb; }
+  </style>
+  <rect width="1360" height="726" fill="#f7f7f7"/>
+  <text x="40" y="55" class="title">目标与行动计划 · 日程与预算</text>
+  <text x="40" y="86" class="hint">桌面实施线框</text>
+  <g transform="translate(40 137)">
+    <text x="0" y="24" class="heading">本周日程</text>
+    <rect x="524" y="2" width="88" height="34" rx="8" class="control"/>
+    <rect x="527" y="5" width="41" height="28" rx="5" class="selected"/>
+    <text x="547" y="24" text-anchor="middle" class="label">周</text>
+    <text x="589" y="24" text-anchor="middle" class="label">日</text>
+    <rect x="0" y="57" width="612" height="164" rx="13" class="budget"/>
+    <text x="19" y="89" class="label">本周时间预算</text>
+    <text x="19" y="125" class="hint">已安排</text>
+    <text x="99" y="125" class="hint">本周总预算</text>
+    <rect x="221" y="127" width="240" height="8" rx="4" fill="#ddd"/>
+    <rect x="221" y="127" width="75" height="8" rx="4" fill="#777"/>
+    <text x="221" y="172" class="hint">预计已安排</text>
+    <text x="461" y="172" text-anchor="end" class="hint">可安排</text>
+    <rect x="480" y="86" width="113" height="41" rx="11" class="action"/>
+    <rect x="480" y="143" width="113" height="41" rx="11" class="action"/>
+    <text x="536.5" y="113" text-anchor="middle" class="label">安排行动</text>
+    <text x="536.5" y="170" text-anchor="middle" class="label">编辑预算</text>
+    <rect x="0" y="240" width="612" height="283" rx="13" class="card"/>
+    <text x="19" y="271" class="label">‹　日期范围　›　今天</text>
+    <text x="19" y="306" class="hint">本周已排期</text>
+    <path d="M 0,326 H 612 M 0,387 H 612 M 87,326 V 522 M 175,326 V 522 M 262,326 V 522 M 349,326 V 522 M 437,326 V 522 M 524,326 V 522" fill="none" class="line"/>
+    <text x="43" y="364" text-anchor="middle" class="hint">周一</text>
+    <text x="131" y="364" text-anchor="middle" class="hint">周二</text>
+    <text x="218" y="364" text-anchor="middle" class="hint">周三</text>
+    <text x="306" y="364" text-anchor="middle" class="hint">周四</text>
+    <text x="393" y="364" text-anchor="middle" class="hint">周五</text>
+    <text x="481" y="364" text-anchor="middle" class="hint">周六</text>
+    <text x="568" y="364" text-anchor="middle" class="hint">周日</text>
+    <rect x="94" y="407" width="74" height="51" rx="6" fill="#eee"/>
+    <rect x="356" y="407" width="74" height="51" rx="6" fill="#eee"/>
+  </g>
+  <g transform="translate(708 137)">
+    <text x="0" y="24" class="heading">本日日程</text>
+    <rect x="524" y="2" width="88" height="34" rx="8" class="control"/>
+    <rect x="568" y="5" width="41" height="28" rx="5" class="selected"/>
+    <text x="547" y="24" text-anchor="middle" class="label">周</text>
+    <text x="589" y="24" text-anchor="middle" class="label">日</text>
+    <rect x="0" y="57" width="612" height="164" rx="13" class="budget"/>
+    <text x="19" y="89" class="label">本日时间预算</text>
+    <text x="19" y="125" class="hint">已安排</text>
+    <text x="99" y="125" class="hint">本日总预算</text>
+    <text x="19" y="172" class="hint">按周预算折算</text>
+    <rect x="221" y="127" width="240" height="8" rx="4" fill="#ddd"/>
+    <rect x="221" y="127" width="109" height="8" rx="4" fill="#777"/>
+    <text x="221" y="172" class="hint">预计已安排</text>
+    <text x="461" y="172" text-anchor="end" class="hint">可安排</text>
+    <rect x="480" y="86" width="113" height="41" rx="11" class="action"/>
+    <rect x="480" y="143" width="113" height="41" rx="11" class="action"/>
+    <text x="536.5" y="113" text-anchor="middle" class="label">安排行动</text>
+    <text x="536.5" y="170" text-anchor="middle" class="label">编辑预算</text>
+    <rect x="0" y="240" width="612" height="283" rx="13" class="card"/>
+    <text x="19" y="271" class="label">‹　选择日期　›　今天</text>
+    <text x="19" y="306" class="hint">当日已排期</text>
+    <path d="M 0,326 H 612" class="line"/>
+    <rect x="19" y="349" width="100" height="140" rx="8" fill="#eee"/>
+    <text x="69" y="389" text-anchor="middle" class="label">日期</text>
+    <text x="69" y="470" text-anchor="middle" class="hint">返回本周</text>
+    <text x="144" y="379" class="label">当日安排</text>
+    <rect x="144" y="408" width="181" height="27" rx="6" fill="#eee"/>
+    <text x="155" y="427" class="hint">当日　待安排　复查</text>
+    <rect x="144" y="448" width="435" height="41" rx="6" fill="#eee"/>
+  </g>
+</svg>

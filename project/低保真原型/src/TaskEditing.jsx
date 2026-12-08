@@ -2,7 +2,7 @@ import TaskArrangementFields from './TaskArrangementFields';
 import React,{useState,useEffect,useRef} from 'react';
 import {taskCopy} from './native-task-copy.js';
 import SegmentedControl from './SegmentedControl';
-import {planWeekStart,weeklyPlanBudget} from './plan-budget';
+import {planBudgetHours,planWeekStart,weeklyPlanBudget} from './plan-budget';
 import {taskRoute} from './flow-navigation';
 import {agentMessageAvailable,agentKnowledgeAvailable} from './agent-contract';
 import {useAgentKnowledgeDigest} from './agent-knowledge-view';
@@ -23,7 +23,7 @@ export function TaskEditor({s,taskId,restore,desiredStatus,update,command,close,
   const budgetChanges=affectedWeeks.map(week=>{
     const before=weeklyPlanBudget(s,week),after=weeklyPlanBudget(updated,week);
     const hours=budget=>Number(((week?budget.allocatedMinutes:budget.undatedMinutes)/60).toFixed(2));
-    return <p key={week||'undated'}>{week?<>{week} · 周预算占用</>:'未排期'} {hours(before)} → {hours(after)} / {s.budget??'未定'} 小时</p>;
+    return <p key={week||'undated'}>{week?<>{week} · 周预算占用</>:'未排期'} {hours(before)} → {hours(after)} / {planBudgetHours(s,week)??'未定'} 小时</p>;
   });
   const options=t.status==='完成'?['完成']:['待开始','进行中','受阻','延期','跳过','取消',...(t.mode==='S1'?['完成']:[])];
   return <div className="task-editor"><p>同一任务 {t.id} · v{t.version||1}。编辑不复制任务；成果、检查、本人候选及岗位引用保留。</p><form onSubmit={e=>{e.preventDefault();const e1=validateTaskEdit(s,t,draft);if(e1){setError(e1);return;}setError('');setReview(true);}}><label className="field"><span>行动标题</span><input ref={titleRef} aria-label="行动标题" value={taskCopy({...t,title:draft.title},'title')} onChange={e=>set('title',e.target.value)} required/></label><p className="task-original-standard">原交付标准：{taskCopy(t,'standard')}。已有任务标准和产物历史保留，不通过编辑安排降低完成要求。</p><label className="field"><span>补充交付物说明（不替换原标准）</span><textarea aria-label="补充交付物说明（不替换原标准）" value={draft.deliveryNote} onChange={e=>set('deliveryNote',e.target.value)}/></label><TaskArrangementFields minHours={0} draft={{...draft,purpose:taskCopy({...t,purpose:draft.purpose},'purpose')}} change={set} statuses={options}/><p>归属：{t.association}。恢复延期、取消或跳过的任务会重新占用总预算；查看已完成记录不再次开始。</p>{error&&<p ref={errorRef} tabIndex={-1} className="error" role="alert">{error}</p>}<div className="actions"><button className="primary" type="submit">预览本次调整</button><button type="button" onClick={close}>取消编辑，返回原页</button></div></form>{review&&<section ref={previewRef} tabIndex={-1} className="task-edit-preview" aria-label="任务调整影响预览"><h3>确认本次调整</h3><p>状态：{t.status} → {draft.status}；预计投入：{t.hours} → {draft.hours} 小时。</p><p>标题：{t.title} → {draft.title}</p><p>范围：{t.purpose} → {draft.purpose}</p><p>日期：{t.due||'—'} → {draft.due||'—'}</p><p>补充交付物：{t.deliveryNote||'—'} → {draft.deliveryNote||'—'}</p>{budgetChanges}<p>关联 {jobs.length} 份本人岗位卡。</p><p>不删除已有尝试和材料；延期、跳过、取消不记为完成。保存后返回原页面，可继续进入同一任务。</p><div className="actions"><button className="primary" onClick={async()=>{try{if(command)await command('task.edit',{taskId:t.id,...base,draft:{...draft,hours:Number(draft.hours)},confirmation:'EDIT_TASK'});else update(applyTaskEdit(s,t.id,draft,base));close();tell('任务安排已保存；各处引用同一任务，已有成果保留。');}catch(e){setError(e.code?authMessage(e.code):e.message);}}}>确认保存调整</button><button onClick={()=>{setReview(false);requestAnimationFrame(()=>titleRef.current?.focus());}}>返回继续编辑</button></div></section>}{error?.includes('版本')&&<button onClick={()=>{setBase({taskVersion:t.version,planVersion:s.planVersion});setReview(false);setError('');}}>按当前基线重新预览</button>}</div>;

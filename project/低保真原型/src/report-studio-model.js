@@ -4,7 +4,7 @@ import {reportRows,reportReferencesUnavailable} from './alignment-model.js';
 
 export function resumeStudioDraft(s){
  const d=s.resumeStudioDraft||{},seed=s.resumeTarget||'',seedChanged=d.targetSeed!==undefined&&d.targetSeed!==seed;
- return {name:d.name||'',sourceResumeId:d.sourceResumeId||null,includeProfile:d.includeProfile!==false,placements:d.placements||{},target:seedChanged?seed:(d.target??seed),targetSeed:seed,claimIds:(d.claimIds??confirmed(s).map(c=>c.id)).filter(id=>confirmed(s).some(c=>c.id===id)),educationIds:(d.educationIds??educationFacts(s).map(e=>e.id)).filter(id=>educationFacts(s).some(e=>e.id===id)),tailoring:seedChanged?{}:(d.tailoring||{})};
+ return {name:typeof d.name==='string'?d.name:'',sourceResumeId:d.sourceResumeId||null,includeProfile:d.includeProfile!==false,placements:d.placements||{},target:seedChanged?seed:(d.target??seed),targetSeed:seed,claimIds:(d.claimIds??confirmed(s).map(c=>c.id)).filter(id=>confirmed(s).some(c=>c.id===id)),educationIds:(d.educationIds??educationFacts(s).map(e=>e.id)).filter(id=>educationFacts(s).some(e=>e.id===id)),tailoring:seedChanged?{}:(d.tailoring||{})};
 }
 export function orderedResumeFacts(s,d){const facts=confirmed(s);return [...d.claimIds.map(id=>facts.find(c=>c.id===id)).filter(Boolean),...facts.filter(c=>!d.claimIds.includes(c.id))];}
 export function targetResumeStudio(s,target){

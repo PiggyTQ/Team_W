@@ -28,6 +28,23 @@ test('commands save before acknowledging, replay exactly, isolate receipts and r
   assert.throws(()=>f.command('task.create',{...input.payload,draft:{...input.payload.draft,template:'unknown'}}),{code:'COURSE_NOT_READY'});
   assert.throws(()=>f.command('task.start',{taskId:receipt.refs.taskId,taskVersion:99}),{code:'VERSION_CONFLICT'});
 });
+test('weekly budget command persists one week without overwriting the account default',t=>{
+  const f=fixture(t);
+  f.command('task.create',{draft:{title:'一次合成练习',purpose:'核对已有任务',hours:2,due:'2026-12-08'},confirmation:'CREATE_TASK'});
+  const before=f.business.read('alice'),payload={weekStart:'2026-12-07',hours:4,planVersion:before.state.planVersion};
+  assert.throws(()=>f.command('plan.budget',{...payload,hours:1}),{code:'BUDGET_EXCEEDED'});
+  assert.throws(()=>f.save({weekBudgets:{'2026-12-07':4}}),{code:'COMMAND_REQUIRED'});
+  assert.equal(f.business.read('alice').revision,before.revision);
+  const mutationId=randomUUID(),receipt=f.command('plan.budget',payload,{mutationId});
+  assert.deepEqual(f.command('plan.budget',payload,{mutationId,baseVersion:before.revision}),{...receipt,duplicate:true});
+  const after=f.business.read('alice');
+  assert.deepEqual(after.state.weekBudgets,{'2026-12-07':4});
+  assert.equal(after.state.budget,before.state.budget);
+  assert.deepEqual(after.state.tasks,before.state.tasks);
+  assert.equal(after.state.planVersion,before.state.planVersion+1);
+  assert.equal(f.business.read('bob').state.weekBudgets,undefined);
+  assert.throws(()=>f.command('plan.budget',payload),{code:'VERSION_CONFLICT'});
+});
 test('reviewed résumé saves contact, education, awards and experiences atomically and reuses records',t=>{
   const f=fixture(t);
   const text='Contact\nName: Example Student\nstudent@example.test\nEducation\nExample University | Bachelor\nMajor: Computing\n2023.09 - 2027.06\nGPA: 3.8\nProjects\n1. Sign-up form\nBuilt validation rules.\n2. Study dashboard\nChecked table output.\nAwards\n• Research Scholarship\n• Design Contest Prize';

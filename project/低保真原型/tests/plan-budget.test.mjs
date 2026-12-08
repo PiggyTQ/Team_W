@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {createBusinessStore} from '../server/business-store.mjs';
 import {checkStart,fresh,makeTask} from '../src/model.js';
-import {planDateAt,planTimeZone,planWeekStart,weeklyPlanBudget} from '../src/plan-budget.js';
+import {applyPlanWeekBudget,planDateAt,planTimeZone,planWeekStart,weeklyPlanBudget} from '../src/plan-budget.js';
 import {applyTaskEdit,validateTaskEdit} from '../src/task-edit-model.js';
 
 const task=(id,due,hours,status='待开始')=>({
@@ -47,6 +47,24 @@ test('手工改期核对目的周并维护同一任务的时间字段',()=>{
   assert.equal(next.tasks[0].scheduleTime,'19:00');
   const unscheduled=applyTaskEdit(next,original.id,{...draft,due:''},{taskVersion:2,planVersion:2});
   assert.equal(unscheduled.tasks[0].scheduleTime,'');
+});
+
+test('周预算编辑单独改变目标周，并在新增和改期时使用该周预算',()=>{
+  const s={...fresh(),budget:3,tasks:[task('existing','2026-12-07',2),task('movable','2026-12-14',1)]};
+  const draft={weekStart:'2026-12-07',hours:2.5,planVersion:s.planVersion};
+  const next=applyPlanWeekBudget(s,draft);
+  assert.equal(next.budget,3);
+  assert.equal(next.planVersion,s.planVersion+1);
+  assert.equal(next.tasks,s.tasks);
+  assert.equal(weeklyPlanBudget(next,'2026-12-09').budgetMinutes,150);
+  assert.equal(weeklyPlanBudget(next,'2026-12-15').budgetMinutes,180);
+  assert.match(checkStart(next,{purpose:'新增任务',due:'2026-12-10',hours:1}),/超过每周预算 2.5 小时/);
+  assert.equal(checkStart(next,{purpose:'新增任务',due:'2026-12-15',hours:1}),'');
+  assert.match(validateTaskEdit(next,s.tasks[1],{...s.tasks[1],due:'2026-12-11'}),/超过本周期预算 2.5 小时/);
+  assert.throws(()=>applyPlanWeekBudget(s,{...draft,hours:1}),{code:'BUDGET_EXCEEDED'});
+  assert.throws(()=>applyPlanWeekBudget(s,{...draft,weekStart:'2026-12-08'}),{code:'INVALID_REQUEST'});
+  assert.throws(()=>applyPlanWeekBudget(s,{...draft,hours:-1}),{code:'INVALID_BUDGET'});
+  assert.throws(()=>applyPlanWeekBudget(next,draft),{code:'VERSION_CONFLICT'});
 });
 
 test('旧计划周超额与重试可以继续读取和保存，禁止增加受影响周的超额',t=>{

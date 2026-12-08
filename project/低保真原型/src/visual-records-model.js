@@ -1,11 +1,13 @@
-import {countsTowardPlanBudget,planMinutes,planWeekStart,weeklyPlanBudget} from './plan-budget.js';
+import {countsTowardPlanBudget,planDateAt,planMinutes,planTimeZone,planWeekStart,weeklyPlanBudget} from './plan-budget.js';
 
-export function budgetVisual(s,date){
+export function budgetVisual(s,date=planDateAt(Date.now(),planTimeZone(s)),period='week'){
  const {weekStart,allocatedMinutes,budgetMinutes,undatedMinutes}=weeklyPlanBudget(s,date);
- const tasks=s.tasks.filter(t=>countsTowardPlanBudget(t)&&weekStart&&planWeekStart(t.due)===weekStart);
- const used=allocatedMinutes/60,budget=budgetMinutes/60,known=budgetMinutes>0;
+ const isDay=period==='day';
+ const tasks=s.tasks.filter(task=>countsTowardPlanBudget(task)&&weekStart&&(isDay?task.due===date:planWeekStart(task.due)===weekStart));
+ const used=(isDay?tasks.reduce((sum,task)=>sum+planMinutes(task.hours),0):allocatedMinutes)/60;
+ const budget=budgetMinutes/(isDay?7*60:60),known=budgetMinutes>0;
  const scale=known?Math.max(used,budget):null;
- return {tasks,used,budget,undated:undatedMinutes/60,known,scale,over:known&&used>budget,remaining:known?Math.max(0,budget-used):null,
+ return {tasks,used,budget,undated:isDay?0:undatedMinutes/60,known,scale,over:known&&used>budget,remaining:known?Math.max(0,budget-used):null,
   excess:known?Math.max(0,used-budget):null,budgetPosition:known?budget/scale:null,
   segments:tasks.map(t=>({id:t.id,title:t.title,hours:planMinutes(t.hours)/60,share:known?planMinutes(t.hours)/60/scale:null}))};
 }

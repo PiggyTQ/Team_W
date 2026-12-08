@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 715" role="img" aria-labelledby="title desc">
+ <title id="title">Chee AI 工作台首问后阅读布局线框</title>
+ <desc id="desc">桌面以无框阅读区与右侧依据栏并排显示，窄屏以抽屉展开依据。</desc>
+ <style>
+  text {font-family: 'Microsoft YaHei', 'Noto Sans SC', sans-serif; fill: #202020; font-size: 14px}
+  .label {font-size: 13px; fill: #535353}
+  .heading {font-size: 19px; font-weight: 700}
+  .subhead {font-size: 15px; font-weight: 700}
+  .frame {fill: #fff; stroke: #aaa}
+  .shade {fill: #f5f5f5}
+  .button {fill: #fafafa; stroke: #bbb}
+  .rule {stroke: #ccc}
+  .lines {fill: none; stroke: #b3b3b3; stroke-width: 6; stroke-linecap: round}
+ </style>
+ <path fill="#eee" d="M0 0h1280v715H0z"/>
+ <text class="heading" x="24" y="34">桌面 · 对话与依据</text>
+ <text class="heading" x="934" y="34">窄屏 · 依据抽屉</text>
+
+ <rect class="frame" x="24" y="55" width="881" height="634" rx="10"/>
+ <path class="shade" d="M25 103h136v585H25z"/>
+ <path class="rule" d="M24 103h881m-744 0v586"/>
+ <text class="heading" x="43" y="86">Chee</text>
+ <text class="label" x="43" y="147">工作区导航</text>
+ <text class="label" x="43" y="191">AI 工作台</text>
+
+ <rect class="button" x="523" y="124" width="101" height="31" rx="7"/>
+ <rect class="button" x="634" y="124" width="96" height="31" rx="7"/>
+ <rect class="button" x="740" y="124" width="69" height="31" rx="7"/>
+ <rect class="button" x="819" y="124" width="66" height="31" rx="7"/>
+ <text x="543" y="145">历史讨论</text>
+ <text x="652" y="145">本人笔记</text>
+ <text x="754" y="145">新讨论</text>
+ <text x="838" y="145">返回</text>
+
+ <rect x="334" y="182" width="283" height="49" rx="14" fill="#ededed"/>
+ <text x="355" y="212">想应聘前端开发，该先学什么？</text>
+ <text class="subhead" x="194" y="281">先补三项基础</text>
+ <path class="lines" d="M197 306h396m-396 18h312"/>
+ <text class="subhead" x="194" y="367">学习重点</text>
+ <text x="195" y="397">1. HTML、CSS 和 JavaScript</text>
+ <path class="lines" d="M218 415h361"/>
+ <text x="195" y="449">2. Git 与协作习惯</text>
+ <path class="lines" d="M218 467h282"/>
+ <text x="195" y="500">3. 完整的页面交付练习</text>
+ <path class="lines" d="M218 518h368"/>
+ <rect class="button" x="194" y="550" width="129" height="33" rx="8"/>
+ <text x="209" y="572">本次回答依据</text>
+ <rect class="button" x="194" y="610" width="423" height="54" rx="17"/>
+ <text class="label" x="211" y="642">继续讨论</text>
+ <text class="label" x="564" y="642">发送</text>
+
+ <rect class="frame" x="639" y="178" width="246" height="487" rx="9"/>
+ <text class="subhead" x="654" y="213">本次回答依据</text>
+ <text x="858" y="213">×</text>
+ <path class="rule" d="M653 230h217"/>
+ <text class="label" x="655" y="256">引用资料</text>
+ <text class="subhead" x="655" y="292">[1] 基础技能资料</text>
+ <path class="lines" d="M658 318h194m-194 17h155"/>
+ <path class="rule" d="M653 358h217"/>
+ <text class="subhead" x="655" y="393">[2] 实践步骤资料</text>
+ <path class="lines" d="M658 419h188m-188 17h140"/>
+ <path class="rule" d="M653 459h217"/>
+ <text class="subhead" x="655" y="490">使用范围</text>
+ <path class="lines" d="M658 515h177m-177 17h163"/>
+
+ <rect class="frame" x="934" y="55" width="322" height="634" rx="15"/>
+ <path class="rule" d="M934 103h322"/>
+ <text class="heading" x="955" y="86">Chee</text>
+ <rect x="935" y="104" width="320" height="584" fill="#ebebeb"/>
+ <path class="rule" d="M961 174h267m-267 32h267m-267 42h206"/>
+ <rect class="frame" x="935" y="290" width="320" height="398" rx="14"/>
+ <path class="rule" d="M1082 305h28" stroke-width="3" stroke-linecap="round"/>
+ <text class="subhead" x="955" y="335">本次回答依据</text>
+ <text x="1225" y="335">×</text>
+ <path class="rule" d="M954 352h281"/>
+ <text class="subhead" x="955" y="385">[1] 基础技能资料</text>
+ <path class="lines" d="M959 413h258m-258 17h191"/>
+ <path class="rule" d="M954 453h281"/>
+ <text class="subhead" x="955" y="486">[2] 实践步骤资料</text>
+ <path class="lines" d="M959 514h244m-244 17h179"/>
+ <path class="rule" d="M954 554h281"/>
+ <text class="subhead" x="955" y="585">使用范围</text>
+ <path class="lines" d="M959 612h227m-227 17h193"/>
+</svg>
