@@ -3,6 +3,7 @@ import {apiRequest,SERVER_AUTH} from './auth-client';
 import {careers} from './model';
 import './catalog-data.css';
 import {localizedElement as renderLocalized,getLanguage} from './i18n/render';
+import useLazyDisclosure from './useLazyDisclosure';
 
 export function useCatalog(path){
   const [state,setState]=useState({loading:true,data:null,error:''}),[retry,setRetry]=useState(0);
@@ -21,17 +22,17 @@ const list=value=>Array.isArray(value)?value:value?.items||[];
 const relationName=id=>careers.find(c=>({SW_BE:'backend',SW_FE:'frontend',SW_TEST:'testing',SW_GENERAL:'software',IMPLEMENTATION:'delivery',ML_AI:'ai',DATA_ENG:'engineering',DATA_ANALYST:'data',CYBERSEC:'security',DEVOPS_SRE:'ops'})[id?.split('.')[0]]===c.id)?.name||id;
 
 export function CareerKnowledge({career,precheck,link}){
-  const [open,setOpen]=useState(false);
-  return SERVER_AUTH?<details className="catalog-panel career-knowledge" data-button-motion="off" onToggle={e=>setOpen(e.currentTarget.open)}><summary>查看已入库职业资料、细分方向与实践建议</summary>{open&&<CareerKnowledgeBody key={career} career={career} precheck={precheck} link={link}/>}</details>:null;
+  const {present,onToggle}=useLazyDisclosure();
+  return SERVER_AUTH?<details className="catalog-panel career-knowledge" onToggle={onToggle}><summary>查看已入库职业资料、细分方向与实践建议</summary>{present&&<CareerKnowledgeBody key={career} career={career} precheck={precheck} link={link}/>}</details>:null;
 }
 function CareerKnowledgeBody({career,precheck,link}){
   const request=useCatalog('/api/catalog/profiles/'+encodeURIComponent(career)),d=request.data,p=d?.profile;
   return <CatalogState request={request}>{p&&<><p className="caption">{d.notice}</p><p>{p.definition}</p><p>{p.scope_and_boundaries}</p><h3>典型任务</h3><ul>{list(p.typical_tasks).map(text=><li key={text}>{text}</li>)}</ul><h3>建议学习重点</h3><p>{d.skills.map(r=>r.name).join('、')||'待补充'}。技术路线有备选关系，不要求全部掌握。</p><h3>细分方向与职责</h3><ul>{d.children.map(row=><li key={row.id}><strong>{row.title}</strong>：{row.definition}</li>)}</ul>{d.relations.length>0&&<details><summary>查看相关职业学习关系</summary><ul>{d.relations.map(r=><li key={r.relation_id}>{relationName(r.from_profile_id)} → {relationName(r.to_profile_id)}：{r.bridge_task||r.definition||r.shared_foundation||r.relation_type}。这是学习关系，不是转岗概率。</li>)}</ul></details>}<h3>{d.action.title||'职业实践建议'}</h3><ul>{(d.action.deliverables||[]).map(t=><li key={t}>{t}</li>)}</ul><details><summary>查看成果自查标准</summary><ul>{(d.action.acceptance_checks||[]).map(t=><li key={t}>{t}</li>)}</ul></details><div className="actions">{precheck&&<button onClick={()=>precheck({template:'external',career,title:d.action.title,purpose:'通过职业实践了解工作任务与个人准备',product:(d.action.deliverables||[]).join('；'),source:'/careers?career='+career})}>预览实践任务与投入</button>}{link?.('/careers?tab=企业与岗位','查询岗位样本 →')}</div><details><summary>数据版本与来源编号</summary><p>{p.profile_id} · {p.profile_version} · {p.built_on}</p><p>{(p.reference_ids||[]).join('、')||'未提供'}</p>{d.sources.map(source=><p key={source.id}>{source.title||source.name||source.id}{source.url&&/^https?:/.test(source.url)&&<> · <a href={source.url} target="_blank" rel="noreferrer">查看来源</a></>}</p>)}<p>原始审核状态未修改；样本数量和提及频次不作为能力权重。</p></details></>}</CatalogState>;
 }
 export function KnowledgeIndex({mode='summary',career,link}){
-  const [open,setOpen]=useState(mode==='summary');
+  const {open,present,onToggle}=useLazyDisclosure(mode==='summary');
   if(!SERVER_AUTH)return null;
-  return <details className="panel catalog-panel" open={open} onToggle={e=>setOpen(e.currentTarget.open)}><summary>{mode==='summary'?'展示数据库与来源说明':mode==='resources'?'查看已收集的外部资源链接':'查看入库技能词典与职业关系'}</summary>{open&&<KnowledgeIndexBody mode={mode} career={career} link={link}/>}</details>;
+  return <details className="panel catalog-panel" open={open} onToggle={onToggle}><summary>{mode==='summary'?'展示数据库与来源说明':mode==='resources'?'查看已收集的外部资源链接':'查看入库技能词典与职业关系'}</summary>{present&&<KnowledgeIndexBody mode={mode} career={career} link={link}/>}</details>;
 }
 function KnowledgeIndexBody({mode,link}){
   const [query,setQuery]=useState(''),[page,setPage]=useState(1);
@@ -47,9 +48,9 @@ export function ServerReportExport({sync,download}){
 }
 
 export function PracticeTemplates({precheck}){
-  const [open,setOpen]=useState(false);
+  const {present,onToggle}=useLazyDisclosure();
   if(!SERVER_AUTH)return null;
-  return <details className="panel catalog-panel" onToggle={e=>setOpen(e.currentTarget.open)}><summary>查看已收集的外部实践任务模板</summary>{open&&<PracticeTemplatesBody precheck={precheck}/>}</details>;
+  return <details className="panel catalog-panel" onToggle={onToggle}><summary>查看已收集的外部实践任务模板</summary>{present&&<PracticeTemplatesBody precheck={precheck}/>}</details>;
 }
 function PracticeTemplatesBody({precheck}){
   const request=useCatalog('/api/catalog/actions');

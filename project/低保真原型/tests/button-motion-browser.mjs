@@ -44,16 +44,27 @@ try {
   await desktop.waitForURL('**/plan');
   await desktop.close();
 
-  const assessment = await open('/assessment?tab=成果档案#assessment-profile', {viewport: {width: 1440, height: 900}});
-  const sector = assessment.locator('.interest-sector[data-interest-type="NF"]');
-  await sector.locator('.interest-sector-code').hover();
-  assert.equal(await lastScale(sector), undefined);
-  await assessment.mouse.down();
-  assert.equal(await lastScale(sector), undefined);
-  await assessment.mouse.up();
-  await sector.and(assessment.locator('[aria-pressed="true"]')).waitFor();
-  assert.equal(await lastScale(sector), undefined);
-  await assessment.close();
+  const report = await open('/reports', {viewport: {width: 1440, height: 900}});
+  const summary = report.locator('#career-report-ability-background > details > summary');
+  await summary.hover();
+  assert.equal(await lastScale(summary), undefined);
+  await report.mouse.down();
+  assert.equal(await lastScale(summary), undefined);
+  assert.equal(await summary.evaluate(el => getComputedStyle(el).transform), 'none');
+  await report.mouse.up();
+  await report.locator('#career-report-ability-background > details[open]').waitFor();
+  await report.close();
+
+  const settings = await open('/settings', {viewport: {width: 390, height: 844}});
+  const editPreferences = settings.locator('button[aria-controls="settings-preferences-editor"]');
+  await editPreferences.hover();
+  assert.equal(await lastScale(editPreferences), undefined);
+  await settings.mouse.down();
+  assert.equal(await lastScale(editPreferences), undefined);
+  assert.equal(await editPreferences.evaluate(el => getComputedStyle(el).transform), 'none');
+  await settings.mouse.up();
+  await settings.locator('#settings-preferences-editor:not([hidden])').waitFor();
+  await settings.close();
 
   const login = await open('/auth', {viewport: {width: 1100, height: 800}});
   const eye = login.locator('.auth-eye-toggle');
@@ -105,7 +116,7 @@ try {
   assert.equal(await lastScale(send), undefined);
   await assistant.close();
 
-  console.log('Button motion passed for mouse, keyboard, touch, reduced motion, disabled controls, and the interest ring opt-out.');
+  console.log('Button motion passed for mouse, keyboard, touch, reduced motion, disabled controls, and both disclosure triggers.');
 } finally {
   await browser.close();
 }

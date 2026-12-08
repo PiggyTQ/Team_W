@@ -1,5 +1,6 @@
 import React, {useEffect, useId, useRef, useState} from 'react';
 import {addClaim, canRejectClaim} from './model';
+import DisclosureContent from './DisclosureContent';
 
 export default function BackgroundAwards({claims, update}) {
   const id = useId();
@@ -46,16 +47,16 @@ export default function BackgroundAwards({claims, update}) {
         {award.status !== '已确认' && <small>{award.status}</small>}
       </li>)}
     </ul> : <p className="award-empty">暂无获奖记录</p>}
-    <div id={id + '-editor'} hidden={!editing}>
-      {editing && <form className="award-editor" onSubmit={saveAward}>
+    <DisclosureContent id={id + '-editor'} open={editing}>
+      <form className="award-editor" onSubmit={saveAward}>
         <label><span>奖项名称</span><input name="title" ref={titleInput} required pattern=".*\S.*" translate="no"/></label>
         <label><span>获奖说明（选填）</span><textarea name="details" rows={2} translate="no"/></label>
         <div className="award-editor-actions">
           <button className="primary" type="submit">保存奖项</button>
-          <button type="button" onClick={closeEditor}>取消</button>
+          <button type="button" data-disclosure-trigger="" onClick={closeEditor}>取消</button>
         </div>
-      </form>}
-    </div>
+      </form>
+    </DisclosureContent>
     <p role="status" className="award-save-status">{saved ? '奖项已保存，待核对。' : ''}</p>
   </section>;
 }

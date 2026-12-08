@@ -111,6 +111,7 @@ import UnifiedPlan from './UnifiedPlan';
 import useCheesePageTransition from './CheesePageTransition';
 import useWorkspacePageReveal from './useWorkspacePageReveal';
 import {installButtonMotion} from './button-motion';
+import {installDetailsMotion} from './disclosure-motion';
 import {TaskEditor,TaskExecutionList,ReviewEditor,AINoteEditor} from './TaskEditing';
 import {stoppedTask} from './task-edit-model';
 import './task-editing.css';
@@ -197,6 +198,7 @@ import './report-atlas-account.css';
 import './workspace-navigation-proportions.css';
 import './workspace-responsive.css';
 import './public-layout.css';
+import './disclosure-motion.css';
 // Real-account mode never reads the prototype's persisted login flag or private
 // business records. Business APIs will be added in a separate slice.
 const livePageRecords=new Map();
@@ -262,6 +264,7 @@ function readBrowserRoute() {
 }
 function App() {
   useEffect(() => installButtonMotion(document.getElementById('root')), []);
+  useEffect(() => installDetailsMotion(document), []);
   const language=useLanguage();
   const [initialStorage]=useState(()=>loadPrototypeState(prototypeStorage));
   const [storageStatus,setStorageStatus]=useState(initialStorage.status);

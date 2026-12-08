@@ -1,0 +1,11 @@
+{
+  "case": "lazy catalog opens on demand and closes without losing content mid-animation",
+  "reads": 1,
+  "motion": {
+    "start": 1255,
+    "end": 50,
+    "betweenWithBody": 67,
+    "retainedAfter": false
+  },
+  "pageErrors": []
+}

@@ -17,7 +17,7 @@ input,textarea {caret-color:var(--jimo-blue)}
 #root .prototype-bar {background:#f3f7fe;color:#445581;border-color:var(--line)}
 #root :is(button,.button,input,select,textarea) {border-radius:10px}
 #root :is(button,.button) {transition:background-color var(--jimo-feedback) ease,color var(--jimo-feedback) ease,border-color var(--jimo-feedback) ease,transform var(--jimo-feedback) var(--jimo-ease)}
-#root :is(button,.button):active:not(:disabled) {transform:translateY(1px) scale(.985)}
+#root :is(button,.button):active:not(:disabled):not(:where([aria-expanded],[data-disclosure-trigger])) {transform:translateY(1px) scale(.985)}
 #root :is(button,.button):focus-visible,#root a:focus-visible,
 #root :is(input,select,textarea,summary):focus-visible {outline:3px solid #1260eb;outline-offset:3px}
 #root :is(button.primary,a.button.primary) {background:#071331;border-color:#071331;color:#fff;font-weight:500}

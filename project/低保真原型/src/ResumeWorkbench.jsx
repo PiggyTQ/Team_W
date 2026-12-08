@@ -7,10 +7,12 @@ import {resumeFactSection} from './resume-content-model';
 import ResumeSections,{ResumeContactLine} from './ResumeSections';
 import ResumeEvidenceStudio from './ResumeEvidenceStudio';
 import ResumeAssemblyMap,{ResumeEmptyOutline} from './ResumeAssemblyMap';
+import useLazyDisclosure from './useLazyDisclosure';
 
 export default function ResumeWorkbench({s,draft,change,link,preview,controls}){
  const data=resumeReadiness(s,draft),{facts,education,profile,job,requirements,relations,expressions}=data;
- const [mode,setMode]=useState('content'),[inspected,setInspected]=useState(''),[lens,setLens]=useState('presentation'),[graph,setGraph]=useState(false),rail=useRef(null),paper=useRef(null),sourcePanel=useRef(null),returnTrigger=useRef(null),uid=useId();
+ const [mode,setMode]=useState('content'),[inspected,setInspected]=useState(''),[lens,setLens]=useState('presentation'),rail=useRef(null),paper=useRef(null),sourcePanel=useRef(null),returnTrigger=useRef(null),uid=useId();
+ const graph=useLazyDisclosure();
  const fact=facts.find(c=>c.id===inspected)||facts[0],index=facts.findIndex(c=>c.id===fact?.id);
  const choose=next=>{setMode(next);requestAnimationFrame(()=>{if(matchMedia('(max-width:1000px)').matches)rail.current?.scrollIntoView({block:'start'});rail.current?.focus({preventScroll:true});});};
  const showPreview=()=>{paper.current?.scrollIntoView({block:'start'});paper.current?.focus({preventScroll:true});};
@@ -36,6 +38,6 @@ export default function ResumeWorkbench({s,draft,change,link,preview,controls}){
    {!facts.length&&!education.length&&<div className="output-paper-empty"><h4>暂无选入内容</h4><p>在编辑区选择确认经历或教育记录。</p><ResumeEmptyOutline/>{link('/assessment?tab=资料经历','导入或补充经历 →')}</div>}
    </article><button type="button" className="output-text-button" onClick={()=>choose('content')}>编辑内容与目标</button>
   </section></div>
-  {job&&<details className="resume-evidence-check output-relation-check" open={graph} onToggle={e=>setGraph(e.currentTarget.open)}><summary>展开依据连线检查<small>{relations.edges.length} 条本人关联</small></summary>{graph&&<ResumeEvidenceStudio s={s} draft={draft} change={change} link={link} preview={preview} selectedId={fact?.id} onInspect={inspect}/>}</details>}
+  {job&&<details className="resume-evidence-check output-relation-check" open={graph.open} onToggle={graph.onToggle}><summary>展开依据连线检查<small>{relations.edges.length} 条本人关联</small></summary>{graph.present&&<ResumeEvidenceStudio s={s} draft={draft} change={change} link={link} preview={preview} selectedId={fact?.id} onInspect={inspect}/>}</details>}
  </section>;
 }

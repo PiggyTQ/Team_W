@@ -5,6 +5,7 @@ import {suggestionBenefit} from './personal-suggestion-benefits';
 import {useLanguage, displayPublicText} from './i18n/render';
 import {supplementalActionSuggestions} from '../shared/personal-suggestion-actions';
 import ProductIcon from './ProductIcon';
+import DisclosureContent from './DisclosureContent';
 import {PlanCardPattern} from './PlanDecoration';
 import './personal-suggestions.css';
 
@@ -46,10 +47,12 @@ function SuggestionRow({row, link, busy, onDismiss}) {
         <button type="button" disabled={busy} onClick={onDismiss}>忽略此建议</button>
       </div>
     </div>
-    <div id={basisId} className="personal-suggestion-basis" hidden={!showBasis}>
-      <p>{displayPublicText(row.reason)}</p>
-      {row.refs.map(ref => <small key={`${ref.kind}-${ref.id}`} translate="no">{ref.kind} · {ref.id} · v{ref.version}</small>)}
-    </div>
+    <DisclosureContent id={basisId} open={showBasis} keepMounted>
+      <div className="personal-suggestion-basis">
+        <p>{displayPublicText(row.reason)}</p>
+        {row.refs.map(ref => <small key={`${ref.kind}-${ref.id}`} translate="no">{ref.kind} · {ref.id} · v{ref.version}</small>)}
+      </div>
+    </DisclosureContent>
   </li>;
 }
 

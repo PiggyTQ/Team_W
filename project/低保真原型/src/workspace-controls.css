@@ -3,7 +3,7 @@
  --control-surface:#f6f6f1;--control-line:#cecec3;--control-ink:#30302b;--control-muted:#62625b;
  & :is(button,.button){border-radius:9px;border-color:var(--control-line);background:#fff;box-shadow:0 2px 3px #25251f08;gap:9px;transition:background-color .16s,border-color .16s,box-shadow .16s,transform .16s}
  & :is(button,.button):hover:not(:disabled):not([aria-pressed=true]){border-color:#96968a;background:#f4f4ed}
- & :is(button,.button):active:not(:disabled){transform:translateY(1px);box-shadow:none}
+ & :is(button,.button):active:not(:disabled):not(:where([aria-expanded],[data-disclosure-trigger])){transform:translateY(1px);box-shadow:none}
  & :is(button,.button).primary{background:#30302b;color:#fff;border-color:#30302b;box-shadow:0 2px 3px #25251f10}
  & :is(button,.button).primary:hover:not(:disabled){background:#46463e;color:white;border-color:#46463e}
  & :is(input,textarea,select){background:#fbfbf8;border:1px solid #c9c9be;border-radius:9px;transition:background-color .16s,border-color .16s,box-shadow .16s}

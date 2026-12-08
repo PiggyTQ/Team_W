@@ -29,7 +29,8 @@ export function installButtonMotion(root) {
   const enabled = control => control?.isConnected && !control.matches(':disabled,[aria-disabled="true"]');
   const controlAt = target => {
     const control = target instanceof Element && target.closest(controlSelector);
-    return enabled(control) && root.contains(control) && !control.closest('[data-button-motion="off"]') ? control : null;
+    return enabled(control) && root.contains(control) && !control.matches('summary,[aria-expanded],[data-disclosure-trigger]') &&
+      !control.closest('[data-button-motion="off"]') ? control : null;
   };
 
   function update(control, released = false) {

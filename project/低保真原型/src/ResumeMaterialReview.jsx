@@ -1,4 +1,5 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
+import React,{useEffect,useId,useMemo,useRef,useState} from 'react';
+import DisclosureContent from './DisclosureContent';
 import {displayText} from './i18n/render';
 import {experienceTypes} from './experience-writing-model';
 import {contactFields,educationDegrees,educationDetailFields,educationFields,prepareResumeReview,reflowPdfExperience,RESUME_REVIEW_VERSION} from './material-review-model';
@@ -8,6 +9,7 @@ export default function ResumeMaterialReview({draft,s,patch,commit,file,busy,sta
   const review = draft.review?.version===RESUME_REVIEW_VERSION?draft.review:null;
   const oldReview = !review&&(!!draft.review||draft.segments?.length>0);
   const [saving,setSaving]=useState(false),[confirmed,setConfirmed]=useState(false),[showText,setShowText]=useState(false);
+  const sourceId=useId();
   const heading=useRef(null),previous=useRef(!!review);
   const stale=!!review&&draft.segmentedText!==draft.text;
   const locked=busy||saving;
@@ -67,7 +69,7 @@ export default function ResumeMaterialReview({draft,s,patch,commit,file,busy,sta
     finally{setSaving(false);}
   };
   return <div className="material-import">
-    {(!review||showText||stale)&&<div className="material-source">
+    <DisclosureContent id={sourceId} className="material-source" open={!review||showText||stale}>
       <label className="field"><span>选择 PDF 简历（10 MB 以内）</span><input type="file" accept=".pdf,application/pdf" disabled={locked}
         onChange={event=>{
           const value=event.target.files[0]||null;
@@ -86,12 +88,12 @@ export default function ResumeMaterialReview({draft,s,patch,commit,file,busy,sta
           onChange={event=>patch({text:event.target.value})}/></label>
         <button type="button" disabled={locked||!draft.text?.trim()} onClick={organize}>{review||oldReview?'重新整理核对表':'整理成核对表'}</button>
       </details>
-    </div>}
+    </DisclosureContent>
     {review&&<fieldset disabled={locked} className="material-review">
       <legend ref={heading} tabIndex={-1}>核对导入内容</legend>
       <p>勾选要写入档案的内容。提取有误时，可以直接在下方修改。</p>
       {stale&&<p className="notice">原文有改动。请先重新整理核对表，再核对要保存的内容。</p>}
-      {!stale&&<button type="button" className="material-text-button" aria-expanded={showText} onClick={()=>setShowText(!showText)}>
+      {!stale&&<button type="button" className="material-text-button" aria-expanded={showText} aria-controls={sourceId} onClick={()=>setShowText(!showText)}>
         {showText?'收起原文与换文件':'查看原文或换文件'}</button>}
       {draft.fileName&&<p className="muted" translate="no">{draft.fileName}</p>}
       <section className="material-review-section material-review-contact">

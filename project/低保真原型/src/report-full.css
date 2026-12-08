@@ -88,8 +88,6 @@ html body #root#root#root#root #main .career-report.report-full {
   & .report-topic-detail > a { flex:none; font-size:.8rem; }
   & .report-topic-sources { display:flex; flex-wrap:wrap; gap:5px 14px; margin-top:5px; font-size:.8rem; }
   & .report-topic-sources a { text-underline-offset:.2em; }
-  & .report-journey-open { border-top:1px solid var(--report-line); margin-top:24px; padding-top:16px; }
-  & .report-journey-open .career-journey-goal { display:none; }
   & .report-empty { padding:18px; background:var(--report-soft); border-radius:10px; }
 
   & .report-match { min-width:0; padding:20px; border:1px solid #d6e4ee; border-radius:12px; background:#f4f9fc; }

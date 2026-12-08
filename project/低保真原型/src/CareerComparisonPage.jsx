@@ -1,4 +1,4 @@
-import React,{useState,useEffect} from 'react';
+import React,{useId,useState,useEffect} from 'react';
 import ProductIcon from './ProductIcon';
 import CareerCaseComparison from './AssistantCareerComparison';
 import {assistantComparisonModes} from './assistant-career-comparison-model';
@@ -6,6 +6,7 @@ import {comparisonNote,writeComparisonNote,noteBasisChanged,comparisonReason} fr
 import {careers} from './model';
 import {careerContent,CAREER_CONTENT_VERSION,comparisonDimensions,comparisonScan,comparisonValue,careerRelatedEvidence} from './career-exploration-model';
 import {useLanguage} from './i18n/render';
+import DisclosureContent from './DisclosureContent';
 import {loadCareerList,careerListUrl} from './career-list-navigation';
 import './career-exploration-reading.css';
 import './career-comparison-experience.css';
@@ -14,6 +15,7 @@ export default function CareerComparisonPage({s,link,toggleCompare,open,update,p
  const language=useLanguage(),en=language==='en',tx=(z,e)=>en?e:z,params=new URL(url,location.origin).searchParams;
  const selection=resolveComparisonSelection({set:params.has('set')?params.get('set'):undefined,selected:s.compare,goal:s.goal,currentCareer:params.get('career')});
  const ids=selection.ids,roles=ids.map(id=>careerContent(id,language)),[choosing,setChoosing]=useState(false),[dimension,setDimension]=useState('overview'),saved=loadCareerList(sessionStorage,ownerKey);
+ const pickerId=useId(),pickerOpen=choosing||ids.length<2;
  const requestedCase=params.get('case'),caseFocus=ids.length===2&&assistantComparisonModes.includes(requestedCase)?requestedCase:null;
  const suggestion=suggestComparisonPair({selected:ids,goal:s.goal,currentCareer:params.get('career')});
  const setCase=focus=>{
@@ -32,10 +34,10 @@ export default function CareerComparisonPage({s,link,toggleCompare,open,update,p
  const changed=noteBasisChanged(note,CAREER_CONTENT_VERSION);
  const relatedPair=ids.length===2&&suggestion.ids.every(id=>ids.includes(id));
  return <div className="career-comparison-page career-comparison-experience" data-i18n="off">
- <header className="career-comparison-heading">{!hideHeading&&<div><h1>{tx('职业比较','Career comparison')}</h1></div>}<button type="button" aria-expanded={choosing} onClick={()=>setChoosing(!choosing)}><ProductIcon name="edit" size={17}/>{tx('选择职业','Choose careers')} · {ids.length}/3</button></header>
+ <header className="career-comparison-heading">{!hideHeading&&<div><h1>{tx('职业比较','Career comparison')}</h1></div>}<button type="button" aria-expanded={pickerOpen} aria-controls={pickerId} onClick={()=>setChoosing(!choosing)}><ProductIcon name="edit" size={17}/>{tx('选择职业','Choose careers')} · {ids.length}/3</button></header>
  {selection.invalidSet&&<p role="status" className="career-comparison-recovery">{tx('链接中的比较组合不可用，已恢复可用方向；主目标保持不变。','That comparison link was unavailable. Usable careers were restored; your target is unchanged.')}</p>}
- <div className="career-compare-selection-strip"><div className="career-compare-selection-items">{roles.map(r=><span key={r.id}><ProductIcon name={r.id} size={18}/>{r.name}<button type="button" onClick={()=>changeCompare(r.id)} aria-label={tx('移除','Remove ')+r.name}><ProductIcon name="close" size={15}/></button></span>)}{ids.length<3&&<button type="button" onClick={()=>setChoosing(true)}><ProductIcon name="plus" size={16}/>{tx('加入方向','Add career')}</button>}</div><span className="career-compare-selection-scope">{tx('比较不改变主目标','Your target stays unchanged')}</span></div>
- {(choosing||ids.length<2)&&<fieldset className="career-compare-picker"><legend>{tx('选择2—3个方向，可随时更换','Choose 2–3 careers; change them at any time')}</legend>{careers.map(c=>{const r=careerContent(c.id,language);return <label key={c.id}><input type="checkbox" checked={ids.includes(c.id)} disabled={ids.length>=3&&!ids.includes(c.id)} onChange={()=>changeCompare(c.id)}/><span>{r.name}</span></label>;})}</fieldset>}
+ <div className="career-compare-selection-strip"><div className="career-compare-selection-items">{roles.map(r=><span key={r.id}><ProductIcon name={r.id} size={18}/>{r.name}<button type="button" onClick={()=>changeCompare(r.id)} aria-label={tx('移除','Remove ')+r.name}><ProductIcon name="close" size={15}/></button></span>)}{ids.length<3&&<button type="button" aria-expanded={pickerOpen} aria-controls={pickerId} onClick={()=>setChoosing(true)}><ProductIcon name="plus" size={16}/>{tx('加入方向','Add career')}</button>}</div><span className="career-compare-selection-scope">{tx('比较不改变主目标','Your target stays unchanged')}</span></div>
+ <DisclosureContent as="fieldset" open={pickerOpen} id={pickerId} className="career-compare-picker"><legend>{tx('选择2—3个方向，可随时更换','Choose 2–3 careers; change them at any time')}</legend>{careers.map(c=>{const r=careerContent(c.id,language);return <label key={c.id}><input type="checkbox" checked={ids.includes(c.id)} disabled={ids.length>=3&&!ids.includes(c.id)} onChange={()=>changeCompare(c.id)}/><span>{r.name}</span></label>;})}</DisclosureContent>
  {ids.length<2?<section className="career-comparison-suggestion"><div><h2>{tx('推荐组合','Suggested pair')}</h2><p>{suggestion.reason[language]}</p><small>{tx('按工作关联推荐。','Suggested by related work.')}</small></div><div>{suggestion.ids.map(id=><span key={id}><ProductIcon name={id} size={22}/>{careerContent(id,language).name}</span>)}<button type="button" className="primary" onClick={()=>setSelection(suggestion.ids)}>{tx('采用这组比较','Compare these careers')}</button></div></section>:<>
  {!caseFocus&&<><div className={'career-compare-portraits count-'+roles.length}>{roles.map(r=><section className="career-compare-portrait" key={r.id}><header><span><ProductIcon name={r.id} size={26}/></span><div><h2>{r.name}</h2><small>{r.englishName}</small></div>{link('/careers?career='+r.id,<><span className="sr-only">{tx('了解','Explore ')+r.name}</span><ProductIcon name="arrow" size={18}/></>)}</header><p>{r.occupation.problem}</p><div className="career-compare-case"><span>{tx('案例主题','Case topic')}</span><strong>{r.focus}</strong></div></section>)}</div>
  <div className="career-comparison-method"><ProductIcon name="compass" size={18}/><p>{relatedPair?tx('站内推荐对照','Suggested work comparison'):tx('同维工作对照','Compare the same work dimensions')} · {relatedPair?suggestion.reason[language]:tx('沿同一问题，看工作做法与交付有什么不同。','Use the same questions to see differences in process and delivery.')} <span>{tx('可自行更换；不是AI测评或职业适合率。','Change either career. This is not an AI assessment or fit score.')}</span></p></div></>}

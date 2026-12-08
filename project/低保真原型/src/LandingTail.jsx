@@ -3,9 +3,9 @@ import {SceneDecor} from './HomeSceneDesign';
 import BrandLogo from './BrandLogo';
 import React,{useEffect,useRef,useState} from 'react';
 import {MotionText} from './HomeMotion';
-import {useContentTransition} from './content-transition';
 import CaseStudy from './CaseStudy';
 import {useLanguage} from './i18n/render';
+import {detailsDisclosureOpen} from './disclosure-motion';
 import LanguageSwitch from './i18n/LanguageSwitch';
 import {StudioIcon} from './CareerPreviewStage';
 
@@ -24,9 +24,10 @@ export function PublicNavigation({logged,go,open}){
   </nav>;
 }
 
-function AnswerRow({id,anchor,title,children,expanded,toggle}){
-  const answer=useRef(null);useContentTransition(answer,expanded);
-  return <details id={anchor} className="start-answer" open={expanded} data-i18n="off"><summary onClick={event=>{event.preventDefault();toggle(id);}}><span>{title}</span><ProductIcon name="chevronDown" className="usage-chevron" size={22}/></summary><div ref={answer}>{children}</div></details>;
+function AnswerRow({id,anchor,title,children,expanded,onToggle}){
+  return <details id={anchor} className="start-answer" open={expanded} onToggle={event=>{
+    if(event.target===event.currentTarget)onToggle(id,event.currentTarget.open);
+  }} data-i18n="off"><summary><span>{title}</span><ProductIcon name="chevronDown" className="usage-chevron" size={22}/></summary><div>{children}</div></details>;
 }
 
 const usageAnswers=[
@@ -36,9 +37,17 @@ const usageAnswers=[
 ];
 function BeforeStarting(){
  const index=useLanguage()==='en'?1:0;
- const [expanded,setExpanded]=useState([]),allOpen=expanded.length===usageAnswers.length;
- const toggle=id=>setExpanded(previous=>previous.includes(id)?previous.filter(key=>key!==id):[...previous,id]);
- return <section id="before-start" className="landing-section before-start" aria-labelledby="tail-before-title"><SceneDecor scene="faq"/><header><h2 id="tail-before-title"><MotionText lines={['常见问题']}/></h2></header><div className="start-list-toolbar"><button aria-controls="start-answers" aria-expanded={allOpen} onClick={()=>setExpanded(allOpen?[]:usageAnswers.map(row=>row.id))}>{allOpen?'全部收起':'全部展开'}<ProductIcon name="chevronDown" className="usage-chevron" size={22}/></button></div><div id="start-answers"><div id="questions" className="usage-single-list">{usageAnswers.map(row=><AnswerRow key={row.id} id={row.id} anchor={row.anchor} title={row.title[index]} expanded={expanded.includes(row.id)} toggle={toggle}><p>{row.text[index]}</p></AnswerRow>)}</div></div><footer><a href="#report-preview">回看报告示例 <span aria-hidden="true">↑</span></a></footer></section>;
+ const answers=useRef(null),[expanded,setExpanded]=useState([]),allOpen=expanded.length===usageAnswers.length;
+ const rememberOpen=(id,open)=>setExpanded(previous=>{
+  if(previous.includes(id)===open)return previous;
+  return open?[...previous,id]:previous.filter(key=>key!==id);
+ });
+ const toggleAll=()=>{
+  const rows=[...answers.current.querySelectorAll(':scope > details')];
+  const open=rows.some(row=>!detailsDisclosureOpen(row));
+  for(const row of rows)if(detailsDisclosureOpen(row)!==open)row.querySelector(':scope > summary').click();
+ };
+ return <section id="before-start" className="landing-section before-start" aria-labelledby="tail-before-title"><SceneDecor scene="faq"/><header><h2 id="tail-before-title"><MotionText lines={['常见问题']}/></h2></header><div className="start-list-toolbar"><button aria-controls="start-answers" aria-expanded={allOpen} onClick={toggleAll}>{allOpen?'全部收起':'全部展开'}<ProductIcon name="chevronDown" className="usage-chevron" size={22}/></button></div><div id="start-answers"><div ref={answers} id="questions" className="usage-single-list">{usageAnswers.map(row=><AnswerRow key={row.id} id={row.id} anchor={row.anchor} title={row.title[index]} expanded={expanded.includes(row.id)} onToggle={rememberOpen}><p>{row.text[index]}</p></AnswerRow>)}</div></div><footer><a href="#report-preview">回看报告示例 <span aria-hidden="true">↑</span></a></footer></section>;
 }
 
 function Closing({go}){

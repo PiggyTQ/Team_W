@@ -68,6 +68,7 @@
  & .plan-task-list>.plan-detail-item.is-editing{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;padding:0;border:0;background:transparent;box-shadow:none}
  & .plan-detail-item.is-editing>:is(.plan-detail-item-head,.plan-detail-meta){display:none}
  & .plan-task-editor-host{display:flex;flex:1;min-height:0;min-width:0}
+ & .plan-task-editor-host[data-disclosure-moving]{flex:none}
  & .plan-editor-context{flex:0 0 auto;min-width:0;min-height:0;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
  & .plan-editor-context>summary{display:flex;align-items:center;justify-content:center;min-height:30px;padding:0 6px;list-style:none;border-radius:5px;color:#53738f;cursor:pointer}
  & .plan-editor-context>summary:hover{background:#e0ebf5}

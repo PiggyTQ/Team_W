@@ -157,8 +157,6 @@ body>.job-discovery-drawer .actions>:is(button,a) {min-height:44px;}
 @container opportunities-panel (max-width:900px) {
  html body #root#root#root#root#root #main:has(.opportunity-research-toolbar) .opportunities-layout {grid-template-columns:minmax(0,1fr);gap:16px;}
  html body #root#root#root#root#root #main .opportunity-record-toggle {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;min-height:44px;}
- html body #root#root#root#root#root #main .opportunities-layout>.opportunity-list {display:none;}
- html body #root#root#root#root#root #main .opportunities-layout.records-open>.opportunity-list {display:flex;}
 }
 @container opportunity-detail (max-width:650px) {
  html body #root#root#root#root#root #main:has(.opportunity-research-toolbar) .opportunity-detail>header {flex-wrap:wrap;}

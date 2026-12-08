@@ -4,6 +4,7 @@ import {useCatalog,CatalogState} from './CatalogData';
 import {careers,cname,uid} from './model';
 import DetailDrawer from './DetailDrawer';
 import ProductIcon from './ProductIcon';
+import DisclosureContent from './DisclosureContent';
 import OfficialCareerSources from './OfficialCareerSources';
 import {saveSearchPreset} from './continuity-model';
 import {SalaryContext} from './WorkspacePreparation';
@@ -20,7 +21,7 @@ export default function CatalogJobs({s,update,link,url,initialQuery='',initialCa
   const params=new URL(url||location.href,location.origin).searchParams,requested=params.get('source');
   const [query,setQuery]=useState(initialQuery||s.discoveryView?.query||''),[career,setCareer]=useState(initialCareer||''),[locationQuery,setLocationQuery]=useState(initialLocation),[market,setMarket]=useState(initialMarket),[page,setPage]=useState(1),[applied,setApplied]=useState(()=>({q:initialQuery||s.discoveryView?.query||'',career:initialCareer,location:initialLocation,market:initialMarket})),[selected,setSelected]=useState(requested),[message,setMessage]=useState(''),[comparison,setComparison]=useState([]),[showCompare,setShowCompare]=useState(false);
   const effective=applied;
-  const queryInput=useRef(null),results=useRef(null);
+  const queryInput=useRef(null),results=useRef(null),comparisonTrigger=useRef(null);
   const search=new URLSearchParams({...effective,page:String(page),limit:'15'});
   const request=useCatalog('/api/catalog/jobs?'+search),d=request.data;
   useEffect(()=>setSelected(requested),[requested]);
@@ -41,9 +42,9 @@ export default function CatalogJobs({s,update,link,url,initialQuery='',initialCa
       <label className="field"><span>样本范围</span><select value={market} onChange={e=>setMarket(e.target.value)}><option value="CN">国内样本</option><option value="international_reference">国际参考</option><option value="">全部样本（明确分区）</option></select></label>
       <div className="catalog-filter-actions"><button className="primary" type="submit"><ProductIcon name="search" size={18}/>查询岗位</button><button type="button" onClick={()=>{update(x=>({...x,presets:saveSearchPreset(x.presets,{query,career:career||'any',location:locationQuery||'不限',form:'不限',scope:'展示岗位样本',market})}));setMessage('查询条件已保存至账户，可在检索页载入并修改。');}}>保存查询条件</button><button type="button" className="catalog-reset" onClick={reset}>清空筛选</button>{dirty&&<p className="catalog-draft-note" role="status">条件已修改，点击“查询岗位”更新结果。</p>}</div>
     </form>
-    {comparison.length>0&&<section className="jobs-comparison-bar" aria-label="已选比较岗位"><div><ProductIcon name="compare" size={21}/><strong>岗位字段比较</strong><span>{comparison.length} / 3</span></div>{comparison.length>0?<ul>{comparison.map(job=><li key={job.id}><span translate="no">{job.title}</span><button aria-label={'移出比较：'+job.title} onClick={()=>compare(job)}><ProductIcon name="close" size={16}/></button></li>)}</ul>:<p>选两份岗位要求，看看工作和条件有什么不同。</p>}<button disabled={comparison.length<2} aria-expanded={showCompare} aria-controls="catalog-comparison" onClick={()=>setShowCompare(x=>!x)}>{showCompare?'收起比较':'比较所选岗位'}</button></section>}
+    {comparison.length>0&&<section className="jobs-comparison-bar" aria-label="已选比较岗位"><div><ProductIcon name="compare" size={21}/><strong>岗位字段比较</strong><span>{comparison.length} / 3</span></div>{comparison.length>0?<ul>{comparison.map(job=><li key={job.id}><span translate="no">{job.title}</span><button aria-label={'移出比较：'+job.title} onClick={()=>compare(job)}><ProductIcon name="close" size={16}/></button></li>)}</ul>:<p>选两份岗位要求，看看工作和条件有什么不同。</p>}<button ref={comparisonTrigger} disabled={comparison.length<2} aria-expanded={showCompare} aria-controls="catalog-comparison" onClick={()=>setShowCompare(x=>!x)}>{showCompare?'收起比较':'比较所选岗位'}</button></section>}
     {message&&<p role="status" className="discovery-receipt">{message}</p>}
-    {showCompare&&<JobFieldComparison id="catalog-comparison" jobs={comparison} onRemove={compare} onClose={()=>setShowCompare(false)}/>}
+    <JobFieldComparison open={showCompare} id="catalog-comparison" jobs={comparison} onRemove={compare} onClose={()=>{setShowCompare(false);comparisonTrigger.current?.focus();}}/>
     <section className="discovery-results" aria-label="入库岗位查询结果" tabIndex={-1} ref={results} aria-busy={request.loading}>
       <CatalogState request={request}>{d&&<>
         <header className="catalog-result-heading jobs-results-header"><div><h2>查询结果 <span className="jobs-result-total" role="status">{d.total} 条</span></h2><p>{effective.q||'全部关键词'} · {effective.career?cname(effective.career):'全部方向'} · {effective.location||'不限地区'} · {effective.market==='CN'?'国内样本':effective.market==='international_reference'?'国际参考':'全部样本'}</p></div></header>
@@ -64,7 +65,7 @@ export default function CatalogJobs({s,update,link,url,initialQuery='',initialCa
 // Navigation only: no account context, query or private material is sent to the external site.
 export function ExternalJobLinks(){return <OfficialCareerSources/>;}
 
-export function JobFieldComparison({jobs,id,onRemove,onClose,publicExamples=false}){
+export function JobFieldComparison({open,jobs,id,onRemove,onClose,publicExamples=false}){
  const groups=[{title:'工作与要求',rows:[['组织','company'],['地区','location'],['要求原文','text']]},{title:'来源与时效',rows:[['来源','source'],['资料日期','date'],['薪酬原文','salaryRaw']]}];
- return <section className="discovery-comparison job-field-comparison" data-i18n={publicExamples?'public':undefined} id={id} aria-label="岗位字段比较"><header><div><ProductIcon name="compare" size={24}/><h2>并排比较岗位要求</h2></div><button onClick={onClose}>关闭字段比较</button></header><div className="table-wrap"><table><caption className="sr-only">岗位职责、地区与来源对照</caption><thead><tr><th scope="col">比较内容</th>{jobs.map(job=><th key={job.id} scope="col"><span translate={publicExamples?undefined:'no'}>{job.title}</span><button aria-label={'移出比较：'+job.title} onClick={()=>onRemove(job)}><ProductIcon name="close" size={17}/></button></th>)}</tr></thead>{groups.map(group=><tbody key={group.title}><tr className="job-compare-group"><th scope="rowgroup" colSpan={jobs.length+1}>{group.title}</th></tr>{group.rows.map(([label,key])=><tr key={key}><th scope="row">{label}</th>{jobs.map(job=><td key={job.id} translate={!publicExamples&&job[key]?'no':undefined}>{job[key]||'未知'}</td>)}</tr>)}</tbody>)}</table></div></section>;
+ return <DisclosureContent as="section" open={open} className="discovery-comparison job-field-comparison" data-i18n={publicExamples?'public':undefined} id={id} aria-label="岗位字段比较"><header><div><ProductIcon name="compare" size={24}/><h2>并排比较岗位要求</h2></div><button type="button" data-disclosure-trigger onClick={onClose}>关闭字段比较</button></header><div className="table-wrap"><table><caption className="sr-only">岗位职责、地区与来源对照</caption><thead><tr><th scope="col">比较内容</th>{jobs.map(job=><th key={job.id} scope="col"><span translate={publicExamples?undefined:'no'}>{job.title}</span><button aria-label={'移出比较：'+job.title} onClick={()=>onRemove(job)}><ProductIcon name="close" size={17}/></button></th>)}</tr></thead>{groups.map(group=><tbody key={group.title}><tr className="job-compare-group"><th scope="rowgroup" colSpan={jobs.length+1}>{group.title}</th></tr>{group.rows.map(([label,key])=><tr key={key}><th scope="row">{label}</th>{jobs.map(job=><td key={job.id} translate={!publicExamples&&job[key]?'no':undefined}>{job[key]||'未知'}</td>)}</tr>)}</tbody>)}</table></div></DisclosureContent>;
 }

@@ -307,7 +307,7 @@ export default function BackgroundFolders({claims, renderExperience, go, link, r
       {files.map(file => <section key={file.id} id={uid + '-' + file.id} ref={element => {documents.current[file.id] = element;}}
         className="folder-document" data-folder={file.id} data-tone={file.tone} data-phase={view.id === file.id ? view.phase : 'closed'} hidden={view.id !== file.id} aria-labelledby={uid + '-' + file.id + '-title'}>
         <div className="folder-document-tab" aria-hidden="true">{file.number ? file.number + ' · ' : ''}{file.stamp}</div>
-        <header className="folder-document-heading"><div><h3 className="folder-document-title" id={uid + '-' + file.id + '-title'} tabIndex={-1} translate={file.claim ? 'no' : undefined} data-i18n={file.claim ? 'off' : undefined}>{file.title}</h3></div><button type="button" className="folder-return" onClick={() => closeFolder()}>← 收回档案袋</button></header>
+        <header className="folder-document-heading"><div><h3 className="folder-document-title" id={uid + '-' + file.id + '-title'} tabIndex={-1} translate={file.claim ? 'no' : undefined} data-i18n={file.claim ? 'off' : undefined}>{file.title}</h3></div><button type="button" className="folder-return" data-disclosure-trigger="" onClick={() => closeFolder()}>← 收回档案袋</button></header>
         <div className="folder-document-body" inert={view.phase !== 'open'} onSubmitCapture={event => {if (state.current.phase !== 'open') {event.preventDefault(); event.stopPropagation();}}}>
           {visited.includes(file.id) && (file.project ? <BackgroundProject project={file.project}/> : renderExperience(file.claim, {inFolder: true}))}
         </div>

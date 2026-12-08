@@ -90,14 +90,14 @@ function PlanOverview({groups,show,link}){
    <section className="plan-context-preview" id={panelId} aria-label={displayPublicText(status.label)}>
     {tasks.length>0?<ul className="plan-preview-list">
      {tasks.slice(0,previewLimit).map(task=><li key={task.id}>
-      <button className="plan-preview-task" type="button" onClick={event=>open(event,task.id)}>
+      <button className="plan-preview-task" type="button" data-disclosure-trigger="" onClick={event=>open(event,task.id)}>
        <span translate="no">{taskCopy(task,'title')}</span><ControlIcon name="arrow" size={16}/>
       </button>
      </li>)}
     </ul>:<div className="plan-preview-empty"><p>{status.empty}</p></div>}
     {(goals.length>0||hasMore)&&<div className="plan-preview-footer">
-     {goals.length>0&&<button type="button" className="plan-preview-goals" onClick={event=>open(event)}>查看目标</button>}
-     {hasMore&&<button type="button" className="plan-preview-more" onClick={event=>open(event)}>查看更多<ControlIcon name="arrow" size={16}/></button>}
+     {goals.length>0&&<button type="button" className="plan-preview-goals" data-disclosure-trigger="" onClick={event=>open(event)}>查看目标</button>}
+     {hasMore&&<button type="button" className="plan-preview-more" data-disclosure-trigger="" onClick={event=>open(event)}>查看更多<ControlIcon name="arrow" size={16}/></button>}
     </div>}
    </section>
   </div>

@@ -41,7 +41,7 @@ function CareerCandidate({candidate,language,link,inspect}){
   </dl>
   <footer className="career-report-candidate-actions">
    {link('/careers?career='+role.id,'查看职业详情','button')}
-   <button type="button" onClick={()=>inspect(role.id)}>{t.inspect}<ProductIcon name="chevron" size={15}/></button>
+   <button type="button" data-disclosure-trigger aria-controls="requirements" onClick={()=>inspect(role.id)}>{t.inspect}<ProductIcon name="chevron" size={15}/></button>
   </footer>
  </article>;
 }

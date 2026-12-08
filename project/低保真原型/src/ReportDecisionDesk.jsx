@@ -3,7 +3,6 @@ import {taskCopy} from './native-task-copy.js';
 import {buildCareerReport} from './career-report-model';
 import {reportIsStale,reportRows} from './alignment-model';
 import {savedReportBrief} from './output-workspace-model';
-import {CareerJourneyStages} from './CareerJourney';
 import CareerReportEvidence from './CareerReportEvidence';
 import {buildCareerEvidence} from './career-evidence-model';
 import {reportInsights} from './report-insights-model';
@@ -12,6 +11,7 @@ import {CareerReportAbilityPanel,CareerReportInterestPanel} from './CareerReport
 import CareerReportRecommendations from './CareerReportRecommendations';
 import ProductIcon from './ProductIcon';
 import {useLanguage} from './i18n/render';
+import {detailsDisclosureOpen} from './disclosure-motion';
 import copy from './i18n/report-full-ui.json';
 import './career-report.css';
 import './career-report-modules.css';
@@ -39,7 +39,6 @@ export default function ReportDecisionDesk({s,link}){
  const [active,setActive]=useState(moduleFromHash);
  const [target,setTarget]=useState(()=>new URLSearchParams(location.search).get('career'));
  const insights=useMemo(()=>reportInsights(s,report,evidence,target),[s,report,evidence,target]);
- const journey=sources.live?sources.journey:report.journey;
  const ready=sources.status==='ready'&&!sources.planError;
  const tabs=useRef({}),details=useRef({});
  const taskTitle=(id,title)=>{
@@ -86,8 +85,9 @@ export default function ReportDecisionDesk({s,link}){
  const inspect=id=>{
   changeTarget(id,'#requirements');
   const detail=details.current.requirements;
-  detail.open=true;
-  detail.firstElementChild.focus();
+  const summary=detail.querySelector(':scope > summary');
+  if(!detailsDisclosureOpen(detail))summary.click();
+  summary.focus();
  };
  const saved=[...s.reports].reverse();
  const common={s,report,evidence,insights,onTarget:changeTarget,taskTitle,t,link};
@@ -116,7 +116,6 @@ export default function ReportDecisionDesk({s,link}){
        <div>
         <CareerReportEvidence {...{evidence,link,ready,taskTitle}}/>
         <ReportGrowth {...common}/>
-        {journey&&<div className="report-journey-open"><CareerJourneyStages {...{journey,link}}/></div>}
        </div>
       </details>
      </>}

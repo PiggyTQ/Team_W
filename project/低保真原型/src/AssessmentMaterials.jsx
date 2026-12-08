@@ -4,6 +4,7 @@ import ResumeSourceGroup from './ResumeSourceGroup';
 import ResumeProfileEditor from './ResumeProfileEditor';
 import {EducationEditor} from './CompletionPanels';
 import SkillPicker from './SkillPicker';
+import DisclosureContent from './DisclosureContent';
 import {experienceCandidate,experienceTypes,normalizeExperienceDraft,patchExperienceDraft,switchExperienceMode} from './experience-writing-model';
 import {contactFields} from './material-review-model';
 import './assessment-materials.css';
@@ -92,7 +93,7 @@ export default function AssessmentMaterials({s,search,link,update,save,renderExp
       <button type="button" aria-expanded={open} aria-controls={id} onClick={()=>setExpanded(open?null:id)}>
         <span translate="no">{row.title}</span><small>{row.status}</small>
       </button>
-      <div id={id} hidden={!open}>{open&&renderExperience(row)}</div>
+      <DisclosureContent id={id} open={open}>{renderExperience(row)}</DisclosureContent>
     </div>;
   };
   return <div className="assessment-materials">

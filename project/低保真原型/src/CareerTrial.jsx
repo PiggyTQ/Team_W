@@ -1,5 +1,6 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useId,useRef,useState} from 'react';
 import {useLanguage} from './i18n/render';
+import DisclosureContent from './DisclosureContent';
 import {CAREER_TRIAL_VERSION,CAREER_TRIAL_LIMIT,saveCareerTrial,readTrialRecovery,trialRecoveryKey,trialSourceVersion} from './career-trial-model';
 import Example from './CareerArtifactExamples';
 import DesignPracticeReturn from './DesignPracticeReturn';
@@ -10,6 +11,7 @@ export default function CareerTrial({role,s,update,sync,owner='local'}){
  const en=useLanguage()==='en',tx=(z,e)=>en?e:z,prior=s.careerTrials?.[role.id],practice=role.practice;
  const recovered=useRef(readTrialRecovery(localStorage,owner,role.id));
  const [text,setText]=useState(()=>recovered.current?.text??(prior?.caseVersion===CAREER_TRIAL_VERSION?prior.text:'')),[compared,setCompared]=useState(false),[pending,setPending]=useState(null),[state,setState]=useState(''),[clear,setClear]=useState(false),[undo,setUndo]=useState(null),[storageOK,setStorageOK]=useState(true);
+ const reviewId=useId();
  const field=useRef(),textRef=useRef(text),syncRef=useRef(sync);textRef.current=text;syncRef.current=sync;
  const dirty=text!==(prior?.caseVersion===CAREER_TRIAL_VERSION?prior.text:'');
  const stash=value=>{try{localStorage.setItem(trialRecoveryKey(owner,role.id),JSON.stringify({caseVersion:CAREER_TRIAL_VERSION,text:value}));setStorageOK(true);}catch{setStorageOK(false);}};
@@ -58,12 +60,12 @@ export default function CareerTrial({role,s,update,sync,owner='local'}){
   <div className="career-trial-writing"><label htmlFor={'career-trial-'+role.id}>{tx('练习草稿','Exercise draft')}</label>
    {!!practice.materials?.length&&<><div className="career-trial-locators" aria-label={tx('材料索引','Material index')}>{practice.materials.map(m=><button type="button" key={m.id} onClick={()=>jump('trial-source-'+m.id)}>{m.id}</button>)}{(practice.attempts?.rowIds||[]).map((id,i)=><button type="button" key={id} onClick={()=>jump(id)}>{practice.attempts.rows[i][0].split(' · ')[0]}</button>)}</div><button type="button" disabled={text.length>7900} onClick={()=>{edit(text+(text?'\n\n':'')+tx('编号：\n判断：\n依据：\n未知：\n下一步：','ID:\nJudgment:\nEvidence:\nUnknown:\nNext step:'));field.current?.focus();}}>{tx('插入作答模板','Insert response template')}</button></>}
    <textarea ref={field} id={'career-trial-'+role.id} translate="no" maxLength={CAREER_TRIAL_LIMIT} rows={6} value={text} onChange={e=>edit(e.target.value)}/>
-   <div className="career-practice-actions"><button type="button" className="primary" disabled={!!pending} onClick={()=>save()}>{pending?tx('正在保存…','Saving…'):tx('保存草稿','Save draft')}</button><button type="button" disabled={!!pending||!text&&!prior} onClick={()=>setClear(true)}>{tx('清空草稿','Clear draft')}</button><button type="button" onClick={exportDraft}>{tx('导出草稿及历史','Export draft and history')}</button>{practice.review&&<button type="button" disabled={!text.trim()} aria-expanded={compared} onClick={()=>setCompared(!compared)}>{tx('查看参考','View reference')}</button>}</div>
+   <div className="career-practice-actions"><button type="button" className="primary" disabled={!!pending} onClick={()=>save()}>{pending?tx('正在保存…','Saving…'):tx('保存草稿','Save draft')}</button><button type="button" disabled={!!pending||!text&&!prior} onClick={()=>setClear(true)}>{tx('清空草稿','Clear draft')}</button><button type="button" onClick={exportDraft}>{tx('导出草稿及历史','Export draft and history')}</button>{practice.review&&<button type="button" disabled={!text.trim()} aria-expanded={compared} aria-controls={reviewId} onClick={()=>setCompared(!compared)}>{tx('查看参考','View reference')}</button>}</div>
    {clear&&<div className="career-trial-clear" role="group" aria-label={tx('确认清空草稿','Confirm clearing the draft')}><p>{tx('清空当前稿？旧案例快照保留，清空后可在本页恢复。','Clear this draft? Older case snapshots remain; you can undo here.')}<button type="button" onClick={erase}>{tx('确认清空','Confirm clear')}</button><button type="button" onClick={()=>setClear(false)}>{tx('保留草稿','Keep draft')}</button></p></div>}
    {undo&&<button type="button" onClick={restore}>{tx('恢复草稿','Restore draft')}</button>}
    {(status||pending||state||accountBlocked)&&<p role={state==='failed'||accountBlocked?'alert':'status'} data-trial-status={pending?'saving':state==='failed'?'failed':dirty?'unsaved':state||'unchanged'}>{state==='failed'||accountBlocked?tx('账户保存失败，原文和本机暂存保留。修复连接后可重试保存。','Account save failed. Your text and local recovery copy remain. Retry after restoring the connection.'):state==='full'?tx('草稿空间不足，请精简后重试。','The draft is full. Shorten it and try again.'):state==='history-full'?tx('旧案例快照已满，未覆盖原稿；请先导出保管。','Older snapshots are full. Nothing was overwritten; export them before continuing.'):pending?tx('正在保存草稿…','Saving draft…'):status}</p>}
    {old.length>0&&<details className="career-old-trials"><summary>{tx('历史草稿','Draft history')}</summary>{old.map((r,i)=><section key={i}><p><code>{r.caseVersion}</code> · {tx('原职业资料版本','Original career content version')}: <code>{r.contentVersion||trialSourceVersion(r.caseVersion)}</code></p><p className="career-source-text" translate="no">{r.text}</p><button type="button" onClick={()=>edit(r.text)}>{tx('复制为当前草稿','Copy to current draft')}</button></section>)}</details>}
-   {compared&&<section className="career-trial-review"><h4>{tx('教学参考','Teaching reference')}</h4><ul>{practice.review.map((r,i)=><li key={i}>{r}</li>)}</ul></section>}
+   {practice.review&&<DisclosureContent as="section" open={compared} id={reviewId} className="career-trial-review"><h4>{tx('教学参考','Teaching reference')}</h4><ul>{practice.review.map((r,i)=><li key={i}>{r}</li>)}</ul></DisclosureContent>}
   </div>
  </div>
  {role.id==='frontend'&&<DesignPracticeReturn language={en?'en':'zh'} savedText={text}

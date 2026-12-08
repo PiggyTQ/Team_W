@@ -8,6 +8,7 @@ import {refKey,discussionLocalKey} from './discussion-contract';
 import {hasDiscussionExternalConsent,agentMessageAvailable,agentKnowledgeAvailable} from './agent-contract';
 import {useAgentKnowledgeDigest} from './agent-knowledge-view';
 import AssistantSymbol from './AssistantSymbols';
+import DisclosureContent from './DisclosureContent';
 import AssistantReply from './AssistantReply';
 import {ChatFileDraft,ChatFileNames,ChatFilePicker} from './ChatAttachments';
 import {AssistantDiscussionLayout,DiscussionContext} from './AssistantDiscussionLayout';
@@ -46,11 +47,10 @@ export default function DiscussionWorkbench({state:s,conv,workspace,user,update,
  const sourcePanel=useRef(null),sourceTrigger=useRef(null);
  const instanceId=useId(),sourcePanelId='discussion-sources-'+instanceId,questionId='discussion-question-'+instanceId;
  const toggleSources=event=>{
-  if(!discussionView&&!isSidebar){setSourcesOpen(v=>!v);return;}
   if(sourcesOpen){setSourcesOpen(false);return;}
   sourceTrigger.current=event.currentTarget;
   setSourcesOpen(true);
-  requestAnimationFrame(()=>sourcePanel.current?.focus());
+  if(discussionView||isSidebar)requestAnimationFrame(()=>sourcePanel.current?.focus());
  };
  const closeSources=()=>{setSourcesOpen(false);sourceTrigger.current?.focus();};
  const key=discussionLocalKey(s,d),catalogKey=discussionLocalKey(s,{...d,task:d.task?{page:d.task.page,object:d.task.object,left:d.task.left,right:d.task.right}:undefined}),draft=d.question||'';
@@ -147,14 +147,14 @@ export default function DiscussionWorkbench({state:s,conv,workspace,user,update,
   conv.title==='新的职业规划讨论'?tx('这次想理清的事','What we’re working through'):
   isSidebar&&conv.id==='conv-1'&&conv.title==='职业规划讨论'?displayPublicText(conv.title):conv.title;
  const taskProps={s,d,items,tx,en,change,onObject:onTaskObject,onPair:onTaskPair,partLabel,sourceName,link,renderContent:value=><SourceText value={value} language={language}/>};
- const sourcesPanel=!directChat&&sourcesOpen&&<section ref={sourcePanel} id={sourcePanelId} className="discussion-sources" tabIndex={discussionView||isSidebar?-1:undefined} aria-label={tx('本次资料','Sources')}>
-   <header><h3>{tx('本次资料','Sources for this discussion')}</h3><button type="button" onClick={closeSources} aria-label={tx('收起资料','Close sources')}><AssistantSymbol name="close"/></button></header>
+ const sourcesPanel=!directChat&&<DisclosureContent as="section" open={sourcesOpen} ref={sourcePanel} id={sourcePanelId} className="discussion-sources" tabIndex={discussionView||isSidebar?-1:undefined} aria-label={tx('本次资料','Sources')}>
+   <header><h3>{tx('本次资料','Sources for this discussion')}</h3><button type="button" data-disclosure-trigger onClick={closeSources} aria-label={tx('收起资料','Close sources')}><AssistantSymbol name="close"/></button></header>
    <p>{tx('可选附件。公开资料会自动匹配，个人记录发送前会请你确认。','Optional attachments. Public sources are matched automatically; personal records require confirmation before sending.')}</p>
    {!taskPage&&<>
    {['career','skill','task','plan','claim','review','report','resume'].map(kind=>{let rows=items.filter(i=>i.ref.kind===kind);if(compact&&object)rows=rows.filter(i=>i.ref.id===object.ref.id);return rows.length>0&&<details key={kind} open={kind===(object?.ref.kind||'task')}><summary>{({career:tx('职业依据','Career references'),skill:tx('技能与练习','Skills and attempts'),task:tx('项目与任务','Projects and tasks'),plan:tx('目标与预算','Goal and budget'),claim:tx('本人确认材料','Confirmed materials'),review:tx('复盘','Reviews'),report:tx('报告段落','Report excerpts'),resume:tx('简历原文','Resume text')})[kind]} · {rows.length}</summary><div className="discussion-source-list">{rows.map(item=><label key={refKey(item.ref)}><input type="checkbox" disabled={busy||liveAgent.pending||d.refs.length>=12&&!d.refs.some(r=>refKey(r)===refKey(item.ref))} checked={d.refs.some(r=>refKey(r)===refKey(item.ref))} onChange={e=>change({refs:e.target.checked?[...d.refs,item.ref]:d.refs.filter(r=>refKey(r)!==refKey(item.ref))})}/><span translate="no">{sourceName(item)}{item.ref.part&&<small>{partLabel(item.ref.part)}</small>}</span></label>)}</div></details>;})}
    </>}{taskPage&&<TaskSources {...taskProps}/>}
    <div className="discussion-inline-actions"><button type="button" disabled={busy||!taskReady} onClick={review}>{tx('预览选中资料','Preview selected sources')}</button></div>
- </section>;
+ </DisclosureContent>;
  const draftLinks=drafts.length>0&&<section className="discussion-draft-links"><h3>{tx('这次讨论的草稿','Drafts from this discussion')}</h3>{drafts.map(original=>{const p={...original,valid:original.valid&&discussionLocalKey(s,original.context)===key};return <div key={p.id}><span>{p.payload.kind==='plan'?tx('原计划调整','Original plan adjustment'):tx('经历候选','Experience candidate')} · {p.receipt?tx('已应用','Applied'):p.valid?tx('可编辑，待确认','Editable, pending confirmation'):tx('依据已变化','Sources changed')}</span>{link(p.to,p.receipt?tx('查看应用记录','View receipt'):p.valid?tx('到原业务页编辑与预览','Edit and preview on the original page'):tx('查看保留原稿','View retained draft'))}</div>;})}</section>;
  const thread=<>
   {sourcesPanel}
@@ -176,7 +176,7 @@ export default function DiscussionWorkbench({state:s,conv,workspace,user,update,
   <form className="discussion-composer" onSubmit={e=>{e.preventDefault();submit();}}>
    {isSidebar&&!taskReady&&<p className="discussion-drawer-task-note">{activeTaskPage==='compare'?tx('请先在比较页选定两个职业，再发送问题。','Choose two careers on the comparison page before sending.'):tx('请先在成果表达页选定讨论对象，再发送问题。','Choose an achievement on the discussion page before sending.')}</p>}
    <label className={discussionView||isSidebar?'assistant-composer-label':'sr-only'} htmlFor={questionId}>{discussionView?tx('继续讨论','Continue the discussion'):tx('当前问题','Current question')}</label><ChatFileDraft attachments={chatFiles} disabled={sending}/><textarea ref={input} id={questionId} placeholder={compact?tx('说说你卡在哪一步…','Where are you getting stuck?'):taskPage==='compare'?tx('想比较这两个方向的哪一点？','What would you like to compare about these two careers?'):tx('说说你现在想理清的事…','What would you like to work through?')} value={liveAgent.outgoing?'':draft} readOnly={!!liveAgent.outgoing} maxLength={4000} rows={compact||discussionView||isSidebar?3:4} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229){e.preventDefault();submit();}}}/>
-    <div className="discussion-composer-tools"><div className="chat-file-actions"><ChatFilePicker attachments={chatFiles} disabled={sending}/>{!directChat&&<button type="button" onClick={toggleSources} aria-expanded={sourcesOpen} aria-controls={sourcesOpen?sourcePanelId:undefined}><AssistantSymbol name="files" size={20}/>{tx('添加资料','Add sources')}{selected.length?' · '+selected.length:''}</button>}{plannerAvailable&&activeTaskPage==='next-step'&&<button type="button" disabled={sending||!workspace.ready||!draft.trim()} onClick={()=>sendLearning(draft,true)}>{tx('生成学习计划','Preview study plan')}</button>}{compact&&<button type="button" disabled={busy||invalidRefs} onClick={()=>run('review',{},r=>setHints(r))}>{tx('本步提示','Step hint')}</button>}</div>{sending?<button key="cancel-request" type="button" onClick={()=>{req.current?.abort();req.current=null;setBusy(false);liveAgent.cancel();}}>{tx('取消请求','Cancel request')}</button>:<button key="send-message" type="submit" className="discussion-send" disabled={!questionReady||chatFiles?.pending||invalidRefs&&!learningIntent||!taskReady||liveAgent.loading||!workspace.ready} aria-label={learningIntent?tx('发送学习计划问题','Send study-plan question'):liveAgent.enabled?tx('发送至 DeepSeek','Send to DeepSeek'):tx('保存问题','Save question')} title={learningIntent||liveAgent.enabled?tx('发送问题','Send question'):tx('保存问题','Save question')}><AssistantSymbol name={learningIntent||liveAgent.enabled?'arrowUp':'note'} size={20}/>{discussionView&&(learningIntent||liveAgent.enabled?tx('发送','Send'):tx('保存问题','Save question'))}</button>}</div>
+    <div className="discussion-composer-tools"><div className="chat-file-actions"><ChatFilePicker attachments={chatFiles} disabled={sending}/>{!directChat&&<button type="button" onClick={toggleSources} aria-expanded={sourcesOpen} aria-controls={sourcePanelId}><AssistantSymbol name="files" size={20}/>{tx('添加资料','Add sources')}{selected.length?' · '+selected.length:''}</button>}{plannerAvailable&&activeTaskPage==='next-step'&&<button type="button" disabled={sending||!workspace.ready||!draft.trim()} onClick={()=>sendLearning(draft,true)}>{tx('生成学习计划','Preview study plan')}</button>}{compact&&<button type="button" disabled={busy||invalidRefs} onClick={()=>run('review',{},r=>setHints(r))}>{tx('本步提示','Step hint')}</button>}</div>{sending?<button key="cancel-request" type="button" onClick={()=>{req.current?.abort();req.current=null;setBusy(false);liveAgent.cancel();}}>{tx('取消请求','Cancel request')}</button>:<button key="send-message" type="submit" className="discussion-send" disabled={!questionReady||chatFiles?.pending||invalidRefs&&!learningIntent||!taskReady||liveAgent.loading||!workspace.ready} aria-label={learningIntent?tx('发送学习计划问题','Send study-plan question'):liveAgent.enabled?tx('发送至 DeepSeek','Send to DeepSeek'):tx('保存问题','Save question')} title={learningIntent||liveAgent.enabled?tx('发送问题','Send question'):tx('保存问题','Save question')}><AssistantSymbol name={learningIntent||liveAgent.enabled?'arrowUp':'note'} size={20}/>{discussionView&&(learningIntent||liveAgent.enabled?tx('发送','Send'):tx('保存问题','Save question'))}</button>}</div>
   </form>
   {isHome&&<><div className="discussion-starters">{[
    ['/assistant/next-step','signpost',tx('梳理我的下一步','Work out my next step'),tx('根据选中资料一起想','Think it through with selected sources')],
@@ -193,7 +193,7 @@ export default function DiscussionWorkbench({state:s,conv,workspace,user,update,
    <div><dt>{tx('计划版本','Plan version')}</dt><dd>v{s.planVersion}</dd></div>
    <div><dt>{tx('选用范围','Selected scope')}</dt><dd>{selected.length?tx(`已选 ${selected.length} 项`,`${selected.length} selected`):!d.publicSearch&&tx('未选资料','No sources selected')}{d.publicSearch&&<>{selected.length?' · ':''}{tx('匹配公开教材','Match public teaching materials')}</>}</dd></div>
   </dl>
-  <button className="assistant-context-trigger" type="button" aria-expanded={sourcesOpen} aria-controls={sourcesOpen?sourcePanelId:undefined} onClick={toggleSources}>
+  <button className="assistant-context-trigger" type="button" aria-expanded={sourcesOpen} aria-controls={sourcePanelId} onClick={toggleSources}>
    {sourcesOpen?tx('收起资料选择','Close source selection'):tx('选择本次可用资料','Choose discussion sources')}<AssistantSymbol name={sourcesOpen?'chevronDown':'arrow'} size={16}/>
   </button>
   {object&&<div className="assistant-context-return">{link(returnTo,tx('返回原工作页','Return to your work'))}</div>}
@@ -205,7 +205,7 @@ export default function DiscussionWorkbench({state:s,conv,workspace,user,update,
     {compact&&<header className="discussion-sidebar-heading"><img src="/illustrations/workbench/ai-laptop.png" alt=""/><div><strong>{tx('芝识分子','Cheese Scholar')}</strong><span>{object?sourceName(object):tx('当前学习','Current learning')}</span></div><button type="button" onClick={onExpand} aria-label={tx('展开同一讨论','Expand this discussion')} title={tx('展开同一讨论','Expand this discussion')}><AssistantSymbol name="external"/></button><button type="button" onClick={onClose} aria-label={tx('关闭学习侧栏','Close learning sidebar')}><AssistantSymbol name="close"/></button></header>}
     {isHome&&<header className="discussion-welcome"><img src="/illustrations/workbench/ai-laptop.png" alt=""/><h2>{tx('和芝识分子聊聊','Talk it through with Cheese Scholar')}<span className="discussion-welcome-rays" aria-hidden="true"/></h2><p>{tx('从一个问题开始，一起理清方向与下一步。','Start with a question. Find clarity and your next step together.')}</p></header>}
     {!taskPage&&!compact&&!isHome&&<header className="discussion-topic"><h2 translate="no">{topicTitle}</h2>{object&&link(returnTo,tx('返回原工作页','Return to your work'))}</header>}
-    {!isSidebar&&!isHome&&!directChat&&<div className="discussion-contextline"><button type="button" onClick={()=>setSourcesOpen(v=>!v)} aria-expanded={sourcesOpen}><AssistantSymbol name="file" size={16}/>{tx('本次资料','Sources')} · {selected.length}{object?' · '+sourceName(object):''}</button>{compact&&<span>{partLabel(d.practiceMode||'context')}</span>}</div>}
+    {!isSidebar&&!isHome&&!directChat&&<div className="discussion-contextline"><button type="button" onClick={toggleSources} aria-expanded={sourcesOpen} aria-controls={sourcePanelId}><AssistantSymbol name="file" size={16}/>{tx('本次资料','Sources')} · {selected.length}{object?' · '+sourceName(object):''}</button>{compact&&<span>{partLabel(d.practiceMode||'context')}</span>}</div>}
     {thread}
    </div>
   </>}
