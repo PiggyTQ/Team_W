@@ -30,7 +30,7 @@ import {
   normalizeProjectPractice,PRACTICE_COURSES,projectRoute,recordProjectReading
 } from './practice-project-model';
 import AccountSecurityPanel from './AccountSecurityPanel';
-import {CareerKnowledge,KnowledgeIndex} from './CatalogData';
+import {KnowledgeIndex} from './CatalogData';
 import {SERVER_AUTH,apiRequest,authRequest,credentialsFromForm} from './auth-client';
 import {authMessage,validateCredentials,safeAuthTarget} from './auth-contract';
 import SettingsPreferences from './SettingsPreferences';
@@ -229,8 +229,10 @@ function Panel({ title, children, aside, id }) {
 function Black({ label = "\u56FE\u50CF / \u89C6\u9891\u5360\u4F4D" }) {
   return <figure className="media"><img className="black" src="/black.svg" width="800" height="300" alt={`${label}\uFF1A\u5168\u9ED1\u5360\u4F4D\u56FE\u7247`} /><figcaption>{label} · 全黑占位</figcaption></figure>;
 }
-function Modal({ title, children, onClose, drawer = false, className = '', companion = null, returnFocus = null }) {
+function Modal({ title, children, onClose, drawer = false, className = '', companion = null, returnFocus = null, hideClose = false }) {
   const ref = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   const [companionActive, setCompanionActive] = useState(false);
   const isEditor = target => !!target?.matches?.('textarea,input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),[contenteditable="true"]');
   useEffect(() => {
@@ -242,7 +244,7 @@ function Modal({ title, children, onClose, drawer = false, className = '', compa
     if(className==='cheese-context-drawer')el.querySelector('.section-head > button:last-child')?.focus({preventScroll:true});
     const cancel = (e) => {
       e.preventDefault();
-      onClose();
+      closeRef.current();
     };
     el.addEventListener("cancel", cancel);
     return () => {
@@ -252,7 +254,7 @@ function Modal({ title, children, onClose, drawer = false, className = '', compa
       prev?.focus?.({preventScroll:true});
     };
   }, []);
-  return <dialog ref={ref} className={[drawer ? 'drawer' : '',className,companion ? 'cheese-assisted-panel' : ''].filter(Boolean).join(' ')} aria-labelledby={className==='auth-dialog'?'auth-heading':'dialog-title'} onFocusCapture={companion ? e=>setCompanionActive(isEditor(e.target)) : undefined} onBlurCapture={companion ? e=>setCompanionActive(isEditor(e.relatedTarget)&&e.currentTarget.contains(e.relatedTarget)) : undefined}><header className="section-head"><h2 id="dialog-title">{title}</h2><LanguageSwitch/><B onClick={onClose} aria-label="关闭面板">关闭</B></header>{companion&&<CheesePanelCompanion scene={companion} active={companionActive}/>} {children}</dialog>;
+  return <dialog ref={ref} className={[drawer ? 'drawer' : '',className,companion ? 'cheese-assisted-panel' : ''].filter(Boolean).join(' ')} aria-labelledby={className==='auth-dialog'?'auth-heading':'dialog-title'} onFocusCapture={companion ? e=>setCompanionActive(isEditor(e.target)) : undefined} onBlurCapture={companion ? e=>setCompanionActive(isEditor(e.relatedTarget)&&e.currentTarget.contains(e.relatedTarget)) : undefined}><header className="section-head"><h2 id="dialog-title">{title}</h2>{!hideClose&&<B onClick={onClose} aria-label="关闭面板">关闭</B>}</header>{companion&&<CheesePanelCompanion scene={companion} active={companionActive}/>} {children}</dialog>;
 }
 function readBrowserRoute() {
   // Mail tokens stay in the dedicated mail-link state, outside workspace routes.
@@ -267,7 +269,7 @@ function App() {
   const [s, setS] = useState(initialStorage.state), [url, setUrl] = useState(() => normalizeWorkspaceRoute(readBrowserRoute()).to), [modal, setModal] = useState(null), [form, setForm] = useState({}), [error, setError] = useState(""), [toast, setToast] = useState(""), [aiSide, setAiSide] = useState(false), [mobile, setMobile] = useState(false), [search, setSearch] = useState(""), [careerFilter, setCareerFilter] = useState("\u5168\u90E8"), [authMode, setAuthMode] = useState("\u767B\u5F55");
   const [navigationNotice,setNavigationNotice]=useState(() => normalizeWorkspaceRoute(readBrowserRoute()).invalidTab);
   const {transitionTo,finishTransition,transitionOverlay,transitionBusy}=useCheesePageTransition(url);
-  useEffect(()=>{const u=new URL(url,location.origin),section=u.searchParams.get('section');const anchor=u.pathname!=='/'&&u.hash?workspaceAnchor(u.hash):null;const target=anchor|| (u.pathname==='/plan'&&u.searchParams.get('adjust')==='1'?'plan-adjustment':u.pathname==='/careers'&&u.searchParams.get('focus')==='salary'?'salary-context':u.pathname==='/settings'?{'feedback':'settings-feedback','data':'settings-data','authorization':'settings-authorization'}[section]:null);if(!target)return;const frame=requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({block:'start'}));return()=>cancelAnimationFrame(frame);},[url]);
+  useEffect(()=>{const u=new URL(url,location.origin),section=u.searchParams.get('section');const anchor=u.pathname!=='/'&&u.hash?workspaceAnchor(u.hash):null;const target=anchor|| (u.pathname==='/plan'&&u.searchParams.get('adjust')==='1'?'plan-adjustment':u.pathname==='/careers'&&u.searchParams.get('focus')==='salary'?'salary-context':u.pathname==='/settings'?{'feedback':'settings-feedback','data':'settings-data','authorization':'settings-authorization','records':'settings-authorization'}[section]:null);if(!target)return;const frame=requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({block:'start'}));return()=>cancelAnimationFrame(frame);},[url]);
   useEffect(()=>{const current=readBrowserRoute(),canonical=normalizeWorkspaceRoute(current);if(canonical.to!==current)history.replaceState({},"",canonical.to);},[]);
   protectUserContent(s,form,{query:search});
   const urlObj = new URL(url, location.origin), path = urlObj.pathname, tab = urlObj.searchParams.get("tab") || "", id = path.split("/")[2];
@@ -552,6 +554,7 @@ function App() {
     onBackupOriginal={()=>download('原始本机记录_待修复.txt',originalStorage.current||'','text/plain;charset=utf-8')}
     onReplace={()=>confirmAction('用本次记录替换原有本机记录？','这会尝试覆盖当前浏览器的原有记录。请先下载原始记录与本次记录；取消不会写入或删除任何内容。',persistCurrentRecords)}/>;
   const saveTaskDraft=draft=>update(x=>storeTaskDraft(x,draft));
+  const [precheckBusy,setPrecheckBusy]=useState(false);
   useEffect(()=>{if(modal?.type==='precheck'&&form.atlas)update(x=>storeTaskDraft(x,form));},[modal,form]);
   const precheck = (d = {}) => {
     const saved=d.atlas&&atlasSavedDraft(s,d);
@@ -707,6 +710,13 @@ function App() {
           confirmation:payload.action==='confirm'?'CONFIRM_SELF_REPORT':'SAVE_MATERIALS'});
         return receipt.refs;
       } catch(error) {
+        if(error.code==='INVALID_REQUEST'){
+          const capabilities=await apiRequest('/api/system/capabilities').catch(()=>null);
+          if(capabilities&&!capabilities.businessCommands?.includes('materials.save')){
+            throw new Error(authMessage('MATERIAL_SERVICE_OUTDATED',language));
+          }
+          throw new Error(authMessage('MATERIAL_REVIEW_INVALID',language));
+        }
         throw new Error(authMessage(error.code,language));
       }
     }
@@ -771,7 +781,6 @@ function App() {
     </>;
     const unified = planSubpage || tab !== '复盘' && tab !== '执行';
     return <><PageHead title={scheduling ? '计划排期' : goalEditing ? '目标编辑' : tab === '复盘' ? '实践复盘' : unified ? '目标与行动计划' : '行动推进台'} description={scheduling ? '安排目标与行动的执行时间，确认后可在日历查看。' : goalEditing ? '按周、月、年统一制定和管理目标。' : tab === '复盘' ? '记录实际结果、反馈、困难与下一步。' : '从目标到每周安排，在同一处规划和推进。'} />
- {unified&&!planSubpage&&SERVER_AUTH&&<CareerKnowledge career={s.goal||'data'} precheck={precheck} link={link}/>}
  {unified && <UnifiedPlan key={SERVER_AUTH?authUser?.id:'local'} storageScope={SERVER_AUTH?authUser?.id:'local'} command={SERVER_AUTH?workspace.command:null} s={s} open={open} link={link} go={go} goalEditing={goalEditing} scheduling={scheduling} scheduleGoalId={urlObj.searchParams.get('goal')} scheduleTaskId={urlObj.searchParams.get('task')} calendarDate={urlObj.searchParams.get('calendarDate')} goalEditPeriod={urlObj.searchParams.get('period')} goalView={urlObj.searchParams.get('goalView')} precheck={precheck} startTask={startTask} update={update} />}
  {tab === '执行' && !unified && <ExecutionDesk s={s} link={link}/>}
  {tab === "复盘" && <div className="action-cycle"><ReviewDesk s={s} taskId={urlObj.searchParams.get("task")} update={update} link={link} open={open} go={go} tell={tell}/></div>}
@@ -828,7 +837,7 @@ function App() {
   }
   function learningPage() {
     return <><PageHead title="学习与实践中心" description="选择项目开展实践，将完成的成果积累为自己的资源。" />
-      {tabs(['资源中心','我的资源','学习资料库'])}
+      {tabs(['资源中心','我的资源'])}
       {tab==='学习资料库'?<LearningLibrary key={SERVER_AUTH?authUser?.id:'local'} url={url} move={move} link={link} live={SERVER_AUTH}/>
        :tab==='我的资源'?<MyResources key={SERVER_AUTH?authUser?.id:'local'} s={s} url={url} move={move} link={link} live={SERVER_AUTH} ownerId={authUser?.id}/>
        :<><LearningTaskFocus s={s} url={url} link={link} open={open} startTask={startTask}/><LearningCatalogue live={SERVER_AUTH} catalog={workspace.catalog} catalogError={workspace.catalogError} retryCatalog={workspace.retryCatalog} s={s} url={url} move={move} link={link} open={open} precheck={precheck} startTask={startTask}/></>}</>;
@@ -937,10 +946,13 @@ function App() {
   }
 
   function settingsPage() {
-    return <AccountWorkspace s={s} user={authUser} update={update} link={link} live={SERVER_AUTH}><KnowledgeIndex accountRole="knowledge" link={link}/><PageHead accountRole="heading" title="个人设置与资料管理" description="管理个人背景、站内提醒、授权范围与本机资料。修改偏好后，可先预览对计划的影响。" />{tabs(["\u504F\u597D\u4E0E\u901A\u77E5", "资料与隐私"])}{SERVER_AUTH&&<AccountSecurityPanel accountRole="security" onNotice={tell} user={authUser} sync={workspace} download={download} onDeleted={()=>{authSubject.current=null;setAuthUser(null);setS(fresh());setForm({});setModal(null);setAiSide(false);sessionStorage.removeItem("intent");move("/");tell("账户及在线业务记录已删除；备份按 14 天保留策略到期清除。");}}/>}{activeTab("\u504F\u597D\u4E0E\u901A\u77E5", "\u504F\u597D\u4E0E\u901A\u77E5") && <SettingsPreferences live={SERVER_AUTH} onReceipt={async()=>{try{await workspace.flush();tell("偏好已保存至账户。");}catch(error){tell(authMessage(error.code,language));}}} s={s} update={update} tell={tell} link={link}/>}{tab === "资料与隐私" && <Panel id="settings-authorization" title="按用途选择范围"><p>目前：{SERVER_AUTH?(hasExternalConsent(s)?"已确认 DeepSeek 外发范围":"尚未同意外部模型处理"):(s.authorized?"允许模拟读取选中确认片段":"未授权个人片段，仅通用知识")}。{SERVER_AUTH?"确认外发授权后，问题及所选范围将发送至 DeepSeek。":"没有真实外部传输。"}</p><B onClick={() => open("scope")}>修改资料范围</B><B onClick={() => confirmAction("\u64A4\u56DE\u8D44\u6599\u5904\u7406\u6388\u6743\uFF1F", "停止后续外发，相关消息与笔记停止展示，未应用提议失效。已发送给外部模型的内容无法通过本地撤回追溯收回。", () => {
+    const section = urlObj.searchParams.get('section');
+    return <AccountWorkspace s={s} user={authUser} update={update} link={link} live={SERVER_AUTH}><KnowledgeIndex accountRole="knowledge" link={link}/><PageHead accountRole="heading" title="个人设置与资料管理" description="管理个人背景、站内提醒、授权范围与本机资料。修改偏好后，可先预览对计划的影响。" />{SERVER_AUTH&&<AccountSecurityPanel accountRole="security" onNotice={tell} user={authUser} sync={workspace} download={download} onDeleted={()=>{authSubject.current=null;setAuthUser(null);setS(fresh());setForm({});setModal(null);setAiSide(false);sessionStorage.removeItem("intent");move("/");tell("账户及在线业务记录已删除；备份按 14 天保留策略到期清除。");}}/>}<SettingsPreferences live={SERVER_AUTH} onReceipt={async()=>{try{await workspace.flush();tell("偏好已保存至账户。");}catch(error){tell(authMessage(error.code,language));}}} s={s} update={update} tell={tell} link={link}/>
+    <details className="settings-data-section" id="settings-authorization" open={section==="authorization"||section==="records"}><summary>资料授权</summary><Panel title="按用途选择范围"><p>目前：{SERVER_AUTH?(hasExternalConsent(s)?"已确认 DeepSeek 外发范围":"尚未同意外部模型处理"):(s.authorized?"允许模拟读取选中确认片段":"未授权个人片段，仅通用知识")}。{SERVER_AUTH?"确认外发授权后，问题及所选范围将发送至 DeepSeek。":"没有真实外部传输。"}</p><B onClick={() => open("scope")}>修改资料范围</B><B onClick={() => confirmAction("\u64A4\u56DE\u8D44\u6599\u5904\u7406\u6388\u6743\uFF1F", "停止后续外发，相关消息与笔记停止展示，未应用提议失效。已发送给外部模型的内容无法通过本地撤回追溯收回。", () => {
       update((x) => ({ ...x, aiExternalConsent:null, authorized: false, aiClaimRefs: [], aiScope: ["\u804C\u4E1A\u539F\u521B\u77E5\u8BC6"], proposal: null, aiDraft: "", conversations: x.conversations.map((c) => ({ ...c, ...(c.discussion?{discussion:{...c.discussion,externalBasis:undefined,externalGrantId:undefined}}:{}), messages: c.messages.filter((m) => !m.scope?.includes("\u672C\u4EBA\u786E\u8BA4\u7247\u6BB5")) })) }));
       tell("\u6388\u6743\u5DF2\u64A4\u56DE\uFF0C\u4E2A\u4EBA\u4E0A\u4E0B\u6587\u5DF2\u505C\u6B62\u4F7F\u7528\u3002");
-    })}>撤回授权</B></Panel>}{tab === "资料与隐私" && <><Panel id="settings-data" title="资料与相关分析、报告"><p>材料 {s.claims.length} 项、任务 {s.tasks.length} 项、报告 {s.reports.length} 份。{SERVER_AUTH?"记录保存至当前账户，其他账户无法访问。":"示例保存在当前浏览器，不具备真实账户隔离。"}</p><B onClick={() => download("\u672C\u4EBA\u6570\u636E_\u539F\u578B\u793A\u4F8B.json", JSON.stringify({ ...s, logged: void 0 }, null, 2), "application/json")}>导出本地示例 JSON</B><B onClick={() => confirmAction("\u5220\u9664\u672C\u4EBA\u6750\u6599\u4E0E\u6D3E\u751F\u5185\u5BB9\uFF1F", "\u6750\u6599\u3001\u5206\u6790\u3001\u4F1A\u8BDD\u6B63\u6587\u53CA\u62A5\u544A / \u7B80\u5386\u5F15\u7528\u505C\u6B62\u8BBF\u95EE\uFF1B\u4EFB\u52A1\u5386\u53F2\u4FDD\u7559\u8131\u654F\u72B6\u6001\u3002\u8FD9\u91CC\u53EA\u80FD\u5220\u9664\u672C\u6D4F\u89C8\u5668\u793A\u4F8B\uFF0C\u4E0D\u4EE3\u8868\u771F\u5B9E\u540E\u7AEF\u6216\u5907\u4EFD\u5DF2\u5220\u9664\u3002", async () => {
+    })}>撤回授权</B></Panel></details>
+    <details className="settings-data-section" id="settings-data" open={section==="data"||section==="records"}><summary>导出与删除</summary><Panel title="资料与相关分析、报告"><p>材料 {s.claims.length} 项、任务 {s.tasks.length} 项、报告 {s.reports.length} 份。{SERVER_AUTH?"记录保存至当前账户，其他账户无法访问。":"示例保存在当前浏览器，不具备真实账户隔离。"}</p><B onClick={() => download("\u672C\u4EBA\u6570\u636E_\u539F\u578B\u793A\u4F8B.json", JSON.stringify({ ...s, logged: void 0 }, null, 2), "application/json")}>导出本地示例 JSON</B><B onClick={() => confirmAction("\u5220\u9664\u672C\u4EBA\u6750\u6599\u4E0E\u6D3E\u751F\u5185\u5BB9\uFF1F", "\u6750\u6599\u3001\u5206\u6790\u3001\u4F1A\u8BDD\u6B63\u6587\u53CA\u62A5\u544A / \u7B80\u5386\u5F15\u7528\u505C\u6B62\u8BBF\u95EE\uFF1B\u4EFB\u52A1\u5386\u53F2\u4FDD\u7559\u8131\u654F\u72B6\u6001\u3002\u8FD9\u91CC\u53EA\u80FD\u5220\u9664\u672C\u6D4F\u89C8\u5668\u793A\u4F8B\uFF0C\u4E0D\u4EE3\u8868\u771F\u5B9E\u540E\u7AEF\u6216\u5907\u4EFD\u5DF2\u5220\u9664\u3002", async () => {
 
       if(!SERVER_AUTH&&!await clearLocalResourceFiles())return;
       clearTrialRecovery(localStorage,authUser?.id||'local');
@@ -950,7 +962,8 @@ function App() {
       setForm({});
       setAiSide(false);
       tell("\u672C\u5730\u6750\u6599\u5904\u7406\u5B8C\u6210\uFF0C\u771F\u5B9E\u670D\u52A1\u5220\u9664\u672A\u5B9E\u73B0\u3002");
-    })}>查看影响并删除</B></Panel>{SERVER_AUTH?<Panel title="真实账户"><p>当前邮箱：{authUser?.email}。数据按账户保存；修改密码、导出、清空与注销请使用上方“账户安全与服务器数据”。邮件找回尚未接入。</p></Panel>:<Panel title="本机演示账户范围"><p>注销会清除当前浏览器中的演示设置、材料、任务、讨论、岗位和输出。已下载的文件不能远程收回；真实服务账户和备份不在本原型内。</p><B onClick={()=>confirmAction("注销本机演示账户？","将删除此浏览器中的全部演示数据，并返回首页。",async()=>{if(!await clearLocalResourceFiles())return;clearTrialRecovery(localStorage,'local');clearDemoSkillBank();setS(fresh());sessionStorage.removeItem("intent");setSearch("");setForm({});setAiSide(false);move("/");tell("本机演示账户已清空，未调用真实注销服务。");})}>注销本机演示账户</B></Panel>}{s.deletion && <Notice>处理状态：{s.deletion.status} · {s.deletion.date} · {s.deletion.detail}</Notice>}</>}{activeTab("偏好与通知","偏好与通知") && <details className="settings-feedback" id="settings-feedback" open={urlObj.searchParams.get("section")==="feedback"}><summary>反馈与回复（{s.feedback.length}）</summary><Panel title="本人反馈工单">{s.feedback.length ? s.feedback.map((f) => <article className="record" key={f.id}><h3>{f.id} · {f.status}</h3><p>{f.object} · {f.text}</p><p>处理回执：{f.reply || "\u5F85\u5904\u7406\uFF1B\u4E0D\u4F1A\u76F4\u63A5\u4FEE\u6539\u4E2A\u4EBA\u4E8B\u5B9E\u3002"}</p></article>) : <GuidedStart title="查看反馈进度与回复" description="可反馈某个结论、引用或操作问题。提交时说明具体对象与版本；未提交时，这里不会生成工单。" steps={['找到有疑问的页面、对象或版本。','只提交需要处理的片段，不附无关私人资料。','保留工单编号，在此查看状态与回复。']}><B primary onClick={feedback}>提交具体版本反馈</B>{link('/assessment?tab=四维与差距','回看评估依据','button')}{link('/assistant','回看AI讨论','button')}</GuidedStart>}</Panel></details>}</AccountWorkspace>;
+    })}>查看影响并删除</B></Panel>{SERVER_AUTH?<Panel title="真实账户"><p>当前邮箱：{authUser?.email}。数据按账户保存；修改密码、导出、清空与注销请使用上方“账户安全与服务器数据”。邮件找回尚未接入。</p></Panel>:<Panel title="本机演示账户范围"><p>注销会清除当前浏览器中的演示设置、材料、任务、讨论、岗位和输出。已下载的文件不能远程收回；真实服务账户和备份不在本原型内。</p><B onClick={()=>confirmAction("注销本机演示账户？","将删除此浏览器中的全部演示数据，并返回首页。",async()=>{if(!await clearLocalResourceFiles())return;clearTrialRecovery(localStorage,'local');clearDemoSkillBank();setS(fresh());sessionStorage.removeItem("intent");setSearch("");setForm({});setAiSide(false);move("/");tell("本机演示账户已清空，未调用真实注销服务。");})}>注销本机演示账户</B></Panel>}{s.deletion && <Notice>处理状态：{s.deletion.status} · {s.deletion.date} · {s.deletion.detail}</Notice>}</details>
+    <details className="settings-feedback" id="settings-feedback" open={section==="feedback"}><summary>反馈与回复（{s.feedback.length}）</summary><Panel title="本人反馈工单">{s.feedback.length ? s.feedback.map((f) => <article className="record" key={f.id}><h3>{f.id} · {f.status}</h3><p>{f.object} · {f.text}</p><p>处理回执：{f.reply || "\u5F85\u5904\u7406\uFF1B\u4E0D\u4F1A\u76F4\u63A5\u4FEE\u6539\u4E2A\u4EBA\u4E8B\u5B9E\u3002"}</p></article>) : <GuidedStart title="查看反馈进度与回复" description="可反馈某个结论、引用或操作问题。提交时说明具体对象与版本；未提交时，这里不会生成工单。" steps={['找到有疑问的页面、对象或版本。','只提交需要处理的片段，不附无关私人资料。','保留工单编号，在此查看状态与回复。']}><B primary onClick={feedback}>提交具体版本反馈</B>{link('/assessment?tab=四维与差距','回看评估依据','button')}{link('/assistant','回看AI讨论','button')}</GuidedStart>}</Panel></details></AccountWorkspace>;
   }
   function adminPage() {
     if (s.role === "student") return <Empty title="当前演示角色没有管理职责"><p>请在演示设置中选择管理角色。</p><B onClick={() => open("fixture")}>选择演示职责</B>{link("/app", "\u8FD4\u56DE\u672C\u4EBA\u5DE5\u4F5C\u533A")}</Empty>;
@@ -1001,6 +1014,12 @@ function App() {
   function dialogContent() {
     if (!modal) return null;
     const f = form, set = (key, val) => {setForm((x) => ({ ...x, [key]: val }));setError("");};
+    const isPrecheck=modal.type==='precheck';
+    const dismiss=isPrecheck?()=>{
+      if(precheckBusy)return;
+      saveTaskDraft(f);
+      close();
+    }:close;
     const fieldValue = key => (modal.type === "precheck" ? taskCopy(f,key) : f[key]) ?? "";
     const input = (label, key, type = "text") => <Field label={label}><input name={key} type={type} autoComplete={type === "email" ? "email" : "off"} value={fieldValue(key)} onChange={(e) => set(key, e.target.value)} /></Field>;
     const area = (label, key) => <Field label={label}><textarea name={key} value={fieldValue(key)} onChange={(e) => set(key, e.target.value)} /></Field>;
@@ -1045,10 +1064,6 @@ function App() {
           f.action();
           close();
         }}>确认操作</B><B onClick={close}>取消，保持原状态</B></div></>;
-        break;
-      case "legal":
-        title = "\u6570\u636E\u3001\u4F7F\u7528\u4E0E\u9690\u79C1\u8BF4\u660E";
-        body = SERVER_AUTH?<><p>使用邮箱登录，退出后结束当前会话。</p><p>资料、计划、任务和报告保存在账户中。注销账户会删除在线数据，备份最长保留 14 天。</p><B onClick={close}>已了解，返回</B></>:<><p>演示记录保存在当前浏览器。请勿输入敏感信息。</p><B onClick={close}>已了解，返回</B></>;
         break;
       case "example": {
         title = "\u5B8C\u6574\u5408\u6210\u6848\u4F8B \xB7 \u5404\u9636\u6BB5\u53EF\u5207\u6362";
@@ -1102,19 +1117,19 @@ function App() {
       case "precheck": {
         title = "\u7EDF\u4E00\u5F00\u59CB\u9884\u68C0";
         const duplicate = f.atlas ? atlasTasks(s.tasks,f).find(t=>!t.completed) : s.tasks.find((t) => t.template === f.template && taskCopy(t,'purpose','zh') === taskCopy(f,'purpose','zh') && !["\u53D6\u6D88", "\u8DF3\u8FC7"].includes(t.status));
-        body = <><AtlasPracticeContext task={f} link={link}/><TaskPrecheckFields s={s} data={f} input={input} area={area} select={select} change={patch=>setForm(x=>({...x,...patch}))}/><details className="intake-disclosure intake-preflight-notes"><summary>先修与来源说明</summary><p>来源：{f.source}；主目标 {cname(s.goal)}。</p><p>{f.template==='quality'?'先修：建议未知可继续；SQL OR 表格工具任选；问题清单、处理理由、描述统计 AND 限制说明共同交付。':learning.find(l=>l.id===f.template)?.prereq||'先看实践步骤与成果标准；缺少材料保持未知，可选择手工记录。'} S1 手工记录，S2 可使用已发布教学内容提交尝试；课程版本随任务保存。</p></details>{duplicate && <Notice>发现同目的 / 模板已有任务 {duplicate.id}，建议续用；不重复计算预算。<B onClick={() => {
-          close();
-          startTask(duplicate);
-        }}>续用已有任务</B><label className="check"><input type="checkbox" checked={f.another || false} onChange={(e) => set("another", e.target.checked)} />明确另开一个任务（仍计预算）</label></Notice>}<div className="actions"><B primary onClick={async () => {
+        const confirmTask=async event=>{
+          event.preventDefault();
+          if(precheckBusy)return;
+          if(duplicate&&!f.another){
+            close();
+            startTask(duplicate);
+            return;
+          }
           if (!f.title?.trim()) {
             fail("\u8BF7\u586B\u5199\u884C\u52A8\u6807\u9898\u3002");
             return;
           }
-          if (duplicate && !f.another) {
-            fail("\u8BF7\u7EED\u7528\u5DF2\u6709\u4EFB\u52A1\uFF0C\u6216\u660E\u786E\u52FE\u9009\u53E6\u5F00\u4EFB\u52A1\u3002");
-            return;
-          }
-          const err = s.adminContent.status === "\u5DF2\u64A4\u56DE" && f.template !== "external" ? "\u4EFB\u52A1\u5185\u5BB9\u5DF2\u64A4\u56DE\uFF0C\u8BF7\u4FDD\u5B58\u8349\u7A3F\u6216\u624B\u7F16\u5916\u90E8\u884C\u52A8\u3002" : checkStart(s, f);
+          const err = s.adminContent.status === "\u5DF2\u64A4\u56DE" && f.template !== "external" ? "任务内容已撤回，请选择其他任务。" : checkStart(s, f);
           if (err) {
             fail(err);
             return;
@@ -1122,7 +1137,9 @@ function App() {
           if(SERVER_AUTH){
             const keys=['title','template','career','purpose','hours','association','kind','source','product','courseVersion','atlas','learningStage','priority','placementReason','jobId','another','practiceRole','practiceScope','practiceInstance'];
             const draft=Object.fromEntries(keys.filter(key=>f[key]!==undefined).map(key=>[key,key==='hours'?Number(f[key]):f[key]]));
-            try{const receipt=await workspace.command('task.create',{draft,confirmation:'CREATE_TASK'});const saved=workspace.current().state;const created=saved.tasks.find(row=>row.id===receipt.refs.taskId);close();go(taskRoute(saved,created));tell(authMessage('TASK_CREATED',language));}catch(error){fail(authMessage(error.code,language));}return;
+            setPrecheckBusy(true);
+            try{const receipt=await workspace.command('task.create',{draft,confirmation:'CREATE_TASK'});const saved=workspace.current().state;const created=saved.tasks.find(row=>row.id===receipt.refs.taskId);close();go(taskRoute(saved,created));tell(authMessage('TASK_CREATED',language));}catch(error){fail(authMessage(error.code,language));}finally{setPrecheckBusy(false);}
+            return;
           }
           const t = makeTask(s, f);
           if(guidedTask(t))t.projectPractice=newProjectPractice(f.practiceRole,f.practiceScope);
@@ -1130,27 +1147,18 @@ function App() {
           close();
           go(taskRoute(s,t));
           tell(`\u5DF2\u521B\u5EFA ${t.id}\uFF1B${t.mode} \u6A21\u62DF / \u672C\u4EBA\u8BB0\u5F55\u8DEF\u5F84\u3002`);
-        }}>确认预算并创建任务</B><B onClick={() => {
-          saveTaskDraft({ ...f });
-          close();
-          tell("\u9884\u68C0\u8349\u7A3F\u5DF2\u4FDD\u5B58\uFF0C\u5C1A\u672A\u5F00\u59CB\u4EFB\u52A1\u3002");
-        }}>仅存草稿</B><B onClick={() => {
-          saveTaskDraft({ ...f });
-          close();
-        }}>取消并返回来源</B><B onClick={() => open("budgetQuick", { budget: s.budget ?? 0, returnDraft: f })}>设置总预算后返回</B></div></>;
+        };
+        body = <form noValidate aria-busy={precheckBusy} onSubmit={confirmTask}>
+          <TaskPrecheckFields s={s} data={f} input={input} area={area} select={select} change={patch=>setForm(x=>({...x,...patch}))}/>
+          {duplicate&&<Field label="任务选择"><select value={f.another?'new':'existing'} onChange={event=>set('another',event.target.value==='new')}><option value="existing">续用已有任务</option><option value="new">另建任务</option></select></Field>}
+          {error&&<p className="error" role="alert">{error}</p>}
+          <div className="precheck-actions">
+            <B type="button" onClick={dismiss} disabled={precheckBusy}>取消</B>
+            <B type="submit" primary disabled={precheckBusy}>确认任务</B>
+          </div>
+        </form>;
         break;
       }
-      case "budgetQuick":
-        title = "设置每周可投入时间";
-        body = <>{input("\u6BCF\u5468\u603B\u9884\u7B97\uFF08\u5C0F\u65F6\uFF09", "budget", "number")}<B primary onClick={() => {
-          if (Number(f.budget) <= 0 || Number(f.budget) > 168) {
-            fail("\u8BF7\u586B\u5199\u5927\u4E8E 0 \u4E14\u4E0D\u8D85\u8FC7 168 \u7684\u5C0F\u65F6\u6570\u3002");
-            return;
-          }
-          update({ budget: Number(f.budget) });
-          open("precheck", f.returnDraft);
-        }}>保存预算并回预检</B></>;
-        break;
       case "scenario": {
         title = "\u9884\u7B97 / \u76EE\u6807\u53D8\u66F4\u65B9\u6848 \xB7 \u526F\u672C\u9884\u89C8";
         const newBudget = Number(f.budget), overflow = !!planBudgetOverage(s,{...s,budget:newBudget});
@@ -1397,7 +1405,7 @@ function App() {
         title = "\u539F\u578B\u8F85\u52A9\u89C6\u56FE";
         body = <p>请返回原页面继续。</p>;
     }
-    return <Modal key={modal.type} title={title} onClose={close} drawer={drawer} className={modal.type==='reading'?'course-dialog':''} companion={modal.type==='aiNotes'?'read':modal.type==='aiNoteEdit'?'note':null}>{error && <p className="error" role="alert">{error}</p>}{body}</Modal>;
+    return <Modal key={modal.type} title={title} onClose={dismiss} drawer={drawer} hideClose={isPrecheck} className={modal.type==='reading'?'course-dialog':''} companion={modal.type==='aiNotes'?'read':modal.type==='aiNoteEdit'?'note':null}>{error&&!isPrecheck&&<p className="error" role="alert">{error}</p>}{body}</Modal>;
   }
   function renderAuthPage(){
     const intent=form.intent||urlObj.searchParams.get('intent')||sessionStorage.getItem('intent')||'/app';
@@ -1442,7 +1450,7 @@ function App() {
     setAiSide(false);
     move("/");
   })}>退出</B></WorkspaceUtilities></header><WorkspaceSidebar s={s} page={page[0]} admin={admin} mobile={mobile} collapsed={sidebarLayout.collapsed} toggle={sidebarLayout.toggle} go={go} onNavigate={navigateSidebar} open={open} Icon={Icon} navIcons={navIcons} route={url} ai={{s,conv,update,onOpen:()=>setAiSide(false),send:sendAI,liveAgent:SERVER_AUTH?liveAgent:null}}/></>}
- <DiscussionEnvironment.Provider value={{state:s,workspace,user:authUser,update,link,open,liveAgent}}><PageGuidanceProvider routeKey={path+tab}><main ref={mainRef} id="main" className={publicRoute ? "publicmain" : `workspace ${!admin?"student-workspace":""} ${path==="/app"?"workbench-home":""} ${path === "/career-map" ? "atlas-workspace" : ""} ${assistantPath && (!tab || tab === "咨询与方案") ? "assistant-workspace" : ""}`}>{SERVER_AUTH&&authUser&&!publicRoute&&<ServerSaveStatus sync={workspace} onDownload={()=>download("职业成长_本页未保存记录.json",JSON.stringify(workspace.current().state||s,null,2),"application/json")} onReload={()=>confirmAction("重新载入账户记录？","这会用服务器最新记录替换本页未保存改动。请先下载本页记录；取消会保留当前输入。",()=>workspace.reload().catch(error=>tell(authMessage(error.code,language))))}/>} {!SERVER_AUTH&&storageRecovery}{!publicRoute && !assistantPath && (<WorkspaceContextBar s={s} path={path} tab={tab} search={urlObj.search} page={pageTitle} parentPage={assessmentSubpage?{to:"/assessment",label:page[2]}:planSubpage?{to:"/plan",label:page[2]}:undefined} admin={admin} hideGuide={path==="/career-map"||planSubpage||projectPage||assessmentSubpage} link={link}/>)}{navigationNotice&&<div role="status" className="notice route-recovery">该页签已不可用，已返回本页默认内容。请从页面页签继续。</div>}<div className={`page-surface surface-${page[0]}`}>{SERVER_AUTH&&authUser&&['/plan','/assessment'].includes(path)&&urlObj.searchParams.get('discussionDraft')&&<DiscussionDraftReview key={authUser.id+urlObj.searchParams.get('discussionDraft')} id={urlObj.searchParams.get('discussionDraft')} state={s} workspace={workspace} link={link} update={update}/>} {content()}</div>{!publicRoute&&<div id="learning-discussion-dock"/>}{!assistantPath && <footer>{publicRoute&&<div className="prototype-bar public-demo-tools">{demoTools}</div>}<B onClick={() => open("legal")}>数据与隐私</B></footer>}</main></PageGuidanceProvider></DiscussionEnvironment.Provider>
+ <DiscussionEnvironment.Provider value={{state:s,workspace,user:authUser,update,link,open,liveAgent}}><PageGuidanceProvider routeKey={path+tab}><main ref={mainRef} id="main" className={publicRoute ? "publicmain" : `workspace ${!admin?"student-workspace":""} ${path==="/app"?"workbench-home":""} ${path === "/career-map" ? "atlas-workspace" : ""} ${assistantPath && (!tab || tab === "咨询与方案") ? "assistant-workspace" : ""}`}>{SERVER_AUTH&&authUser&&!publicRoute&&<ServerSaveStatus sync={workspace} onDownload={()=>download("职业成长_本页未保存记录.json",JSON.stringify(workspace.current().state||s,null,2),"application/json")} onReload={()=>confirmAction("重新载入账户记录？","这会用服务器最新记录替换本页未保存改动。请先下载本页记录；取消会保留当前输入。",()=>workspace.reload().catch(error=>tell(authMessage(error.code,language))))}/>} {!SERVER_AUTH&&storageRecovery}{!publicRoute && !assistantPath && (<WorkspaceContextBar s={s} path={path} tab={tab} search={urlObj.search} page={pageTitle} parentPage={assessmentSubpage?{to:"/assessment",label:page[2]}:planSubpage?{to:"/plan",label:page[2]}:undefined} admin={admin} hideGuide={path==="/career-map"||planSubpage||projectPage||assessmentSubpage} link={link}/>)}{navigationNotice&&<div role="status" className="notice route-recovery">该页签已不可用，已返回本页默认内容。请从页面页签继续。</div>}<div className={`page-surface surface-${page[0]}`}>{SERVER_AUTH&&authUser&&['/plan','/assessment'].includes(path)&&urlObj.searchParams.get('discussionDraft')&&<DiscussionDraftReview key={authUser.id+urlObj.searchParams.get('discussionDraft')} id={urlObj.searchParams.get('discussionDraft')} state={s} workspace={workspace} link={link} update={update}/>} {content()}</div>{!publicRoute&&<div id="learning-discussion-dock"/>}{publicRoute&&!assistantPath&&<footer><div className="prototype-bar public-demo-tools">{demoTools}</div></footer>}</main></PageGuidanceProvider></DiscussionEnvironment.Provider>
  {!publicRoute&&!projectPage&&<FlowNavigation s={s} path={path} tab={tab} search={urlObj.search} link={link} />}
  {!publicRoute&&!projectPage&&(!assessmentSubpage||simulationPage)&&<OperationGuide s={s} path={path} tab={tab} search={urlObj.search} modal={modal?.type} error={error} toast={toast} go={go} hidden={simulationPage}/>}
  {aiSide && s.logged && <Modal title="AI 上下文侧栏 · 同一会话" drawer className="cheese-context-drawer" companion="perch" returnFocus={aiSideTrigger.current} onClose={() => setAiSide(false)}>{aiContent(true)}{chatFiles.dragging&&<ChatFileDropOverlay/>}</Modal>}

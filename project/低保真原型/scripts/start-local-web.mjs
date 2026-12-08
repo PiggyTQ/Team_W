@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createServer} from 'vite';
 import {createAuthServer} from '../server/auth-server.mjs';
 import {localOwnerAgent} from '../server/agent/local-owner.mjs';
+import {RESUME_REVIEW_VERSION} from '../src/material-review-model.js';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 if(Number(process.versions.node.split('.')[0])<24)throw Error('需要 Node.js 24。请使用一键预览网站.cmd，或升级 Node.js。');
@@ -30,6 +31,12 @@ async function close(){await web?.close();if(api?.listening)await new Promise(r=
 async function reusePreview() {
   const response=await fetch(previewUrl,{method:'HEAD',redirect:'error',signal:AbortSignal.timeout(1000)}).catch(()=>null);
   if(!response?.ok||response.headers.get(previewHeader)!==previewId)return false;
+  const health=await fetch(origin+'/api/ready',{signal:AbortSignal.timeout(2000)}).then(res=>res.ok?res.json():null).catch(()=>null);
+  if(health?.resumeReviewVersion!==RESUME_REVIEW_VERSION){
+    console.error('当前预览仍在使用旧版账户服务或后端未就绪。请关闭旧预览的启动窗口，再双击启动。');
+    process.exitCode=1;
+    return true;
+  }
   console.log('本地网站已在运行：'+previewUrl);
   if(openPreview) {
     const browser=spawn('explorer.exe',[previewUrl],{detached:true,stdio:'ignore',windowsHide:true});
@@ -38,7 +45,7 @@ async function reusePreview() {
   }
   return true;
 }
-if(await reusePreview())process.exit(0);
+if(await reusePreview())process.exit(process.exitCode||0);
 try {
   if(!env.DEEPSEEK_API_KEY)throw Error('DEEPSEEK_API_KEY 未配置。请配置 Windows 用户环境变量后重新打开启动文件。');
   if(!env.AI_BUDGET_DATABASE||!env.AI_BUDGET_ID||!env.AI_BUDGET_CNY)throw Error('缺少累计预算配置。请按 README 配置 server/data/local-ai.json。');

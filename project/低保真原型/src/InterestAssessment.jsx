@@ -1,6 +1,5 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import BrandLogo from './BrandLogo';
-import LanguageSwitch from './i18n/LanguageSwitch';
 import {useLanguage} from './i18n/render';
 import quizCopy from './i18n/interest-quiz-copy.json';
 import {
@@ -294,7 +293,7 @@ export default function InterestAssessment({draftOwner, link, returnTo, savedRes
   return <main id="main" className="interest-quiz" data-quiz-page={name} data-button-motion="off" aria-labelledby="interest-quiz-title">
     <header className="iq-header"><div className="iq-header-inner">
       <div className="iq-brand"><BrandLogo/><span>{t('title')}</span></div>
-      <div className="iq-header-actions"><LanguageSwitch/>{link(returnTo, <><InterestIcon name="close"/><span>{t('return')}</span></>, 'iq-exit')}</div>
+      <div className="iq-header-actions">{link(returnTo, <><InterestIcon name="close"/><span>{t('return')}</span></>, 'iq-exit')}</div>
     </div></header>
     <div className="iq-layout">
       <aside className="iq-sidebar">

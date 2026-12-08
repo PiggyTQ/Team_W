@@ -28,9 +28,9 @@ test('commands save before acknowledging, replay exactly, isolate receipts and r
   assert.throws(()=>f.command('task.create',{...input.payload,draft:{...input.payload.draft,template:'unknown'}}),{code:'COURSE_NOT_READY'});
   assert.throws(()=>f.command('task.start',{taskId:receipt.refs.taskId,taskVersion:99}),{code:'VERSION_CONFLICT'});
 });
-test('reviewed résumé saves three record types atomically and repeated imports reuse existing records',t=>{
+test('reviewed résumé saves contact, education, awards and experiences atomically and reuses records',t=>{
   const f=fixture(t);
-  const text='Contact\nName: Example Student\nstudent@example.test\nEducation\nExample University | Bachelor\nMajor: Computing\n2023.09 - 2027.06\nProjects\n1. Sign-up form\nBuilt validation rules.\n2. Study dashboard\nChecked table output.';
+  const text='Contact\nName: Example Student\nstudent@example.test\nEducation\nExample University | Bachelor\nMajor: Computing\n2023.09 - 2027.06\nGPA: 3.8\nProjects\n1. Sign-up form\nBuilt validation rules.\n2. Study dashboard\nChecked table output.\nAwards\n• Research Scholarship\n• Design Contest Prize';
   const draft=prepareResumeReview(text);
   assert.equal(draft.contact.email,'student@example.test');
   assert.deepEqual(draft.education.map(({school,major,start,end})=>({school,major,start,end})),
@@ -38,9 +38,10 @@ test('reviewed résumé saves three record types atomically and repeated imports
   assert.deepEqual(draft.claims.map(row=>row.title),['Sign-up form','Study dashboard']);
   const source={text,title:'Synthetic resume',fileName:'synthetic.pdf'};
   const payload={mode:'import',action:'confirm',source,contact:{...draft.contact,version:null},education:draft.education,
-    claims:draft.claims,confirmation:'CONFIRM_SELF_REPORT'};
+    claims:draft.claims,awards:draft.awards.slice(0,1),confirmation:'CONFIRM_SELF_REPORT'};
   assert.throws(()=>f.command('materials.save',{...payload,confirmation:'SAVE_MATERIALS'}),{code:'CONFIRMATION_REQUIRED'});
   assert.throws(()=>f.command('materials.save',{...payload,education:[{...draft.education[0],school:''}]}),{code:'MATERIAL_REVIEW_INVALID'});
+  assert.throws(()=>f.command('materials.save',{...payload,awards:[{title:''}]}),{code:'MATERIAL_REVIEW_INVALID'});
   assert.equal(f.business.read('alice').revision,0);
   const id=randomUUID();
   const receipt=f.command('materials.save',payload,{mutationId:id});
@@ -48,6 +49,8 @@ test('reviewed résumé saves three record types atomically and repeated imports
   let state=f.business.read('alice').state;
   assert.equal(state.resumeProfile.email,'student@example.test');
   assert.equal(state.education[0].id,receipt.refs.educationIds[0]);
+  assert.equal(state.education[0].gpa,'3.8');
+  assert.deepEqual(state.claims.filter(row=>row.type==='荣誉奖项').map(row=>row.title),['Research Scholarship']);
   assert.deepEqual(state.claims.map(row=>[row.id,row.status,row.skill]),receipt.refs.claimIds.map(id=>[id,'已确认','未知']));
   assert.equal(state.resumeImports[0].id,receipt.refs.importId);
   assert.equal(state.resumeImportDraft,null);
@@ -58,7 +61,7 @@ test('reviewed résumé saves three record types atomically and repeated imports
   state=f.business.read('alice').state;
   assert.equal(state.education.length,1);
   assert.equal(state.resumeImports.length,1);
-  assert.equal(state.claims.length,2);
+  assert.equal(state.claims.length,3);
 });
 
 test('archive-only and manual pending records remain available for later confirmation',t=>{

@@ -50,7 +50,8 @@ html body #root#root#root#root #main:has(:is(.surface-U10,.surface-U12)){
  & .account-main-column>.tabs{position:relative;display:flex;width:fit-content;max-width:100%;flex-wrap:wrap;gap:4px;padding:5px;border:1px solid #ece5d7;background:#f8f3e6;border-radius:16px;margin:0}
  & .account-main-column>.tabs a{white-space:normal;min-height:44px;align-content:center}
  & .account-main-column>.tabs a[aria-current=page]{background:#e5f1fa;color:#084e86;border-radius:12px}
- & :is(.settings-focus-preferences,.settings-focus-notifications,.settings-feedback,.account-security-panel,.account-record-summary,.account-help-card){min-width:0;border:1px solid #e8e4db;border-radius:19px;padding:22px;background:#fffefa;margin:0;box-shadow:0 4px 15px -8px #907a4b16}
+ & :is(.settings-focus-preferences,.settings-focus-notifications,.settings-feedback,.settings-data-section,.account-security-panel,.account-record-summary){min-width:0;border:1px solid #e8e4db;border-radius:19px;padding:22px;background:#fffefa;margin:0;box-shadow:0 4px 15px -8px #907a4b16}
+ & .settings-data-section>summary{cursor:pointer;font-weight:600}
  & .settings-focus-title{gap:14px;flex-wrap:wrap}
  & .settings-focus-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
  & .settings-focus-summary>div{border-color:#e8edf2;padding:16px 0;min-width:0}
@@ -78,10 +79,6 @@ html body #root#root#root#root #main:has(:is(.surface-U10,.surface-U12)){
  & .account-security-panel :is(input,select,textarea){display:block;width:100%;box-sizing:border-box}
  & .account-security-panel .account-form-actions{display:flex;flex-wrap:wrap;gap:9px}
  & .account-security-panel .account-form-actions button{flex:1 1 140px;min-width:0}
- & .account-help-card{background:#fff8e6}
- & .account-help-card>img{width:85px;height:85px;object-fit:contain;float:right;margin:0 0 10px 12px}
- & .account-help-card h3{margin:0 0 12px}
- & .account-help-card p{line-height:1.8}
  & .account-side-column>.catalog-panel{padding:16px;border-radius:15px;background:#fffefa;border-color:#e9e3d8}
  & .account-main-column :is(.panel,.workspace-section,.completion-panel){padding:22px;min-width:0;width:100%;margin:0;border:1px solid #e8e4db;background:#fffefa;border-radius:18px}
  & .account-main-column :is(.panel,.workspace-section,.completion-panel)>.button,& .account-main-column .panel>button{margin:6px 8px 6px 0}

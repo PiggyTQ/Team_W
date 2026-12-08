@@ -12,8 +12,8 @@ const hubRoute = '/assessment?tab=四维与差距#assessment-analysis';
 const simulationRoute = '/assessment/simulation';
 const careerIds = careers.map(({id}) => id);
 const texts = {
-  zh: {picker: '职业选择', title: '能力评估', start: '开始评估', check: '确认答案', next: '下一题', previous: '上一题', submit: '提交并查看报告', result: '能力报告', return: '查看更新后的拼图'},
-  en: {picker: 'Career selection', title: 'Ability assessment', start: 'Start assessment', check: 'Check answer', next: 'Next question'},
+  zh: {picker: '职业选择', title: '能力评估', entry: '开始能力测评', start: '开始评估', check: '确认答案', next: '下一题', previous: '上一题', submit: '提交并查看报告', result: '能力报告', return: '查看更新后的拼图'},
+  en: {picker: 'Career selection', title: 'Ability assessment', entry: 'Start ability assessment', start: 'Start assessment', check: 'Check answer', next: 'Next question'},
 };
 
 if (output) await mkdir(output, {recursive: true});
@@ -108,7 +108,7 @@ async function checkFlow(width, careerId) {
     await capture(page, hub, `overview-${width}`);
     const before = await readState(page);
 
-    await hub.getByRole('link', {name: copy.title, exact: true}).click();
+    await hub.getByRole('link', {name: copy.entry, exact: true}).click();
     await page.waitForURL(url => url.pathname === simulationRoute);
     await expect(simulation).toHaveAttribute('data-phase', 'setup');
     await expect(simulation.getByRole('heading', {name: copy.title, exact: true})).toBeVisible();
@@ -262,7 +262,7 @@ try {
     await action(simulation, 'Back to ability assessment').click();
     const hub = page.locator('#assessment-analysis');
     await expect(hub).toBeVisible();
-    await expect(hub.getByRole('link', {name: texts.en.title, exact: true})).toBeVisible();
+    await expect(hub.getByRole('link', {name: texts.en.entry, exact: true})).toBeVisible();
     const after = await readState(page);
     assert.deepEqual(after.preferences.capabilityMastery, before.preferences.capabilityMastery);
     assert.equal(after.assessmentCareer, before.assessmentCareer);

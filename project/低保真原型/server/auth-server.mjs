@@ -16,6 +16,8 @@ import {CHAT_AGENT_BODY_BYTES} from '../src/chat-attachments-contract.js';
 import {loadGuidanceBaseline,reviewedLibrary} from './agent/library.mjs';
 import {createAgentOperations} from './agent/operations.mjs';
 import {createBusinessCommands} from './business-commands.mjs';
+import {prepareResumeReview,RESUME_REVIEW_VERSION} from '../src/material-review-model.js';
+import {MAX_RESUME_TEXT} from '../src/resume-import-model.js';
 import {createLearningPlanner} from './agent/learning-planner.mjs';
 import {careerReportJourney,planningReportPreview} from './planning-report.mjs';
 import {createRuntimeOperations} from './runtime-operations.mjs';
@@ -114,7 +116,7 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
     const send=(status,body)=>{res.statusCode=status;res.end(body===undefined?undefined:JSON.stringify(body));};
     try {
       const path=new URL(req.url,'http://localhost').pathname;
-      if(req.method==='GET'&&['/api/health','/api/ready'].includes(path)){send(200,business.ready());return;}
+      if(req.method==='GET'&&['/api/health','/api/ready'].includes(path)){send(200,{...business.ready(),resumeReviewVersion:RESUME_REVIEW_VERSION});return;}
       if(!path.startsWith('/api/'))throw failure('NOT_FOUND',404);
       if(production&&!(trustProxy&&req.headers['x-forwarded-proto']==='https'))throw failure('INSECURE_TRANSPORT',403);
       if(req.headers.origin&&req.headers.origin!==origin)throw failure('CSRF_REJECTED',403);
@@ -183,6 +185,13 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
         }
         if(req.headers.origin!==origin||!equal(req.headers['x-csrf-token'],cookies(req)[csrfName]))throw failure('CSRF_REJECTED',403);
         limit(`workspace:${user.id}`,180,60000);
+        if(req.method==='POST'&&path==='/api/materials/resume-review'){
+          limit(`resume-review:${user.id}`,30,60000);
+          const {text}=await readJSON(req,768*1024);
+          if(typeof text!=='string'||!text.trim()||text.length>MAX_RESUME_TEXT)throw failure('MATERIAL_REVIEW_INVALID');
+          send(200,{review:prepareResumeReview(text)});
+          return;
+        }
         if(req.method==='POST'&&path==='/api/resource-projects'){
           limit(`resource-uploads:${user.id}`,20,60000);
           const data=await readJSON(req,Math.ceil(RESOURCE_PROJECT_MAX_BYTES/3)*4+65536);if(data.actorId&&data.actorId!==user.id)throw failure('ACCOUNT_CHANGED',409);

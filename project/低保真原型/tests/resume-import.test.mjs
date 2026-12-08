@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {scenarioState,confirmed} from '../src/model.js';
 import {resumeSegments,storeResumeImport,resumeLibrary,setCurrentResume,validateResumeFile} from '../src/resume-import-model.js';
-import {prepareResumeReview,RESUME_REVIEW_VERSION,saveReviewedMaterials} from '../src/material-review-model.js';
+import {prepareResumeReview,reflowPdfExperience,RESUME_REVIEW_VERSION,saveReviewedMaterials} from '../src/material-review-model.js';
 import {purgePrivateMaterials} from '../src/alignment-model.js';
 import {normalizeWorkspaceRoute} from '../src/route-model.js';
 const text='联系方式\ndemo@example.test\n教育经历\n合成大学\n项目经历\n本人编写查询说明。\n专业技能\nSQL（自述）';
@@ -17,8 +17,10 @@ test('先保存原稿后再整理不重复存档，跨目标重复选段不重�
 test('版式符号、换行和编号详情不会把联系资料、技能、奖项或正文误拆成经历',()=>{
  const raw=[
   '示 例 人','样例大学','● 基本信息','• 邮箱： learner@example.test',
-  '● 专业技能','• 表格、设计工具','● 奖项荣誉','• 样例奖学金',
+  '● 专业技能','• 表格、设计工具','● 奖项荣誉','• 样例奖学金','• 模拟设计大赛二等','奖',
+  '• 2026 年信息应用赛','区域三等奖',
   '◉ 教育背景','样例大学 工程学院｜信息技术｜','本科在读 2023.09 — 至今',
+  '• 累计绩点：3.8','• 排名：专业前 5%','• 主修课程：数据结','构、计算机基础',
   '◉ 科研经历','数字交互实验室 研究助理','• 整理测试输入与可视化结果','Y% 仍待复核。',
   '◉ 竞赛与项目经历','校际交互大赛｜二等奖','团队成员','• 负责界面检查。',
   '服务设计赛｜三等奖','团队成员','• 整理访问记录。','1. 负责整理问题清单。','2. 完成了反馈复核。',
@@ -35,6 +37,14 @@ test('版式符号、换行和编号详情不会把联系资料、技能、奖�
  ]);
  assert.match(review.claims[0].text,/Y% 仍待复核/);
  assert.match(review.claims[2].text,/2\. 完成了反馈复核。/);
+ assert.deepEqual(review.awards.map(({title,selected})=>[title,selected]),[
+  ['样例奖学金',false],['模拟设计大赛二等奖',false],['2026 年信息应用赛区域三等奖',false]
+ ]);
+ assert.equal(review.education[0].courses,'数据结构、计算机基础');
+ assert.equal(review.education[0].gpa,'3.8');
+ assert.equal(review.education[0].ranking,'专业前 5%');
+ assert.equal(prepareResumeReview('Contact\nPortfolio: 暂无\nCertifications\n• 语言证书').contact.portfolio,'');
+ assert.deepEqual(prepareResumeReview('Certifications\n• 语言证书').awards,[]);
  assert.equal(prepareResumeReview('个人信息不完整\n\n熟悉办公软件').claims.length,0);
 });
 
@@ -47,4 +57,13 @@ test('同一 PDF 重新提取时的空白变化可沿用原稿，不移动已有
  assert.deepEqual(updated.state.claims,first.state.claims);
  const other=saveReviewedMaterials(updated.state,{mode:'import',action:'archive',source:{...source,text:'项目经历\n不同任务'}});
  assert.equal(other.state.resumeImports.length,2);
+});
+
+test('PDF 栏目续行重排，保留角色、项目符号、编号及空段边界',()=>{
+ const sample=['示例实验室','研究助理','• 参与数据科','研与报表工具改进。','整理交付清单。','2. 编写回归说明',
+  '● Reviewed the test','results for each scenario.','','补充说明'].join('\n');
+ const expected=['示例实验室','研究助理','• 参与数据科研与报表工具改进。整理交付清单。','2. 编写回归说明',
+  '● Reviewed the test results for each scenario.','','补充说明'].join('\n');
+ assert.equal(reflowPdfExperience(sample),expected);
+ assert.equal(reflowPdfExperience(expected),expected);
 });

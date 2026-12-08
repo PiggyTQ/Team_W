@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="904" height="342" viewBox="0 0 904 342" role="img" aria-labelledby="title">
+  <title id="title">日历日程状态线框 · 2026-12-08</title>
+  <rect width="904" height="342" fill="#f6f6f6"/>
+  <rect x="16" y="16" width="872" height="310" rx="14" fill="#fff" stroke="#bbb"/>
+  <g fill="#292929" font-family="Microsoft YaHei, sans-serif">
+    <text x="34" y="50" font-size="18">← 本周日期 →　今天</text>
+    <text x="34" y="82" font-size="14">本周已排期</text>
+    <text x="870" y="82" text-anchor="end" font-size="14">示例日程 · 仅供参考</text>
+    <path d="M16 98h872m-872 50h872m-872 130h872M141 98v180m124-180v180m125-180v180m124-180v180m125-180v180m124-180v180" stroke="#d2d2d2"/>
+    <text x="78" y="127" text-anchor="middle" font-size="15">周一</text>
+    <text x="203" y="127" text-anchor="middle" font-size="15">周二</text>
+    <text x="328" y="127" text-anchor="middle" font-size="15">周三</text>
+    <text x="452" y="127" text-anchor="middle" font-size="15">周四</text>
+    <text x="577" y="127" text-anchor="middle" font-size="15">周五</text>
+    <text x="701" y="127" text-anchor="middle" font-size="15">周六</text>
+    <text x="826" y="127" text-anchor="middle" font-size="15">周日</text>
+    <rect x="26" y="162" width="114" height="75" rx="9" fill="#e3e3e3"/>
+    <rect x="151" y="162" width="114" height="75" rx="9" fill="#ededed"/>
+    <rect x="400" y="162" width="114" height="75" rx="9" fill="#f5f5f5"/>
+    <rect x="649" y="162" width="114" height="75" rx="9" fill="#f5f5f5"/>
+    <text x="36" y="187" font-size="13">已完成</text><text x="36" y="213" font-size="14">对照岗位要求</text>
+    <text x="161" y="187" font-size="13">进行中</text><text x="161" y="213" font-size="14">梳理技能差距</text>
+    <text x="410" y="187" font-size="13">待完成</text><text x="410" y="213" font-size="14">练习 SQL 分组</text>
+    <text x="659" y="187" font-size="13">待完成</text><text x="659" y="213" font-size="14">整理简历要点</text>
+    <text x="34" y="306" font-size="14">选中一天开始安排</text>
+    <text x="870" y="306" text-anchor="end" font-size="14">未排期 →　需复查 →</text>
+  </g>
+</svg>

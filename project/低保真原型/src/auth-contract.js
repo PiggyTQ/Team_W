@@ -63,6 +63,7 @@ const messages={
   TASK_CREATED:['预算预检通过，任务与创建回执已保存。','The budget precheck passed. The task and creation receipt are saved.'],
   CLAIM_CONFIRMED:['本人确认与处理回执已保存。','Your confirmation and receipt are saved.'],
   MATERIAL_REVIEW_INVALID:['这批资料未保存。请核对内容与已有档案后重试。','The materials were not saved. Check your entries and existing records, then try again.'],
+  MATERIAL_SERVICE_OUTDATED:['账户服务版本较旧。请更新或重启账户服务后重试，已填写的内容会保留在当前页面。','The account service is out of date. Update or restart it and try again. Your entries will stay on this page.'],
   CLAIM_WITHDRAWN:['声明已撤回，旧引用不会因重新确认而自动恢复。','The statement is withdrawn. Confirming it again will not automatically restore old references.'],
   EXPERIENCE_RECORDED:['行动补录与材料候选已保存，待本人逐项确认。','The action record and candidate material are saved, awaiting your item-by-item confirmation.'],
   BUDGET_EXCEEDED:['任务总投入超过本周预算，请调整后保存。','Tasks exceed the weekly budget. Adjust them before saving.'],

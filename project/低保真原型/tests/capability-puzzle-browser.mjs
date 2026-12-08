@@ -64,7 +64,7 @@ try {
     assert.equal(await page.locator('.capability-piece[data-mastered="true"]').count(), 0);
     const assessment = page.locator('#assessment-analysis');
     assert.equal(await assessment.locator('.capability-puzzle-note, .capability-support-row, .hub-material-snapshot, .hub-snapshot-state').count(), 0);
-    assert.equal(await assessment.getByRole('link', {name: '能力评估', exact: true}).count(), 1);
+    assert.equal(await assessment.getByRole('link', {name: '开始能力测评', exact: true}).count(), 1);
     assert.deepEqual(await read(page), before);
     assert.deepEqual(await page.locator('.assessment-hub > .hub-section').evaluateAll(elements => elements.map(el => el.id)), ['assessment-review', 'assessment-profile', 'assessment-analysis', 'assessment-recommendations']);
   });

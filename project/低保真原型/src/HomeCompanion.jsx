@@ -1,7 +1,6 @@
 import ProductIcon from './ProductIcon';
 import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {useLanguage} from './i18n/render';
-import LanguageSwitch from './i18n/LanguageSwitch';
 import SegmentedControl from './SegmentedControl';
 import './home-companion.css';
 
@@ -183,7 +182,7 @@ export default function HomeCompanion({standalone = false, onBack, onExplore}) {
   const follow = (event, callback) => {if (callback) {event.preventDefault(); callback();}};
 
   return <section id="companion" ref={section} className={`home-companion${standalone ? ' home-companion-standalone' : ''}`} aria-labelledby="companion-title" data-i18n="off" data-language={language === 'en' ? 'en' : 'zh'} data-action={selected} data-scene-state={sceneState} data-action-pending={pending}>
-    {standalone && <div className="companion-top"><a href="/" onClick={event => follow(event, onBack)}><Arrow back/>{c.back}</a><LanguageSwitch/></div>}
+    {standalone && <div className="companion-top"><a href="/" onClick={event => follow(event, onBack)}><Arrow back/>{c.back}</a></div>}
     <div className="companion-layout">
       <div className="companion-copy">
         <Heading id="companion-title">{c.heading[0]}<br/>{c.heading[1]}</Heading>

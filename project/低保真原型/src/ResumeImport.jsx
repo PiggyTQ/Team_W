@@ -1,8 +1,23 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {validateResumeFile} from './resume-import-model.js';
 import {extractResumePdf} from './pdf-resume.js';
-import {prepareResumeReview} from './material-review-model.js';
+import {prepareResumeReview,RESUME_REVIEW_VERSION} from './material-review-model.js';
+import {apiRequest,SERVER_AUTH} from './auth-client';
+import {authMessage} from './auth-contract';
 import ResumeMaterialReview from './ResumeMaterialReview';
+
+export async function structureResumeDraft(text,signal){
+  let review;
+  if(SERVER_AUTH){
+    try{
+      ({review}=await apiRequest('/api/materials/resume-review',{data:{text},signal}));
+    }catch(error){
+      throw new Error(authMessage(error.code==='NOT_FOUND'?'MATERIAL_SERVICE_OUTDATED':error.code));
+    }
+    if(review?.version!==RESUME_REVIEW_VERSION)throw new Error(authMessage('MATERIAL_SERVICE_OUTDATED'));
+  }else review=prepareResumeReview(text);
+  return {review,segmentedText:text,segments:null};
+}
 
 export default function ResumeImport({s,update,onCommit}){
   const draft=s.resumeImportDraft||{};
@@ -11,7 +26,6 @@ export default function ResumeImport({s,update,onCommit}){
   const abort=useRef(null), sequence=useRef(0);
   useEffect(()=>()=>{sequence.current++;abort.current?.abort();},[]);
   const patch=value=>update(state=>({...state,resumeImportDraft:{...state.resumeImportDraft,...value}}));
-  const structure=text=>({review:prepareResumeReview(text),segmentedText:text,segments:null});
 
   const cancel=()=>{
     sequence.current++;
@@ -32,11 +46,14 @@ export default function ResumeImport({s,update,onCommit}){
     try{
       const result=await extractResumePdf(file,controller.signal,message=>{if(token===sequence.current)setStatus(message);});
       if(token!==sequence.current)return;
-      patch({...result,...structure(result.text),target:draft.target||'',existingId:null});
+      patch({...result,review:null,segments:null,segmentedText:null,target:draft.target||'',existingId:null});
+      const structured=await structureResumeDraft(result.text,controller.signal);
+      if(token!==sequence.current)return;
+      patch(structured);
       setStatus('');
     }catch(failure){
       if(token!==sequence.current)return;
-      setError(failure.name==='AbortError'?'提取已停止，可能超时。可重试或粘贴文字。':failure.message);
+      setError(controller.signal.aborted||failure.name==='AbortError'?'提取已停止，可能超时。可重试或粘贴文字。':failure.message);
       setStatus('');
     }finally{
       clearTimeout(timeout);
@@ -44,11 +61,17 @@ export default function ResumeImport({s,update,onCommit}){
     }
   }
 
-  function organize(){
+  async function organize(){
     setError('');
-    if(!draft.text?.trim())return;
-    try{patch(structure(draft.text));setStatus('');}
-    catch(failure){setError(failure.message);}
+    if(busy||!draft.text?.trim())return;
+    const token=++sequence.current, controller=new AbortController();
+    abort.current=controller;
+    setBusy(true);
+    try{
+      const structured=await structureResumeDraft(draft.text,controller.signal);
+      if(token===sequence.current)patch(structured);
+    }catch(failure){if(token===sequence.current)setError(failure.message);}
+    finally{if(token===sequence.current){setBusy(false);setStatus('');}}
   }
 
   async function commit(payload){

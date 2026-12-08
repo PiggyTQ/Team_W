@@ -31,7 +31,7 @@ try{
   await page.goto(harness.base+'/plan');await saved();await page.getByRole('button',{name:'安排行动',exact:true}).click();
   const dialog=page.locator('dialog[open]');await dialog.getByLabel('行动标题',{exact:true}).fill('合成外部验证行动');
   const areas=dialog.locator('textarea');await areas.first().fill('核对一次有限范围的问题');
-  await dialog.getByRole('button',{name:'确认预算并创建任务',exact:true}).click();await saved();assert.ok((await snapshot()).state.tasks.some(task=>task.title==='合成外部验证行动'&&task.authority));check('existing task precheck creates a server-owned task with a receipt');
+  await dialog.getByRole('button',{name:'确认任务',exact:true}).click();await saved();assert.ok((await snapshot()).state.tasks.some(task=>task.title==='合成外部验证行动'&&task.authority));check('existing task precheck creates a server-owned task with a receipt');
   const created=await command('task.create',{draft:{title:'合成课程任务',template:'quality',purpose:'检查数据质量的局限',hours:1},confirmation:'CREATE_TASK'}),taskId=created.refs.taskId;
   await page.goto(harness.base+'/work/'+taskId+'?tab=尝试与反馈');await saved();await page.getByLabel('产物文本（每次提交形成独立版本）',{exact:true}).fill('合成测试产物：问题清单、处理理由与限制。');await page.getByLabel('本人贡献',{exact:true}).fill('测试本人整理、比对并记录限制');
   await page.getByRole('button',{name:'提交为 v1',exact:true}).click();await page.getByRole('button',{name:'记录本人自检（非实核）',exact:true}).click();await saved();let task=(await snapshot()).state.tasks.find(t=>t.id===taskId);assert.equal(task.attempts.length,1);assert.equal(task.attempts[0].result,'自检记录');check('artifact submission and self-check use separate atomic commands');

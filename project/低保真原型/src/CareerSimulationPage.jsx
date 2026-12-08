@@ -18,37 +18,53 @@ const questionFormat = type => type === 'sql' ? 'code' : type;
 function AssessmentSetup({career, questions, t, setCareerId, start}) {
   const questionCount = questions.length;
   const formats = new Set(questions.map(({type}) => questionFormat(type)));
-  return <div className="career-sim-setup">
-    <section className="career-sim-card career-sim-selection" aria-labelledby="career-sim-select-label">
-      <p>{t.intro}</p>
-      <label id="career-sim-select-label" htmlFor="career-sim-role">{t.career}</label>
-      <div className="career-sim-select">
-        <select id="career-sim-role" value={career.id} onChange={event => setCareerId(event.target.value)}>
-          {careers.map(item => <option key={item.id} value={item.id}>{displayPublicText(item.name)}</option>)}
-        </select>
-        <ProductIcon name="chevronDown" size={17}/>
-      </div>
-      <button className="primary" type="button" onClick={start} disabled={!questionCount}>
-        {t.start}<ProductIcon name="arrow" size={18}/>
-      </button>
-      <p className="career-sim-note">{questionCount ? t.setupNote : t.unavailable}</p>
-    </section>
-    <section className="career-sim-card career-sim-coverage" aria-labelledby="career-sim-coverage-title">
-      <div className="career-sim-coverage-heading">
-        <span className="career-sim-icon"><ProductIcon name={career.id} size={22} accent={false}/></span>
-        <div><h2 id="career-sim-coverage-title">{t.coverage}</h2>
-          <p>{t.questionCount.replace('{total}', questionCount).replace('{maximum}', questionCount * careerQuestionPoints)}</p>
+  return <>
+    <div className="career-sim-setup">
+      <section className="career-sim-card career-sim-selection" aria-labelledby="career-sim-start-title">
+        <h2 id="career-sim-start-title">
+          <span className="career-sim-icon"><ProductIcon name="target" size={22} accent={false}/></span>
+          {t.setupHeading}
+        </h2>
+        <p>{t.intro}</p>
+        <div className="career-sim-selection-controls">
+          <label htmlFor="career-sim-role">{t.career}</label>
+          <div className="career-sim-select">
+            <select id="career-sim-role" value={career.id} onChange={event => setCareerId(event.target.value)}>
+              {careers.map(item => <option key={item.id} value={item.id}>{displayPublicText(item.name)}</option>)}
+            </select>
+            <ProductIcon name="chevronDown" size={17}/>
+          </div>
+          <button className="primary career-sim-start-button" type="button" onClick={start} disabled={!questionCount}>
+            {t.start}<ProductIcon name="arrow" size={23}/>
+          </button>
         </div>
-      </div>
-      {questionCount > 0 && <>
-        <p className="career-sim-formats">{Object.entries(t.types).filter(([id]) => formats.has(id)).map(([, label]) => label).join(' · ')}</p>
-        <ul className="career-sim-skills">
-          {questions.map(({skillId}) => <li key={skillId}>{displayPublicText(skillId)}</li>)}
-        </ul>
-        <p className="career-sim-scoring">{t.scoring.replace('{points}', careerQuestionPoints)}</p>
-      </>}
-    </section>
-  </div>;
+        <p className="career-sim-note"><ProductIcon name="info" size={18}/>
+          <span>{questionCount ? t.setupNote : t.unavailable}</span>
+        </p>
+      </section>
+      <section className="career-sim-card career-sim-coverage" aria-labelledby="career-sim-coverage-title">
+        <div className="career-sim-coverage-heading">
+          <span className="career-sim-icon"><ProductIcon name="shield" size={25} accent={false}/></span>
+          <div><h2 id="career-sim-coverage-title">{t.coverage}</h2>
+            <p>{t.questionCount.replace('{total}', questionCount).replace('{maximum}', questionCount * careerQuestionPoints)}</p>
+          </div>
+        </div>
+        {questionCount > 0 && <>
+          <p className="career-sim-formats"><ProductIcon name="book" size={23} accent={false}/>
+            {Object.entries(t.types).filter(([id]) => formats.has(id)).map(([, label]) => label).join(' · ')}
+          </p>
+          <ul className="career-sim-skills">
+            {questions.map(({skillId}) => <li key={skillId}>{displayPublicText(skillId)}</li>)}
+          </ul>
+          <p className="career-sim-scoring">{t.scoring.replace('{points}', careerQuestionPoints)}</p>
+        </>}
+      </section>
+    </div>
+    {questionCount > 0 && <div className="career-sim-sync">
+      <span className="career-sim-icon"><ProductIcon name="puzzle" size={23} accent={false}/></span>
+      <strong>{t.syncNotice}</strong>
+    </div>}
+  </>;
 }
 
 function AssessmentScore({score, maximum, feedback, t}) {
@@ -140,30 +156,35 @@ function AssessmentQuestion({career, question, answer, step, total, score, answe
   return <form className="career-sim-card career-sim-quiz" onSubmit={submit}>
     <div className="career-sim-quiz-bar">
       <div className="career-sim-progress">
-        <div><strong>{displayPublicText(career.name)}</strong><span>{formatProgress(t.count, answered, total)}</span></div>
-        <progress aria-label={t.progress} max={total} value={answered}/>
+        <span className="career-sim-progress-icon"><ProductIcon name={career.id} size={32} accent={false}/></span>
+        <div className="career-sim-progress-copy">
+          <div><strong>{displayPublicText(career.name)}</strong><span>{formatProgress(t.count, answered, total)}</span></div>
+          <progress aria-label={t.progress} max={total} value={answered}/>
+        </div>
       </div>
       <AssessmentScore score={score} maximum={total * careerQuestionPoints} feedback={feedback} t={t}/>
     </div>
-    <div className="career-sim-question-meta">
-      <span>{formatProgress(t.position, step + 1, total)}</span>
-      <span>{displayPublicText(question.skillId)}</span>
-      <span>{t.types[questionFormat(question.type)]}</span>
+    <div className="career-sim-question-body">
+      <div className="career-sim-question-meta">
+        <span>{formatProgress(t.position, step + 1, total)}</span>
+        <span><ProductIcon name="puzzle" size={17} accent={false}/>{displayPublicText(question.skillId)}</span>
+        <span>{t.types[questionFormat(question.type)]}</span>
+      </div>
+      <h2 id="career-sim-question" className="career-sim-question" tabIndex={-1} ref={heading}>{question.prompt}</h2>
+      <AssessmentAnswer key={question.skillId} question={question} answer={answer} choose={choose} disabled={Boolean(busy)} t={t}/>
+      {currentCheck && <p className="career-sim-verdict" data-correct={currentCheck.correct}>
+        <span aria-hidden="true">{currentCheck.correct ? '✓' : '×'}</span>
+        {currentCheck.correct ? t.correctFeedback : t.incorrectFeedback}
+        {Boolean(delta) && <span className="career-sim-delta" aria-hidden="true">{delta > 0 ? '+' : '−'}{Math.abs(delta)}</span>}
+      </p>}
+      {error && <p className="career-sim-error" role="alert">{t[error]}</p>}
     </div>
-    <h2 id="career-sim-question" className="career-sim-question" tabIndex={-1} ref={heading}>{question.prompt}</h2>
-    <AssessmentAnswer key={question.skillId} question={question} answer={answer} choose={choose} disabled={Boolean(busy)} t={t}/>
-    {currentCheck && <p className="career-sim-verdict" data-correct={currentCheck.correct}>
-      <span aria-hidden="true">{currentCheck.correct ? '✓' : '×'}</span>
-      {currentCheck.correct ? t.correctFeedback : t.incorrectFeedback}
-      {Boolean(delta) && <span className="career-sim-delta" aria-hidden="true">{delta > 0 ? '+' : '−'}{Math.abs(delta)}</span>}
-    </p>}
-    {error && <p className="career-sim-error" role="alert">{t[error]}</p>}
     <div className="career-sim-actions">
       <button type="button" className="career-sim-secondary" disabled={step === 0 || Boolean(busy)} onClick={previous}>
         <ProductIcon name="arrowBack" size={18}/>{t.previous}
       </button>
-      <button type="submit" className="primary" disabled={Boolean(busy) || !hasCareerAnswer(question, answer)}>
-        {actionLabel}<ProductIcon name={currentCheck && !last ? 'arrow' : 'check'} size={18}/>
+      <button type="submit" className="primary career-sim-quiz-primary" disabled={Boolean(busy) || !hasCareerAnswer(question, answer)}>
+        {actionLabel}<ProductIcon name="arrow" size={19}/>
       </button>
     </div>
   </form>;
@@ -336,10 +357,19 @@ export default function CareerSimulationPage({careerId, language, onComplete, on
 
   return <article className="career-simulation" data-phase={phase} aria-labelledby="career-sim-title">
     <header className="career-sim-header">
+      {phase === 'setup' && <img className="career-sim-hero-illustration" src="/illustrations/workbench/assessment-empty-desk.webp"
+        width="960" height="284" alt=""/>}
       <button className="career-sim-back" type="button" onClick={onBack} disabled={Boolean(busy)}>
         <ProductIcon name="arrowBack" size={18}/>{t.back}
       </button>
-      <h1 id="career-sim-title" tabIndex={-1} ref={phase === 'setup' ? heading : null}>{t.title}</h1>
+      <h1 id="career-sim-title" tabIndex={-1} ref={phase === 'setup' ? heading : null}>
+        {phase === 'quiz' ? <span className="career-sim-title-text">{t.title}</span> : t.title}
+      </h1>
+      {phase === 'quiz' && <>
+        <p className="career-sim-quiz-intro">{t.quizIntro}</p>
+        <img className="career-sim-quiz-art" src="/illustrations/workbench/assessment-empty-desk.webp"
+          width="960" height="284" alt=""/>
+      </>}
     </header>
     {phase === 'setup' && <AssessmentSetup career={career} questions={questions} t={t} setCareerId={setSelectedId} start={() => goToQuestion(0)}/>}
     {phase === 'quiz' && <AssessmentQuestion career={career} question={question} answer={answer} step={step} total={questions.length}

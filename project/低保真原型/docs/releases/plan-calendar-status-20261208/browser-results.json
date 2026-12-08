@@ -1,0 +1,32 @@
+{
+  "results": {
+    "today": "2026-12-08",
+    "account": {
+      "width": 1600,
+      "sampleCount": 4,
+      "colors": {
+        "completed": "rgb(232, 244, 235)",
+        "progress": "rgb(232, 241, 252)",
+        "actions": "rgb(251, 239, 216)",
+        "blocked": "rgb(249, 232, 227)"
+      },
+      "persistedTaskCount": 1,
+      "previewNeverStored": true,
+      "dayPreviewAndNavigation": true
+    },
+    "narrow": {
+      "width": 390,
+      "example": "Identify skill gaps",
+      "dayView": true,
+      "overflow": false
+    },
+    "records": {
+      "taskCount": 4,
+      "completedGoal": true,
+      "completedTaskOpens": true,
+      "unscheduledCompletedExcluded": true,
+      "deferredExcluded": true
+    }
+  },
+  "errors": []
+}

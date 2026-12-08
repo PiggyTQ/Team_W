@@ -5,6 +5,7 @@ import {ProfileEvidenceArchive} from './ProfileInsights';
 import InterestAssessmentSummary from './InterestAssessmentSummary';
 import {getInterestAssessmentResult} from './interest-quiz-model';
 import HomeCapabilityIcon from './HomeCapabilityIcon';
+import ProductIcon from './ProductIcon';
 import BackgroundEducation from './BackgroundEducation';
 import BackgroundAwards from './BackgroundAwards';
 import BackgroundFolders from './BackgroundFolders';
@@ -80,8 +81,12 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,r
  {showArchive&&<div className="profile-insight"><ProfileEvidenceArchive s={s} link={localLink}/></div>}
  </section>
  <section className="hub-section hub-analysis" id="assessment-analysis" tabIndex={-1} aria-labelledby="hub-analysis-title">
- <header><h2 id="hub-analysis-title">能力评估</h2>{link(careerSimulationPath,'能力评估','button capability-simulation-link')}</header>
  <CapabilityPuzzle careerId={p.career.id} preferences={s.preferences} onChange={(skill,mastered)=>update(previous=>({...previous,preferences:setCapabilityMastery(previous.preferences,skill,mastered)}))}
+  heading={<>
+   <h2 id="hub-analysis-title">能力评估</h2>
+   {link(careerSimulationPath,<><span className="capability-simulation-icon"><ProductIcon name="clipboard" size={20} accent={false}/></span>
+    <span>开始能力测评</span><ProductIcon name="arrow" size={18} className="capability-simulation-arrow"/></>,'capability-simulation-link')}
+  </>}
   careerPicker={<div className="hub-direction"><label className="field"><span>职业选择</span>
    <span className="hub-direction-control"><select value={p.career.id} onChange={e=>update({assessmentCareer:e.target.value,analysisStale:!!s.analysis})}>{careers.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></span>
   </label></div>}/>

@@ -7,7 +7,8 @@ import {resumeSegments, sameResumeSource, storeResumeImport} from './resume-impo
 export const contactFields = {name:'简历姓名', email:'联系邮箱', phone:'联系电话', city:'所在城市', portfolio:'作品链接'};
 export const educationFields = {school:'学校', major:'专业', degree:'学历', start:'入学时间', end:'结束时间'};
 export const educationDegrees = ['专科', '本科', '硕士', '博士', '其他'];
-export const RESUME_REVIEW_VERSION = 2;
+export const RESUME_REVIEW_VERSION = 3;
+export const educationDetailFields = {courses:'相关课程（可选）', gpa:'GPA原值（可选）', ranking:'排名原值（可选）'};
 const year = '(?:19|20)\\d{2}';
 const date = /((?:19|20)\d{2})[.年/\- ](0?[1-9]|1[0-2])(?:月|\b)/g;
 const entryPeriod = /(?:19|20)\d{2}(?:[./年-]\d{1,2})?\s*(?:[-–—~至到])\s*(?:(?:19|20)\d{2}(?:[./年-]\d{1,2})?|至今|present|current)\s*$/i;
@@ -20,6 +21,8 @@ const explicitTitle = /^(?:项目名称|公司名称|机构名称|project name|c
 const numberedDetail = /^(?:负责|参与|独立|协助|使用|通过|完成|搭建|实现|设计了|开发了|组织了|优化了|撰写|基于|(?:built|wrote|led|used|developed|created|implemented)\b)/i;
 const competitionTitle = /(?:竞赛|大赛|比赛|联赛|挑战赛|设计赛|创新赛|创意赛|\bcontest|\bcompetition|\bhackathon)$/i;
 const degreePatterns = [/博士|\bph\.?d\.?\b|doctorate/i, /硕士|\bmaster\b/i, /本科|学士|\bbachelor\b/i, /专科|\bassociate\b/i];
+const bulletMarker = /^\s*[•●◉▪·*-]\s+|^\s*[•●◉▪·]\s*/;
+const awardName = /奖|荣誉|\b(?:award|honou?r|scholarship|prize|medal|place)\b/i;
 
 function readLabel(text, labels) {
   return text.match(new RegExp(`(?:^|[\\n|｜;；])[ \\t•●◉▪·-]*(?:${labels.source})[ \\t]*[:：][ \\t]*([^\\n|｜;；]+)`, 'i'))?.[1]?.trim() || '';
@@ -28,7 +31,8 @@ function readLabel(text, labels) {
 function readContact(text) {
   const email = text.match(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/)?.[0] || '';
   const phone = readLabel(text, /联系电话|手机|电话|Phone|Mobile/) || text.match(/(?:\+?86[ -]?)?1[3-9]\d{9}\b/)?.[0] || '';
-  const portfolio = readLabel(text, /作品链接|作品集|Portfolio|Website/) || text.match(/https?:\/\/[^\s|｜;；，,<>]+/i)?.[0] || '';
+  const portfolioLabel = readLabel(text, /作品链接|作品集|Portfolio|Website/);
+  const portfolio = (portfolioLabel || text).match(/https?:\/\/[^\s|｜;；，,<>（）]+/i)?.[0] || '';
   const [first='', ...lines] = text.split('\n').map(line=>line.trim()).filter(Boolean);
   const compactName=first.replace(/\s+/g,'');
   const chineseName=/^[\p{Script=Han}·]{2,4}$/u.test(compactName)&&!/简历|求职|个人|概况|资料/.test(compactName);
@@ -63,9 +67,57 @@ function readEducation(text) {
   const dates = Array.from(text.matchAll(date), match => match[1] + '-' + match[2].padStart(2,'0'));
   const columns = first.split(/[|｜\t]/).map(value=>value.trim());
   const majorColumn = columns.length>2 ? columns.slice(1).find(value=>value&&!degreePatterns.some(pattern=>pattern.test(value))&&!new RegExp(year).test(value)) : '';
-  return {school, major:readLabel(text, /专业|Major/) || majorColumn || '', degree:['博士','硕士','本科','专科'][degree] || '', start:dates[0] || '', end:dates[1] || '', ongoing:/在读|至今|\bpresent\b/i.test(text)};
+  const lines = text.split('\n').filter(line=>line.trim());
+  const courseLine = lines.findIndex(line=>readLabel(line,/主修课程|相关课程|课程|(?:Relevant )?Coursework/));
+  const courseLines = courseLine < 0 ? [] : [readLabel(lines[courseLine],/主修课程|相关课程|课程|(?:Relevant )?Coursework/)];
+  for (const line of lines.slice(courseLine < 0 ? lines.length : courseLine+1)) {
+    if (bulletMarker.test(line) || /[:：]/.test(line)) break;
+    courseLines.push(line.trim());
+  }
+  return {school, major:readLabel(text, /专业|Major/) || majorColumn || '', degree:['博士','硕士','本科','专科'][degree] || '',
+    start:dates[0] || '', end:dates[1] || '', ongoing:/在读|至今|\bpresent\b/i.test(text),
+    gpa:readLabel(text,/累计绩点|平均绩点|绩点|GPA/), ranking:readLabel(text,/综合测评排名|综测排名|专业排名|排名|Ranking/),
+    courses:joinWrappedLines(courseLines)};
 }
 
+function joinWrappedLines(lines) {
+  return lines.reduce((text,line)=>{
+    const joinsChinese=/[\p{Script=Han}、，。；：！？（【《]$/u.test(text)&&/^[\p{Script=Han}、，。；：！？）】》]/u.test(line);
+    return text+(!text||joinsChinese?'':' ')+line;
+  },'');
+}
+
+export function reflowPdfExperience(text) {
+  const paragraphs=[];
+  let paragraph=[];
+  let previous='';
+  for(const [index,raw] of text.split('\n').entries()){
+    const line=raw.trim();
+    const startsParagraph=index<=1||!line||roleLine.test(line)||roleLine.test(previous)||
+      entryPeriod.test(line)||entryPeriod.test(previous)||bulletMarker.test(line)||
+      itemMarker.test(line)||detailLine.test(line);
+    if(startsParagraph&&paragraph.length){
+      paragraphs.push(joinWrappedLines(paragraph));
+      paragraph=[];
+    }
+    if(line)paragraph.push(line);
+    else paragraphs.push('');
+    previous=line;
+  }
+  if(paragraph.length)paragraphs.push(joinWrappedLines(paragraph));
+  return paragraphs.join('\n');
+}
+
+function awardEntries(text) {
+  const lines = text.split('\n').map(line=>line.trim()).filter(Boolean);
+  const marked = line=>bulletMarker.test(line)||itemMarker.test(line);
+  const hasMarkers = lines.some(marked);
+  const grouped = groupedLines(lines.join('\n'), line=>marked(line)||!hasMarkers&&line.length>1&&awardName.test(line));
+  return grouped.map(source=>{
+    const [first,...rest] = source.split('\n');
+    return {title:joinWrappedLines([first.replace(bulletMarker,'').replace(itemMarker,'').trim(),...rest]),source};
+  }).filter(row=>awardName.test(row.title));
+}
 function hasEntryMetadata(value) {
   return roleLine.test(value)||/(?:等奖|优胜奖|优秀奖|金奖|银奖|铜奖)$/.test(value)||entryPeriod.test(value);
 }
@@ -105,7 +157,7 @@ export function prepareResumeReview(text) {
   const segments = resumeSegments(text);
   const contact = readContact(segments.filter(segment => ['contact','unclassified'].includes(segment.kind)).map(segment => segment.text).join('\n'));
   const education = segments.filter(segment => segment.kind === 'education').flatMap(segment => groupedLines(segment.text,
-    (line, lines) => schoolName.test(line) && !detailLine.test(line) && lines.some(value => schoolName.test(value))))
+    (line, lines) => schoolName.test(line) && !detailLine.test(line) && lines.some(value => schoolName.test(value)&&!detailLine.test(value))))
     .map((source, index) => ({key:`education-${index}`, ...readEducation(source), source, selected:false}));
   const claims = segments.filter(segment => segment.kind==='experience').flatMap(segment =>
     experienceEntries(segment.text).map((entry,index)=>({
@@ -113,7 +165,9 @@ export function prepareResumeReview(text) {
       type:segment.type==='课程项目'&&competitionTitle.test(entry.title)?'竞赛项目':segment.type,
       contribution:'',selected:false
     })));
-  return {version:RESUME_REVIEW_VERSION, contact, education, claims};
+  const awards = segments.filter(segment=>segment.kind==='awards').flatMap(segment=>awardEntries(segment.text)
+    .map((row,index)=>({key:'award-'+segment.key+'-'+index,...row,selected:false})));
+  return {version:RESUME_REVIEW_VERSION, contact, education, awards, claims};
 }
 
 function bounded(value, max = 500) {
@@ -182,9 +236,9 @@ export function saveReviewedMaterials(s, payload) {
   const record = next.resumeImports.at(-1);
   const refs = {importId:record.id, contactFields:[], educationIds:[], reusedEducationIds:[], claimIds:[], reusedClaimIds:[]};
   if (payload.action === 'confirm') {
-    const education = payload.education || [], claims = payload.claims || [];
-    if (!Array.isArray(education) || !Array.isArray(claims) || education.length>100 || claims.length>100) throw Error('一次最多保存 100 条同类记录。');
-    if (!payload.contact && !education.length && !claims.length) throw Error('请选择要写入档案的资料或经历。');
+    const education = payload.education || [], claims = payload.claims || [], awards = payload.awards || [];
+    if ([education,claims,awards].some(rows=>!Array.isArray(rows)||rows.length>100)) throw Error('一次最多保存 100 条同类记录。');
+    if (!payload.contact && !education.length && !claims.length && !awards.length) throw Error('请选择要写入档案的资料或经历。');
     if (payload.contact) {
       const values = readFields(payload.contact,contactFields);
       if (!Object.values(values).some(Boolean)) throw Error('至少填写一项联系资料；未知字段可以留空。');
@@ -205,13 +259,19 @@ export function saveReviewedMaterials(s, payload) {
           [values.start,values.end].some(value => value && !/^\d{4}-(?:0[1-9]|1[0-2])$/.test(value))) throw Error('请检查学校、学历和就读时间。');
       if (values.ongoing) values.end = '';
       const existing = educationFacts(next).find(row => Object.keys(values).every(key => (row[key] || '')===(values[key] || '')));
-      if (existing) refs.reusedEducationIds.push(existing.id);
+      const details = readFields(entry,educationDetailFields);
+      const newDetails = Object.fromEntries(Object.entries(details).filter(([key,value])=>value&&!existing?.[key]));
+      if (existing&&!Object.keys(newDetails).length) refs.reusedEducationIds.push(existing.id);
       else {
-        next = saveEducation(next,{...values,confirmed:true});
-        refs.educationIds.push(next.education.at(-1).id);
+        next = saveEducation(next,{...values,...existing,...newDetails,confirmed:true});
+        refs.educationIds.push(existing?.id||next.education.at(-1).id);
       }
     }
-    const result = addReviewedClaims(next,claims,{confirm:true,record,originalIds:prior?.candidateIds});
+    const awardClaims = awards.map(entry=>{
+      const title = bounded(entry?.title,160);
+      return {key:entry?.key,title,text:title,type:'荣誉奖项'};
+    });
+    const result = addReviewedClaims(next,[...claims,...awardClaims],{confirm:true,record,originalIds:prior?.candidateIds});
     next = result.next;
     refs.claimIds = result.claimIds;
     refs.reusedClaimIds = result.reusedClaimIds;

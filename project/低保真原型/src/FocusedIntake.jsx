@@ -6,14 +6,13 @@ export function TaskPrecheckFields({s,data,input,area,select,change}){
   const {weekStart,budgetMinutes,allocatedMinutes,undatedMinutes}=weeklyPlanBudget(s,data.due||null);
   const allocated=Number(((weekStart?allocatedMinutes:undatedMinutes)/60).toFixed(2));
   return <section className="focused-intake task-precheck-fields" aria-label="核对本次行动">
-    <div className="intake-purpose"><h3>先核对这次做什么、投入多少</h3><p>已有内容可以直接修改；补充信息按需展开。</p></div>
     <dl className="intake-budget"><div><dt>每周预算</dt><dd>{budgetMinutes>0?budgetMinutes/60:'未定'}{budgetMinutes>0&&' 小时'}</dd></div><div><dt>{weekStart?'已安排':'未排期'}</dt><dd>{allocated} 小时</dd></div><div><dt>本次预计</dt><dd>{data.hours??'未定'}{data.hours!=null&&' 小时'}</dd></div></dl>
     {input('行动标题','title')}
     {area('为什么做 / 要回答的问题','purpose')}
     <div className="intake-delivery">{input('交付物与退出条件','product')}{input('预计投入（本周期小时）','hours','number')}</div>
-    <details className="intake-disclosure"><summary>归属、活动与实践方式 <small>{data.association} · {data.kind}</small></summary><div className="intake-expanded">
+    <details className="intake-disclosure"><summary>归属、活动与实践方式</summary><div className="intake-expanded">
       <div className="intake-pair">{select('归属（无主目标可独立）','association',['独立探索','主计划'])}{select('活动类型','kind',['本人记录的外部行动','原创模拟实践','自主学习'])}</div>
-      <InvestigationFields data={data} change={change}/>
+      <InvestigationFields data={data} change={change} showGuidance={false}/>
     </div></details>
   </section>;
 }

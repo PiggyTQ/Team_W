@@ -109,7 +109,7 @@ export default function UnifiedPlan({s,open,link,go,goalEditing=false,goalEditPe
  const today=planDateAt(Date.now(),planTimeZone(s)),{records,store,storageStatus,migration}=usePlanStageRecords(storageScope,{command,accountRecords:s.planRecords,tasks:s.tasks});
  const live=!!command;
  if(goalEditing)return <><PlanLegacyImport migration={migration}/><PlanGoalEditorPage {...{s,open,link,today,records,store,storageStatus,live}} period={goalEditPeriod}/></>;
- if(scheduling)return <><PlanLegacyImport migration={migration}/><PlanSchedulerPage {...{s,records,store,storageStatus,update,command,link}} goalId={scheduleGoalId} taskId={scheduleTaskId}/></>;
+ if(scheduling)return <><PlanLegacyImport migration={migration}/><PlanSchedulerPage {...{s,records,store,storageStatus,update,command,link,precheck}} goalId={scheduleGoalId} taskId={scheduleTaskId}/></>;
  const groups=planStatusGroups(s,records),{review}=stageTaskGroups(s,records,today),reviewIds=new Set(review.map(task=>task.id));
  const back=onBack=>goalView?()=>go('/plan'):onBack;
  const taskView=(id,title,{tasks,goals},reviewTasks=false)=>({id,title,render:(onBack,entry)=><PlanTaskDetail {...{s,today,records,store,storageStatus,update,command,link,tasks,goals,reviewTasks,entry}} onBack={back(onBack)} view={id}/>});

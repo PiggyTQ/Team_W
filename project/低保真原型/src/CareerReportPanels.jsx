@@ -82,31 +82,6 @@ export function ReportGrowth({s,report,evidence,insights,onTarget,taskTitle,t,li
  </>;
 }
 
-function MatchCard({role,job,intended,onInspect,t,link}){
- const names=role.leaves.filter(leaf=>leaf.status!=='gap').map(leaf=>leaf.title);
- const language=useLanguage();
- return <article className={'report-match '+(intended?'is-intended':'')} data-report-recommendation={role.id}>
-  <header><div>{intended&&<span className="report-match-label">{t.intent}</span>}<h3>{publicText(role.name)}</h3>
-   {job&&<p translate="no">{job.title}</p>}</div>
-   <div className="report-match-score"><strong>{role.coverage.percent}%</strong><span>{t.coverage}</span></div></header>
-  <div className="report-match-meter" aria-label={t.coverage} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={role.coverage.percent}><span style={{width:role.coverage.percent+'%'}}/></div>
-  <p className="report-match-count">{t.matched} {role.coverage.known} / {role.coverage.total}</p>
-  <div className="report-tags">{names.slice(0,5).map((title,index)=><span key={index}>{pair(title,language)}</span>)}</div>
-  {!names.length&&<p>{t.matchEmpty}</p>}
-  <footer><button type="button" onClick={()=>onInspect(role.id)}>{t.inspect}<ProductIcon name="arrow" size={15}/></button>{link('/career-map?career='+role.id+'&from=report',t.fullTree)}</footer>
- </article>;
-}
-
-export function ReportMatches({s,evidence,insights,onInspect,t,link}){
- return <>
-  {insights.intended?<MatchCard role={insights.intended} job={evidence.job?.career===insights.intended.id?evidence.job:null} intended {...{onInspect,t,link}}/>:
-   <div className="report-empty"><h3>{t.noIntent}</h3>{link('/plan',t.setIntent,'button')}</div>}
-  <header className="report-subhead"><h3>{t.related}</h3></header>
-  {insights.adjacent.length?<div className="report-related-matches">{insights.adjacent.map(role=><MatchCard key={role.id} {...{role,onInspect,t,link}}/>)}</div>:<p>{t.noRelated}</p>}
-  <p className="report-footnote">{t.matchMethod}{evidence.outcomes.some(row=>row.demo)&&' '+t.demoMethod}</p>
- </>;
-}
-
 export function ReportRequirements({insights,onTarget,t,link}){
  const language=useLanguage(),role=insights.target,work=careerDetailContent[role.id];
  return <>

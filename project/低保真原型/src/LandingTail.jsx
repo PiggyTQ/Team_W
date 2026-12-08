@@ -9,7 +9,7 @@ import {useLanguage} from './i18n/render';
 import LanguageSwitch from './i18n/LanguageSwitch';
 import {StudioIcon} from './CareerPreviewStage';
 
-const anchors=[['how','如何使用'],['directions','了解 IT 职业'],['case-study','项目示例'],['trust','数据与隐私'],['questions','使用疑问']];
+const anchors=[['how','如何使用'],['directions','了解 IT 职业'],['case-study','项目示例'],['questions','使用疑问']];
 
 export function PublicNavigation({logged,go,open}){
   const en=useLanguage()==='en';
@@ -34,11 +34,11 @@ const usageAnswers=[
  {id:'manual',title:['AI 不可用，还能继续吗？','Can I continue when AI is unavailable?'],text:['可以手动确认材料、比较职业、制定计划和整理报告。','Yes. You can confirm materials, compare careers, plan your next steps and prepare reports manually.']},
  {id:'privacy',anchor:'trust',title:['个人资料和 AI 使用范围由谁决定？','Who controls personal data and AI access?'],text:['由你选择发送给 AI 的材料，也可以随时撤回授权。私人反思默认保密。','You choose which materials AI can access and can withdraw access at any time. Private reflections stay private by default.']}
 ];
-function BeforeStarting({open}){
+function BeforeStarting(){
  const index=useLanguage()==='en'?1:0;
  const [expanded,setExpanded]=useState([]),allOpen=expanded.length===usageAnswers.length;
  const toggle=id=>setExpanded(previous=>previous.includes(id)?previous.filter(key=>key!==id):[...previous,id]);
- return <section id="before-start" className="landing-section before-start" aria-labelledby="tail-before-title"><SceneDecor scene="faq"/><header><h2 id="tail-before-title"><MotionText lines={['常见问题']}/></h2></header><div className="start-list-toolbar"><button aria-controls="start-answers" aria-expanded={allOpen} onClick={()=>setExpanded(allOpen?[]:usageAnswers.map(row=>row.id))}>{allOpen?'全部收起':'全部展开'}<ProductIcon name="chevronDown" className="usage-chevron" size={22}/></button></div><div id="start-answers"><div id="questions" className="usage-single-list">{usageAnswers.map(row=><AnswerRow key={row.id} id={row.id} anchor={row.anchor} title={row.title[index]} expanded={expanded.includes(row.id)} toggle={toggle}><p>{row.text[index]}</p></AnswerRow>)}</div></div><footer><button className="tail-text-button" onClick={()=>open('legal')}>查看数据与隐私说明 <span aria-hidden="true">↗</span></button><a href="#report-preview">回看报告示例 <span aria-hidden="true">↑</span></a></footer></section>;
+ return <section id="before-start" className="landing-section before-start" aria-labelledby="tail-before-title"><SceneDecor scene="faq"/><header><h2 id="tail-before-title"><MotionText lines={['常见问题']}/></h2></header><div className="start-list-toolbar"><button aria-controls="start-answers" aria-expanded={allOpen} onClick={()=>setExpanded(allOpen?[]:usageAnswers.map(row=>row.id))}>{allOpen?'全部收起':'全部展开'}<ProductIcon name="chevronDown" className="usage-chevron" size={22}/></button></div><div id="start-answers"><div id="questions" className="usage-single-list">{usageAnswers.map(row=><AnswerRow key={row.id} id={row.id} anchor={row.anchor} title={row.title[index]} expanded={expanded.includes(row.id)} toggle={toggle}><p>{row.text[index]}</p></AnswerRow>)}</div></div><footer><a href="#report-preview">回看报告示例 <span aria-hidden="true">↑</span></a></footer></section>;
 }
 
 function Closing({go}){
@@ -49,5 +49,5 @@ function Closing({go}){
 }
 
 export default function LandingTail({go,open,link}){
- return <><CaseStudy go={go} open={open} link={link}/><BeforeStarting open={open}/><Closing go={go}/></>;
+ return <><CaseStudy go={go} open={open} link={link}/><BeforeStarting/><Closing go={go}/></>;
 }

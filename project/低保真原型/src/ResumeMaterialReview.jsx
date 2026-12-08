@@ -1,7 +1,7 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {displayText} from './i18n/render';
 import {experienceTypes} from './experience-writing-model';
-import {contactFields,educationDegrees,educationFields,RESUME_REVIEW_VERSION} from './material-review-model';
+import {contactFields,educationDegrees,educationDetailFields,educationFields,prepareResumeReview,reflowPdfExperience,RESUME_REVIEW_VERSION} from './material-review-model';
 import {MAX_RESUME_TEXT,validateResumeFile} from './resume-import-model';
 
 export default function ResumeMaterialReview({draft,s,patch,commit,file,busy,status,error,setError,clearStatus,setFile,extract,cancel,organize}){
@@ -14,7 +14,13 @@ export default function ResumeMaterialReview({draft,s,patch,commit,file,busy,sta
   const contact=review?.contact||{};
   const selectedEducation=review?.education.filter(row=>row.selected)||[];
   const selectedClaims=review?.claims.filter(row=>row.selected)||[];
-  const hasSelection=!!review?.contactSelected||selectedEducation.length>0||selectedClaims.length>0;
+  const selectedAwards=review?.awards.filter(row=>row.selected)||[];
+  const hasSelection=!!review?.contactSelected||selectedEducation.length>0||selectedClaims.length>0||selectedAwards.length>0;
+  const pdfReviewSource=review&&draft.fileName?draft.segmentedText:null;
+  const pdfExperience=useMemo(()=>{
+    if(!pdfReviewSource||pdfReviewSource.length>MAX_RESUME_TEXT)return new Map();
+    return new Map(prepareResumeReview(pdfReviewSource).claims.map(({key,text})=>[key,{text,flowed:reflowPdfExperience(text)}]));
+  },[pdfReviewSource]);
 
   useEffect(()=>{
     if(review&&!previous.current){heading.current?.focus();setShowText(false);}
@@ -26,14 +32,16 @@ export default function ResumeMaterialReview({draft,s,patch,commit,file,busy,sta
   const editRow=(field,key,value)=>patchReview({[field]:review[field].map(row=>row.key===key?{...row,...value}:row)});
   const addRow=field=>{
     const key=crypto.randomUUID();
-    const row=field==='claims'?{key,title:'',text:'',type:'课程项目',contribution:'',selected:true}:{key,school:'',selected:true};
+    const fields=field==='claims'?{title:'',text:'',type:'课程项目',contribution:''}:field==='awards'?{title:''}:{school:''};
+    const row={key,...fields,selected:true};
     patchReview({[field]:[...review[field],row]});
     requestAnimationFrame(()=>document.getElementById('material-entry-'+key)?.focus());
   };
   const split=(row,area)=>{
+    const text=area.value;
     const start=area.selectionStart;
-    const boundary=row.text.lastIndexOf('\n',start-1)+1;
-    const first=row.text.slice(0,boundary).trim(),second=row.text.slice(boundary).trim();
+    const boundary=start>0?text.lastIndexOf('\n',start-1)+1:0;
+    const first=text.slice(0,boundary).trim(),second=text.slice(boundary).trim();
     if(!first||!second){setError('请把光标放在第二条经历的开头再拆分。');area.focus();return;}
     setError('');
     const key=crypto.randomUUID();
@@ -51,7 +59,8 @@ export default function ResumeMaterialReview({draft,s,patch,commit,file,busy,sta
         pageCount:draft.pageCount||null,fingerprint:draft.fingerprint||''
       },...(action==='confirm'?{
         contact:review.contactSelected?{...contact,version:review.contactVersion??null}:null,
-        education:selectedEducation.map(row=>({...Object.fromEntries(Object.keys(educationFields).map(key=>[key,row[key]||''])),ongoing:!!row.ongoing})),
+        education:selectedEducation.map(row=>({...Object.fromEntries(Object.keys({...educationFields,...educationDetailFields}).map(key=>[key,row[key]||''])),ongoing:!!row.ongoing})),
+        awards:selectedAwards.map(({key,title})=>({key,title})),
         claims:selectedClaims
       }:{})});
     }catch(failure){setError(failure.message);}
@@ -106,32 +115,53 @@ export default function ResumeMaterialReview({draft,s,patch,commit,file,busy,sta
             {key==='degree'?<select value={row.degree||''} onChange={event=>editRow('education',row.key,{degree:event.target.value})}>
               <option value="">未提供</option>{educationDegrees.map(degree=><option value={degree} key={degree}>{degree}</option>)}
             </select>:<input id={key==='school'?'material-entry-'+row.key:undefined} type={['start','end'].includes(key)?'month':'text'}
-              disabled={key==='end'&&row.ongoing} value={row[key]||''} onChange={event=>editRow('education',row.key,{[key]:event.target.value})}/>}
+              disabled={key==='end'&&row.ongoing} maxLength={500} value={row[key]||''} onChange={event=>editRow('education',row.key,{[key]:event.target.value})}/>}
           </label>)}</div>
           <label className="check"><input type="checkbox" checked={!!row.ongoing} onChange={event=>editRow('education',row.key,{ongoing:event.target.checked})}/>目前在读</label>
+          <details><summary>课程、绩点和排名</summary><div className="material-fields">
+            {Object.entries(educationDetailFields).map(([key,label])=><label className="field" key={key}><span>{label}</span>
+              <input value={row[key]||''} maxLength={500} onChange={event=>editRow('education',row.key,{[key]:event.target.value})}/>
+            </label>)}
+          </div></details>
           {row.source&&<details><summary>查看对应原文</summary><p className="material-original" translate="no">{row.source}</p></details>}
         </fieldset>)}
         <button type="button" onClick={()=>addRow('education')}>再添加一条教育经历</button>
       </section>
       <section className="material-review-section">
-        <h3>逐条核对经历</h3>
-        <p className="muted">请逐条勾选要入档的经历。技能、奖项和个人陈述可在原文查看。</p>
-        {!review.claims.length&&<p>没有识别到经历，可以从简历里复制一段到下方。</p>}
-        {review.claims.map((row,index)=><fieldset key={row.key} className="material-review-entry">
-          <legend>{displayText('经历')} {index+1}</legend>
-          <label className="check"><input type="checkbox" checked={row.selected} onChange={event=>editRow('claims',row.key,{selected:event.target.checked})}/>写入这条经历</label>
-          <div className="material-fields">
-            <label className="field"><span>经历标题</span><input id={'material-entry-'+row.key} value={row.title} maxLength={160}
-              onChange={event=>editRow('claims',row.key,{title:event.target.value})}/></label>
-            <label className="field"><span>经历类型</span><select value={row.type} onChange={event=>editRow('claims',row.key,{type:event.target.value})}>
-              {experienceTypes.map(type=><option value={type} key={type}>{type}</option>)}</select></label>
-          </div>
-          <label className="field"><span>经历内容</span><textarea id={'material-text-'+row.key} rows={4} value={row.text} maxLength={MAX_RESUME_TEXT}
-            onChange={event=>editRow('claims',row.key,{text:event.target.value})}/></label>
-          {row.text.includes('\n')&&<button type="button" onClick={()=>split(row,document.getElementById('material-text-'+row.key))}>从光标处拆分经历</button>}
-          <details><summary>填写本人贡献（选填）</summary><label className="field"><span>我负责的部分</span><textarea rows={2}
-            value={row.contribution} maxLength={MAX_RESUME_TEXT} onChange={event=>editRow('claims',row.key,{contribution:event.target.value})}/></label></details>
+        <h3>获奖经历</h3>
+        {!review.awards.length&&<p>没有识别到奖项，可在这里补充。</p>}
+        {review.awards.map((row,index)=><fieldset key={row.key} className="material-review-entry">
+          <legend>{displayText('奖项')} {index+1}</legend>
+          <label className="check"><input type="checkbox" checked={row.selected} onChange={event=>editRow('awards',row.key,{selected:event.target.checked})}/>写入这个奖项</label>
+          <label className="field"><span>奖项名称</span><input id={'material-entry-'+row.key} value={row.title} maxLength={160}
+            onChange={event=>editRow('awards',row.key,{title:event.target.value})}/></label>
+          {row.source&&<details><summary>查看对应原文</summary><p className="material-original" translate="no">{row.source}</p></details>}
         </fieldset>)}
+        <button type="button" onClick={()=>addRow('awards')}>再添加一个奖项</button>
+      </section>
+      <section className="material-review-section">
+        <h3>逐条核对经历</h3>
+        <p className="muted">请逐条勾选要入档的经历。技能和个人陈述可在原文查看。</p>
+        {!review.claims.length&&<p>没有识别到经历，可以从简历里复制一段到下方。</p>}
+        {review.claims.map((row,index)=>{
+          const extracted=pdfExperience.get(row.key);
+          const text=extracted?.text===row.text?extracted.flowed:row.text;
+          return <fieldset key={row.key} className="material-review-entry">
+            <legend>{displayText('经历')} {index+1}</legend>
+            <label className="check"><input type="checkbox" checked={row.selected} onChange={event=>editRow('claims',row.key,{selected:event.target.checked})}/>写入这条经历</label>
+            <div className="material-fields">
+              <label className="field"><span>经历标题</span><input id={'material-entry-'+row.key} value={row.title} maxLength={160}
+                onChange={event=>editRow('claims',row.key,{title:event.target.value})}/></label>
+              <label className="field"><span>经历类型</span><select value={row.type} onChange={event=>editRow('claims',row.key,{type:event.target.value})}>
+                {experienceTypes.map(type=><option value={type} key={type}>{type}</option>)}</select></label>
+            </div>
+            <label className="field"><span>经历内容</span><textarea className="material-experience-text" id={'material-text-'+row.key} rows={5} value={text} maxLength={MAX_RESUME_TEXT}
+              onChange={event=>editRow('claims',row.key,{text:event.target.value})}/></label>
+            {text.includes('\n')&&<button type="button" onClick={()=>split(row,document.getElementById('material-text-'+row.key))}>从光标处拆分经历</button>}
+            <details><summary>填写本人贡献（选填）</summary><label className="field"><span>我负责的部分</span><textarea rows={2}
+              value={row.contribution} maxLength={MAX_RESUME_TEXT} onChange={event=>editRow('claims',row.key,{contribution:event.target.value})}/></label></details>
+          </fieldset>;
+        })}
         <button type="button" onClick={()=>addRow('claims')}>再添加一条经历</button>
       </section>
     </fieldset>}

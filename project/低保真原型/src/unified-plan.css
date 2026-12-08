@@ -102,13 +102,14 @@
  & .today-column .calendar-day strong{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#fff;background:#aa4d38}
  & .calendar-day-content{min-height:0;padding:8px;display:flex;flex-direction:column;gap:8px;background:none}
  & .schedule-task{width:100%;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px;padding:12px 9px;margin:0;border:1px solid transparent;border-radius:10px;background:#f0eadc;color:#414936;box-shadow:none;text-align:left;white-space:normal;overflow-wrap:anywhere}
- & .schedule-task[data-status=进行中]{background:#e7eee7;color:#345144}
- & .schedule-task[data-status=受阻]{background:#f6e8df;color:#884b36}
- & .schedule-task[data-status=完成]{background:#f1f2ed;color:#656d5c}
+ & .calendar-area .schedule-task[data-calendar-state=completed]{background:#e8f4eb;color:#24543a}
+ & .calendar-area .schedule-task[data-calendar-state=progress]{background:#e8f1fc;color:#224e7d}
+ & .calendar-area .schedule-task[data-calendar-state=actions]{background:#fbefd8;color:#6b4a17}
+ & .calendar-area .schedule-task[data-calendar-state=blocked]{background:#f9e8e3;color:#883e2b}
  & .schedule-task[aria-pressed=true]{border-color:#8c4937;outline:1px solid #8c4937;background:#f4e8dd}
  & .schedule-task>span{font-weight:500;line-height:1.6}
  & .calendar-stage[data-mode=week] .calendar-day-content .schedule-task>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
- & .schedule-task-state{color:inherit}
+ & .schedule-task-state{color:inherit;font-weight:650}
  & .schedule-task-effort{display:flex;gap:4px;align-items:center;flex-wrap:wrap;color:inherit;line-height:1.5}
  & .schedule-day-more{display:flex;align-items:center;min-height:44px;box-sizing:border-box;padding:6px 4px;color:#8c4937;text-decoration:none;line-height:1.6}
  & .schedule-day-more:hover{text-decoration:underline}
@@ -119,13 +120,8 @@
  & .calendar-empty-guide{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0;padding:16px 20px;background:#faf7f0;border-bottom:1px solid var(--surface-border)}
  & .calendar-empty-guide p{flex:1 1 180px;margin:0;color:#686d60}
  & .calendar-empty-guide :is(button,a){flex-shrink:0;background:transparent;box-shadow:none;border:0;padding:0;color:#8c4937;text-decoration:none}
- & .calendar-footnote{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0;padding:14px 18px;border:0;color:#686d60;align-items:center;justify-content:space-between}
- & .calendar-footnote .check{display:flex;gap:8px;align-items:center;margin:0}
- & .calendar-footnote small{color:#686d60}
  & .schedule-budget{background:#f5f1e7;border:1px solid var(--surface-border);border-radius:16px;padding:14px 20px}
- & .schedule-budget-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
- & .schedule-budget-heading h3{margin:0}
- & .schedule-budget-heading button{min-height:36px;padding:6px 12px}
+ & .schedule-budget-heading{margin:0 0 10px}
  & .schedule-budget>.budget-capacity{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr);gap:2px 32px;margin:0}
  & .capacity-header{display:flex;justify-content:flex-start;align-items:end;gap:32px;grid-column:1;grid-row:1}
  & .capacity-header>div{display:flex;flex-direction:column;gap:3px}
@@ -138,15 +134,6 @@
  & .capacity-legend{grid-column:2;grid-row:2;color:#5c6756;display:flex;justify-content:space-between;gap:12px}
  & .capacity-legend i{background:#7d927e}
  & .capacity-note{grid-column:1;grid-row:2;margin:0;color:#686d60}
- & .capacity-ledger{grid-column:1/-1;margin:8px 0 0;padding:0;border:0;border-top:1px solid #e1d8c6;border-radius:0;background:transparent;min-width:0}
- & .capacity-ledger summary{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0 0;color:#686d60}
- & .capacity-ledger[open] summary{padding-bottom:8px}
- & .capacity-task-count{margin-left:8px}
- & .capacity-ledger summary>svg:last-child{display:none}
- & .capacity-ledger>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:0 24px}
- & .capacity-ledger .capacity-detail-note{grid-column:1/-1;margin:8px 0}
- & .capacity-ledger .capacity-task{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:8px;align-items:baseline;min-width:0;padding:8px 0}
- & .capacity-ledger .capacity-task a{min-width:0;overflow-wrap:anywhere}
  & .schedule-task-lists{border:1px solid var(--surface-border);border-radius:16px;background:#fff;padding:0 20px}
  & .schedule-queue{padding:0;margin:0;border:0;border-radius:0;background:transparent}
  & .schedule-queue+.schedule-queue{border-top:1px solid var(--surface-border)}
@@ -178,7 +165,6 @@
  & .schedule-detail-links{display:flex;gap:8px;flex-wrap:wrap;padding-top:12px;margin-top:0;border:0}
  & .schedule-detail-links>a{flex:1 1 100%;color:#8c4937;text-decoration:none}
  & .schedule-detail-links>button{padding:6px 10px;min-height:34px}
- & .plan-structure-disclosure{margin:20px 0 0}
 }
 @layer type-system{
  #root #main.student-workspace .surface-U07>.screen-heading h1{font-size:var(--ui-type-page)!important;font-weight:750!important}
@@ -229,8 +215,6 @@
  & .capacity-plot{grid-column:1;grid-row:auto;margin:6px 0}
  & .capacity-legend{grid-column:1;grid-row:auto}
  & .capacity-note{grid-column:1;grid-row:auto}
- & .capacity-ledger{margin-top:4px}
- & .schedule-budget-heading{align-items:start;flex-wrap:wrap;gap:8px}
  & .schedule-editor{padding:16px}
  & .schedule-editor-content{grid-template-columns:minmax(0,1fr);gap:16px}
  & .schedule-task-lists{padding:0 16px}

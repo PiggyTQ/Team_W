@@ -82,6 +82,8 @@ export default function AssessmentMaterials({s,search,link,update,save,renderExp
   },[search]);
   const commit=async payload=>{setRefs(await save(payload));setExpanded(null);};
   const savedClaims=refs?.claimIds.map(id=>s.claims.find(row=>row.id===id)).filter(Boolean)||[];
+  const savedAwards=savedClaims.filter(row=>row.type==='荣誉奖项');
+  const savedExperiences=savedClaims.filter(row=>row.type!=='荣誉奖项');
   const schools=refs?.educationIds?.map(id=>(s.education||[]).find(row=>row.id===id)).filter(Boolean)||[];
   const reused=(refs?.reusedClaimIds?.length||0)+(refs?.reusedEducationIds?.length||0);
   const claimPreview=(row,region)=>{
@@ -108,8 +110,11 @@ export default function AssessmentMaterials({s,search,link,update,save,renderExp
       {!!schools.length&&<div className="material-saved-fields"><strong>已写入教育经历</strong><ul>
         {schools.map(row=><li key={row.id} translate="no">{row.school}</li>)}
       </ul></div>}
-      {!!savedClaims.length&&<div className="material-saved-fields"><strong>本次保存的经历</strong>
-        {savedClaims.map(row=>claimPreview(row,'saved'))}
+      {!!savedAwards.length&&<div className="material-saved-fields"><strong>本次保存的奖项</strong>
+        {savedAwards.map(row=>claimPreview(row,'saved'))}
+      </div>}
+      {!!savedExperiences.length&&<div className="material-saved-fields"><strong>本次保存的经历</strong>
+        {savedExperiences.map(row=>claimPreview(row,'saved'))}
       </div>}
       {!!reused&&<p>已沿用档案中相同的记录，未重复添加。</p>}
     </section>}

@@ -64,6 +64,13 @@
 }
 .assessment-materials :is(input:not([type="checkbox"]), select, textarea) { width: 100%; min-width: 0; }
 .assessment-materials :is(textarea, p, .material-saved-row span) { overflow-wrap: anywhere; }
+.assessment-materials .material-experience-text {
+  box-sizing: border-box;
+  field-sizing: content;
+  min-block-size: 8rem;
+  max-block-size: 24rem;
+  resize: vertical;
+}
 .assessment-materials .material-source details,
 .assessment-materials .material-manual details,
 .assessment-materials .material-save details { margin-block: 12px; }
@@ -104,6 +111,36 @@
 .assessment-materials .material-saved-row small { white-space: nowrap; }
 .assessment-materials .material-original { white-space: pre-wrap; }
 .assessment-materials #resume-education-source { scroll-margin-top: 16px; }
+.assessment-materials .resume-contact-summary { container-type: inline-size; }
+.assessment-materials .resume-contact-status span {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--material-blue);
+  color: var(--material-ink);
+  font-weight: 600;
+}
+.assessment-materials .resume-contact-status small { margin-inline-start: 4px; }
+.assessment-materials .resume-contact-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.assessment-materials .resume-contact-fields > div {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--material-border);
+  border-radius: 10px;
+  background: #fffefa;
+}
+.assessment-materials .resume-contact-fields dt { color: var(--material-ink); font-size: 0.875rem; font-weight: 600; }
+.assessment-materials .resume-contact-fields dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.assessment-materials .resume-contact-fields .resume-contact-portfolio { grid-column: 1 / -1; }
+.assessment-materials .resume-contact-actions { align-items: center; flex-wrap: wrap; }
+@container (min-width: 350px) {
+  .assessment-materials .resume-contact-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 @media (max-width: 650px) {
   .assessment-materials .material-fields { grid-template-columns: minmax(0, 1fr); }

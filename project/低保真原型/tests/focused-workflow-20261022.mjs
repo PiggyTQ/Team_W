@@ -28,11 +28,11 @@ try{
  });
  await test('任务预检：核心4字段先显示，超预算阻断、展开设置保留、存草稿不创建、恢复后只建一个任务',async()=>{
   await load('/plan?precheck=1');assert.equal(await visibleFields(),4);await p.getByLabel('为什么做 / 要回答的问题',{exact:true}).fill('验证本人是否理解布局边界');await p.getByLabel('预计投入（本周期小时）',{exact:true}).fill('6');
-  await p.getByRole('button',{name:'确认预算并创建任务',exact:true}).click();assert.equal((await stored()).tasks.length,0);assert.match(await p.getByRole('dialog').innerText(),/超过每周预算/);
+  await p.getByRole('button',{name:'确认任务',exact:true}).click();assert.equal((await stored()).tasks.length,0);assert.match(await p.getByRole('dialog').innerText(),/超过每周预算/);
   await p.getByLabel('预计投入（本周期小时）',{exact:true}).fill('1');await p.getByText('归属、活动与实践方式',{exact:false}).first().click();await p.getByLabel('活动类型',{exact:true}).selectOption('自主学习');await p.getByText('归属、活动与实践方式',{exact:false}).first().click();
-  await p.getByRole('button',{name:'仅存草稿',exact:true}).click();let s=await stored();assert.equal(s.tasks.length,0);assert.equal(s.taskDraft.kind,'自主学习');
+  await p.getByRole('button',{name:'取消',exact:true}).click();let s=await stored();assert.equal(s.tasks.length,0);assert.equal(s.taskDraft.kind,'自主学习');
   await p.goto(base+'/plan?tab=执行',{waitUntil:'domcontentloaded'});const resume=p.getByRole('button',{name:/恢复.*草稿|继续.*草稿/}).first();assert.ok(await resume.count());await resume.click();assert.equal(await p.getByLabel('为什么做 / 要回答的问题',{exact:true}).inputValue(),'验证本人是否理解布局边界');await shot('1440-任务预检-恢复');
-  await p.getByRole('button',{name:'确认预算并创建任务',exact:true}).click();s=await stored();assert.equal(s.tasks.length,1);assert.equal(s.tasks[0].kind,'自主学习');assert.equal(s.goal,null);assert.equal(s.taskDraft,null);
+  await p.getByRole('button',{name:'确认任务',exact:true}).click();s=await stored();assert.equal(s.tasks.length,1);assert.equal(s.tasks[0].kind,'自主学习');assert.equal(s.goal,null);assert.equal(s.taskDraft,null);
  });
  await test('手机岗位：列表先呈现、筛选切换、比较2项、打开同一来源，操作不依赖拖动',async()=>{
   await load('/careers?tab=企业与岗位','PT01',390);assert.equal(await p.locator('.discovery-filter').isVisible(),false);await shot('390-企业岗位-首屏');

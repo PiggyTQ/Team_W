@@ -7,7 +7,7 @@ const tabs={
  '/work':['当前任务','笔记与阅读','尝试与反馈','贡献与表达','完成回执'],
  '/reports':['职业报告','岗位简历'],
  '/assistant':['咨询与方案','自然语言检索'],
- '/settings':['偏好与通知','资料与隐私'],
+ '/settings':[],
  '/career-map':['技能先修','职业关系'],
  '/admin/quality':['待处理反馈','质量与服务','权限审计'],
  '/admin/data':['来源用途','语义与条件','发布与撤回'],
@@ -31,9 +31,12 @@ export function normalizeWorkspaceRoute(value){
  if(url.pathname==='/plan/schedule'){url.searchParams.delete('tab');url.searchParams.delete('goalView');if(url.searchParams.get('goal')?.trim())url.searchParams.delete('task');else url.searchParams.delete('goal');}
  if(assistantTaskPage(url.pathname))url.searchParams.delete('tab');
  const key=url.pathname.startsWith('/work/')?'/work':url.pathname.startsWith('/reports/')?'/reports':url.pathname;
- const folds={'/careers':{'薪酬参考':['企业与岗位','focus','salary']},'/plan':{'方案调整':['计划总览','adjust','1']},'/settings':{'资料授权':['资料与隐私','section','authorization'],'导出与删除':['资料与隐私','section','data'],'反馈状态':['偏好与通知','section','feedback'],'偏好与支持':['偏好与通知']}};
+ const folds={'/careers':{'薪酬参考':['企业与岗位','focus','salary']},'/plan':{'方案调整':['计划总览','adjust','1']},'/settings':{'资料与隐私':[null,'section','records'],'资料授权':[null,'section','authorization'],'导出与删除':[null,'section','data'],'反馈状态':[null,'section','feedback'],'偏好与支持':[null],'偏好与通知':[null]}};
  const folded=folds[key]?.[url.searchParams.get('tab')];
- if(folded){url.searchParams.set('tab',folded[0]);if(folded[1])url.searchParams.set(folded[1],folded[2]);}
+ if(folded){
+  if(folded[0])url.searchParams.set('tab',folded[0]);else url.searchParams.delete('tab');
+  if(folded[1]&&(key!=='/settings'||!url.searchParams.has(folded[1])))url.searchParams.set(folded[1],folded[2]);
+ }
  const allowed=tabs[key],current=url.searchParams.get('tab');
  let invalidTab=false;
  if(allowed&&current){

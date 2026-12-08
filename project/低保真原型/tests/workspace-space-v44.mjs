@@ -30,7 +30,7 @@ try{
  await check('学习资源→预算预检→实践→自检→成果确认→原资源，同一任务完整闭环',async()=>{
   const s=scenarioState('PT01');s.budget=6;s.stage='S2';await load('/learning?hours=2+小时以内&unit=quality',s);
   await p.getByRole('button',{name:'选择范围并开始预检',exact:true}).click();assert.ok(await modal().isVisible());
-  await modal().getByRole('button',{name:'确认预算并创建任务',exact:true}).click();
+  await modal().getByRole('button',{name:'确认任务',exact:true}).click();
   let saved=await state();assert.equal(saved.tasks.length,1);const t=saved.tasks[0];assert.equal(t.template,'quality');assert.equal(new URL(t.source,base).searchParams.get('unit'),'quality');assert.equal(new URL(t.source,base).searchParams.get('hours'),'2 小时以内');
   await p.getByRole('button',{name:'填写尝试产物',exact:true}).click();
   await p.getByLabel('产物文本（每次提交形成独立版本）',{exact:true}).fill('合成验收：记录了缺失、重复与限制说明，未实际运行 SQL。');await p.getByLabel('本人贡献',{exact:true}).fill('本人整理合成问题清单与处理理由。');
@@ -45,8 +45,8 @@ try{
  });
  await check('超预算保持预检与原有任务，允许存草稿返回',async()=>{
   const s=scenarioState('PT01');s.budget=1;await load('/learning?unit=quality',s);await p.getByRole('button',{name:'选择范围并开始预检',exact:true}).click();
-  await modal().getByRole('button',{name:'确认预算并创建任务',exact:true}).click();assert.equal((await state()).tasks.length,0);assert.ok(await modal().getByRole('alert').isVisible());
-  await modal().getByRole('button',{name:'仅存草稿',exact:true}).click();assert.equal((await state()).taskDraft.template,'quality');assert.equal(new URL(p.url()).pathname,'/learning');
+  await modal().getByRole('button',{name:'确认任务',exact:true}).click();assert.equal((await state()).tasks.length,0);assert.ok(await modal().getByRole('alert').isVisible());
+  await modal().getByRole('button',{name:'取消',exact:true}).click();assert.equal((await state()).taskDraft.template,'quality');assert.equal(new URL(p.url()).pathname,'/learning');
  });
  await check('日程改期取消不写入，保存与未排期保留同一任务及预算',async()=>{
   await load('/plan?tab=执行&view=calendar','PT04');const before=await state();

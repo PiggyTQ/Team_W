@@ -16,7 +16,8 @@ const sectionRules=[
  [/^(实习经历|工作经历|实习与工作|工作经验|实习经验|work experience|professional experience|internship[s]?|employment)$/i,'实习（本人记录）','experience'],
  [/^(校园经历|校园实践|社会实践|志愿服务|活动经历|activities|volunteer experience)$/i,'校园经历','experience'],
  [/^(专业技能|技能|技能特长|技术技能|skills|technical skills)$/i,'技能记录','skills'],
- [/^(荣誉奖项|奖项荣誉|荣誉与证书|获奖经历|获奖情况|奖项|证书|honors|awards|certifications)$/i,'荣誉奖项','awards'],
+ [/^(荣誉奖项|奖项荣誉|荣誉与证书|获奖经历|获奖情况|所获荣誉|荣誉|奖项|honors(?: and awards)?|awards(?: and honors)?)$/i,'荣誉奖项','awards'],
+ [/^(证书|certifications)$/i,'证书','certifications'],
  [/^(个人简介|个人陈述|自我评价|个人总结|个人优势|summary|profile|personal statement|about me|objective)$/i,'个人简介','summary'],
  [/^(基本信息|个人信息|联系方式|联系资料|contact|contact information|personal information)$/i,'个人信息','contact']
 ];

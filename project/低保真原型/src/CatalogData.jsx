@@ -22,7 +22,7 @@ const relationName=id=>careers.find(c=>({SW_BE:'backend',SW_FE:'frontend',SW_TES
 
 export function CareerKnowledge({career,precheck,link}){
   const [open,setOpen]=useState(false);
-  return SERVER_AUTH?<details className="panel catalog-panel" onToggle={e=>setOpen(e.currentTarget.open)}><summary>查看已入库职业资料、细分方向与实践建议</summary>{open&&<CareerKnowledgeBody key={career} career={career} precheck={precheck} link={link}/>}</details>:null;
+  return SERVER_AUTH?<details className="catalog-panel career-knowledge" data-button-motion="off" onToggle={e=>setOpen(e.currentTarget.open)}><summary>查看已入库职业资料、细分方向与实践建议</summary>{open&&<CareerKnowledgeBody key={career} career={career} precheck={precheck} link={link}/>}</details>:null;
 }
 function CareerKnowledgeBody({career,precheck,link}){
   const request=useCatalog('/api/catalog/profiles/'+encodeURIComponent(career)),d=request.data,p=d?.profile;

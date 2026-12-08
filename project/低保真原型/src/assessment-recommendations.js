@@ -34,20 +34,33 @@ export function interestCareerDirections(groupId) {
     .map(({career}) => career);
 }
 
-function preferenceAlignment(careerId, interest) {
-  const {tasks, riaSecTasks} = roleGuidance[careerId];
-  const codes = interest.code ? [...interest.code] : [interest.group.id];
-  const activities = interest.code ? riaSecTasks : tasks;
+function matchingActivity(careerId, codes, activities) {
   for (const [rank, code] of codes.entries()) {
     const taskIndex = preferenceTaskIndex(activities, code);
     if (taskIndex < 0) continue;
     const task = careerDetailContent[careerId].workflow[activities[taskIndex][1]].title;
-    return {
-      preferenceFit: interest.code ? {matched: true, task, dimension: code} : {matched: true, task},
-      interestFit: rank === 0 && taskIndex === 0 ? 6 : 3,
-    };
+    return {task, dimension: code, rank, taskIndex};
   }
-  return {preferenceFit: {matched: false, task: null}, interestFit: 0};
+  return null;
+}
+
+export function careerInterestAlignment(careerId, code) {
+  if (typeof code !== 'string' || !code || !Object.hasOwn(roleGuidance, careerId)) return null;
+  const activity = matchingActivity(careerId, [...code], roleGuidance[careerId].riaSecTasks);
+  return activity ? {task: activity.task, dimension: activity.dimension, primary: activity.rank === 0} : null;
+}
+
+function preferenceAlignment(careerId, interest) {
+  const {tasks, riaSecTasks} = roleGuidance[careerId];
+  const activity = interest.code
+    ? matchingActivity(careerId, [...interest.code], riaSecTasks)
+    : matchingActivity(careerId, [interest.group.id], tasks);
+  if (!activity) return {preferenceFit: {matched: false, task: null}, interestFit: 0};
+  const {task, dimension, rank, taskIndex} = activity;
+  return {
+    preferenceFit: interest.code ? {matched: true, task, dimension} : {matched: true, task},
+    interestFit: rank === 0 && taskIndex === 0 ? 6 : 3,
+  };
 }
 
 const skillAliases = {

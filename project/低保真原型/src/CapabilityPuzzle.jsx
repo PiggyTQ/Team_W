@@ -3,7 +3,7 @@ import {capabilityMastery, capabilitySkills, puzzleCell} from './capability-puzz
 import CapabilityPiece, {CapabilitySkillIcon} from './CapabilityPiece';
 import './capability-puzzle.css';
 
-export default function CapabilityPuzzle({careerId, preferences, onChange, careerPicker, readOnly = false}) {
+export default function CapabilityPuzzle({careerId, preferences, onChange, heading, careerPicker, readOnly = false}) {
   const skills = capabilitySkills(careerId), mastery = capabilityMastery(preferences);
   const [selectedId, setSelectedId] = useState(skills[0].id), [changed, setChanged] = useState(false);
   const [keyboardMode, setKeyboardMode] = useState(true), board = useRef(null);
@@ -13,6 +13,7 @@ export default function CapabilityPuzzle({careerId, preferences, onChange, caree
   const puzzleWidth = puzzleCell.width * puzzleCell.columns;
   const viewWidth = puzzleWidth + padding * 2, viewHeight = puzzleCell.height * rows + padding * 2;
   const mastered = mastery[active.id] === true;
+  const recordedCount = skills.filter(skill => Object.hasOwn(mastery, skill.id)).length;
   useEffect(() => {setSelectedId(capabilitySkills(careerId)[0].id); setChanged(false);}, [careerId]);
   useLayoutEffect(() => {
     const svg = board.current;
@@ -50,6 +51,7 @@ export default function CapabilityPuzzle({careerId, preferences, onChange, caree
   return <div className="capability-puzzle"
     onPointerDownCapture={() => setKeyboardMode(false)} onKeyDownCapture={() => setKeyboardMode(true)}>
     <div className="capability-puzzle-layout">
+      {heading && <header className="capability-puzzle-heading">{heading}</header>}
       <div className="capability-puzzle-toolbar">
         {careerPicker}
         <div className="capability-legend" role="group" aria-label="掌握状态图例"><span data-mastered="true"><i aria-hidden="true"/>已掌握</span><span data-mastered="false"><i aria-hidden="true"/>未掌握</span></div>
@@ -67,7 +69,14 @@ export default function CapabilityPuzzle({careerId, preferences, onChange, caree
           <button type="button" data-mastery-choice="true" aria-pressed={mastery[active.id] === true} onClick={() => record(true)}>已掌握</button>
           <button type="button" data-mastery-choice="false" aria-pressed={mastery[active.id] === false} onClick={() => record(false)}>未掌握</button>
         </div>
-        <p className="capability-record-status" role="status">{changed ? '自评已更新' : ''}</p></>}
+        <p className="capability-record-status" role="status">{changed ? '自评已更新' : ''}</p>
+        {heading && <div className="capability-progress">
+          <div className="capability-progress-heading">
+            <span id={uid + '-progress-label'}>技能自评进度</span>
+            <strong aria-hidden="true">{recordedCount} / {skills.length}</strong>
+          </div>
+          <progress value={recordedCount} max={skills.length} aria-labelledby={uid + '-progress-label'}/>
+        </div>}</>}
       </section>
     </div>
     <p className="capability-keyboard-help" id={uid + '-keyboard-help'}>使用方向键切换拼图，按 Enter 或空格选择。</p>

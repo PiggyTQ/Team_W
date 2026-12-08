@@ -8,7 +8,7 @@ import LoginNookScene from './LoginNookScene';
 import {loginCheeseModelUrl} from './login-cheese-assets';
 import {authMessage} from './auth-contract';
 
-const publicAnchors=['how','directions','case-study','trust','questions'];
+const publicAnchors=['how','directions','case-study','questions'];
 
 const companionTimeoutMs = 12_000;
 const loadingHintDelayMs = 600;
@@ -19,7 +19,7 @@ const copy = {
     loginIntro:'继续探索职业方向，保存你的实践记录。', taskIntro:'登录后，继续刚才的操作。', signupIntro:'兴趣和经历可以在进入后慢慢补充。',
     loading:'正在打开账户页面…',
     newAccount:'还没有账户？', existingAccount:'已有账户？',
-    navigation:'首页导航', publicLinks:['如何使用','了解 IT 职业','项目示例','数据与隐私','使用疑问'],
+    navigation:'首页导航', publicLinks:['如何使用','了解 IT 职业','项目示例','使用疑问'],
     email:'邮箱', password:'密码', forgot:'忘记密码？', show:'显示密码', hide:'隐藏密码',
     signIn:'登录', create:'创建账户', reset:'申请重置密码', checking:'正在验证…',
     recoverIntro:'输入你的账户邮箱，申请密码重置。',
@@ -39,7 +39,7 @@ const copy = {
     loginIntro:'Explore careers and keep a record of your practice.', taskIntro:'Sign in to pick up where you left off.', signupIntro:'You can add interests and experience after you join.',
     loading:'Opening the account page…',
     newAccount:'New to chee?', existingAccount:'Already have an account?',
-    navigation:'Home navigation', publicLinks:['How it works','Explore IT careers','Project example','Data and privacy','Using the site'],
+    navigation:'Home navigation', publicLinks:['How it works','Explore IT careers','Project example','Using the site'],
     email:'Email', password:'Password', forgot:'Forgot password?', show:'Show password', hide:'Hide password',
     signIn:'Sign in', create:'Create account', reset:'Request password reset', checking:'Verifying…',
     recoverIntro:'Enter your account email to request a password reset.',

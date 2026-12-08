@@ -70,7 +70,7 @@ export function createBusinessCommands({db,business,knowledge,learningPlanner,no
       let next=s,refs={};
       const authority=stamp(mutationId,now());
       if(type==='materials.save'){
-        fields(payload,['mode','action','source','contact','education','claims','claim','confirmation']);
+        fields(payload,['mode','action','source','contact','education','awards','claims','claim','confirmation']);
         requireValue(payload.confirmation===(payload.action==='confirm'?'CONFIRM_SELF_REPORT':'SAVE_MATERIALS'),'CONFIRMATION_REQUIRED');
         try {
           const result=saveReviewedMaterials(s,payload);

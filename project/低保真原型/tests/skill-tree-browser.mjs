@@ -124,7 +124,7 @@ try {
   await button('安排本节点练习').click();
   const dialog = page.locator('dialog[open]');
   await expect(dialog.getByRole('link',{name:/返回技能节点/})).toBeVisible();
-  await dialog.getByRole('button',{name:'确认预算并创建任务',exact:true}).click();
+  await dialog.getByRole('button',{name:'确认任务',exact:true}).click();
   await dialog.waitFor({state:'hidden',timeout:15000});
   await page.waitForURL(url => url.pathname === '/plan' && url.searchParams.has('practice'));
   await expect(page.getByRole('link',{name:/返回技能节点/})).toBeVisible();

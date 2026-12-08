@@ -8,25 +8,40 @@ import {taskRoute} from './flow-navigation';
 import {stoppedTask} from './task-edit-model';
 import {addPlanDays,isPlanDate,planDateAt,planTimeZone,planWeekStart} from './plan-budget';
 import useWeekDayMotion from './useWeekDayMotion';
-import {schedulePeriodGoal,taskEditDraft} from './plan-stage-model';
+import {activePlanTask,planGoalStatus,planTaskStatus,schedulePeriodGoal,taskEditDraft} from './plan-stage-model';
 import {authMessage} from './auth-contract';
 
 const weekday=d=>(getLanguage()==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['周日','周一','周二','周三','周四','周五','周六'])[new Date(`${d}T00:00:00Z`).getUTCDay()];
-const active=t=>!['取消','跳过','延期','完成'].includes(t.status)&&!t.completed;
 const panelIds={day:'schedule-selected-day',undated:'schedule-undated',review:'schedule-overdue'};
+const statusLabels={completed:'已完成',progress:'进行中',actions:'待完成',blocked:'受阻'};
+const examplesByWeekday=[
+ {weekday:0,state:'completed',title:'对照岗位要求'},
+ {weekday:1,state:'progress',title:'梳理技能差距'},
+ {weekday:3,state:'actions',title:'练习 SQL 分组'},
+ {weekday:5,state:'actions',title:'整理简历要点'},
+];
+const taskCalendarState=task=>task.status==='受阻'&&!task.completed?'blocked':planTaskStatus(task);
 
 export default function PlanSchedule({s,update,command,link,open,precheck,records,store,calendarDate}){
  const validDate=isPlanDate(calendarDate)?calendarDate:'',today=planDateAt(Date.now(),planTimeZone(s)),editor=useRef(null),origin=useRef(null),calendar=useRef(null);
  const initialDay=isPlanDate(s.scheduleView?.selectedDay)?s.scheduleView.selectedDay:today;
  const initialAnchor=isPlanDate(s.scheduleView?.anchor)?s.scheduleView.anchor:today;
- const [anchor,setAnchor]=useState(validDate||(s.scheduleView?.dayOnly?initialDay:initialAnchor)),[selectedDay,setDay]=useState(validDate||initialDay),[dayOnly,setDayOnly]=useState(!!validDate||s.scheduleView?.dayOnly||false),[includeClosed,setClosed]=useState(false),[edit,setEdit]=useState(null),[dateDraft,setDateDraft]=useState(''),[timeDraft,setTimeDraft]=useState(''),[goalMessage,setGoalMessage]=useState(''),[error,setError]=useState(''),[tab,setTab]=useState('day');
+ const [anchor,setAnchor]=useState(validDate||(s.scheduleView?.dayOnly?initialDay:initialAnchor)),[selectedDay,setDay]=useState(validDate||initialDay),[dayOnly,setDayOnly]=useState(!!validDate||s.scheduleView?.dayOnly||false),[edit,setEdit]=useState(null),[dateDraft,setDateDraft]=useState(''),[timeDraft,setTimeDraft]=useState(''),[goalMessage,setGoalMessage]=useState(''),[error,setError]=useState(''),[tab,setTab]=useState('day');
  const motion=useWeekDayMotion({dayOnly,selectedDay,anchor});
  const [saving,setSaving]=useState(false);
  const currentDay=useRef(selectedDay);currentDay.current=selectedDay;
  const view=patch=>{if(patch.anchor)setAnchor(patch.anchor);if(patch.selectedDay)setDay(patch.selectedDay);if(patch.dayOnly!==undefined)setDayOnly(patch.dayOnly);update(prev=>({...prev,scheduleView:{...(prev.scheduleView||{}),...patch}}));};
  const start=planWeekStart(anchor),days=Array.from({length:7},(_,i)=>addPlanDays(start,i));
- const tasks=s.tasks.filter(t=>includeClosed||active(t)),calendarGoals=(records?.goals||[]).filter(goal=>includeClosed||goal.progress<100),calendarItems=[...tasks.map(task=>({kind:'task',record:task,date:task.due})),...calendarGoals.map(goal=>({kind:'goal',record:goal,date:goal.schedule?.date||''}))],undated=calendarItems.filter(item=>!item.date),overdue=tasks.filter(t=>active(t)&&t.due&&t.due<today),blocked=tasks.filter(t=>active(t)&&t.status==='受阻'&&(!t.due||t.due>=today));
+ const activeTasks=s.tasks.filter(activePlanTask);
+ const calendarItems=[
+  ...s.tasks.map(task=>({kind:'task',record:task,date:task.due,state:taskCalendarState(task)})).filter(item=>item.state),
+  ...(records?.goals||[]).map(goal=>({kind:'goal',record:goal,date:goal.schedule?.date||'',state:planGoalStatus(goal)})),
+ ];
+ const undated=calendarItems.filter(item=>!item.date&&item.state!=='completed');
+ const overdue=activeTasks.filter(t=>t.due&&t.due<today),blocked=activeTasks.filter(t=>t.status==='受阻'&&(!t.due||t.due>=today));
  const weekTasks=calendarItems.filter(item=>days.includes(item.date)),dayTasks=calendarItems.filter(item=>item.date===selectedDay),selected=edit?.kind!=='goal'?s.tasks.find(t=>t.id===edit?.id):null,selectedGoal=edit?.kind==='goal'?records?.goals.find(goal=>goal.id===edit.id):null;
+ const examples=!weekTasks.length&&start===planWeekStart(today)?examplesByWeekday.map(example=>({...example,date:days[example.weekday]})):[];
+ const dayExample=examples.find(example=>example.date===selectedDay);
  const showDay=(day,event,nextTab='day')=>{
   if(!dayOnly||day!==selectedDay)motion.capture(day,event,{restoreFocus:event?.currentTarget?.classList.contains('schedule-day-more')});
   view({dayOnly:true,selectedDay:day,anchor:day});setTab(nextTab);setEdit(null);setError('');
@@ -55,42 +70,45 @@ export default function PlanSchedule({s,update,command,link,open,precheck,record
    closeEditor();
   }catch(error){setError(error.code?authMessage(error.code):error.message);}finally{setSaving(false);}
  };
- const taskCard=t=>{
+ const taskCard=(t,state=taskCalendarState(t))=>{
   const time=t.scheduleTime??records?.taskMeta[t.id]?.time;
-  return <button key={t.id} data-task-id={t.id} type="button" className="schedule-task" data-status={t.status} aria-pressed={selected?.id===t.id} onClick={e=>choose(t,e)}><small className="schedule-task-state">{t.status}</small><span translate="no">{taskCopy(t,'title')}</span><small className="schedule-task-effort"><ControlIcon name="clock" size={13}/>{t.due&&time?<time>{time} · </time>:null}预计 {t.hours} 小时</small></button>;
+  return <button key={t.id} data-task-id={t.id} type="button" className="schedule-task" data-status={t.status} data-calendar-state={state} aria-pressed={selected?.id===t.id} onClick={e=>choose(t,e)}><small className="schedule-task-state">{statusLabels[state]}</small><span translate="no">{taskCopy(t,'title')}</span><small className="schedule-task-effort"><ControlIcon name="clock" size={13}/>{t.due&&time?<time>{time} · </time>:null}预计 {t.hours} 小时</small></button>;
  };
  const chooseGoal=(goal,event)=>{origin.current=event?.currentTarget;setGoalMessage('');if(!dayOnly){showDay(goal.schedule?.date||selectedDay,event);setTab('day');}setEdit({kind:'goal',id:goal.id,version:goal.version});setDateDraft(goal.schedule?.date||'');setTimeDraft(goal.schedule?.time||'');setError('');};
  const saveGoal=async e=>{e.preventDefault();if(saving)return;setSaving(true);try{const persisted=await store(prev=>schedulePeriodGoal(prev,edit,{date:dateDraft,time:timeDraft}));setGoalMessage(persisted?'目标安排已更新。':'目标排期已更新，本次改动暂未写入本机。');closeEditor();}catch(e){setError(e.code?authMessage(e.code):e.message);}finally{setSaving(false);}};
- const goalCard=goal=><button key={goal.id} data-calendar-goal={goal.id} type="button" className="schedule-task" aria-pressed={selectedGoal?.id===goal.id} onClick={e=>chooseGoal(goal,e)}><small className="schedule-task-state">目标安排</small><span translate="no">{goal.title}</span><small className="schedule-task-effort"><ControlIcon name="clock" size={13}/>{goal.schedule?.time||'时间待定'}</small></button>;
- const card=item=>item.kind==='goal'?goalCard(item.record):taskCard(item.record);
+ const goalCard=(goal,state)=><button key={goal.id} data-calendar-goal={goal.id} type="button" className="schedule-task" data-calendar-state={state} aria-pressed={selectedGoal?.id===goal.id} onClick={e=>chooseGoal(goal,e)}><small className="schedule-task-state">{statusLabels[state]}</small><span translate="no">{goal.title}</span><small className="schedule-task-effort"><ControlIcon name="clock" size={13}/>{goal.schedule?.time||'时间待定'}</small></button>;
+ const card=item=>item.kind==='goal'?goalCard(item.record,item.state):taskCard(item.record,item.state);
+ const exampleCard=example=><article className="schedule-task" data-calendar-example data-calendar-state={example.state}><small className="schedule-task-state">{statusLabels[example.state]}</small><span>{example.title}</span></article>;
  const goalEditor=selectedGoal&&<section ref={editor} className="schedule-editor" aria-label="目标日期调整"><header><h3>调整目标安排</h3><button className="schedule-close" aria-label="关闭目标日期调整" onClick={closeEditor}><ControlIcon name="close" size={16}/></button></header><div className="schedule-editor-content"><div><h4 translate="no">{selectedGoal.title}</h4><p className="schedule-selected-meta">截止日期：{selectedGoal.due}</p><p>{command?'目标安排同步到账户，截止日期单独保留。':'目标安排保存在本机，调整计划日期不改变截止日期。'}</p></div><form onSubmit={saveGoal}><label className="field"><span>目标计划日期（可留空）</span><input aria-label="日历目标计划日期" type="date" value={dateDraft} onChange={e=>setDateDraft(e.target.value)}/></label><label className="field"><span>目标计划时间（可选）</span><input aria-label="日历目标计划时间" type="time" value={timeDraft} onChange={e=>setTimeDraft(e.target.value)}/></label>{error&&<p className="error" role="alert">{error}</p>}<div className="actions"><button type="submit" className="primary" disabled={saving}>保存目标安排</button><button type="button" onClick={closeEditor}>取消改期</button><button type="button" onClick={()=>{setDateDraft('');setTimeDraft('');}}>移回未排期</button></div></form></div></section>;
  const taskEditor=selected&&<section ref={editor} className="schedule-editor" aria-label="选中任务日期调整"><header><h3>调整任务日期</h3><button className="schedule-close" aria-label="关闭任务日期调整" onClick={closeEditor}><ControlIcon name="close" size={16}/></button></header><div className="schedule-editor-content"><div><h4 translate="no">{taskCopy(selected,'title')}</h4><p className="schedule-selected-meta">{selected.status} · {selected.association} · 预计 {selected.hours} 小时</p><div className="schedule-detail-links">{link(taskRoute(s,selected),stoppedTask(selected)?'查看暂停原因与恢复入口 →':selected.status==='完成'?'查看任务成果 →':'进入该任务实践 →')}<button onClick={()=>open('taskEdit',{taskId:selected.id})}>编辑完整安排</button><button onClick={()=>open('task',{taskId:selected.id})}>任务详情 / 状态</button></div></div><form onSubmit={save}><label className="field"><span>计划日期（可留空）</span><input aria-label="任务计划日期" type="date" value={dateDraft} onChange={e=>setDateDraft(e.target.value)}/></label>{error&&<p className="error" role="alert">{error}</p>}<div className="actions"><button type="submit" className="primary">保存日期变更</button><button type="button" onClick={closeEditor}>取消改期</button><button type="button" onClick={()=>setDateDraft('')}>移回未排期</button></div></form></div></section>;
  return <section id="weekly-actions" className="task-schedule schedule-workspace" aria-label="本周日程与任务安排">
   <div className="schedule-caption"><div><h2>本周日程</h2><p>点击日期展开当天安排，返回本周查看全局。</p></div><button className="primary" onClick={()=>precheck()}><ControlIcon name="file" size={16}/>安排行动</button></div>
   <div className="schedule-layout">
-   <section className="schedule-budget" aria-label="本周时间预算"><header className="schedule-budget-heading"><h3>本周时间预算</h3><button onClick={()=>open('scenario',{budget:s.budget??0,goal:s.goal||'',base:s.planVersion,policy:'延后超额任务'})}>调整预算 / 临时推演</button></header><BudgetCapacity s={s} date={anchor} link={link}/></section>
+   <section className="schedule-budget" aria-label="本周时间预算">
+    <h3 className="schedule-budget-heading">本周时间预算</h3>
+    <BudgetCapacity s={s} date={anchor} showDetails={false}/>
+   </section>
    <section ref={calendar} className="calendar-area" aria-label="任务日期日历" onKeyDown={e=>{if(e.key==='Escape'&&dayOnly){e.preventDefault();if(edit)closeEditor();else{showWeek({detail:0});motion.frames.current.get(selectedDay)?.querySelector('button')?.focus({preventScroll:true});}}}}>
     <header className="calendar-toolbar"><div className="calendar-date-nav"><button aria-label={dayOnly?'上一天':'上一周'} onClick={e=>navigate(-1,e)}>←</button><span>{dayOnly?`${selectedDay.slice(0,4)}${getLanguage()==='en'?'':'年'} ${selectedDay.slice(5).replace('-','/')} ${weekday(selectedDay)}`:`${start.slice(0,4)}${getLanguage()==='en'?'':'年'} ${start.slice(5).replace('-','/')} — ${days[6].slice(5).replace('-','/')}`}</span><button aria-label={dayOnly?'下一天':'下一周'} onClick={e=>navigate(1,e)}>→</button><button onClick={e=>{if(dayOnly)showDay(today,e);else{view({anchor:today,selectedDay:today});setEdit(null);}}}>今天</button></div><SegmentedControl as="div" className="calendar-mode-switch" role="group" aria-label="日程显示范围"><button key="week" aria-pressed={!dayOnly} onClick={showWeek}>周</button><button key="day" aria-pressed={dayOnly} onClick={e=>showDay(days.includes(selectedDay)?selectedDay:anchor,e)}>日</button></SegmentedControl></header>
-    <div className="calendar-range-summary"><span>{dayOnly?'当日':'本周'}已排期 {dayOnly?dayTasks.length:weekTasks.length} 项</span><span>按日期安排 · 预计投入另计</span></div>
+    <div className="calendar-range-summary"><span>{dayOnly?'当日':'本周'}已排期 {dayOnly?dayTasks.length:weekTasks.length} 项</span><span>{(dayOnly?dayExample:examples.length)?'示例日程 · 仅供参考':'按日期安排 · 预计投入另计'}</span></div>
     <div ref={motion.scroller} className="calendar-scroll" data-mode={dayOnly?'day':'week'} role="region" aria-label={dayOnly?'当日安排工作区':'可横向浏览的周日程'} tabIndex={dayOnly?-1:0}>
      <div ref={motion.stage} className={`week-grid calendar-stage ${dayOnly?'is-day':''}`} data-mode={dayOnly?'day':'week'}>
-      {days.map(day=>{const dated=calendarItems.filter(item=>item.date===day);return <section key={day} data-date={day} hidden={dayOnly&&day!==selectedDay} className={`schedule-date-tile ${day===selectedDay?'selected-day':''} ${day===today?'today-column':''}`}>
-       <div className="calendar-day-frame" data-motion-date={day} ref={node=>{if(node)motion.frames.current.set(day,node);else motion.frames.current.delete(day);}}><button className="calendar-day" aria-label={`${day} ${weekday(day)}，${dated.length} 项安排${dayOnly?'，返回周视图':''}`} aria-pressed={day===selectedDay} onClick={e=>dayOnly?showWeek(e):showDay(day,e)}><span className="calendar-day-month">{Number(day.slice(5,7))} 月</span><span>{weekday(day)}</span><strong>{day.slice(8)}</strong><small>{day===today?'今天':`${dated.length} 项`}</small></button></div>
-       <div className="calendar-day-content">{dated.slice(0,2).map(card)}{!dated.length&&<p className="day-empty">暂未安排</p>}{dated.length>2&&<button className="schedule-day-more" onClick={e=>showDay(day,e)}>查看其余 {dated.length-2} 项 →</button>}</div>
+      {days.map(day=>{const dated=weekTasks.filter(item=>item.date===day),example=examples.find(item=>item.date===day);return <section key={day} data-date={day} hidden={dayOnly&&day!==selectedDay} className={`schedule-date-tile ${day===selectedDay?'selected-day':''} ${day===today?'today-column':''}`}>
+       <div className="calendar-day-frame" data-motion-date={day} ref={node=>{if(node)motion.frames.current.set(day,node);else motion.frames.current.delete(day);}}><button className="calendar-day" aria-label={`${day} ${weekday(day)}，${dated.length} 项安排${dayOnly?'，返回周视图':''}`} aria-pressed={day===selectedDay} onClick={e=>dayOnly?showWeek(e):showDay(day,e)}><span className="calendar-day-month">{Number(day.slice(5,7))} 月</span><span>{weekday(day)}</span><strong>{day.slice(8)}</strong><small>{day===today?'今天':example?'示例':`${dated.length} 项`}</small></button></div>
+       <div className="calendar-day-content">{dated.slice(0,2).map(card)}{example&&exampleCard(example)}{!dated.length&&!example&&<p className="day-empty">暂未安排</p>}{dated.length>2&&<button className="schedule-day-more" onClick={e=>showDay(day,e)}>查看其余 {dated.length-2} 项 →</button>}</div>
        {dayOnly&&<div className="day-rail"><button className="day-return" onClick={showWeek}>← 返回本周</button></div>}
       </section>;})}
       <div className="day-workbench" hidden={!dayOnly} role="region" aria-labelledby="day-workbench-heading">
        <header className="day-workbench-heading"><h3 id="day-workbench-heading">{Number(selectedDay.slice(5,7))} 月 {Number(selectedDay.slice(8))} 日安排</h3><p>查看已有安排，或从待安排任务中选择。</p></header>
        <SegmentedControl as="div" role="tablist" className="day-task-tabs" aria-label="当日任务分类">{[['day','当日',dayTasks.length],['undated','待安排',undated.length],['review','复查',overdue.length+blocked.length]].map(([key,label,count])=><button key={key} role="tab" id={`schedule-tab-${key}`} className={tab===key?'selected':''} aria-selected={tab===key} aria-controls={panelIds[key]} tabIndex={tab===key?0:-1} onClick={()=>selectTab(key)}>{label}<span>{count}</span></button>)}</SegmentedControl>
        {taskEditor}{goalEditor}{goalMessage&&<p className="day-panel-note" role="status">{goalMessage}</p>}
-       <section id="schedule-selected-day" role="tabpanel" aria-labelledby="schedule-tab-day" tabIndex={0} hidden={tab!=='day'} className="day-task-panel"><div className="schedule-task-list">{dayTasks.length?dayTasks.map(card):<div className="day-panel-empty"><p>当天还没有安排。</p>{undated.length?<button onClick={()=>selectTab('undated',true)}>从 {undated.length} 项待安排任务中选择 →</button>:<button onClick={()=>precheck()}>安排一次行动 →</button>}</div>}</div></section>
+       <section id="schedule-selected-day" role="tabpanel" aria-labelledby="schedule-tab-day" tabIndex={0} hidden={tab!=='day'} className="day-task-panel"><div className="schedule-task-list">{dayExample&&exampleCard(dayExample)}{dayTasks.length?dayTasks.map(card):<div className="day-panel-empty"><p>{dayExample?'暂无实际安排。':'当天还没有安排。'}</p>{undated.length?<button onClick={()=>selectTab('undated',true)}>从 {undated.length} 项待安排任务中选择 →</button>:<button onClick={()=>precheck()}>安排一次行动 →</button>}</div>}</div></section>
        <section id="schedule-undated" role="tabpanel" aria-labelledby="schedule-tab-undated" tabIndex={0} hidden={tab!=='undated'} className="day-task-panel"><p className="day-panel-note">选择任务后可安排到 {Number(selectedDay.slice(5,7))} 月 {Number(selectedDay.slice(8))} 日，保存后生效。</p><div className="schedule-task-list">{undated.length?undated.map(card):<div className="day-panel-empty"><p>暂无未排期任务。</p><button onClick={()=>precheck()}>安排一次行动 →</button></div>}</div></section>
-       <section id="schedule-overdue" role="tabpanel" aria-labelledby="schedule-tab-review" tabIndex={0} hidden={tab!=='review'} className="day-task-panel"><div className="schedule-task-list">{overdue.length>0&&<><p>计划日期已过</p>{overdue.map(taskCard)}</>}{blocked.length>0&&<><p>行动受阻，查看任务说明</p>{blocked.map(taskCard)}</>}{!overdue.length&&!blocked.length&&<div className="day-panel-empty"><p>暂无已过日期或受阻的活动任务。</p></div>}</div></section>
+       <section id="schedule-overdue" role="tabpanel" aria-labelledby="schedule-tab-review" tabIndex={0} hidden={tab!=='review'} className="day-task-panel"><div className="schedule-task-list">{overdue.length>0&&<><p>计划日期已过</p>{overdue.map(task=>taskCard(task))}</>}{blocked.length>0&&<><p>行动受阻，查看任务说明</p>{blocked.map(task=>taskCard(task))}</>}{!overdue.length&&!blocked.length&&<div className="day-panel-empty"><p>暂无已过日期或受阻的活动任务。</p></div>}</div></section>
       </div>
      </div>
     </div>
     {!dayOnly&&<div className="week-task-shortcuts"><span>{weekTasks.length?'选中一天，集中查看和安排任务。':'本周还没有排期，选中一天开始安排。'}</span><button onClick={e=>showDay(selectedDay,e,'undated')}>未排期 {undated.length} 项 →</button><button onClick={e=>showDay(selectedDay,e,'review')}>需复查 {overdue.length+blocked.length} 项 →</button></div>}
-    <footer className="calendar-footnote"><label className="check"><input type="checkbox" checked={includeClosed} onChange={e=>setClosed(e.target.checked)}/>显示已完成与暂缓记录</label></footer>
    </section>
   </div>
  </section>;

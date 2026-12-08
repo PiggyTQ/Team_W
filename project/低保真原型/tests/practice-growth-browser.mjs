@@ -38,7 +38,7 @@ try{
   const deliveryUrl=await page.locator('.growth-download-main').getAttribute('href');assert.equal(deliveryUrl,'/practice-bundles/'+p.id+'/'+p.version+'/practice.zip');
   const delivery=await context.request.get(harness.base+deliveryUrl);assert.equal(delivery.status(),200);assert.equal(createHash('sha256').update(await delivery.body()).digest('hex'),deliveryReceipt.sha256);assert.equal(deliveryReceipt.materialManifestSha256,catalog.body.course.packHash);assert.equal(deliveryReceipt.actualExtractedReference.exit,0);
   await page.getByRole('button',{name:'预览预算并安排实践',exact:true}).click();
-  await page.getByRole('button',{name:'确认预算并创建任务',exact:true}).click();await page.locator('#growth-editor').waitFor();await stable();
+  await page.getByRole('button',{name:'确认任务',exact:true}).click();await page.locator('#growth-editor').waitFor();await stable();
   const id=new URL(page.url()).searchParams.get('task');assert.ok(id);
   const artifact=JSON.parse(await fs.readFile(path.join(root,p.id,String(p.version),'reference/artifact.json'),'utf8'));
   const bad=JSON.parse(await fs.readFile(path.join(root,p.id,String(p.version),'reference/counterexample.json'),'utf8'));

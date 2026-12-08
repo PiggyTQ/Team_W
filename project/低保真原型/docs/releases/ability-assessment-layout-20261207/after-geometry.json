@@ -1,0 +1,261 @@
+[
+  {
+    "label": "zh-1600",
+    "panel": 1246,
+    "h2": {
+      "x": 158,
+      "y": 21,
+      "w": 94,
+      "h": 36
+    },
+    "button": {
+      "x": 158,
+      "y": 67,
+      "w": 195,
+      "h": 50
+    },
+    "detail": {
+      "x": 158,
+      "y": 191,
+      "w": 351,
+      "h": 270
+    },
+    "board": {
+      "x": 557,
+      "y": 133,
+      "w": 531,
+      "h": 386
+    },
+    "toolbar": {
+      "x": 557,
+      "y": 55,
+      "w": 531,
+      "h": 62
+    },
+    "buttonBackground": "linear-gradient(135deg, rgb(255, 228, 141), rgb(255, 205, 82))",
+    "optionFits": true,
+    "overflow": false
+  },
+  {
+    "label": "zh-2200",
+    "panel": 1822,
+    "h2": {
+      "x": 446,
+      "y": 21,
+      "w": 94,
+      "h": 36
+    },
+    "button": {
+      "x": 446,
+      "y": 67,
+      "w": 195,
+      "h": 50
+    },
+    "detail": {
+      "x": 446,
+      "y": 191,
+      "w": 351,
+      "h": 270
+    },
+    "board": {
+      "x": 845,
+      "y": 133,
+      "w": 531,
+      "h": 386
+    },
+    "toolbar": {
+      "x": 845,
+      "y": 55,
+      "w": 531,
+      "h": 62
+    },
+    "buttonBackground": "linear-gradient(135deg, rgb(255, 228, 141), rgb(255, 205, 82))",
+    "optionFits": true,
+    "overflow": false
+  },
+  {
+    "label": "en-1280",
+    "panel": 942,
+    "h2": {
+      "x": 48,
+      "y": 21,
+      "w": 204,
+      "h": 36
+    },
+    "button": {
+      "x": 48,
+      "y": 67,
+      "w": 287,
+      "h": 50
+    },
+    "detail": {
+      "x": 48,
+      "y": 152,
+      "w": 322,
+      "h": 317
+    },
+    "board": {
+      "x": 406,
+      "y": 133,
+      "w": 488,
+      "h": 354
+    },
+    "toolbar": {
+      "x": 406,
+      "y": 21,
+      "w": 488,
+      "h": 96
+    },
+    "buttonBackground": "linear-gradient(135deg, rgb(255, 228, 141), rgb(255, 205, 82))",
+    "optionFits": true,
+    "overflow": false
+  },
+  {
+    "label": "zh-1024",
+    "panel": 710,
+    "h2": {
+      "x": 41,
+      "y": 21,
+      "w": 94,
+      "h": 36
+    },
+    "button": {
+      "x": 41,
+      "y": 67,
+      "w": 195,
+      "h": 50
+    },
+    "detail": {
+      "x": 41,
+      "y": 133,
+      "w": 239,
+      "h": 285
+    },
+    "board": {
+      "x": 307,
+      "y": 144,
+      "w": 362,
+      "h": 263
+    },
+    "toolbar": {
+      "x": 307,
+      "y": 21,
+      "w": 362,
+      "h": 96
+    },
+    "buttonBackground": "linear-gradient(135deg, rgb(255, 228, 141), rgb(255, 205, 82))",
+    "optionFits": true,
+    "overflow": false
+  },
+  {
+    "label": "zh-390",
+    "panel": 354,
+    "h2": {
+      "x": 17,
+      "y": 17,
+      "w": 86,
+      "h": 33
+    },
+    "button": {
+      "x": 17,
+      "y": 60,
+      "w": 195,
+      "h": 50
+    },
+    "detail": {
+      "x": 17,
+      "y": 486,
+      "w": 320,
+      "h": 258
+    },
+    "board": {
+      "x": 17,
+      "y": 238,
+      "w": 320,
+      "h": 232
+    },
+    "toolbar": {
+      "x": 17,
+      "y": 126,
+      "w": 320,
+      "h": 96
+    },
+    "buttonBackground": "linear-gradient(135deg, rgb(255, 228, 141), rgb(255, 205, 82))",
+    "optionFits": true,
+    "overflow": false
+  },
+  {
+    "label": "en-390",
+    "panel": 354,
+    "h2": {
+      "x": 17,
+      "y": 17,
+      "w": 188,
+      "h": 33
+    },
+    "button": {
+      "x": 17,
+      "y": 60,
+      "w": 287,
+      "h": 50
+    },
+    "detail": {
+      "x": 17,
+      "y": 486,
+      "w": 320,
+      "h": 313
+    },
+    "board": {
+      "x": 17,
+      "y": 238,
+      "w": 320,
+      "h": 232
+    },
+    "toolbar": {
+      "x": 17,
+      "y": 126,
+      "w": 320,
+      "h": 96
+    },
+    "buttonBackground": "linear-gradient(135deg, rgb(255, 228, 141), rgb(255, 205, 82))",
+    "optionFits": true,
+    "overflow": false
+  },
+  {
+    "label": "en-320",
+    "panel": 284,
+    "h2": {
+      "x": 17,
+      "y": 17,
+      "w": 188,
+      "h": 33
+    },
+    "button": {
+      "x": 17,
+      "y": 60,
+      "w": 250,
+      "h": 59
+    },
+    "detail": {
+      "x": 17,
+      "y": 472,
+      "w": 250,
+      "h": 392
+    },
+    "board": {
+      "x": 17,
+      "y": 274,
+      "w": 250,
+      "h": 182
+    },
+    "toolbar": {
+      "x": 17,
+      "y": 135,
+      "w": 250,
+      "h": 123
+    },
+    "buttonBackground": "linear-gradient(135deg, rgb(255, 228, 141), rgb(255, 205, 82))",
+    "optionFits": true,
+    "overflow": false
+  }
+]

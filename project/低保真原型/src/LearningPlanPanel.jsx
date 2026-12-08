@@ -177,7 +177,7 @@ export default function LearningPlanPanel({result,question,workspace,link,onGene
         <h3 ref={heading} tabIndex={-1}>{change?tx('计划调整预览','Schedule change preview'):tx('学习计划草案','Study plan preview')}</h3>
         {result.start&&<p>{dateLabel(result.start,language)} – {dateLabel(result.end,language)} · {tx(`每周最多 ${result.limitMinutes} 分钟`,`Up to ${result.limitMinutes} min per week`)}</p>}
         {!change&&days.length>0&&<p>{tx(`资料库已匹配 ${new Set(days.flatMap(day=>day.rows.map(row=>row.id))).size} 项可安排资料。`,`The library matched ${new Set(days.flatMap(day=>day.rows.map(row=>row.id))).size} resources for this draft.`)}</p>}
-        {result.gaps?.length>0&&<p>{tx('资料待补充','Missing study resources')} · {result.gaps.join('、')}。 {link('/learning?tab='+encodeURIComponent('学习资料库'),tx('查看学习资料库','Open study library'))}</p>}
+        {result.gaps?.length>0&&<p>{tx('资料待补充','Missing study resources')} · {result.gaps.join('、')}。</p>}
         {result.unplaced>0&&<p>{tx(`还有 ${result.unplaced} 项暂时放不进本次时间范围。`,`There are ${result.unplaced} more items outside this time allowance.`)}</p>}
         {!days.length&&!result.gaps?.length&&<p>{result.existing?tx('对应学习内容已在账户中。','The matching study items are already in your account.'):tx('该时间范围没有可用于这些资料的时段。','No available study slots fit these resources in this date range.')}</p>}
         {days.length>0&&<p>{tx('逐日核对，确认后才写入目标计划。','Review each date to save it to your plan.')}</p>}

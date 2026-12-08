@@ -19,12 +19,15 @@ dialog .intake-disclosure>summary small{font-size:12px;color:#606060;margin-left
 dialog .intake-expanded{padding:8px 0 4px}
 dialog .intake-expanded fieldset{padding:14px;min-width:0;margin:0 0 12px}
 dialog .intake-expanded fieldset p{font-size:13px;line-height:1.7}
-dialog .intake-preflight-notes{margin:0 0 16px}
-dialog .intake-preflight-notes p{font-size:13px;line-height:1.7;color:#606060;margin:8px 0 12px}
+dialog .precheck-actions{display:flex;justify-content:space-between;gap:12px;margin-top:16px}
+dialog .precheck-actions button{min-height:44px}
 dialog:has(.focused-intake)>.check{margin:12px 0 16px;line-height:1.7}
 dialog:has(.focused-intake)>button.primary{min-height:44px}
 @media(max-width:720px){
  dialog .focused-intake :is(input,select,textarea){font-size:16px}
+ dialog .task-precheck-fields .field{margin-bottom:12px}
+ dialog .task-precheck-fields .intake-budget{margin-bottom:14px}
+ dialog .precheck-actions{position:sticky;bottom:0;z-index:1;margin-top:12px;padding:8px 0;background:#faf8f2}
  dialog .intake-delivery,dialog .intake-pair{grid-template-columns:minmax(0,1fr);gap:0}
  dialog .intake-budget{gap:10px;padding:12px}
  dialog .intake-budget dd{font-size:16px}

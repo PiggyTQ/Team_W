@@ -27,7 +27,7 @@ test('real account lifecycle, transport, CSRF, exact matching, rotation and revo
   const base=`http://127.0.0.1:${server.address().port}`;
   const jar=new Map();let csrf='';
   async function request(path,{data,headers={},jarOverride}={}) {
-    const response=await fetch(base+'/api/auth/'+path,{method:data?'POST':'GET',headers:{'X-Forwarded-Proto':'https',Origin:'https://career.test',Cookie:jarOverride??[...jar].map(([k,v])=>`${k}=${v}`).join('; '),...(data?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{}),...headers},...(data?{body:JSON.stringify(data)}:{})});
+    const response=await fetch(base+(path.startsWith('/')?path:'/api/auth/'+path),{method:data?'POST':'GET',headers:{'X-Forwarded-Proto':'https',Origin:'https://career.test',Cookie:jarOverride??[...jar].map(([k,v])=>`${k}=${v}`).join('; '),...(data?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{}),...headers},...(data?{body:JSON.stringify(data)}:{})});
     for(const line of response.headers.getSetCookie()){const [name,value]=line.split(';')[0].split('=');jar.set(name,value);assert.match(line,/HttpOnly/);assert.match(line,/Secure/);}
     const body=await response.json();if(body.csrfToken)csrf=body.csrfToken;
     return {response,body};
@@ -35,12 +35,23 @@ test('real account lifecycle, transport, CSRF, exact matching, rotation and revo
   assert.equal((await request('session',{headers:{'X-Forwarded-Proto':'http'}})).response.status,403);
   assert.equal((await request('me')).response.status,401);
   assert.equal((await request('session')).body.user,null);
+  const reviewPath='/api/materials/resume-review';
+  const resume={text:'Education\nExample College | Computing | Bachelor\nAwards\n• Research Prize'};
+  assert.equal((await request(reviewPath,{data:resume})).response.status,401);
   const data={email:'  Person@Example.COM ',password:'  My unique passphrase 2026!  ',agree:true,termsVersion:AUTH_POLICY.termsVersion};
   assert.equal((await request('register',{data,headers:{Origin:'https://evil.test'}})).response.status,403);
   assert.equal((await request('register',{data,headers:{'X-CSRF-Token':'bad'}})).response.status,403);
   assert.equal((await request('register',{data:{...data,password:'short'}})).response.status,400);
   const registered=await request('register',{data});assert.equal(registered.response.status,201);assert.equal(registered.body.user.email,'person@example.com');
   assert.equal((await request('me')).body.user.id,registered.body.user.id);
+  assert.equal((await request(reviewPath,{data:resume,headers:{'X-CSRF-Token':'bad'}})).response.status,403);
+  assert.equal((await request(reviewPath,{data:{text:' '}})).body.code,'MATERIAL_REVIEW_INVALID');
+  assert.equal((await request(reviewPath,{data:{text:'x'.repeat(120001)}})).response.status,400);
+  const preview=await request(reviewPath,{data:resume});
+  assert.equal(preview.response.status,200);
+  assert.equal(preview.body.review.education[0].school,'Example College');
+  assert.deepEqual(preview.body.review.awards.map(row=>[row.title,row.selected]),[['Research Prize',false]]);
+  assert.equal((await request('/api/workspace')).body.revision,0);
   const firstToken=jar.get('__Host-cg_session');
   assert.equal((await request('register',{data})).response.status,409);
   const wrong=await request('login',{data:{...data,password:data.password.trim()}});assert.equal(wrong.body.code,'INVALID_CREDENTIALS');

@@ -32,11 +32,11 @@ export function checkStart(s,d){
  if(!d.purpose?.trim())return '请填写要回答的问题或实践目的。';
  if(d.association==='主计划'&&!s.goal)return '没有主目标，请选择独立探索，或先确认主目标。';
  if(!Number.isFinite(Number(d.hours))||Number(d.hours)<=0)return '预计投入须大于 0 小时。';
- if(!s.budget||Number(s.budget)<=0)return '总预算未定，请先设置预算，或仅保存草稿。';
+ if(!s.budget||Number(s.budget)<=0)return '每周预算未定，请在个人设置中填写。';
  if(d.due!==undefined&&d.due!==''&&!isPlanDate(d.due))return '请选择有效的计划日期。';
  const overage=planBudgetOverage(s,{...s,tasks:[...s.tasks,{due:d.due,hours:d.hours,status:'待开始'}]});
  if(overage)return `总投入 ${overage.allocatedMinutes/60} 小时超过每周预算 ${s.budget} 小时，请缩小范围或调整预算。`;
- if(d.unavailable)return '当前资源不可用，请替换原创离线材料或保存草稿。';
+ if(d.unavailable)return '当前资源不可用，请选择可用的离线材料。';
  return '';
 }
 export function makeTask(s,d){return {id:uid('task'),owner:'demo-owner',title:d.title,template:d.template||'external',career:d.career||null,purpose:d.purpose,hours:Number(d.hours),association:d.association||'独立探索',kind:d.kind||'原创模拟',mode:s.stage==='S2'&&d.template&&d.template!=='external'?'S2':'S1',status:'待开始',version:1,source:d.source||'/plan',...(d.courseVersion?{courseVersion:d.courseVersion}:{}),...(d.practiceInstance?{practiceInstance:d.practiceInstance}:{}),...(d.atlas?{atlas:{...d.atlas,steps:[...d.atlas.steps]}}:{}),standard:d.product||'实际行动记录、结果及限制',note:'',draft:'',contribution:'',aid:'无',attempts:[],check:'未检查',completed:false,claimStatus:'未形成候选',milestone:'业务理解',selfcheck:false,reflection:'',due:d.due||'',learningStage:d.learningStage||'',priority:d.priority||'未排序',placementReason:d.placementReason||'',dependsOn:[]};}

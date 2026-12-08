@@ -1,0 +1,64 @@
+[
+  {
+    "width": 1688,
+    "language": "zh",
+    "career": "security",
+    "cardWidth": 1107,
+    "cardTop": 290,
+    "cardBottom": 910,
+    "headingClear": true,
+    "artAtLip": true,
+    "scoreInside": true,
+    "overflow": false,
+    "forbidden": 0,
+    "covered": []
+  },
+  {
+    "width": 1688,
+    "language": "zh",
+    "career": "ai",
+    "cardWidth": 1107,
+    "cardTop": 290,
+    "cardBottom": 920,
+    "headingClear": true,
+    "artAtLip": true,
+    "scoreInside": true,
+    "overflow": false,
+    "forbidden": 0,
+    "covered": [
+      "code",
+      "multiple",
+      "number"
+    ]
+  },
+  {
+    "width": 1440,
+    "language": "en",
+    "career": "data",
+    "cardWidth": 915,
+    "cardTop": 275,
+    "cardBottom": 870,
+    "headingClear": true,
+    "artAtLip": true,
+    "scoreInside": true,
+    "overflow": false,
+    "forbidden": 0,
+    "covered": [
+      "sql"
+    ]
+  },
+  {
+    "width": 1200,
+    "language": "zh",
+    "career": "data",
+    "cardWidth": 850,
+    "cardTop": 290,
+    "cardBottom": 832,
+    "headingClear": true,
+    "artAtLip": true,
+    "scoreInside": true,
+    "overflow": false,
+    "forbidden": 0,
+    "covered": []
+  }
+]

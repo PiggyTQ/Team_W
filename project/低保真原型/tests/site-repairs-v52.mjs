@@ -23,7 +23,7 @@ try{
  });
  await check('第二岗位建准备任务后可回同一岗位，预算和主目标不重复改写',async()=>{
   const s=scenarioState('PT05');s.jobs[1].taskId=null;s.budget=8;await load('/careers?tab=我的机会&job=job-b',s);
-  await p.getByRole('button',{name:'准备清单预检',exact:true}).click();await p.getByRole('button',{name:'确认预算并创建任务',exact:true}).click();
+  await p.getByRole('button',{name:'准备清单预检',exact:true}).click();await p.getByRole('button',{name:'确认任务',exact:true}).click();
   const current=await state(),task=current.tasks.at(-1);assert.equal(new URL(task.source,base).searchParams.get('job'),'job-b');assert.equal(current.goal,s.goal);assert.equal(current.tasks.length,s.tasks.length+1);
   await p.getByRole('link',{name:'查看计划中的同一任务',exact:true}).click();await p.getByRole('link',{name:'回来源问题 / 节点',exact:true}).last().click();assert.equal(new URL(p.url()).searchParams.get('job'),'job-b');assert.match(await p.locator('.opportunity-detail>header').innerText(),/运维/);
  });

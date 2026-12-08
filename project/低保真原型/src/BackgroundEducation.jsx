@@ -14,7 +14,7 @@ export default function BackgroundEducation({selections, records = [], link}) {
   return <section className="background-education" aria-labelledby="background-education-title">
     <h3 id="background-education-title">学历背景</h3>
     <ul className="education-summary-list">
-      {saved.map(record=><li key={record.id}>{rowLink(edit,<><bdi translate="no">{record.school}</bdi>{record.degree&&<> · {record.degree}</>}</>)}</li>)}
+      {saved.map(record=><li key={record.id}>{rowLink(edit,<><bdi translate="no">{record.school}</bdi>{record.degree&&<> · {record.degree}</>}{record.ongoing&&<> · {'在读'}</>}</>)}</li>)}
       {legacy.map(({id,summary})=><li key={id}>{rowLink(assessmentEducationPath+'?field='+id,<bdi translate="no">{summary}</bdi>)}</li>)}
       {!saved.length&&!legacy.length&&<li>{rowLink(edit,'添加教育经历')}</li>}
     </ul>
