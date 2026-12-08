@@ -10,7 +10,7 @@ export const goalPeriods=[
  {id:'month',label:'月目标',action:'查看月目标',title:'我的月目标'},
  {id:'year',label:'年目标',action:'查看年目标',title:'我的年度目标'},
 ];
-export const goalEditorUrl=period=>'/plan/goals'+(goalPeriods.some(p=>p.id===period)?`?period=${period}`:'');
+export const newPlanUrl=period=>'/plan/schedule?add=1'+(goalPeriods.some(p=>p.id===period)?`&period=${period}`:'');
 export const stageViewIds=['week','month','year','undated','actions','progress','completed','review'];
 export const emptyStageRecords=()=>({version:1,goals:[],taskMeta:{},drafts:{}});
 export const stageStorageKey=scope=>`${PLAN_STAGE_KEY}:${encodeURIComponent(scope||'local')}`;

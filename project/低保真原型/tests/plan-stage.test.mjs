@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh,makeTask} from '../src/model.js';
-import {blankGoal,deletePeriodGoal,editableGoal,emptyStageRecords,goalEditorUrl,goalStats,operateStageTask,periodGoals,periodRange,planStatusGroups,readStageRecords,reviewSignature,savePeriodGoal,schedulePeriodGoal,stageStorageKey,stageTaskGroups,taskEditDraft,unscheduledGoals,updateGoalProgress} from '../src/plan-stage-model.js';
+import {blankGoal,deletePeriodGoal,editableGoal,emptyStageRecords,newPlanUrl,goalStats,operateStageTask,periodGoals,periodRange,planStatusGroups,readStageRecords,reviewSignature,savePeriodGoal,schedulePeriodGoal,stageStorageKey,stageTaskGroups,taskEditDraft,unscheduledGoals,updateGoalProgress} from '../src/plan-stage-model.js';
 
 const today='2026-11-07';
 const taskState=(mode='S1')=>{const s=fresh();s.budget=8;const t=makeTask(s,{title:'写下实际行动',purpose:'验证一个小问题',hours:2,template:mode==='S2'?'quality':'external'});t.id='one';s.tasks=[t];return s;};
@@ -24,7 +24,7 @@ test('goals save, validate dates, retain milestones and reject stale edits',()=>
  assert.throws(()=>readStageRecords(JSON.stringify({...next,goals:[goal,goal]})));
  assert.notEqual(stageStorageKey('a'),stageStorageKey('b'));
 });
-test('goal editor deletion only removes the selected period goal and its links',()=>{
+test('goal deletion only removes the selected period goal and its links',()=>{
  let records=emptyStageRecords();
  for(const period of ['week','month','year'])records=savePeriodGoal(records,period,today,{...blankGoal(period,today),title:period});
  const goal=records.goals[0],other=records.goals[1];
@@ -38,7 +38,12 @@ test('goal editor deletion only removes the selected period goal and its links',
 test('goal deletion rejects stale versions, missing records and other periods',()=>{
  const records=savePeriodGoal(emptyStageRecords(),'week',today,{...blankGoal('week',today),title:'周目标'}),goal=records.goals[0];
  for(const [period,date,selection]of[['week',today,{...goal,version:0}],['week',today,{id:'missing',version:1}],['month',today,goal],['week','2026-11-20',goal]])assert.throws(()=>deletePeriodGoal(records,period,date,selection),/目标已变化/);
- assert.equal(records.goals.length,1);assert.equal(goalEditorUrl('month'),'/plan/goals?period=month');assert.equal(goalEditorUrl(),'/plan/goals');assert.equal(goalEditorUrl('invalid'),'/plan/goals');
+ assert.equal(records.goals.length,1);
+});
+test('new plan links open the scheduler with the requested period',()=>{
+ assert.equal(newPlanUrl('month'),'/plan/schedule?add=1&period=month');
+ assert.equal(newPlanUrl(),'/plan/schedule?add=1');
+ assert.equal(newPlanUrl('invalid'),'/plan/schedule?add=1');
 });
 test('new goals enter scheduling across all periods without copying the deadline or creating tasks',()=>{
  const s=taskState(),originalTasks=structuredClone(s.tasks);

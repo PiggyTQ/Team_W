@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1072 342" role="img" aria-labelledby="title desc">
+  <title id="title">从岗位能力要求新增目标的局部线框</title>
+  <desc id="desc">同一技能行的默认与悬停状态。按钮位置和宽度相同，悬停后改为黄色。点击后打开新增目标表单。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M1 1l7 3-7 3" fill="none" stroke="#575757" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="1072" height="342" fill="#fafafa"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#303030">
+    <text x="24" y="42" font-size="20" font-weight="700">必要能力与当前依据</text>
+    <text x="24" y="78" font-size="14">默认</text>
+    <g transform="translate(24 88)">
+      <rect width="416" height="62" rx="12" fill="#f3f3f3" stroke="#cdcdcd"/>
+      <text x="16" y="37" font-size="16" text-decoration="underline">任务定义与基线</text>
+      <rect x="294" y="11" width="106" height="40" rx="8" fill="#e7e7e7" stroke="#bdbdbd"/>
+      <text x="347" y="37" font-size="15" font-weight="600" text-anchor="middle">待补充</text>
+    </g>
+    <text x="24" y="184" font-size="14">悬停或键盘聚焦</text>
+    <g transform="translate(24 194)">
+      <rect width="416" height="62" rx="12" fill="#f3f3f3" stroke="#cdcdcd"/>
+      <text x="16" y="37" font-size="16" text-decoration="underline">任务定义与基线</text>
+      <rect x="294" y="11" width="106" height="40" rx="8" fill="#ffcf4a" stroke="#b88605"/>
+      <text x="347" y="37" font-size="15" fill="#3a2800" font-weight="600" text-anchor="middle">添加到计划</text>
+    </g>
+    <path d="M456 223h108" fill="none" stroke="#575757" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="508" y="211" font-size="14" text-anchor="middle">点击</text>
+    <g transform="translate(582 24)">
+      <rect width="466" height="294" rx="16" fill="#fff" stroke="#cdcdcd"/>
+      <text x="22" y="39" font-size="19" font-weight="700">新增目标</text>
+      <rect x="408" y="15" width="36" height="32" rx="7" fill="#f4f4f4" stroke="#ddd"/>
+      <text x="426" y="37" font-size="19" text-anchor="middle">×</text>
+      <text x="22" y="76" font-size="14">目标名称</text>
+      <rect x="22" y="84" width="422" height="38" rx="7" fill="#fff" stroke="#444" stroke-width="2"/>
+      <text x="22" y="145" font-size="14">优先级</text>
+      <rect x="22" y="153" width="154" height="34" rx="7" fill="#fff" stroke="#ccc"/>
+      <text x="34" y="175" font-size="14">中</text>
+      <text x="190" y="145" font-size="14">截止日期</text>
+      <rect x="190" y="153" width="254" height="34" rx="7" fill="#fff" stroke="#ccc"/>
+      <text x="22" y="209" font-size="14">目标说明</text>
+      <rect x="22" y="217" width="422" height="27" rx="7" fill="#fff" stroke="#ccc"/>
+      <rect x="22" y="253" width="128" height="29" rx="7" fill="#444"/>
+      <text x="86" y="272" font-size="13" fill="#fff" text-anchor="middle">保存并加入待排期</text>
+      <text x="164" y="272" font-size="13">取消编辑</text>
+    </g>
+  </g>
+</svg>

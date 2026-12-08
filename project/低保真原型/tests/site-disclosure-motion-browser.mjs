@@ -3,6 +3,7 @@ import {mkdir, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from '@playwright/test';
 import {KEY, scenarioState} from '../src/model.js';
+import {createAssessmentExample} from '../src/assessment-example-model.js';
 
 const origin = process.env.CAREER_PREVIEW_ORIGIN || 'http://127.0.0.1:5291';
 const output = process.env.CAREER_CHECK_OUTPUT;
@@ -11,8 +12,10 @@ const results = [];
 const pageErrors = [];
 if (output) await mkdir(join(output, 'actual'), {recursive: true});
 
-async function pageAt(path, {width = 1440, language = 'zh', reducedMotion = 'no-preference', fallback = false} = {}) {
-  const context = await browser.newContext({viewport: {width, height: 920}, reducedMotion});
+async function pageAt(path, {width = 1440, language = 'zh', reducedMotion = 'no-preference', fallback = false, withInterests = false} = {}) {
+  const context = await browser.newContext({viewport: {width, height: 920}, reducedMotion, hasTouch: width < 500});
+  const state = scenarioState('PT07');
+  if (withInterests) state.preferences.interestAssessment = createAssessmentExample(language).preferences.interestAssessment;
   await context.addInitScript(({key, state, language, fallback}) => {
     localStorage.setItem(key, JSON.stringify(state));
     localStorage.setItem('career-prototype-language', language);
@@ -21,7 +24,7 @@ async function pageAt(path, {width = 1440, language = 'zh', reducedMotion = 'no-
       const supports = CSS.supports.bind(CSS);
       CSS.supports = (...args) => args[0] === 'interpolate-size: allow-keywords' ? false : supports(...args);
     }
-  }, {key: KEY, state: scenarioState('PT07'), language, fallback});
+  }, {key: KEY, state, language, fallback});
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   page.on('pageerror', error => pageErrors.push(error.message));
@@ -35,7 +38,7 @@ async function record(trigger, target) {
     const read = () => Math.round(document.querySelector(selector)?.getBoundingClientRect().height || 0);
     const start = read(), frames = [];
     button.click();
-    const endAt = performance.now() + 390;
+    const endAt = performance.now() + 435;
     while (performance.now() < endAt) {
       await new Promise(requestAnimationFrame);
       frames.push(read());
@@ -44,14 +47,14 @@ async function record(trigger, target) {
   }, target);
 }
 
-async function recordFallback(trigger, target) {
+async function recordMeasured(trigger, target) {
   return trigger.evaluate(async (button, selector) => {
     const panel = document.querySelector(selector);
     const read = () => Math.round(panel.getBoundingClientRect().height);
     const start = read();
     button.click();
     const animation = panel.getAnimations().find(candidate => candidate.effect.getKeyframes().some(frame => frame.height));
-    if (!animation) throw Error('No measured-height fallback animation');
+    if (!animation) throw Error('No measured-height animation');
     animation.pause();
     const frames = [45, 90, 135, 180, 220].map(time => {
       animation.currentTime = time;
@@ -98,11 +101,82 @@ try {
   const reportOpen = assertTransition(await record(summary, reportSelector), true);
   await summary.focus();
   await native.page.keyboard.press('Space');
-  assert.equal(await summary.evaluate(el => el.parentElement.open), false);
+  await native.page.locator(reportSelector + ':not([open])').waitFor();
   await native.page.keyboard.press('Enter');
   assert.equal(await summary.evaluate(el => el.parentElement.open && el === document.activeElement), true);
   results.push({case: 'native report, pointer and keyboard', reportOpen, reportClose});
   await native.context.close();
+
+  const interestSelector = '#career-report-interests > details';
+  const interests = await pageAt('/reports#interests', {withInterests: true});
+  const interestSummary = interests.page.locator(interestSelector + ' > summary');
+  await interestSummary.click();
+  const interestPanel = interests.page.locator(interestSelector);
+  const motion = await interestPanel.evaluate(async details => {
+    const height = () => details.getBoundingClientRect().height;
+    const animation = () => details.getAnimations().find(item => item.id === 'details-disclosure');
+    const opening = animation();
+    if (!opening) throw Error('The clicked work-style disclosure did not animate');
+    opening.pause();
+    opening.currentTime = 0;
+    const closed = height();
+    opening.currentTime = opening.effect.getTiming().duration / 3;
+    const early = height();
+    opening.currentTime = opening.effect.getTiming().duration - 1;
+    const initialOpen = height();
+    opening.currentTime = 140;
+    const beforeRetarget = height();
+    const lateBody = document.createElement('div');
+    lateBody.style.height = '210px';
+    details.append(lateBody);
+    await Promise.resolve();
+    const retargeted = animation();
+    if (!retargeted || retargeted === opening) throw Error('Late content did not retarget the opening');
+    retargeted.pause();
+    retargeted.currentTime = 0;
+    const afterRetarget = height();
+    retargeted.finish();
+    await retargeted.finished;
+    const finalOpen = height();
+
+    const summary = details.querySelector('summary');
+    summary.click();
+    const closing = animation();
+    closing.pause();
+    closing.currentTime = 135;
+    const beforeReverse = height();
+    summary.click();
+    const reversing = animation();
+    reversing.pause();
+    reversing.currentTime = 0;
+    const afterReverse = height();
+    reversing.finish();
+    await reversing.finished;
+    lateBody.remove();
+    return {closed, early, initialOpen, beforeRetarget, afterRetarget, finalOpen, beforeReverse, afterReverse};
+  });
+  const progress = (motion.early - motion.closed) / (motion.initialOpen - motion.closed);
+  assert.ok(progress > .15 && progress < .55, JSON.stringify(motion));
+  assert.ok(motion.finalOpen > motion.initialOpen + 180, JSON.stringify(motion));
+  assert.ok(Math.abs(motion.beforeRetarget - motion.afterRetarget) <= 2, JSON.stringify(motion));
+  assert.ok(Math.abs(motion.beforeReverse - motion.afterReverse) <= 2, JSON.stringify(motion));
+  const interestsClose = assertTransition(await record(interestSummary, interestSelector), false);
+  const interestsOpen = assertTransition(await record(interestSummary, interestSelector), true);
+  await capture(interests.page, 'interest-expanded-desktop-zh');
+  results.push({case: 'work-style pointer click, paced tall body, late content and reversal', motion, interestsOpen, interestsClose});
+  await interests.context.close();
+
+  const mobileInterests = await pageAt('/reports#interests', {withInterests: true, width: 390, language: 'en'});
+  const mobileSummary = mobileInterests.page.locator(interestSelector + ' > summary');
+  await mobileSummary.tap();
+  await mobileInterests.page.locator(interestSelector + '[data-disclosure-moving]').waitFor();
+  await mobileInterests.page.locator(interestSelector + ':not([data-disclosure-moving])[open]').waitFor();
+  await mobileSummary.tap();
+  await mobileInterests.page.locator(interestSelector + '[data-disclosure-moving]').waitFor();
+  await mobileInterests.page.locator(interestSelector + ':not([open])').waitFor();
+  assert.deepEqual(await mobileInterests.page.evaluate(() => [innerWidth, document.documentElement.scrollWidth]), [390, 390]);
+  results.push({case: 'English 390 px work-style disclosure by touch'});
+  await mobileInterests.context.close();
 
   const settings = await pageAt('/settings', {width: 390, language: 'en'});
   const preferenceSelector = '#settings-preferences-editor';
@@ -144,9 +218,11 @@ try {
   const faq = await pageAt('/', {width: 390, language: 'en'});
   const expandAll = faq.page.locator('.start-list-toolbar > button');
   const faqSelector = '.usage-single-list > details';
-  const faqOpen = assertTransition(await record(expandAll, faqSelector), true);
+  const faqOpen = assertTransition(await recordMeasured(expandAll, faqSelector), true);
+  await faq.page.waitForFunction(selector => !document.querySelector(selector + '[data-disclosure-moving]'), faqSelector);
   assert.equal(await faq.page.locator(faqSelector + '[open]').count(), 3);
-  const faqClose = assertTransition(await record(expandAll, faqSelector), false);
+  const faqClose = assertTransition(await recordMeasured(expandAll, faqSelector), false);
+  await faq.page.waitForFunction(selector => !document.querySelector(selector + '[open]'), faqSelector);
   await faq.page.emulateMedia({reducedMotion: 'reduce'});
   await expandAll.focus();
   await faq.page.keyboard.press('Enter');
@@ -157,16 +233,16 @@ try {
 
   const legacy = await pageAt('/reports', {fallback: true});
   const legacySummary = legacy.page.locator(reportSelector + ' > summary');
-  const fallbackOpen = assertTransition(await recordFallback(legacySummary, reportSelector), true);
-  const fallbackClose = assertTransition(await recordFallback(legacySummary, reportSelector), false);
+  const fallbackOpen = assertTransition(await recordMeasured(legacySummary, reportSelector), true);
+  const fallbackClose = assertTransition(await recordMeasured(legacySummary, reportSelector), false);
   assert.equal(await legacySummary.evaluate(el => el.parentElement.open), false);
   results.push({case: 'simulated browser without intrinsic CSS size transitions', fallbackOpen, fallbackClose});
   await legacy.context.close();
 
   const legacyFaq = await pageAt('/', {fallback: true, width: 390, language: 'en'});
   const legacyExpandAll = legacyFaq.page.locator('.start-list-toolbar > button');
-  const fallbackFaqOpen = assertTransition(await recordFallback(legacyExpandAll, faqSelector), true);
-  const fallbackFaqClose = assertTransition(await recordFallback(legacyExpandAll, faqSelector), false);
+  const fallbackFaqOpen = assertTransition(await recordMeasured(legacyExpandAll, faqSelector), true);
+  const fallbackFaqClose = assertTransition(await recordMeasured(legacyExpandAll, faqSelector), false);
   await legacyFaq.page.waitForFunction(selector => !document.querySelector(selector + '[open]'), faqSelector);
   await legacyExpandAll.evaluate(el => { el.click(); el.click(); el.click(); });
   await legacyFaq.page.waitForFunction(selector => {

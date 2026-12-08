@@ -2,7 +2,7 @@ import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {KEY,scenarioState} from '../src/model.js';
-import {blankGoal,emptyStageRecords,goalEditorUrl,savePeriodGoal,stageStorageKey} from '../src/plan-stage-model.js';
+import {blankGoal,emptyStageRecords,savePeriodGoal,stageStorageKey} from '../src/plan-stage-model.js';
 import {createAssessmentExample} from '../src/assessment-example-model.js';
 
 const origin=process.env.CAREER_PREVIEW_ORIGIN||'http://127.0.0.1:5184';
@@ -15,7 +15,9 @@ await mkdir(output+'/实际截图',{recursive:true});
 const path=page=>new URL(page.url()).pathname;
 const phase=page=>page.locator('.cheese-page-transition').getAttribute('data-transition-phase');
 const idle=page=>page.waitForFunction(()=>document.querySelector('.cheese-page-transition')?.dataset.transitionPhase==='idle'&&!document.getElementById('root').inert);
-const manager=page=>page.locator('.goal-manager').waitFor();
+const scheduler=page=>page.locator('.plan-scheduler').waitFor();
+const scheduleEntry=page=>page.locator('.plan-context-next a[href="/plan/schedule"]');
+const scheduleBack=page=>page.locator('.scheduler-navigation a[href="/plan"]');
 const stage=(page,id='overview')=>page.locator(`.plan-stage[data-stage-view="${id}"][data-stage-phase="idle"]`).waitFor();
 const capture=(page,name)=>page.screenshot({path:output+'/实际截图/'+name+'.png',animations:'allow',caret:'hide'});
 const trace=page=>page.evaluate(()=>window.__cheeseTrace);
@@ -112,7 +114,7 @@ async function setup({width=1440,height=1000,reducedMotion='no-preference',route
   localStorage.setItem('career-prototype-operation-guide-v1',JSON.stringify({enabled:false,neverPrompt:true}));
  },{KEY,s:state,records,key:stageStorageKey('local'),collapsed});
  await page.goto(origin+route);await page.locator('.cheese-page-transition').waitFor({state:'attached'});await idle(page);
- if(route==='/plan')await stage(page);else if(route.startsWith('/plan/goals'))await manager(page);
+ if(route==='/plan')await stage(page);else if(route.startsWith('/plan/schedule'))await scheduler(page);
  await page.evaluate(()=>document.fonts.ready);await installTrace(page);
  return{context,page};
 }
@@ -130,7 +132,7 @@ try{
   const main=await page.evaluate(KEY=>localStorage.getItem(KEY),KEY);
   const records=await page.evaluate(key=>localStorage.getItem(key),stageStorageKey('local'));
   await capture(page,'1440-跳转前页面静止状态');
-  await page.locator('.plan-context-actions a').click();
+  await scheduleEntry(page).click();
   assert.equal(path(page),'/plan');assert.equal(await phase(page),'covering');
   assert.equal(await page.locator('#root').evaluate(element=>element.inert),true);
   assert.equal(await page.locator('.cheese-page-transition').getAttribute('aria-hidden'),'true');
@@ -140,8 +142,8 @@ try{
   const samples=[await freezeAt(page,.25)];
   assert.equal(path(page),'/plan');await capture(page,'1440-匀速卷入-25百分比');
   samples.push(await freezeAt(page,.5));
-  await page.waitForFunction(()=>location.pathname==='/plan/goals');
-  await manager(page);
+  await page.waitForFunction(()=>location.pathname==='/plan/schedule');
+  await scheduler(page);
   const coveredSheets=await page.locator('.cheese-page-sheet').evaluateAll(sheets=>sheets.map(sheet=>{const {x,y,right,bottom,width,height}=sheet.getBoundingClientRect();return{x,y,right,bottom,width,height};}));
   const coveredBounds=await contentBounds(page);
   assert.ok(coveredSheets.every(sheet=>sheet.x<=coveredBounds.overlay.x&&sheet.y<=coveredBounds.overlay.y&&sheet.right>=coveredBounds.overlay.right&&sheet.bottom>=coveredBounds.overlay.bottom),'each nested sheet must span the visible content at the commit midpoint');
@@ -152,7 +154,7 @@ try{
   assert.ok(Math.hypot(firstStep.x,firstStep.y)>50,'samples must measure an actual sweep');
   assert.ok(Math.hypot(firstStep.x-secondStep.x,firstStep.y-secondStep.y)<1,'equal time intervals must travel equal distances across the commit');
   await resumeSwipe(page);
-  await idle(page);await manager(page);await capture(page,'1440-目标编辑落地');
+  await idle(page);await scheduler(page);await capture(page,'1440-计划排期落地');
   const events=await trace(page),pushes=events.filter(event=>event.kind==='push');
   assert.equal(pushes.length,1);assert.equal(pushes[0].phase,'covered');
   assert.ok(events.some(event=>event.phase==='covering'));assert.ok(events.some(event=>event.phase==='revealing'));
@@ -164,9 +166,9 @@ try{
 
  await check('键盘进入与重复激活只写入一次历史',{},async page=>{
   const before=await page.evaluate(()=>history.length);
-  await page.locator('.plan-context-actions a').focus();await page.keyboard.press('Enter');
+  await scheduleEntry(page).focus();await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');await page.keyboard.press('Enter');
-  await idle(page);await manager(page);
+  await idle(page);await scheduler(page);
   assert.equal(await page.evaluate(()=>history.length),before+1);
   assert.equal((await trace(page)).filter(event=>event.kind==='push').length,1);
   assert.equal(await page.locator('#root').evaluate(element=>element.inert),false);
@@ -174,54 +176,54 @@ try{
  });
 
  await check('返回与浏览器前进后退完成转场',{},async page=>{
-  await page.locator('.plan-context-actions a').click();await idle(page);await manager(page);
-  await page.locator('.goal-manager-back').click();assert.equal(await phase(page),'covering');await idle(page);await stage(page);
-  await page.evaluate(()=>history.back());await page.waitForFunction(()=>document.querySelector('.cheese-page-transition').dataset.transitionPhase!=='idle');await idle(page);await manager(page);assert.equal(path(page),'/plan/goals');
+  await scheduleEntry(page).click();await idle(page);await scheduler(page);
+  await scheduleBack(page).click();assert.equal(await phase(page),'covering');await idle(page);await stage(page);
+  await page.evaluate(()=>history.back());await page.waitForFunction(()=>document.querySelector('.cheese-page-transition').dataset.transitionPhase!=='idle');await idle(page);await scheduler(page);assert.equal(path(page),'/plan/schedule');
   await page.evaluate(()=>history.forward());await page.waitForFunction(()=>document.querySelector('.cheese-page-transition').dataset.transitionPhase!=='idle');await idle(page);await stage(page);assert.equal(path(page),'/plan');
  });
 
  await check('动画期间快速历史后退前进不锁页',{},async page=>{
-  await page.locator('.plan-context-actions a').click();await idle(page);await manager(page);
-  await page.locator('.goal-manager-back').click();await idle(page);await stage(page);
+  await scheduleEntry(page).click();await idle(page);await scheduler(page);
+  await scheduleBack(page).click();await idle(page);await stage(page);
   await page.evaluate(()=>history.back());
   await page.waitForFunction(()=>document.querySelector('.cheese-page-transition').dataset.transitionPhase!=='idle');
   await page.evaluate(()=>history.forward());await idle(page);await stage(page);assert.equal(path(page),'/plan');
   assert.equal(await page.locator('#root').evaluate(element=>element.inert),false);
   assert.equal(await page.locator('.cheese-page-transition').isVisible(),false);
-  await page.locator('.plan-context-actions a').click();await idle(page);await manager(page);
+  await scheduleEntry(page).click();await idle(page);await scheduler(page);
  });
 
- await check('同页周期与新增弹窗不触发整页动画',{route:'/plan/goals'},async page=>{
-  for(const period of ['month','year','week']){
-   await page.locator(`.goal-manager-periods a[href="${goalEditorUrl(period)}"]`).click();
-   await page.locator(`.goal-manager-periods a[aria-current="page"][href="${goalEditorUrl(period)}"]`).waitFor();
-   assert.equal(await phase(page),'idle');
-  }
-  await page.locator('.goal-manager-list-panel').getByRole('button',{name:'新增目标',exact:true}).click();
-  await page.locator('.goal-manager-dialog[open]').waitFor();assert.equal(await phase(page),'idle');
-  await page.keyboard.press('Escape');await page.locator('.goal-manager-dialog[open]').waitFor({state:'hidden'});
-  assert.equal((await trace(page)).filter(event=>event.phase!=='idle').length,0);
+ await check('计划排期同页打开与关闭新增表单不触发整页动画',{route:'/plan/schedule'},async page=>{
+  const add=page.getByRole('button',{name:'新增计划',exact:true}),form=page.locator('.scheduler-form.scheduler-editor');
+  await add.click();await form.waitFor();await noWave(page);
+  assert.equal(path(page),'/plan/schedule');
+  await form.getByRole('button',{name:'取消',exact:true}).click();await form.waitFor({state:'hidden'});
+  await page.locator('.scheduler-add:focus').waitFor();
+  await page.keyboard.press('Enter');await form.waitFor();
+  assert.equal(path(page),'/plan/schedule');await noWave(page);
  });
 
- await check('模块幕布保留且待排期按钮使用整页波浪',{},async page=>{
-  await page.locator('[data-plan-card="week"] button').click();await stage(page,'week');assert.equal(await phase(page),'idle');
+ await check('模块幕布保留且编辑计划使用整页波浪',{},async page=>{
+  await page.locator('.plan-preview-goals').click();await stage(page,'actions');assert.equal(await phase(page),'idle');
   assert.equal((await trace(page)).filter(event=>event.phase!=='idle').length,0);
-  await page.locator('[data-stage-detail="week"] .plan-detail-back').click();await stage(page);
-  await page.locator('[data-plan-card="undated"] button').click();assert.equal(await phase(page),'covering');
-  await idle(page);await page.locator('.plan-scheduler').waitFor();assert.equal(path(page),'/plan/schedule');
+  await page.locator('[data-stage-detail="actions"] .plan-detail-back').click();await stage(page);
+  await scheduleEntry(page).click();assert.equal(await phase(page),'covering');
+  await idle(page);await scheduler(page);assert.equal(path(page),'/plan/schedule');
   await page.locator('[data-schedule-goal] a').nth(1).click();assert.equal(await phase(page),'idle');
-  await page.locator('.scheduler-navigation a').click();await idle(page);await stage(page);
+  await scheduleBack(page).click();await idle(page);await stage(page);
  });
 
- await check('目标计划分类内的制定执行模式使用芝士波浪',{},async page=>{
-  await page.getByRole('link',{name:'计划执行',exact:true}).click();assert.equal(await phase(page),'covering');
+ await check('计划执行返回总览并通过历史恢复执行使用芝士波浪',{route:'/plan?tab=执行'},async page=>{
+  await page.locator('#workspace-sidebar a[href="/plan"]').click();assert.equal(await phase(page),'covering');
+  await idle(page);await stage(page);
+  await page.evaluate(()=>history.back());
+  await page.waitForFunction(()=>document.querySelector('.cheese-page-transition').dataset.transitionPhase!=='idle');
   await idle(page);assert.equal(new URL(page.url()).searchParams.get('tab'),'执行');
-  await page.getByRole('link',{name:'计划制定',exact:true}).click();await idle(page);await stage(page);
  });
 
  await check('目标计划离开到学习职业工作台分类均立即切换',{},async page=>{
   for(const target of ['/learning','/careers','/app']){
-   const link=target==='/learning'?page.locator('.plan-context-next a'):page.locator(`#workspace-sidebar a[href="${target}"]`);
+   const link=page.locator(`#workspace-sidebar a[href="${target}"]`);
    await link.click();assert.equal(path(page),target);await noWave(page);
    await page.locator('#workspace-sidebar a[href="/plan"]').click();await stage(page);await noWave(page);
   }
@@ -234,7 +236,7 @@ try{
  });
 
  await check('跨分类浏览器后退前进不触发芝士波浪',{},async page=>{
-  await page.locator('.plan-context-next a').click();assert.equal(path(page),'/learning');await noWave(page);
+  await page.locator('#workspace-sidebar a[href="/learning"]').click();assert.equal(path(page),'/learning');await noWave(page);
   await page.evaluate(()=>history.back());await page.waitForURL(origin+'/plan');await stage(page);await noWave(page);
   await page.evaluate(()=>history.forward());await page.waitForURL(origin+'/learning');await noWave(page);
   return{events:await trace(page)};
@@ -327,10 +329,10 @@ try{
  });
 
  await check('减少动态效果直接跳转且深链接无入场动画',{reducedMotion:'reduce'},async page=>{
-  await page.locator('.plan-context-actions a').click();await manager(page);assert.equal(await phase(page),'idle');
+  await scheduleEntry(page).click();await scheduler(page);assert.equal(await phase(page),'idle');
   assert.equal((await trace(page)).filter(event=>event.phase!=='idle').length,0);
-  await page.locator('.goal-manager-back').click();await stage(page);assert.equal(await phase(page),'idle');
-  await page.goto(origin+'/plan/schedule');await idle(page);await page.locator('.plan-scheduler').waitFor();
+  await scheduleBack(page).click();await stage(page);assert.equal(await phase(page),'idle');
+  await page.goto(origin+'/plan/schedule');await idle(page);await scheduler(page);
   assert.equal(await page.locator('.cheese-page-transition').isVisible(),false);
   await capture(page,'1440-减少动态效果-计划排期');
   await page.locator('#workspace-sidebar a[href="/assessment"]').click();
@@ -339,30 +341,24 @@ try{
  });
 
  await check('动画中开启减少动态效果立即落地并解除锁定',{},async page=>{
-  await page.locator('.plan-context-actions a').click();assert.equal(await phase(page),'covering');
-  await page.emulateMedia({reducedMotion:'reduce'});await idle(page);await manager(page);assert.equal(path(page),'/plan/goals');
+  await scheduleEntry(page).click();assert.equal(await phase(page),'covering');
+  await page.emulateMedia({reducedMotion:'reduce'});await idle(page);await scheduler(page);assert.equal(path(page),'/plan/schedule');
   assert.equal(await page.locator('.cheese-page-transition').isVisible(),false);
-  await page.locator('.goal-manager-back').click();await stage(page);assert.equal(await phase(page),'idle');
+  await scheduleBack(page).click();await stage(page);assert.equal(await phase(page),'idle');
  });
 
  await check('转场期间调整电脑窗口立即落地且解除锁定',{},async page=>{
-  await page.locator('.plan-context-actions a').click();assert.equal(await phase(page),'covering');
-  await page.setViewportSize({width:1920,height:1080});await idle(page);await manager(page);
-  assert.equal(path(page),'/plan/goals');assert.equal(await page.locator('#root').evaluate(element=>element.inert),false);
+  await scheduleEntry(page).click();assert.equal(await phase(page),'covering');
+  await page.setViewportSize({width:1920,height:1080});await idle(page);await scheduler(page);
+  assert.equal(path(page),'/plan/schedule');assert.equal(await page.locator('#root').evaluate(element=>element.inert),false);
   assert.equal(await page.locator('.cheese-page-transition').isVisible(),false);
-  await page.locator('.goal-manager-back').click();await idle(page);await stage(page);
- });
-
- await check('目标编辑查看目标后焦点落在可见目标标题',{route:'/plan/goals'},async page=>{
-  await page.locator('.goal-manager-preview').click();assert.equal(await phase(page),'covering');
-  await idle(page);await stage(page,'week');assert.equal(path(page),'/plan');assert.equal(new URL(page.url()).searchParams.get('goalView'),'week');
-  assert.equal(await page.locator('[data-stage-detail="week"] [data-stage-heading]').evaluate(element=>element===document.activeElement),true);
+  await scheduleBack(page).click();await idle(page);await stage(page);
  });
 
  await check('收起侧栏后立即跳转按最终内容区裁切且快捷键不改布局',{},async page=>{
   await page.locator('.sidebar-toggle').click();
   // Dispatch without Playwright's layout-stability wait so navigation races the 260ms sidebar FLIP.
-  await page.locator('.plan-context-actions a').dispatchEvent('click');assert.equal(await phase(page),'covering');
+  await scheduleEntry(page).dispatchEvent('click');assert.equal(await phase(page),'covering');
   await freezeAt(page,.25);
   assert.equal(await page.locator('#workspace-sidebar').getAttribute('data-collapsed'),'true');
   const geometry=await contentBounds(page);assertContentBounds(geometry);
@@ -370,19 +366,19 @@ try{
   assert.equal(await page.locator('#workspace-sidebar').getAttribute('data-collapsed'),'true');
   assertContentBounds(await contentBounds(page));await capture(page,'1440-收起侧栏后立即跳转');
   await resumeSwipe(page);
-  await idle(page);await manager(page);return{geometry};
+  await idle(page);await scheduler(page);return{geometry};
  });
 
  for(const width of [1024,1440,1920])for(const collapsed of [false,true])await check(`${width}电脑侧栏${collapsed?'收起':'展开'}时波浪仅覆盖内容区`,{width,height:width===1024?900:1080,collapsed},async page=>{
   const label=`${width}-${collapsed?'收起':'展开'}`;
   assert.equal(await page.locator('#workspace-sidebar').getAttribute('data-collapsed'),String(collapsed));
   await capture(page,label+'-跳转前');
-  await page.locator('.plan-context-actions a').click();
+  await scheduleEntry(page).click();
   const geometry=await contentBounds(page);assertContentBounds(geometry);
   await freezeAt(page,.25);
   await capture(page,label+'-内容区卷入');
   await resumeSwipe(page);
-  await idle(page);await manager(page);await capture(page,label+'-目标编辑落地');
+  await idle(page);await scheduler(page);await capture(page,label+'-计划排期落地');
   assert.equal(await page.locator('#root').evaluate(element=>element.inert),false);
   return{geometry,timing:await declaredTiming(page)};
  });

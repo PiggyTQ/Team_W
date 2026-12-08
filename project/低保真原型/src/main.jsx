@@ -58,6 +58,7 @@ import './site-quality.css';
 import ExecutionDesk from './ExecutionDesk';
 import LearningTaskFocus from './LearningTaskFocus';
 import MyResources from './MyResources';
+import LearningModeSlide from './LearningModeSlide';
 import LearningLibrary from './LearningLibrary';
 import {clearResourceProjects,resourceProjectErrorMessage} from './resource-project-client';
 import ReviewDesk from './ReviewDesk';
@@ -199,6 +200,7 @@ import './workspace-navigation-proportions.css';
 import './workspace-responsive.css';
 import './public-layout.css';
 import './disclosure-motion.css';
+import './horizontal-pane-slide.css';
 // Real-account mode never reads the prototype's persisted login flag or private
 // business records. Business APIs will be added in a separate slice.
 const livePageRecords=new Map();
@@ -289,9 +291,9 @@ function App() {
   const freeAssistantPage=path==='/assistant'&&(!tab||tab==='咨询与方案');
   const assistantDiscussionId=urlObj.searchParams.get('discussion');
   const discussionView=freeAssistantPage&&!!assistantDiscussionId;
-  const page = pages.find((p) => p[1] === (assessmentSubpage ? "/assessment" : projectPage ? "/learning" : taskPage ? "/assistant" : ["/plan/goals","/plan/schedule"].includes(path) ? "/plan" : path.startsWith("/work") ? "/work" : path.startsWith("/reports") ? "/reports" : path)) || pages[2];
+  const page = pages.find((p) => p[1] === (assessmentSubpage ? "/assessment" : projectPage ? "/learning" : taskPage ? "/assistant" : path==='/plan/schedule' ? "/plan" : path.startsWith("/work") ? "/work" : path.startsWith("/reports") ? "/reports" : path)) || pages[2];
   const adjustingPlan=path==='/plan'&&(!tab||tab==='计划总览')&&urlObj.searchParams.get('adjust')==='1';
-  const goalEditing=path==='/plan/goals',scheduling=path==='/plan/schedule',planSubpage=goalEditing||scheduling||adjustingPlan,pageTitle=assessmentExamplePage?'综合评估示例':simulationPage?'能力评估':mbtiPage?'MBTI 兴趣偏好测评':educationPage?'填写学历':goalEditing?'目标编辑':scheduling?'计划排期':adjustingPlan?'方案调整':taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:page[2];
+  const scheduling=path==='/plan/schedule',planSubpage=scheduling||adjustingPlan,pageTitle=assessmentExamplePage?'综合评估示例':simulationPage?'能力评估':mbtiPage?'MBTI 兴趣偏好测评':educationPage?'填写学历':scheduling?'计划排期':adjustingPlan?'方案调整':taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:page[2];
   const publicRoute=path==='/'||path==='/companion';
   const authPage=path==='/auth';
   const onAuthPage=useRef(authPage);
@@ -783,8 +785,8 @@ function App() {
       <PlanAdjustment s={s} open={open} update={update} expanded/>
     </>;
     const unified = planSubpage || tab !== '复盘' && tab !== '执行';
-    return <><PageHead title={scheduling ? '计划排期' : goalEditing ? '目标编辑' : tab === '复盘' ? '实践复盘' : unified ? '目标与行动计划' : '行动推进台'} description={scheduling ? '安排目标与行动的执行时间，确认后可在日历查看。' : goalEditing ? '按周、月、年统一制定和管理目标。' : tab === '复盘' ? '记录实际结果、反馈、困难与下一步。' : '从目标到每周安排，在同一处规划和推进。'} />
- {unified && <UnifiedPlan key={SERVER_AUTH?authUser?.id:'local'} storageScope={SERVER_AUTH?authUser?.id:'local'} command={SERVER_AUTH?workspace.command:null} s={s} open={open} link={link} go={go} goalEditing={goalEditing} scheduling={scheduling} scheduleGoalId={urlObj.searchParams.get('goal')} scheduleTaskId={urlObj.searchParams.get('task')} calendarDate={urlObj.searchParams.get('calendarDate')} goalEditPeriod={urlObj.searchParams.get('period')} goalView={urlObj.searchParams.get('goalView')} precheck={precheck} startTask={startTask} update={update} />}
+    return <><PageHead title={scheduling ? '计划排期' : tab === '复盘' ? '实践复盘' : unified ? '目标与行动计划' : '行动推进台'} description={scheduling ? '创建计划并安排执行日期，确认后可在日历查看。' : tab === '复盘' ? '记录实际结果、反馈、困难与下一步。' : '从目标到每周安排，在同一处规划和推进。'} />
+ {unified && <UnifiedPlan key={SERVER_AUTH?authUser?.id:'local'} storageScope={SERVER_AUTH?authUser?.id:'local'} command={SERVER_AUTH?workspace.command:null} s={s} open={open} link={link} go={go} scheduling={scheduling} scheduleGoalId={urlObj.searchParams.get('goal')} scheduleTaskId={urlObj.searchParams.get('task')} schedulePeriod={urlObj.searchParams.get('period')} scheduleAddRequested={urlObj.searchParams.get('add')==='1'} calendarDate={urlObj.searchParams.get('calendarDate')} goalView={urlObj.searchParams.get('goalView')} precheck={precheck} startTask={startTask} update={update} />}
  {tab === '执行' && !unified && <ExecutionDesk s={s} link={link}/>}
  {tab === "复盘" && <div className="action-cycle"><ReviewDesk s={s} taskId={urlObj.searchParams.get("task")} update={update} link={link} open={open} go={go} tell={tell}/></div>}
  </>;
@@ -839,11 +841,13 @@ function App() {
       download={download}/>;
   }
   function learningPage() {
+    const ownerId=authUser?.id,ownerKey=SERVER_AUTH?ownerId:'local';
     return <><PageHead title="学习与实践中心" description="选择项目开展实践，将完成的成果积累为自己的资源。" />
       {tabs(['资源中心','我的资源'])}
-      {tab==='学习资料库'?<LearningLibrary key={SERVER_AUTH?authUser?.id:'local'} url={url} move={move} link={link} live={SERVER_AUTH}/>
-       :tab==='我的资源'?<MyResources key={SERVER_AUTH?authUser?.id:'local'} s={s} url={url} move={move} link={link} live={SERVER_AUTH} ownerId={authUser?.id}/>
-       :<><LearningTaskFocus s={s} url={url} link={link} open={open} startTask={startTask}/><LearningCatalogue live={SERVER_AUTH} catalog={workspace.catalog} catalogError={workspace.catalogError} retryCatalog={workspace.retryCatalog} s={s} url={url} move={move} link={link} open={open} precheck={precheck} startTask={startTask}/></>}</>;
+      {tab==='学习资料库'?<LearningLibrary key={ownerKey} url={url} move={move} link={link} live={SERVER_AUTH}/>
+       :<LearningModeSlide key={ownerKey} mode={tab==='我的资源'?'resources':'centre'} url={url}
+        centre={paneUrl=><><LearningTaskFocus s={s} url={paneUrl} link={link} open={open} startTask={startTask}/><LearningCatalogue live={SERVER_AUTH} catalog={workspace.catalog} catalogError={workspace.catalogError} retryCatalog={workspace.retryCatalog} s={s} url={paneUrl} move={move} link={link} open={open} precheck={precheck} startTask={startTask}/></>}
+        resources={paneUrl=><MyResources s={s} url={paneUrl} move={move} link={link} live={SERVER_AUTH} ownerId={ownerId}/>} />}</>;
   }
   function workPage() {
     const t = s.tasks.find((t2) => t2.id === id);
@@ -1004,7 +1008,7 @@ function App() {
     })}>撤回内容版本</B></>}<AdminHistory record={s.adminContent}/></Panel></>;
   }
   function reportPage() {
-    return <ReportWorkspace s={reportState} tab={tab} id={id} link={link} open={open} update={update} go={go} tell={tell} createReport={createReport} reportSnapshot={reportSnapshot} defaultBody={defaultBody} tabs={tabs} />;
+    return <ReportWorkspace s={reportState} tab={tab} id={id} accountId={authUser?.id} link={link} open={open} update={update} go={go} tell={tell} createReport={createReport} reportSnapshot={reportSnapshot} defaultBody={defaultBody} tabs={tabs} />;
   }
   function download(name, text, type = "text/plain;charset=utf-8") {
     const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type }));

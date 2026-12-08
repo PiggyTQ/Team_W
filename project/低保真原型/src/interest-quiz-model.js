@@ -95,3 +95,10 @@ export function getInterestAssessmentResult(value) {
     || !validSavedItems(interestSkills, value.skills, 'rating', isSkillRating)) return null;
   return value;
 }
+
+export function workStyleSummarySource(result) {
+  const saved = getInterestAssessmentResult(result);
+  if (!saved) return null;
+  const choices = interestWorkStyles.map(({id}) => saved.workStyles.find(choice => choice.id === id).value);
+  return `work-style-v1:${choices.join(',')}`;
+}

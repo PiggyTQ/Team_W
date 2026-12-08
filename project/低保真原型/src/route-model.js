@@ -21,14 +21,25 @@ const aliases={
  '/reports':{'报告':'职业报告','简历':'岗位简历'}
 };
 
-// Keep object IDs, filters, return locations and hashes while repairing only tab.
+// Keep object IDs, filters, return locations and hashes when resolving legacy routes.
 export function normalizeWorkspaceRoute(value){
  const url=new URL(value,'http://prototype.local');
  const periods=['week','month','year'];
- if(url.pathname==='/plan'&&url.searchParams.has('goalForm')){const period=url.searchParams.get('goalForm');url.pathname='/plan/goals';url.searchParams.set('period',periods.includes(period)?period:'week');for(const key of ['goalForm','goalView','tab'])url.searchParams.delete(key);}
- if(url.pathname==='/plan/goals'){url.searchParams.delete('tab');const period=url.searchParams.get('period');if(period&&!periods.includes(period))url.searchParams.set('period','week');}
+ if(url.pathname==='/plan'&&url.searchParams.has('goalForm')){
+  const period=url.searchParams.get('goalForm');
+  url.pathname='/plan/schedule';
+  url.searchParams.delete('goalForm');
+  url.searchParams.set('add','1');
+  url.searchParams.set('period',periods.includes(period)?period:'week');
+ }
+ if(url.pathname==='/plan/goals')url.pathname='/plan/schedule';
  if(url.pathname==='/plan'&&url.searchParams.get('goalView')==='undated'){url.pathname='/plan/schedule';url.searchParams.delete('goalView');url.searchParams.delete('tab');}
- if(url.pathname==='/plan/schedule'){url.searchParams.delete('tab');url.searchParams.delete('goalView');if(url.searchParams.get('goal')?.trim())url.searchParams.delete('task');else url.searchParams.delete('goal');}
+ if(url.pathname==='/plan/schedule'){
+  url.searchParams.delete('tab');
+  url.searchParams.delete('goalView');
+  if(url.searchParams.has('period')&&!periods.includes(url.searchParams.get('period')))url.searchParams.set('period','week');
+  if(url.searchParams.get('goal')?.trim())url.searchParams.delete('task');else url.searchParams.delete('goal');
+ }
  if(assistantTaskPage(url.pathname))url.searchParams.delete('tab');
  const key=url.pathname.startsWith('/work/')?'/work':url.pathname.startsWith('/reports/')?'/reports':url.pathname;
  const folds={'/careers':{'薪酬参考':['企业与岗位','focus','salary']},'/plan':{'方案调整':['计划总览','adjust','1']},'/settings':{'资料与隐私':[null,'section','records'],'资料授权':[null,'section','authorization'],'导出与删除':[null,'section','data'],'反馈状态':[null,'section','feedback'],'偏好与支持':[null],'偏好与通知':[null]}};

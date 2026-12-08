@@ -67,7 +67,7 @@ export default function SkillJourneyPage({state,url,move,link,live,workspace,upd
       <div className="skill-map-actions">
         {career&&<button type="button" className="skill-control" onClick={()=>move('/career-map?view=choose')}>{j.changeCareer}</button>}
         <button type="button" className="skill-control" onClick={onGuide}><ProductIcon name="route" size={17}/>{t.guide}</button>
-        {career&&params.get('from')==='report'&&link('/reports?career='+career+'#projects',language==='en'?'Return to career report':'返回职业报告')}
+        {career&&params.get('from')==='report'&&link('/reports?career='+career+'#requirements',language==='en'?'Return to career report':'返回职业报告')}
       </div>
     </header>
     {!career?<CareerChoice {...{j,memory,pick}} current={memory.career||state.goal}/>:tree?<JourneyBody key={tree.id+':'+tree.version}

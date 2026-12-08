@@ -1,0 +1,87 @@
+{
+  "records": [
+    {
+      "case": "account report: keyboard height and focus",
+      "open": {
+        "sizes": [
+          64,
+          197,
+          502,
+          824,
+          992
+        ],
+        "end": 1033,
+        "focus": true
+      },
+      "close": {
+        "middle": 424,
+        "stillOpen": true,
+        "end": 52,
+        "open": false
+      }
+    },
+    {
+      "case": "account knowledge: content mounts, retargets and is retained until close",
+      "reads": 1,
+      "lazy": {
+        "values": [
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          86,
+          87,
+          88,
+          90,
+          91,
+          93,
+          94,
+          95,
+          99,
+          103,
+          108,
+          115,
+          123,
+          134,
+          145,
+          159,
+          175,
+          194,
+          213,
+          235,
+          259,
+          283,
+          308,
+          333,
+          359,
+          383,
+          406,
+          428,
+          449,
+          467,
+          485,
+          501,
+          516,
+          529
+        ],
+        "end": 541,
+        "open": true,
+        "children": 6
+      },
+      "lazyClose": {
+        "childrenDuring": 6,
+        "closed": true
+      }
+    }
+  ],
+  "errors": []
+}

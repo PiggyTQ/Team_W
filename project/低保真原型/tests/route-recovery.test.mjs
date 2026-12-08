@@ -16,9 +16,17 @@ test('日程别名进入实际日程，失效页签恢复默认且保持对象',
 test('规范化幂等，已知页签和未参与的地址不被重定向',()=>{
  for(const route of ['/plan?tab=执行&view=calendar','/career-map?tab=职业关系&career=ops&node=branch:ops','/reports/report-demo','/auth?intent=%2Fcareers','/careers?tab=比较']){const r=normalizeWorkspaceRoute(route);assert.equal(r.invalidTab,false);assert.deepEqual(normalizeWorkspaceRoute(r.to),r);}
 });
-test('目标编辑二级页与旧制定链接保持可刷新且规范化幂等',()=>{
- for(const period of ['week','month','year']){const route=normalizeWorkspaceRoute('/plan?goalForm='+period+'&goalView=week&tab=执行');assert.equal(route.to,'/plan/goals?period='+period);assert.equal(route.invalidTab,false);assert.deepEqual(normalizeWorkspaceRoute(route.to),route);}
- assert.equal(normalizeWorkspaceRoute('/plan/goals?period=invalid').to,'/plan/goals?period=week');assert.equal(normalizeWorkspaceRoute('/plan/goals').to,'/plan/goals');assert.equal(normalizeWorkspaceRoute('/plan/goals?period=year&tab=复盘').to,'/plan/goals?period=year');
+test('撤下目标编辑页后仍可从旧链接进入排期和新增计划',()=>{
+ for(const period of ['week','month','year']){
+  const route=normalizeWorkspaceRoute('/plan?goalForm='+period+'&goalView=week&tab=执行');
+  assert.equal(route.to,'/plan/schedule?add=1&period='+period);
+  assert.equal(route.invalidTab,false);
+  assert.deepEqual(normalizeWorkspaceRoute(route.to),route);
+ }
+ assert.equal(normalizeWorkspaceRoute('/plan/goals?period=invalid').to,'/plan/schedule?period=week');
+ assert.equal(normalizeWorkspaceRoute('/plan/goals').to,'/plan/schedule');
+ assert.equal(normalizeWorkspaceRoute('/plan/goals?period=year&tab=复盘').to,'/plan/schedule?period=year');
+ assert.equal(normalizeWorkspaceRoute('/plan/goals?add=1&period=month&return=%2Fplan#schedule').to,'/plan/schedule?add=1&period=month&return=%2Fplan#schedule');
 });
 test('旧待排期地址迁移到独立排期页并保留对象与返回位置',()=>{
  for(const [key,id]of [['goal','period-goal-1'],['task','task-1']]){

@@ -1,0 +1,32 @@
+{
+  "results": [
+    {
+      "case": "Desktop Chinese: stable hover crossfade, pointer and keyboard, goal cancellation and recorded skills",
+      "size": [
+        98,
+        39
+      ],
+      "halfway": {
+        "color": "rgb(251, 229, 171)",
+        "actionOpacity": 0.802403,
+        "scale": "none",
+        "transitions": [
+          "background-color",
+          "border-bottom-color",
+          "border-left-color",
+          "border-right-color",
+          "border-top-color",
+          "color",
+          "opacity",
+          "transform",
+          "opacity",
+          "transform"
+        ]
+      }
+    },
+    {
+      "case": "English 390 px touch: reduced motion, direct entry and blank goal name"
+    }
+  ],
+  "errors": []
+}

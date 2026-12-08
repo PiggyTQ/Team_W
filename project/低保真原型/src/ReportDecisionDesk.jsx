@@ -6,12 +6,13 @@ import {savedReportBrief} from './output-workspace-model';
 import CareerReportEvidence from './CareerReportEvidence';
 import {buildCareerEvidence} from './career-evidence-model';
 import {reportInsights} from './report-insights-model';
-import {ReportGrowth,ReportRequirements,ReportNext} from './CareerReportPanels';
+import {ReportGrowth,ReportRequirements} from './CareerReportPanels';
 import {CareerReportAbilityPanel,CareerReportInterestPanel} from './CareerReportAssessmentPanels';
 import CareerReportRecommendations from './CareerReportRecommendations';
 import ProductIcon from './ProductIcon';
 import {useLanguage} from './i18n/render';
 import {detailsDisclosureOpen} from './disclosure-motion';
+import useHorizontalPaneSlide from './useHorizontalPaneSlide';
 import copy from './i18n/report-full-ui.json';
 import './career-report.css';
 import './career-report-modules.css';
@@ -27,26 +28,28 @@ const modules=[
  {id:'interests',title:'兴趣爱好',icon:'heart',description:'回看你喜欢的工作任务、场景和工作方式。'},
  {id:'recommendations',title:'综合职业推荐',icon:'compass',description:'对照能力记录与兴趣结果，挑选值得进一步探索的职业。'}
 ];
-const detailFromHash=()=>['requirements','projects'].find(id=>location.hash==='#'+id);
-const moduleFromHash=()=>detailFromHash()?'recommendations':modules.find(module=>location.hash==='#'+module.id)?.id||modules[0].id;
+const moduleIds=modules.map(module=>module.id);
+const opensRequirements=()=>['#requirements','#projects'].includes(location.hash);
+const moduleFromHash=()=>opensRequirements()?'recommendations':moduleIds.find(id=>location.hash==='#'+id)||moduleIds[0];
 
-export default function ReportDecisionDesk({s,link}){
+export default function ReportDecisionDesk({s,link,accountId,active:reportActive}){
  const language=useLanguage(),t=copy[language];
  const sources=s.reportSources||{status:'loading'};
  const report=useMemo(()=>buildCareerReport(s,{uploads:sources.status==='ready'?sources.uploads:undefined,
   planRecords:sources.planRecords,getSkillTree:sources.getSkillTree}),[s,sources.status,sources.uploads,sources.planRecords,sources.getSkillTree]);
  const evidence=useMemo(()=>buildCareerEvidence(s,report.projects),[s,report]);
- const [active,setActive]=useState(moduleFromHash);
+ const [{id:active,animate},setSelection]=useState(()=>({id:moduleFromHash(),animate:false}));
+ const slide=useHorizontalPaneSlide(active,moduleIds,'report-tab-slide',animate);
  const [target,setTarget]=useState(()=>new URLSearchParams(location.search).get('career'));
  const insights=useMemo(()=>reportInsights(s,report,evidence,target),[s,report,evidence,target]);
  const ready=sources.status==='ready'&&!sources.planError;
- const tabs=useRef({}),details=useRef({});
+ const tabs=useRef({}),requirements=useRef(null);
  const taskTitle=(id,title)=>{
   const task=s.tasks.find(row=>row.id===id);
   return task?.title?.trim()===title?taskCopy(task,'title'):title;
  };
  const choose=(id,focus=false)=>{
-  setActive(id);
+  setSelection(current=>id===current.id?current:{id,animate:true});
   history.replaceState(history.state,'',location.pathname+location.search+'#'+id);
   if(focus)tabs.current[id]?.focus();
  };
@@ -59,11 +62,10 @@ export default function ReportDecisionDesk({s,link}){
  };
  useEffect(()=>{
   const restoreDetail=()=>{
-   const detail=details.current[detailFromHash()];
-   if(detail)detail.open=true;
+   if(opensRequirements()&&requirements.current)requirements.current.open=true;
   };
   const restoreRoute=()=>{
-   setActive(moduleFromHash());
+   setSelection({id:moduleFromHash(),animate:false});
    setTarget(new URLSearchParams(location.search).get('career'));
    restoreDetail();
   };
@@ -84,7 +86,7 @@ export default function ReportDecisionDesk({s,link}){
  };
  const inspect=id=>{
   changeTarget(id,'#requirements');
-  const detail=details.current.requirements;
+  const detail=requirements.current;
   const summary=detail.querySelector(':scope > summary');
   if(!detailsDisclosureOpen(detail))summary.click();
   summary.focus();
@@ -104,10 +106,12 @@ export default function ReportDecisionDesk({s,link}){
      <ProductIcon name={icon} size={22}/><span>{title}</span>
     </button>)}
    </nav>
-   <div className="career-report-body">
-    {modules.map(({id,title,description})=><section key={id} role="tabpanel" tabIndex={0}
-      className="career-report-section career-report-module" aria-labelledby={'report-tab-'+id} hidden={active!==id}
-      id={'career-report-'+id} data-report-section={id}>
+   <div ref={slide.stage} className="career-report-body horizontal-pane-stage" data-report-tab-slide={slide.direction}
+    data-pane-sliding={slide.direction?'':undefined}>
+    {modules.map(({id,title,description})=><section key={id} role="tabpanel" tabIndex={active===id?0:-1}
+      ref={element=>{slide.panels.current[id]=element;}} className="career-report-section career-report-module"
+      aria-labelledby={'report-tab-'+id} hidden={!slide.panes.includes(id)} inert={active!==id} aria-hidden={active!==id||undefined}
+      id={'career-report-'+id} data-report-section={id} data-slide-pane="">
      <header><div><h2>{title}</h2><p>{description}</p></div></header>
      {id==='ability-background'&&<>
       <CareerReportAbilityPanel {...{s,evidence,link}}/>
@@ -119,17 +123,12 @@ export default function ReportDecisionDesk({s,link}){
        </div>
       </details>
      </>}
-     {id==='interests'&&<CareerReportInterestPanel {...{s,link}}/>}
+     {id==='interests'&&<CareerReportInterestPanel {...{s,link,accountId}} active={reportActive&&active===id}/>}
      {id==='recommendations'&&<>
       {sources.status==='ready'&&<CareerReportRecommendations {...{s,insights,evidence,link,choose,inspect}}/>}
-      <div className="career-report-module-details">
-       <details id="requirements" className="career-report-module-detail" ref={element=>{details.current.requirements=element;}}>
-        <summary>职业要求与核对依据</summary><div><ReportRequirements {...common}/></div>
-       </details>
-       <details id="projects" className="career-report-module-detail" ref={element=>{details.current.projects=element;}}>
-        <summary>能力补足与下一步</summary><div><ReportNext {...common}/></div>
-       </details>
-      </div>
+      <details id="requirements" className="career-report-module-detail" ref={requirements}>
+       <summary>职业要求与核对依据</summary><div><ReportRequirements {...common}/></div>
+      </details>
      </>}
     </section>)}
    </div>

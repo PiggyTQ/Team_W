@@ -230,6 +230,12 @@ html body #root#root#root#root #main .career-report.report-full.career-report-mo
 
   & .career-report-module-list li::marker { color: #4d7998; }
 
+  & .career-report-education-notes {
+    padding-block: 10px;
+    border-top: 1px solid #c5d7e478;
+    overflow-wrap: anywhere;
+  }
+
   & .career-report-module-list :is(.report-status, time) { margin-inline-start: 8px; }
 
   & .career-report-interest-type {
@@ -383,8 +389,6 @@ html body #root#root#root#root #main .career-report.report-full.career-report-mo
 
   & .career-report-module-empty p { margin: 0; color: var(--report-copy); }
 
-  & .career-report-module-details { display: grid; gap: 10px; }
-
   & details.career-report-module-detail {
     min-width: 0;
     padding: 0;
@@ -406,18 +410,40 @@ html body #root#root#root#root #main .career-report.report-full.career-report-mo
   & .career-report-module-detail[open] > summary { border-bottom: 1px solid var(--report-line); }
 
   & .career-report-module-detail > div { min-width: 0; padding: 16px; }
+
+  & .report-work-style-summary {
+    display: grid;
+    min-width: 0;
+    gap: 10px;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--report-line);
+  }
+
+  & .report-work-style-summary > p { margin: 0; color: var(--report-copy); line-height: 1.7; overflow-wrap: anywhere; }
+
+  & .report-work-style-actions { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+  & .report-work-style-actions:empty { display: none; }
+  & .report-work-style-actions > button { min-height: 44px; }
+
+  & .report-work-style-actions > .report-work-style-disable {
+    padding-inline: 0;
+    border: 0;
+    background: transparent;
+    color: #1b5a8a;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
 }
 
 @container report-modules (max-width: 660px) {
   html body #root#root#root#root #main .career-report.report-full.career-report-modules {
     & .career-report-module-grid,
     & .career-report-module-grid[data-layout=interest],
-    & .report-requirement-branches,
-    & .report-next-paths > article { grid-template-columns: minmax(0, 1fr); }
+    & .report-requirement-branches { grid-template-columns: minmax(0, 1fr); }
 
     & .career-report-module-tabs > button { flex-direction: column; gap: 3px; padding: 7px 4px; }
     & .career-report-module-detail > div { padding: 12px; }
-    & .report-outcome > header, & .report-continue { flex-wrap: wrap; }
+    & .report-outcome > header { flex-wrap: wrap; }
   }
 }
 
@@ -425,7 +451,6 @@ html body #root#root#root#root #main .career-report.report-full.career-report-mo
   html body #root#root#root#root #main .career-report.report-full.career-report-modules {
     & .career-report-module-tabs > button { --ui-type-body: .875rem; }
     & .career-report-module-tabs > button > span { overflow-wrap: anywhere; }
-    & .report-next-paths nav { grid-template-columns: minmax(0, 1fr); }
     & .report-requirement-branches :is(header, li) { flex-wrap: wrap; }
     & .report-role-selector { flex-wrap: wrap; }
     & .report-role-selector select { min-width: 0; }

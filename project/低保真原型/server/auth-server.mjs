@@ -10,6 +10,7 @@ import {createBusinessStore} from './business-store.mjs';
 import {createKnowledgeStore} from './knowledge-store.mjs';
 import {createPublicTranslations} from './public-translations.mjs';
 import {agentFromEnvironment} from './agent/service.mjs';
+import {createWorkStyleSummaries} from './agent/work-style-summary.mjs';
 import {createAgentWorkflow} from './agent/workflow.mjs';
 import {createDiscussionWorkflow} from './agent/discussion-workflow.mjs';
 import {CHAT_AGENT_BODY_BYTES} from '../src/chat-attachments-contract.js';
@@ -71,6 +72,7 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
   const learningLibrary=createLearningLibrary({loadPack:business.guidancePack,db,now});
   const learningPlanner=createLearningPlanner({business,library:learningLibrary,now});
   const agent=agentFactory(business);
+  const workStyleSummaries=createWorkStyleSummaries({db,business,agent,limitProvider:limitAgentProvider});
   const workflow=createAgentWorkflow({db,business,now,knowledge:reviewedLibrary(business.guidancePack),loadPack:business.guidancePack});
   const discussion=createDiscussionWorkflow({db,business,now});
   const agentOperations=createAgentOperations(db,{now});
@@ -108,6 +110,10 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
     const keyHash=hash(key),row=db.prepare('SELECT count,reset_at FROM rate_limits WHERE key=?').get(keyHash);
     if(row&&row.reset_at>now()&&row.count>=max)throw Object.assign(failure('RATE_LIMITED',429),{retryAfter:Math.max(1,Math.ceil((row.reset_at-now())/1000))});
     db.prepare('INSERT INTO rate_limits VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET count=excluded.count,reset_at=excluded.reset_at').run(keyHash,row&&row.reset_at>now()?row.count+1:1,row&&row.reset_at>now()?row.reset_at:now()+window);
+  }
+  function limitAgentProvider(userId) {
+    limit(`agent-minute:${userId}`,10,60000);
+    limit(`agent-day:${userId}`,60,86400000);
   }
   const server=http.createServer(async(req,res)=>{
     operations.begin(req,res);
@@ -178,7 +184,7 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
           if(assetMatch){const asset=business.courseLibrary.asset(assetMatch[1],assetMatch[2],assetMatch[3]);res.setHeader('Content-Type',asset.mime);res.setHeader('Content-Disposition',`attachment; filename="course-material${asset.filename.match(/\.[a-z0-9]+$/)?.[0]||'.txt'}"; filename*=UTF-8''${encodeURIComponent(asset.filename)}`);res.setHeader('Content-Length',asset.bytes);res.setHeader('Cross-Origin-Resource-Policy','same-origin');res.setHeader('X-Content-SHA256',asset.sha256);res.end(Buffer.from(asset.body));return;}
           if(path==='/api/system/capabilities'){const courses=business.courseLibrary.availability(),agentState=agent.capabilities(user.id);send(200,{schemaVersion:4,workspacePersistence:true,businessCommands:commands.types,commandReceiptRetentionDays:30,adminRoles:administration.roles(user.id),emailRecovery:mail.enabled,emailVerification:mail.enabled,ai:agentState.enabled,agent:agentState,coursesPending:courses.published!==courses.count,publishedCourses:courses.published,courseDownloads:courses.published>0,accountDeletion:true,knowledgeCatalog:!!knowledge,demoData:!!knowledge,evidenceComparison:!!knowledge,reportCompilation:!!knowledge});return;}
           if(path.startsWith('/api/catalog/')&&knowledge){const result=knowledge.get(path,new URL(req.url,'http://localhost').searchParams);if(result!==undefined){send(200,publicCopy.envelope(result));return;}}
-          if(path==='/api/workspace/export'){business.audit(user.id,'WORKSPACE_EXPORTED');res.setHeader('Content-Disposition','attachment; filename="career-growth-data.json"');send(200,{exportedAt:new Date(now()).toISOString(),...business.read(user.id),skillBank:commands.bank.exportData(user.id),resourceProjects:business.resourceProjects.exportData(user.id),agentWorkflow:workflow.history(user.id),agentMemory:workflow.readMemory(user.id),agentOperations:agentOperations.read(user.id),personalContext:business.personalContext.exportData(user.id)});return;}
+          if(path==='/api/workspace/export'){business.audit(user.id,'WORKSPACE_EXPORTED');res.setHeader('Content-Disposition','attachment; filename="career-growth-data.json"');send(200,{exportedAt:new Date(now()).toISOString(),...business.read(user.id),skillBank:commands.bank.exportData(user.id),resourceProjects:business.resourceProjects.exportData(user.id),agentWorkflow:workflow.history(user.id),agentMemory:workflow.readMemory(user.id),agentOperations:agentOperations.read(user.id),personalContext:business.personalContext.exportData(user.id),workStyleSummary:workStyleSummaries.exportData(user.id)});return;}
           const match=path.match(/^\/api\/records\/([a-zA-Z]+)(?:\/([^/]+))?$/);
           if(match){send(200,business.records(user.id,match[1],match[2]?decodeURIComponent(match[2]):undefined));return;}
           throw failure('NOT_FOUND',404);
@@ -229,14 +235,28 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
           send(200,workflow[action](user.id,data));return;
         }
         if(req.method==='POST'&&path==='/api/agent/respond'){
-          limit(`agent-minute:${user.id}`,10,60000);
-          limit(`agent-day:${user.id}`,60,86400000);
+          limitAgentProvider(user.id);
           const data=await readJSON(req,CHAT_AGENT_BODY_BYTES),controller=new AbortController();
           const cancel=()=>{if(!res.writableEnded)controller.abort();};
           res.on('close',cancel);
           try{send(200,await agent.respond(user.id,data,{signal:controller.signal,stillAuthorized:()=>session(req)?.id===user.id}));}
           finally{res.removeListener('close',cancel);}
           return;
+        }
+        if(path==='/api/reports/work-style-summary'){
+          if(req.method==='DELETE'){send(200,workStyleSummaries.revoke(user.id));return;}
+          if(req.method==='POST'){
+            const input=await readJSON(req,1024);
+            if(session(req)?.id!==user.id)throw failure('SESSION_EXPIRED',401);
+            let summary;
+            try {summary=await workStyleSummaries.respond(user.id,input);}
+            catch(error) {
+              if(error.status&&session(req)?.id===user.id&&workStyleSummaries.isEnabled(user.id))error.fields={...error.fields,workStyleEnabled:true};
+              throw error;
+            }
+            if(session(req)?.id!==user.id)throw failure('SESSION_EXPIRED',401);
+            send(200,summary);return;
+          }
         }
         if(req.method==='POST'&&['/api/services/assessment','/api/services/report','/api/services/report-preview'].includes(path)){
           const data=await readJSON(req,path.endsWith('/report-preview')?768*1024:8192),saved=business.read(user.id);
@@ -249,7 +269,14 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
           if(path.endsWith('/assessment')){const analysis=knowledge.assess(saved.state);send(200,{analysis,baseVersion:saved.revision,publicTranslations:publicCopy.envelope({skillRows:analysis.skillRows,dimensions:analysis.dimensions,notice:analysis.notice}).publicTranslations});return;}
           send(200,knowledge.report(saved.state,data.language));return;
         }
-        if(req.method==='PUT'&&path==='/api/workspace'){const data=await readJSON(req,768*1024);if(data.actorId!==user.id)throw failure('ACCOUNT_CHANGED',409);send(200,business.save(user.id,data));return;}
+        if(req.method==='PUT'&&path==='/api/workspace'){
+          const data=await readJSON(req,768*1024);
+          if(data.actorId!==user.id)throw failure('ACCOUNT_CHANGED',409);
+          const previousSource=workStyleSummaries.beforeWorkspaceSave(user.id);
+          const receipt=business.save(user.id,data);
+          if(!receipt.duplicate)void workStyleSummaries.workspaceSaved(user.id,previousSource).catch(()=>console.warn('Work style summary refresh unavailable'));
+          send(200,receipt);return;
+        }
         throw failure('NOT_FOUND',404);
       }
       if(req.method==='GET'&&['/api/auth/session','/api/auth/me'].includes(path)) {
@@ -297,7 +324,7 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
           }else if(path.endsWith('/clear-workspace')) {
             if(data.confirmation!=='CLEAR_WORKSPACE')throw failure('CONFIRMATION_REQUIRED',400);
             db.exec('BEGIN IMMEDIATE');let cleared;
-            try{cleared=business.clear(user.id,data.baseVersion);workflow.purge(user.id);agentOperations.purge(user.id);commands.purge(user.id);db.exec('COMMIT');}catch(error){db.exec('ROLLBACK');throw error;}
+            try{cleared=business.clear(user.id,data.baseVersion);workflow.purge(user.id);agentOperations.purge(user.id);commands.purge(user.id);workStyleSummaries.revoke(user.id);db.exec('COMMIT');}catch(error){db.exec('ROLLBACK');throw error;}
             try{db.exec('PRAGMA wal_checkpoint(TRUNCATE)');}catch{console.warn('Database checkpoint deferred after committed workspace clear');}
             send(200,cleared);
           }else {
@@ -340,7 +367,7 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
   server.requestTimeout=15000;server.headersTimeout=10000;server.maxHeadersCount=50;
   const cleanup=setInterval(()=>{try{db.prepare('DELETE FROM sessions WHERE expires_at<=? OR last_seen<=?').run(now(),now()-IDLE_AGE);db.prepare('DELETE FROM rate_limits WHERE reset_at<=?').run(now());business.maintenance();workflow.maintenance();commands.maintenance();mail.cleanup();administration.cleanup();}catch{operations.maintenanceFailed();console.error(JSON.stringify({code:'MAINTENANCE_FAILED'}));}},60000);cleanup.unref();
   const mailTimer=setInterval(()=>mail.deliver().catch(()=>operations.maintenanceFailed()),mailDeliveryIntervalMs);mailTimer.unref();
-  server.on('close',()=>{clearInterval(mailTimer);mail.stop();clearInterval(cleanup);hashing.close();operations.close();agent.close?.();knowledge?.close();db.close();});
+  server.on('close',()=>{clearInterval(mailTimer);mail.stop();clearInterval(cleanup);hashing.close();operations.close();workStyleSummaries.close();agent.close?.();knowledge?.close();db.close();});
   return server;
 }
 

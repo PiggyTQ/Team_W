@@ -137,7 +137,7 @@ function WorkStatus({ task, link, s }) {
   ];
   return <nav className="work-status milestone-trail" aria-label="任务过程与独立状态">{steps.map(step=>React.cloneElement(link(step.to,<><span className="milestone-symbol">{step.done?<ControlIcon name="check" size={15}/>:<i/>}</span><span className="milestone-copy"><span>{step.label}</span><small>{step.text}</small></span><ControlIcon name="arrow" size={14}/></>),{key:step.label,'data-recorded':step.done}))}</nav>;
 }
-function ReportWorkspace({ s, tab, id, link, open, update, go, tell, createReport, reportSnapshot, defaultBody, tabs }) {
+function ReportWorkspace({ s, tab, id, accountId, link, open, update, go, tell, createReport, reportSnapshot, defaultBody, tabs }) {
   const [editing, setEditing] = useState(false);
   const r = s.reports.find((r2) => r2.id === id);
   const draft=resumeStudioDraft(s),studioFacts=orderedResumeFacts(s,draft),selectedFacts=draft.claimIds.map(id=>confirmed(s).find(c=>c.id===id)).filter(Boolean),targetJob=s.jobs.find(j=>j.id===draft.target);
@@ -161,7 +161,7 @@ function ReportWorkspace({ s, tab, id, link, open, update, go, tell, createRepor
     go(`/reports/${n.id}`);
     setEditing(false);
     tell("\u5DF2\u4FDD\u5B58\u65B0\u5FEB\u7167\uFF0C\u65E7\u7248\u672C\u672A\u8986\u76D6\u3002");
-  }}>人工编辑另存新版本</button></> : withdrawn ? <p>引用已不可访问，请先更新报告依据。</p> : <ThematicReport body={r.body} all/>}</section><aside className="report-reference"><h2>这份内容从哪里来？</h2><p>确认材料</p><ReportReferences s={s} r={r} />{!r.claimIds.length && <p className="muted">尚无确认材料，报告保留缺项。</p>}<div className="next-links">{link("/assessment", "\u56DE\u4E8B\u5B9E\u6E90\u4FEE\u6539 \u2192")}{link("/plan", "\u56DE\u8BA1\u5212\u4FEE\u6539 \u2192")}</div><button onClick={() => open("reportMerge", { reportId: r.id, old: withdrawn ? "" : s.reportDrafts?.[r.id] ?? r.body, new: defaultBody(r), choice: "\u4FDD\u7559\u4EBA\u5DE5\u6BB5\u843D" })}>按新依据建立草稿 / 对比冲突</button><p className="caption">人工内容与新依据冲突时逐项选择；撤回引用不能通过手写绕过。</p></aside></div><ReportVersionTrail key={r.id} s={s} report={r} link={link}/></> : <ReportDecisionDesk s={s} link={link}/>;
+  }}>人工编辑另存新版本</button></> : withdrawn ? <p>引用已不可访问，请先更新报告依据。</p> : <ThematicReport body={r.body} all/>}</section><aside className="report-reference"><h2>这份内容从哪里来？</h2><p>确认材料</p><ReportReferences s={s} r={r} />{!r.claimIds.length && <p className="muted">尚无确认材料，报告保留缺项。</p>}<div className="next-links">{link("/assessment", "\u56DE\u4E8B\u5B9E\u6E90\u4FEE\u6539 \u2192")}{link("/plan", "\u56DE\u8BA1\u5212\u4FEE\u6539 \u2192")}</div><button onClick={() => open("reportMerge", { reportId: r.id, old: withdrawn ? "" : s.reportDrafts?.[r.id] ?? r.body, new: defaultBody(r), choice: "\u4FDD\u7559\u4EBA\u5DE5\u6BB5\u843D" })}>按新依据建立草稿 / 对比冲突</button><p className="caption">人工内容与新依据冲突时逐项选择；撤回引用不能通过手写绕过。</p></aside></div><ReportVersionTrail key={r.id} s={s} report={r} link={link}/></> : <ReportDecisionDesk s={s} link={link} accountId={accountId} active={tab !== "岗位简历"}/>;
   return <div className="output-workspace"><PageHead title={tab === "岗位简历" ? "岗位求职简历" : "职业综合报告"} description={tab === "岗位简历" ? "围绕目标选经历，核对表达后保存与导出。" : "综合个人评估、目标计划与学习实践，形成岗位建议和项目补充方案。"} />{tabs(["\u804C\u4E1A\u62A5\u544A", "\u5C97\u4F4D\u7B80\u5386"])}
     <ReportModeSlide mode={tab === "岗位简历" ? "resume" : "report"} {...{report,resume}}/>
   </div>;

@@ -1,0 +1,30 @@
+{
+  "results": [
+    {
+      "case": "desktop, correct career, cross-career exclusion, update and refresh",
+      "initial": [
+        1,
+        8
+      ],
+      "after": [
+        2,
+        7
+      ]
+    },
+    {
+      "case": "English 390 px and no self-ratings",
+      "counts": [
+        0,
+        9
+      ]
+    },
+    {
+      "case": "isolated account, career and puzzle state persist and match the report",
+      "counts": [
+        1,
+        8
+      ]
+    }
+  ],
+  "pageErrors": []
+}

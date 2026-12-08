@@ -56,7 +56,6 @@ export default function CareerReportRecommendations({s,insights,evidence,link,ch
    <div className="career-report-candidates">
     {candidates.map(candidate=><CareerCandidate key={candidate.role.id} {...{candidate,language,link,inspect}}/>)}
    </div>
-   <p className="report-footnote">建议依据来自站内技能记录与已保存的兴趣结果，适合用来选择下一项职业体验。</p>
   </>:<div className="career-report-module-empty">
    <p>{statusText[status]}</p>
    <div className="career-report-candidate-actions">

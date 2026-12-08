@@ -2,10 +2,11 @@ import {careers, confirmed} from './model.js';
 
 // Information coverage is categorical. Counts never represent ability or verification.
 export const hasProfileValue = value => typeof value === 'string' && !/^(未知|未填写|未提供|待补充|无|未定|unknown|n\/a|[-—])$/i.test(value.trim()) && Boolean(value.trim());
+export const assessmentCareerFor = s => careers.find(c => c.id === (s.assessmentCareer || s.goal)) || careers[0];
 export function profileInsights(s) {
   const facts = confirmed(s), pending = s.claims.filter(c => ['待确认','疑似重复','矛盾'].includes(c.status));
   const contributions = facts.filter(c => hasProfileValue(c.contribution));
-  const career = careers.find(c => c.id === (s.assessmentCareer || s.goal)) || careers[0];
+  const career = assessmentCareerFor(s);
   const related = facts.filter(c => c.skill === career.skill);
   const conditions = [['地域偏好',s.preferences.location],['时间与工作约束',s.preferences.constraint]].filter(([,v]) => hasProfileValue(v));
   const reviews = (s.reviews || []).filter(r => ['result','feedback','reason','next'].some(k => hasProfileValue(r[k])));

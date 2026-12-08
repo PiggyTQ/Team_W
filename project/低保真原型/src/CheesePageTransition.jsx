@@ -5,7 +5,7 @@ import {assistantTasks} from './assistant-task-model';
 import {workspaceAnchor} from './site-quality-model';
 import './cheese-page-transition.css';
 
-const planPaths=new Set(['/plan','/plan/goals','/plan/schedule']);
+const planPaths=new Set(['/plan','/plan/schedule']);
 const planMode=url=>url.searchParams.get('tab')==='复盘'?'review':url.searchParams.get('tab')==='执行'&&url.searchParams.get('view')!=='calendar'?'execution':'overview';
 const isAssistantHome=url=>url.pathname==='/assistant'&&!url.searchParams.get('discussion')&&['','咨询与方案'].includes(url.searchParams.get('tab')||'');
 const isPageChange=(from,to,assessmentAction)=>{
@@ -63,7 +63,10 @@ function assessmentFocus(url){
 
 function focusPage(){
  if(document.querySelector('dialog[open]'))return;
- const target=assessmentFocus(new URL(location.href))||document.querySelector('.plan-stage-view:not([hidden]) [data-stage-heading]')||document.querySelector('.screen-heading h1,#main h1')||document.getElementById('main');
+ const url=new URL(location.href);
+ const planName=url.pathname==='/plan/schedule'&&url.searchParams.get('add')==='1'?document.querySelector('.scheduler-editor input[name=title]'):null;
+ if(planName){planName.focus({preventScroll:true});planName.scrollIntoView({block:'nearest'});return;}
+ const target=assessmentFocus(url)||document.querySelector('.plan-stage-view:not([hidden]) [data-stage-heading]')||document.querySelector('.screen-heading h1,#main h1')||document.getElementById('main');
  if(target){if(target.tabIndex<0&&!target.hasAttribute('tabindex'))target.tabIndex=-1;target.focus({preventScroll:true});}
 }
 

@@ -7,7 +7,6 @@ import ProductIcon from './ProductIcon';
 import {PlanCardPattern,PlanContextDecoration} from './PlanDecoration';
 import PlanStage from './PlanStage';
 import PlanGoalDetail from './PlanGoalDetail';
-import PlanGoalEditorPage from './PlanGoalEditorPage';
 import PlanSchedulerPage from './PlanSchedulerPage';
 import PlanTaskDetail from './PlanTaskDetail';
 import PlanLegacyImport from './PlanLegacyImport';
@@ -105,11 +104,9 @@ function PlanOverview({groups,show,link}){
  </section>;
 }
 
-export default function UnifiedPlan({s,open,link,go,goalEditing=false,goalEditPeriod,goalView,scheduling=false,scheduleGoalId,scheduleTaskId,calendarDate,precheck,startTask,update,command,storageScope='local'}){
+export default function UnifiedPlan({s,open,link,go,goalView,scheduling=false,scheduleGoalId,scheduleTaskId,scheduleAddRequested,schedulePeriod,calendarDate,precheck,startTask,update,command,storageScope='local'}){
  const today=planDateAt(Date.now(),planTimeZone(s)),{records,store,storageStatus,migration}=usePlanStageRecords(storageScope,{command,accountRecords:s.planRecords,tasks:s.tasks});
- const live=!!command;
- if(goalEditing)return <><PlanLegacyImport migration={migration}/><PlanGoalEditorPage {...{s,open,link,today,records,store,storageStatus,live}} period={goalEditPeriod}/></>;
- if(scheduling)return <><PlanLegacyImport migration={migration}/><PlanSchedulerPage {...{s,records,store,storageStatus,update,command,link,precheck}} goalId={scheduleGoalId} taskId={scheduleTaskId}/></>;
+ if(scheduling)return <><PlanLegacyImport migration={migration}/><PlanSchedulerPage {...{s,today,records,store,storageStatus,update,command,link,go,precheck}} goalId={scheduleGoalId} taskId={scheduleTaskId} addRequested={scheduleAddRequested} requestedPeriod={schedulePeriod}/></>;
  const groups=planStatusGroups(s,records),{review}=stageTaskGroups(s,records,today),reviewIds=new Set(review.map(task=>task.id));
  const back=onBack=>goalView?()=>go('/plan'):onBack;
  const taskView=(id,title,{tasks,goals},reviewTasks=false)=>({id,title,render:(onBack,entry)=><PlanTaskDetail {...{s,today,records,store,storageStatus,update,command,link,tasks,goals,reviewTasks,entry}} onBack={back(onBack)} view={id}/>});

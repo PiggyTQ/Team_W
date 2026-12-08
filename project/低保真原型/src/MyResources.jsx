@@ -24,7 +24,10 @@ export default function MyResources({s,url,move,link,live=false,ownerId}){
   event.preventDefault();if(busy)return;const form=event.currentTarget,data=new FormData(form);setError('');setNotice('');setBusy('upload');
   try{
    const project=await uploadResourceProject({title:data.get('title'),description:data.get('description'),contribution:data.get('contribution'),career:data.get('career'),completed:data.get('completed')==='on'},data.get('file'),{live,ownerId});
-   setUploads(previous=>[project,...previous]);setUploadOpen(false);setNotice('项目已保存到我的资源。');browse({source:'upload',career:null});uploadTrigger.current?.focus();
+   setUploads(previous=>[project,...previous]);setUploadOpen(false);setNotice('项目已保存到我的资源。');
+   if(uploadTrigger.current&&!uploadTrigger.current.closest('[inert]')&&location.pathname==='/learning'&&new URLSearchParams(location.search).get('tab')==='我的资源'){
+    browse({source:'upload',career:null});uploadTrigger.current.focus();
+   }
   }catch(err){setError(resourceProjectErrorMessage(err));}finally{setBusy('');}
  }
  async function download(item){

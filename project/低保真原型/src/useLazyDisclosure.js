@@ -13,7 +13,7 @@ export default function useLazyDisclosure(initialOpen = false) {
     clearTimeout(pending.current);
     setOpen(expanded);
     if (expanded) setPresent(true);
-    else if (!hasNativeDisclosureMotion() || matchMedia(disclosureMotionQuery).matches) setPresent(false);
+    else if (event.currentTarget.hasAttribute('data-disclosure-managed') || !hasNativeDisclosureMotion() || matchMedia(disclosureMotionQuery).matches) setPresent(false);
     else pending.current = setTimeout(() => setPresent(false), disclosureMotion.duration);
   }
 

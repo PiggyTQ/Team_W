@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="230" viewBox="0 0 780 230" role="img" aria-labelledby="title description">
+  <title id="title">综合职业推荐局部线框</title>
+  <desc id="description">候选职业卡片下方直接显示职业要求与核对依据折叠区。</desc>
+  <rect width="780" height="230" fill="#fff"/>
+  <rect x="20" y="20" width="740" height="190" rx="12" fill="#fafafa" stroke="#bbb"/>
+  <g fill="#222" font-family="Microsoft YaHei, sans-serif" text-anchor="start">
+    <text x="40" y="55" font-size="19" font-weight="700">综合职业推荐</text>
+    <g fill="#fff" stroke="#aaa">
+      <rect x="40" y="73" width="226" height="66" rx="6"/>
+      <rect x="277" y="73" width="226" height="66" rx="6"/>
+      <rect x="514" y="73" width="226" height="66" rx="6"/>
+      <rect x="40" y="156" width="700" height="34" rx="6"/>
+    </g>
+    <g font-size="14">
+      <text x="55" y="100">候选职业卡片</text>
+      <text x="292" y="100">候选职业卡片</text>
+      <text x="529" y="100">候选职业卡片</text>
+      <text x="58" y="178">▸ 职业要求与核对依据</text>
+    </g>
+    <path d="M55 119h120 M292 119h120 M529 119h120" stroke="#bbb" stroke-width="3"/>
+  </g>
+</svg>

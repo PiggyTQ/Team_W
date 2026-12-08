@@ -1,5 +1,6 @@
 /* Only the body moves. Native summary layout, markers and focus stay in place. */
 [data-disclosure-moving] {
+  overflow: hidden !important;
   overflow: clip !important;
   min-height: 0 !important;
 }
@@ -7,20 +8,20 @@
 [data-disclosure-content][hidden] { display: none !important; }
 
 @supports selector(details::details-content) and (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
-  :where(details:not(.public-mobile-menu,.workspace-utilities,.account-avatar-picker,.chat-demo-menu,.assistant-management-menu,.assistant-route-menu))::details-content {
+  :where(details:not([data-disclosure-managed],.public-mobile-menu,.workspace-utilities,.account-avatar-picker,.chat-demo-menu,.assistant-management-menu,.assistant-route-menu))::details-content {
     interpolate-size: allow-keywords;
     block-size: 0;
     overflow-y: clip;
     overflow-clip-margin: 4px;
   }
 
-  :where(details[open]:not(.public-mobile-menu,.workspace-utilities,.account-avatar-picker,.chat-demo-menu,.assistant-management-menu,.assistant-route-menu))::details-content {
+  :where(details[open]:not([data-disclosure-managed],.public-mobile-menu,.workspace-utilities,.account-avatar-picker,.chat-demo-menu,.assistant-management-menu,.assistant-route-menu))::details-content {
     block-size: auto;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    :where(details)::details-content {
-      transition: block-size 300ms cubic-bezier(.22,.72,.28,1), content-visibility 300ms allow-discrete;
+    :where(details:not([data-disclosure-managed]))::details-content {
+      transition: block-size 320ms cubic-bezier(.42,0,.35,1), content-visibility 320ms allow-discrete;
     }
 
     /* These menus float over adjacent content, so retain their overflow and positioning. */

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="530" viewBox="0 0 960 530" role="img" aria-labelledby="title desc">
+  <title id="title">职业报告工作风格 AI 总结局部线框</title>
+  <desc id="desc">展开区左栏显示一段总结，右栏显示技能自评。下方展示首次启用、更新等待和生成失败时的左栏。</desc>
+  <style>
+    text { fill: #292929; font: 15px "Microsoft Yahei", "Noto Sans CJK SC", sans-serif; }
+    .heading { font-size: 18px; font-weight: 700; }
+    .subheading { font-size: 15px; font-weight: 600; }
+    .muted { fill: #525252; }
+    .panel { fill: #fff; stroke: #bcbcbc; }
+    .divider { stroke: #d4d4d4; }
+    .placeholder { fill: #dcdcdc; }
+    .button { fill: #f0f0f0; stroke: #717171; }
+  </style>
+  <rect width="960" height="530" fill="#f4f4f4"/>
+  <text x="28" y="37" class="heading">工作风格总结 · 实施前局部线框</text>
+  <g>
+    <rect class="panel" x="28" y="59" width="904" height="213" rx="10"/>
+    <text x="48" y="92" class="heading">工作风格</text>
+    <text x="512" y="92" class="heading">技能自评</text>
+    <path class="divider" d="M48 106H456 M512 106H912 M512 174H912"/>
+    <text x="48" y="135" class="muted">一段基于已保存答复的 AI 总结</text>
+    <rect class="placeholder" x="48" y="150" width="408" height="9" rx="3"/>
+    <rect class="placeholder" x="48" y="168" width="330" height="9" rx="3"/>
+    <text x="48" y="223" text-decoration="underline">关闭 AI 总结</text>
+    <text x="512" y="134" class="subheading">原型制作</text>
+    <text x="512" y="156" class="muted">了解一些</text>
+    <text x="512" y="202" class="subheading">故障排查</text>
+    <text x="512" y="224" class="muted">能够完成</text>
+    <text x="512" y="250" class="muted">…</text>
+  </g>
+  <text x="28" y="312" class="heading">左栏状态</text>
+  <g>
+    <rect class="panel" x="28" y="328" width="320" height="172" rx="8"/>
+    <text x="45" y="358" class="subheading">首次启用</text>
+    <text x="45" y="388">将已保存的工作风格答复发送给</text>
+    <text x="45" y="412">DeepSeek。以后保存变更会自动更新。</text>
+    <rect class="button" x="45" y="438" width="128" height="39" rx="6"/>
+    <text x="65" y="463">启用 AI 总结</text>
+  </g>
+  <g>
+    <rect class="panel" x="365" y="328" width="258" height="172" rx="8"/>
+    <text x="382" y="358" class="subheading">更新中</text>
+    <text x="382" y="388">正在生成工作风格总结…</text>
+  </g>
+  <g>
+    <rect class="panel" x="640" y="328" width="292" height="172" rx="8"/>
+    <text x="657" y="358" class="subheading">生成失败</text>
+    <text x="657" y="388">工作风格总结暂时无法生成。</text>
+    <rect class="button" x="657" y="438" width="74" height="39" rx="6"/>
+    <text x="678" y="463">重试</text>
+  </g>
+</svg>

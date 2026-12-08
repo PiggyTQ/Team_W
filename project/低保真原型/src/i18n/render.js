@@ -8,7 +8,6 @@ import catalog from './site-complete-en.json' with {type:'json'};
 import reviewedCopy from './reviewed-en.json' with {type:'json'};
 import agentCopy from './agent-en.json' with {type:'json'};
 import stageCopy from './plan-stage-en.json' with {type:'json'};
-import goalManagerCopy from './goal-manager-en.json' with {type:'json'};
 import schedulerCopy from './plan-scheduler-en.json' with {type:'json'};
 import dailyExecutionCopy from './daily-execution-en.json' with {type:'json'};
 import resourceCentreCopy from './resource-centre-en.json' with {type:'json'};
@@ -28,7 +27,7 @@ import registrationPracticeCopy from './registration-practice-en.json' with {typ
 import assessmentMaterialsCopy from './assessment-materials-en.json' with {type:'json'};
 import careerReportModulesCopy from './career-report-modules-en.json' with {type:'json'};
 import careerReportAssessmentCopy from './career-report-assessment-en.json' with {type:'json'};
-Object.assign(catalog,registrationPracticeCopy,careerJobsExperienceCopy,careerReadingGuideTranslations,careerExperienceCopy,growthCopy,careerExplorationCopy,discussionCopy,agentCopy,stageCopy,goalManagerCopy,schedulerCopy,reviewedCopy,dailyExecutionCopy,resourceCentreCopy,learningPlanCopy,careerReportCopy,practiceProjectCopy,skillTreeCopy,skillLearningCopy,skillTeachingCopy,careerGrowthJobsCopy,skillPracticeActionCopy,skillCareerValueCopy,skillBankCopy,canaryGatePracticeCopy);
+Object.assign(catalog,registrationPracticeCopy,careerJobsExperienceCopy,careerReadingGuideTranslations,careerExperienceCopy,growthCopy,careerExplorationCopy,discussionCopy,agentCopy,stageCopy,schedulerCopy,reviewedCopy,dailyExecutionCopy,resourceCentreCopy,learningPlanCopy,careerReportCopy,practiceProjectCopy,skillTreeCopy,skillLearningCopy,skillTeachingCopy,careerGrowthJobsCopy,skillPracticeActionCopy,skillCareerValueCopy,skillBankCopy,canaryGatePracticeCopy);
 export const LANGUAGE_KEY='career-prototype-language';
 const initialLanguage=()=>{try{return globalThis.localStorage?.getItem(LANGUAGE_KEY)==='en'?'en':'zh';}catch{return 'zh';}};
 let language=initialLanguage();

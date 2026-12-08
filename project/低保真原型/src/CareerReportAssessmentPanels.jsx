@@ -1,15 +1,16 @@
-import React, {useId} from 'react';
+import React, {useId, useState} from 'react';
 import {
   assessmentEntry, assessmentSectionLink, careerSimulationPath, interestAssessmentPath, mbtiAssessmentPath,
 } from './assessment-hub-model';
-import {capabilityMastery} from './capability-puzzle-model';
+import {capabilityPuzzleState} from './capability-puzzle-model';
 import {educationEntryFields, educationEntryValue, educationFacts} from './completion-model';
 import {getInterestGroup, getInterestType} from './interest-assessment-model';
-import {getInterestAssessmentResult, interestDimensions, interestSkills, interestWorkStyles} from './interest-quiz-model';
+import {getInterestAssessmentResult, interestDimensions, interestSkills} from './interest-quiz-model';
 import {displayPublicText, useLanguage} from './i18n/render';
 import interestCopy from './i18n/interest-quiz-copy.json';
-import {hasProfileValue} from './profile-insights-model';
+import {assessmentCareerFor, hasProfileValue} from './profile-insights-model';
 import ProductIcon from './ProductIcon';
+import ReportWorkStyleSummary from './ReportWorkStyleSummary';
 
 function CardHeading({id, icon, title, action}) {
   return <header>
@@ -38,35 +39,37 @@ function BackgroundCard({s, link}) {
   return <section className="career-report-module-card" data-tone="warm" aria-labelledby={heading}>
     <CardHeading id={heading} icon="graduation" title="教育与经历"
       action={link(assessmentSectionLink('review'), '查看背景评估', 'career-report-module-link')}/>
-    {hasRecords ? <dl className="career-report-module-facts">
-      {!!confirmedEducation.length && <div>
-        <dt>已确认教育经历</dt>
-        <dd><ul className="career-report-module-list">{confirmedEducation.slice(0, 3).map(record => <li key={record.id}>
-          <bdi translate="no">{record.school}</bdi>
-          {hasProfileValue(record.major) && <> · <bdi translate="no">{record.major}</bdi></>}
-          {hasProfileValue(record.degree) && <> · {displayPublicText(record.degree)}</>}
-          {record.ongoing && <> · {'在读'}</>}
-        </li>)}</ul></dd>
-      </div>}
-      {!!earlierEducation.length && <div>
-        <dt>原有学历备注</dt>
-        <dd><ul className="career-report-module-list">{earlierEducation.map(({id, value}) =>
-          <li key={id}><bdi translate="no">{value}</bdi></li>)}</ul></dd>
-      </div>}
-      {!!awards.length && <div>
-        <dt>已确认奖项</dt>
-        <dd><ul className="career-report-module-list">{awards.slice(0, 3).map(award => <li key={award.id}>
-          {hasProfileValue(award.title) ? <bdi translate="no">{award.title}</bdi> : '未命名奖项'}
-        </li>)}</ul></dd>
-      </div>}
-      {!!experiences.length && <div>
-        <dt>已确认经历</dt>
-        <dd><ul className="career-report-module-list">{experiences.slice(0, 3).map(experience => <li key={experience.id}>
-          {hasProfileValue(experience.title) ? <bdi translate="no">{experience.title}</bdi> : '未命名经历'}
-          {experience.origin === '合成示例' && <span className="report-status is-demo">合成示例</span>}
-        </li>)}</ul></dd>
-      </div>}
-    </dl> : <div className="career-report-module-empty">
+    {hasRecords ? <div>
+      {!!confirmedEducation.length && <dl className="career-report-module-facts">
+        <div>
+          <dt>已确认教育经历</dt>
+          <dd><ul className="career-report-module-list">{confirmedEducation.slice(0, 3).map(record => <li key={record.id}>
+            <bdi translate="no">{record.school}</bdi>
+            {hasProfileValue(record.major) && <> · <bdi translate="no">{record.major}</bdi></>}
+            {hasProfileValue(record.degree) && <> · {displayPublicText(record.degree)}</>}
+            {record.ongoing && <> · {'在读'}</>}
+          </li>)}</ul></dd>
+        </div>
+      </dl>}
+      {!!earlierEducation.length && <ul className="career-report-module-list career-report-education-notes">
+        {earlierEducation.map(({id, value}) => <li key={id}><bdi translate="no">{value}</bdi></li>)}
+      </ul>}
+      {(awards.length > 0 || experiences.length > 0) && <dl className="career-report-module-facts">
+        {!!awards.length && <div>
+          <dt>已确认奖项</dt>
+          <dd><ul className="career-report-module-list">{awards.slice(0, 3).map(award => <li key={award.id}>
+            {hasProfileValue(award.title) ? <bdi translate="no">{award.title}</bdi> : '未命名奖项'}
+          </li>)}</ul></dd>
+        </div>}
+        {!!experiences.length && <div>
+          <dt>已确认经历</dt>
+          <dd><ul className="career-report-module-list">{experiences.slice(0, 3).map(experience => <li key={experience.id}>
+            {hasProfileValue(experience.title) ? <bdi translate="no">{experience.title}</bdi> : '未命名经历'}
+            {experience.origin === '合成示例' && <span className="report-status is-demo">合成示例</span>}
+          </li>)}</ul></dd>
+        </div>}
+      </dl>}
+    </div> : <div className="career-report-module-empty">
       <p>已确认的教育、奖项和经历会显示在这里。</p>
       {link(assessmentEntry, '添加教育或经历', 'button')}
     </div>}
@@ -74,32 +77,27 @@ function BackgroundCard({s, link}) {
   </section>;
 }
 
-function SkillsCard({preferences, passedSkills, link}) {
+function SkillsCard({s, passedSkills, link}) {
   const heading = useId();
   const language = useLanguage();
-  const mastery = Object.entries(capabilityMastery(preferences));
-  const mastered = mastery.filter(([, value]) => value).length;
-  const hasRecords = mastery.length || passedSkills.length;
+  const {masteredCount, unmasteredCount, recordedCount} = capabilityPuzzleState(assessmentCareerFor(s).id, s.preferences);
 
   return <section className="career-report-module-card" data-tone="blue" aria-labelledby={heading}>
     <CardHeading id={heading} icon="puzzle" title="技能记录"
       action={link(assessmentSectionLink('analysis'), '查看能力评估', 'career-report-module-link')}/>
-    {hasRecords ? <>
-      {!!mastery.length && <>
-        <h4>能力拼图记录</h4>
-        <dl className="career-report-module-facts" data-layout="counts">
-          <div><dt>拼图标记为已掌握</dt><dd>{mastered}</dd></div>
-          <div><dt>拼图标记为待掌握</dt><dd>{mastery.length - mastered}</dd></div>
-        </dl>
-      </>}
-      {!!passedSkills.length && <>
-        <h4><span>已通过的技能检验</span>{' '}<span className="career-report-module-count">{passedSkills.length}</span></h4>
-        <ul className="career-report-module-list">{passedSkills.slice(0, 3).map(skill => <li key={skill.id}>
-          {link(skill.to + '&from=report', skill.title[language], 'career-report-module-link')}
-          <time dateTime={skill.date}>{skill.date}</time>
-        </li>)}</ul>
-      </>}
-    </> : <div className="career-report-module-empty">
+    <h4>能力拼图记录</h4>
+    <dl className="career-report-module-facts" data-layout="counts">
+      <div><dt>已掌握拼图</dt><dd>{masteredCount}</dd></div>
+      <div><dt>未掌握拼图</dt><dd>{unmasteredCount}</dd></div>
+    </dl>
+    {!!passedSkills.length && <>
+      <h4><span>已通过的技能检验</span>{' '}<span className="career-report-module-count">{passedSkills.length}</span></h4>
+      <ul className="career-report-module-list">{passedSkills.slice(0, 3).map(skill => <li key={skill.id}>
+        {link(skill.to + '&from=report', skill.title[language], 'career-report-module-link')}
+        <time dateTime={skill.date}>{skill.date}</time>
+      </li>)}</ul>
+    </>}
+    {!recordedCount && !passedSkills.length && <div className="career-report-module-empty">
       <p>在能力评估记录技能，或到技能树完成检验。</p>
       {link(careerSimulationPath, '开始能力测评', 'button')}
     </div>}
@@ -108,25 +106,20 @@ function SkillsCard({preferences, passedSkills, link}) {
 
 export function CareerReportAbilityPanel({s, evidence, link}) {
   return <div className="career-report-module-grid">
-    <SkillsCard preferences={s.preferences} passedSkills={evidence?.passedSkills || []} link={link}/>
+    <SkillsCard s={s} passedSkills={evidence?.passedSkills || []} link={link}/>
     <BackgroundCard s={s} link={link}/>
   </div>;
 }
 
-function InterestDetails({result, language}) {
+function InterestDetails({result, language, active, accountId}) {
   const locale = language === 'en' ? 1 : 0;
-  return <details className="career-report-module-detail">
+  const [expanded, setExpanded] = useState(false);
+  return <details className="career-report-module-detail" onToggle={event => setExpanded(event.currentTarget.open)}>
     <summary>查看工作方式和技能自评</summary>
     <div className="career-report-module-grid">
       <div>
         <h3>{interestCopy.styles[locale]}</h3>
-        <dl className="career-report-module-facts">{interestWorkStyles.map(({id, topic, left, right}) => {
-          const {value} = result.workStyles.find(answer => answer.id === id);
-          return <div key={id}>
-            <dt>{topic[language]}</dt>
-            <dd>{value === 0 ? interestCopy.equal[locale] : (value < 0 ? left : right)[language]}</dd>
-          </div>;
-        })}</dl>
+        <ReportWorkStyleSummary {...{result, language, accountId}} active={active && expanded}/>
       </div>
       <div>
         <h3>{interestCopy.skills[locale]}</h3>
@@ -142,7 +135,7 @@ function InterestDetails({result, language}) {
   </details>;
 }
 
-export function CareerReportInterestPanel({s, link}) {
+export function CareerReportInterestPanel({s, link, active, accountId}) {
   const profileHeading = useId();
   const scoresHeading = useId();
   const language = useLanguage();
@@ -188,9 +181,8 @@ export function CareerReportInterestPanel({s, link}) {
           <div><span>{id} · {dimension.label[language]}</span><strong>{result.scores[id]}%</strong></div>
           <div className="career-report-interest-track" aria-hidden="true"><span style={{width: result.scores[id] + '%'}}/></div>
         </li>)}</ul>
-        <p className="report-footnote">{interestCopy.scoreNote[locale]}</p>
       </section>}
     </div>
-    {result && <InterestDetails result={result} language={language}/>}
+    {result && <InterestDetails {...{result, language, active, accountId}}/>}
   </>;
 }

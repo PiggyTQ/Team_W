@@ -6,6 +6,7 @@ import {discussionRoute} from './assistant-task-model';
 import {useLanguage} from './i18n/render';
 import AssistantSymbol from './AssistantSymbols';
 import {authMessage} from './auth-contract';
+import DisclosureContent from './DisclosureContent';
 
 export const DiscussionEnvironment=createContext(null);
 const tutorKey=tutor=>[tutor?.skillId,tutor?.section,tutor?.worksheetStep].join('/');
@@ -32,8 +33,9 @@ export default function LearningDiscussion({context,disabled=false,children}){
   const main=document.getElementById('main'),dock=slots.dock;let frame;
   const fit=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const top=Math.max(88,dock.getBoundingClientRect().top);dock.style.setProperty('--tutor-height',Math.max(380,window.innerHeight-top-18)+'px');});};
   fit();window.addEventListener('resize',fit);main?.addEventListener('scroll',fit,{passive:true});
-  return()=>{cancelAnimationFrame(frame);window.removeEventListener('resize',fit);main?.removeEventListener('scroll',fit);dock.style.removeProperty('--tutor-height');};
+  return()=>{cancelAnimationFrame(frame);window.removeEventListener('resize',fit);main?.removeEventListener('scroll',fit);};
  },[visible,topic,slots.dock]);
+ useLayoutEffect(()=>()=>slots.dock?.style.removeProperty('--tutor-height'),[slots.dock]);
  useEffect(()=>{
   if(!visible||!topic)return;
   const escape=e=>{if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open],[popover]:popover-open'))return;e.preventDefault();env?.liveAgent.cancel();setVisible(false);requestAnimationFrame(()=>trigger.current?.focus({preventScroll:true}));};
@@ -59,10 +61,12 @@ export default function LearningDiscussion({context,disabled=false,children}){
   }catch(e){if(snapshot===latest.current)setError(authMessage(e.code,language));}
  };
  const launcher=<span className="learning-tutor-launcher"><button data-learning-discussion-trigger ref={trigger} type="button" disabled={opening} aria-label={en?'Ask Cheese Scholar':'向芝识分子问询'} aria-expanded={expanded} aria-controls="learning-tutor-panel" onClick={()=>expanded?close():begin()}><AssistantSymbol name="brain" size={20}/><span>{en?'Cheese Scholar Tutor':'芝识分子 Tutor'}</span><AssistantSymbol name={expanded?'chevronDown':'chevron'} size={15}/></button>{error&&<span className="learning-tutor-error" role="alert">{error}</span>}</span>;
- const panel=expanded&&<aside id="learning-tutor-panel" className="learning-discussion-sidebar" aria-label={en?'Learning discussion':'学习讨论'} onKeyDown={e=>{if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();close();}}}><DiscussionWorkbench {...env} conv={conv} compact onClose={close} onExpand={expand}/></aside>;
+ const panel=<DisclosureContent as="aside" open={expanded} id="learning-tutor-panel" className="learning-discussion-sidebar" aria-label={en?'Learning discussion':'学习讨论'} onKeyDown={e=>{if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();close();}}}>
+  {conv&&matchesContext(conv)&&<DiscussionWorkbench {...env} conv={conv} compact onClose={close} onExpand={expand}/>}
+ </DisclosureContent>;
  return <>
   {!disabled&&slots.trigger&&createPortal(launcher,slots.trigger)}
   <div className={'learning-discussion-layout'+(expanded?' has-learning-discussion':'')}><div className="learning-discussion-main">{children}</div></div>
-  {panel&&slots.dock&&createPortal(panel,slots.dock)}
+  {slots.dock&&createPortal(panel,slots.dock)}
  </>;
 }

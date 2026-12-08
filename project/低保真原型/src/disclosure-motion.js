@@ -1,6 +1,6 @@
 export const disclosureMotion = {
-  duration: 300,
-  easing: 'cubic-bezier(.22,.72,.28,1)',
+  duration: 320,
+  easing: 'cubic-bezier(.42,0,.35,1)',
   fill: 'both',
 };
 export const disclosureMotionQuery = '(prefers-reduced-motion: reduce)';
@@ -26,20 +26,59 @@ export function hasNativeDisclosureMotion() {
     CSS.supports('transition-behavior: allow-discrete');
 }
 
-// Browsers without intrinsic-size transitions still animate regular native summary clicks.
-// The inline fallback leaves controlled navigation, named groups and overlay menus to the browser.
+// Animate inline disclosures independently of native intrinsic-size transition support.
+// Named groups and floating menus retain their browser-managed layout.
 export function installDetailsMotion(root) {
-  if (hasNativeDisclosureMotion()) return;
   const reduced = matchMedia(disclosureMotionQuery);
   const effects = new Map();
 
   function finish(details, effect) {
     if (effects.get(details) !== effect) return;
     effects.delete(details);
+    effect.stopWatching?.();
     details.open = effect.open;
     effect.animation.cancel();
     details.removeAttribute('data-disclosure-moving');
     details.removeAttribute('data-disclosure-open');
+  }
+
+  function animate(details, effect, start, end, duration) {
+    effect.end = end;
+    const animation = details.animate([{height: start}, {height: end}], {...disclosureMotion, duration});
+    animation.id = 'details-disclosure';
+    effect.animation = animation;
+    animation.finished.then(() => {
+      if (effect.animation === animation) finish(details, effect);
+    }, () => {});
+  }
+
+  function watchOpening(details, effect) {
+    if (typeof ResizeObserver !== 'function') return;
+    const retarget = () => {
+      if (effects.get(details) !== effect || !details.getClientRects().length) return;
+      const moving = effect.animation;
+      const start = getComputedStyle(details).height;
+      const height = details.style.getPropertyValue('height');
+      const priority = details.style.getPropertyPriority('height');
+      // Measured height is currently supplied by the animation. Restore natural
+      // layout just for this read so a lazy mount or a wrapped line can retarget it.
+      details.style.setProperty('height', 'auto', 'important');
+      const end = getComputedStyle(details).height;
+      details.style.setProperty('height', height, priority);
+      if (end === effect.end) return;
+      const remaining = moving.effect.getTiming().duration - (moving.currentTime ?? 0);
+      moving.cancel();
+      animate(details, effect, start, end, Math.max(140, remaining));
+    };
+    const sizes = new ResizeObserver(retarget);
+    const observeChildren = () => {
+      sizes.disconnect();
+      for (const child of details.children) sizes.observe(child);
+    };
+    const children = new MutationObserver(() => {observeChildren();retarget();});
+    children.observe(details, {childList: true});
+    observeChildren();
+    effect.stopWatching = () => {children.disconnect();sizes.disconnect();};
   }
 
   function toggle(event) {
@@ -54,8 +93,10 @@ export function installDetailsMotion(root) {
     const previous = effects.get(details);
     const open = !(previous?.open ?? details.open);
     const start = getComputedStyle(details).height;
+    previous?.stopWatching?.();
     previous?.animation.cancel();
     details.removeAttribute('data-disclosure-moving');
+    details.setAttribute('data-disclosure-managed', '');
 
     // Measure the closed box without toggling the existing open state during a collapse.
     const style = getComputedStyle(details);
@@ -67,13 +108,14 @@ export function installDetailsMotion(root) {
     const closedHeight = Math.max(size(style.minHeight), summary.offsetHeight + size(heading.marginTop) + size(heading.marginBottom) + edges);
     details.open = true;
     const end = open ? getComputedStyle(details).height : `${closedHeight}px`;
+    const duration = Math.abs(parseFloat(end) - parseFloat(start)) >= 450 ? 380 : disclosureMotion.duration;
     event.preventDefault();
     details.setAttribute('data-disclosure-moving', '');
     details.setAttribute('data-disclosure-open', String(open));
-    const animation = details.animate([{height: start}, {height: end}], disclosureMotion);
-    const effect = {open, animation};
+    const effect = {open};
     effects.set(details, effect);
-    animation.finished.then(() => finish(details, effect), () => {});
+    animate(details, effect, start, end, duration);
+    if (open) watchOpening(details, effect);
   }
 
   const settle = () => { for (const [details, effect] of effects) finish(details, effect); };
@@ -85,5 +127,8 @@ export function installDetailsMotion(root) {
     reduced.removeEventListener('change', settle);
     window.removeEventListener('beforeprint', settle);
     settle();
+    for (const details of root.querySelectorAll('details[data-disclosure-managed]')) {
+      details.removeAttribute('data-disclosure-managed');
+    }
   };
 }

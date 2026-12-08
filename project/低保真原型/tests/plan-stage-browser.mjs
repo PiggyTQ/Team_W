@@ -1,6 +1,6 @@
 import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
-import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile} from 'node:fs/promises';
 import {KEY,makeTask,scenarioState} from '../src/model.js';
 import {blankGoal,emptyStageRecords,periodRange,savePeriodGoal,stageStorageKey} from '../src/plan-stage-model.js';
 
@@ -26,9 +26,10 @@ const stage=(page,id)=>page.locator(`.plan-stage[data-stage-view="${id}"][data-s
 async function enter(page,id){const c=page.locator(`[data-plan-card="${id}"]>.plan-wave-card`);const r=await c.boundingBox();await c.click({position:{x:r.width-15,y:r.height-12}});await stage(page,id).waitFor();}
 async function back(page,id){await detail(page,id).locator('.plan-detail-back').click();await stage(page,'overview').waitFor();}
 const read=page=>page.evaluate(KEY=>JSON.parse(localStorage.getItem(KEY)),KEY);
-const openGoalForm=async page=>{assert.equal(await page.locator('.goal-manager-dialog[open]').count(),0);await page.locator('.goal-manager-list-panel').getByRole('button',{name:'新增目标',exact:true}).click();await page.locator('.goal-manager-dialog[open]').waitFor();};
+const planEditor=page=>page.locator('.scheduler-form.scheduler-editor');
+const openPlanForm=async page=>{await page.getByRole('button',{name:'新增计划',exact:true}).click();await planEditor(page).waitFor();};
 const captureStage=async(page,path)=>page.screenshot({path,clip:await page.locator('.plan-stage').boundingBox()});
-const geometry=page=>page.evaluate(()=>{const selectors={module:'.plan-stage',header:'.app-header',sidebar:'#workspace-sidebar',heading:'.screen-heading',schedule:'.task-schedule',adjustment:'.plan-context-adjustment'};return Object.fromEntries(Object.entries(selectors).map(([key,selector])=>{const r=document.querySelector(selector).getBoundingClientRect();return[key,{x:r.x,y:r.y,width:r.width,height:r.height}];}));});
+const geometry=page=>page.evaluate(()=>{const selectors={module:'.plan-stage',header:'.app-header',sidebar:'#workspace-sidebar',heading:'.screen-heading',schedule:'.task-schedule',entry:'.plan-context-next'};return Object.fromEntries(Object.entries(selectors).map(([key,selector])=>{const r=document.querySelector(selector).getBoundingClientRect();return[key,{x:r.x,y:r.y,width:r.width,height:r.height}];}));});
 async function check(name,options,run){
  if(process.env.PLAN_STAGE_CASE&&!new RegExp(process.env.PLAN_STAGE_CASE).test(name))return;
  const{context,page}=await setup(options);
@@ -37,9 +38,16 @@ async function check(name,options,run){
  finally{await context.close();await writeFile(output+'/页面检查结果.json',JSON.stringify({results,errors},null,2));}
 }
 try{
- await check('原总览布局与底部入口',{base:true},async page=>{
-  assert.deepEqual(await geometry(page),JSON.parse(await readFile(output+'/修改前布局.json','utf8')));assert.equal(await page.locator('.plan-wave-card').count(),6);assert.equal(await page.locator('.plan-context-next a').getAttribute('href'),'/learning');
-  await page.locator('.plan-context-actions a').click();await page.locator('.goal-manager').waitFor();await page.locator('.goal-manager-back').click();await stage(page,'overview').waitFor();await captureStage(page,output+'/实际截图/总览-保留原布局.png');
+ await check('总览布局与计划排期入口',{base:true},async page=>{
+  const sizes=await geometry(page);
+  assert.equal(await page.locator('.plan-status-card').count(),3);
+  const entry=page.locator('.plan-context-next a');
+  assert.equal(await entry.getAttribute('href'),'/plan/schedule');
+  await entry.click();await page.locator('.plan-scheduler').waitFor();
+  await page.getByRole('button',{name:'新增计划',exact:true}).waitFor();
+  await page.locator('.scheduler-navigation a').click();await stage(page,'overview').waitFor();
+  assert.deepEqual(await geometry(page),sizes);
+  await captureStage(page,output+'/实际截图/总览-排期入口.png');
  });
  await check('五视图往返与外部逐帧稳定',{},async page=>{
   const baseline=await geometry(page),url=page.url(),history=await page.evaluate(()=>history.length),scroll=await page.evaluate(()=>({x:scrollX,y:scrollY}));
@@ -69,8 +77,24 @@ try{
   }
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),stageStorageKey('local')),before);await page.reload();await stage(page,'overview').waitFor();assert.deepEqual(await page.locator('.plan-goal-periods strong').allTextContents(),['3','3','3']);assert.equal((await read(page)).goal,original);await enter(page,'year');await captureStage(page,output+'/实际截图/年度目标-只读与里程碑.png');
  });
- await check('未提交输入保留且不进入查看页',{},async page=>{
-  await page.goto(origin+'/plan/goals?period=week');await page.locator('.goal-manager').waitFor();await openGoalForm(page);await page.getByLabel('目标名称',{exact:true}).fill('尚未提交的周目标');await page.getByLabel('目标说明',{exact:true}).fill('保留正在写的内容');await page.keyboard.press('Escape');await page.locator('.goal-manager-dialog[open]').waitFor({state:'hidden'});await page.locator('.goal-manager-preview').click();await stage(page,'week').waitFor();assert.equal(await detail(page,'week').locator('form,input,textarea,select').count(),0);assert.equal(await detail(page,'week').locator('[data-period-goal]').count(),3);assert.ok(!(await detail(page,'week').innerText()).includes('尚未提交的周目标'));await page.goto(origin+'/plan/goals?period=week');await page.locator('.goal-manager').waitFor();await openGoalForm(page);assert.equal(await page.getByLabel('目标名称',{exact:true}).inputValue(),'尚未提交的周目标');assert.equal(await page.getByLabel('目标说明',{exact:true}).inputValue(),'保留正在写的内容');await page.reload();await page.locator('.goal-manager').waitFor();await openGoalForm(page);assert.equal(await page.getByLabel('目标名称',{exact:true}).inputValue(),'尚未提交的周目标');
+ await check('旧草稿保留且不进入目标查看页',{},async page=>{
+  const key=stageStorageKey('local');
+  const previous=await page.evaluate(({key,draft})=>{
+   const records=JSON.parse(localStorage.getItem(key));records.drafts['week-goal']=draft;
+   const raw=JSON.stringify(records);localStorage.setItem(key,raw);return raw;
+  },{key,draft:{...blankGoal('week',today),title:'尚未提交的周目标',notes:'保留正在写的内容'}});
+  await page.goto(origin+'/plan/schedule?add=1&period=week');await planEditor(page).waitFor();
+  assert.equal(await planEditor(page).getByLabel('计划名称',{exact:true}).inputValue(),'尚未提交的周目标');
+  assert.equal(await planEditor(page).locator('textarea[name="notes"]').inputValue(),'保留正在写的内容');
+  await planEditor(page).getByRole('button',{name:'取消',exact:true}).click();
+  await planEditor(page).waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),previous);
+  await page.goto(origin+'/plan?goalView=week');await stage(page,'week').waitFor();
+  assert.equal(await detail(page,'week').locator('form,input,textarea,select').count(),0);
+  assert.equal(await detail(page,'week').locator('[data-period-goal]').count(),3);
+  assert.equal(await detail(page,'week').getByText('尚未提交的周目标',{exact:true}).count(),0);
+  await page.goto(origin+'/plan/schedule?add=1&period=week');await planEditor(page).waitFor();
+  assert.equal(await planEditor(page).getByLabel('计划名称',{exact:true}).inputValue(),'尚未提交的周目标');
  });
  await check('独立排期同步原任务与日期',{},async page=>{
   assert.equal(await page.locator('[data-plan-card="undated"] strong').innerText(),'8','Six goals plus two actions await scheduling');await page.locator('[data-plan-card="undated"] .plan-wave-card').click();await page.locator('.plan-scheduler').waitFor();assert.equal(await page.locator('[data-schedule-goal]').count(),6);await page.locator('[data-schedule-task="pending"] a').click();const future=periodRange('year',today).end,form=page.getByRole('form',{name:'计划排期表单',exact:true});await form.getByLabel('执行日期',{exact:true}).fill(future);await form.getByLabel('执行时间',{exact:true}).fill('14:30');await form.getByRole('button',{name:'确认排期',exact:true}).click();await page.locator('.scheduler-success').waitFor();const state=await read(page);assert.equal(state.tasks.find(t=>t.id==='pending').due,future);assert.equal(state.tasks.length,5);assert.equal(state.tasks.find(t=>t.id==='pending').title,'整理职位工作内容');await page.locator('.scheduler-navigation a').click();await stage(page,'overview').waitFor();assert.equal(await page.locator('[data-plan-card="undated"] strong').innerText(),'7','Six goals plus one action remain unscheduled');assert.equal(page.url(),origin+'/plan');const records=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),stageStorageKey('local'));assert.equal(records.taskMeta.pending.time,'14:30');
@@ -96,7 +120,13 @@ try{
   const before=await geometry(page);for(const id of ['week','month','year','actions','review']){await enter(page,id);assert.equal(await page.locator('.plan-curtain-panel').first().evaluate(el=>getComputedStyle(el).display),'none');assert.deepEqual(await geometry(page),before);await back(page,id);}await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('[data-plan-card="week"] button').click();await page.emulateMedia({reducedMotion:'reduce'});await stage(page,'week').waitFor();await back(page,'week');
  });
  for(const[flag,options]of[['不可写',{storageFailure:true}],['损坏记录',{corrupt:true}]])await check('本机存储'+flag,options,async page=>{
-  await page.goto(origin+'/plan/goals?period=week');await page.locator('.goal-manager').waitFor();await openGoalForm(page);const form=page.locator('.goal-manager-form');await form.getByLabel('目标名称',{exact:true}).fill('本次临时目标');await form.getByRole('button',{name:'保存并加入待排期',exact:true}).click();await page.locator('.goal-manager-preview').click();await stage(page,'week').waitFor();assert.ok((await detail(page,'week').innerText()).includes('仅在当前页面保留'));assert.ok((await detail(page,'week').innerText()).includes('本次临时目标'));if(options.corrupt)assert.equal(await page.evaluate(key=>localStorage.getItem(key),stageStorageKey('local')),'broken original record');
+  await page.goto(origin+'/plan/schedule');await page.locator('.plan-scheduler').waitFor();await openPlanForm(page);
+  const key=stageStorageKey('local'),before=await page.evaluate(key=>localStorage.getItem(key),key);
+  await planEditor(page).getByLabel('计划名称',{exact:true}).fill('本次临时计划');
+  await planEditor(page).getByRole('button',{name:'保存并加入待排期',exact:true}).click();
+  await page.locator('[data-schedule-goal]').getByText('本次临时计划',{exact:true}).waitFor();
+  await page.locator('.plan-scheduler .plan-detail-error').getByText(/仅在当前页面保留/).waitFor();
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),before);
  });
 }finally{await browser.close();await writeFile(output+'/页面检查结果.json',JSON.stringify({results,errors},null,2));}
 assert.deepEqual(errors,[]);assert.ok(results.length>0);assert.ok(results.every(r=>r.status==='pass'),'Some stage cases failed');

@@ -1,10 +1,10 @@
 import React, {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
-import {capabilityMastery, capabilitySkills, puzzleCell} from './capability-puzzle-model.js';
+import {capabilityPuzzleState, capabilitySkills, puzzleCell} from './capability-puzzle-model.js';
 import CapabilityPiece, {CapabilitySkillIcon} from './CapabilityPiece';
 import './capability-puzzle.css';
 
 export default function CapabilityPuzzle({careerId, preferences, onChange, heading, assessmentEntry, careerPicker, readOnly = false}) {
-  const skills = capabilitySkills(careerId), mastery = capabilityMastery(preferences);
+  const {skills, recordedCount} = capabilityPuzzleState(careerId, preferences);
   const [selectedId, setSelectedId] = useState(skills[0].id), [changed, setChanged] = useState(false);
   const [keyboardMode, setKeyboardMode] = useState(true), board = useRef(null);
   const focusAfterPaint = useRef(null);
@@ -12,8 +12,7 @@ export default function CapabilityPuzzle({careerId, preferences, onChange, headi
   const rows = Math.ceil(skills.length / puzzleCell.columns), padding = 10;
   const puzzleWidth = puzzleCell.width * puzzleCell.columns;
   const viewWidth = puzzleWidth + padding * 2, viewHeight = puzzleCell.height * rows + padding * 2;
-  const mastered = mastery[active.id] === true;
-  const recordedCount = skills.filter(skill => Object.hasOwn(mastery, skill.id)).length;
+  const mastered = active.selfRating === true;
   useEffect(() => {setSelectedId(capabilitySkills(careerId)[0].id); setChanged(false);}, [careerId]);
   useLayoutEffect(() => {
     const svg = board.current;
@@ -58,7 +57,7 @@ export default function CapabilityPuzzle({careerId, preferences, onChange, headi
         <div className="capability-legend" role="group" aria-label="掌握状态图例"><span data-mastered="true"><i aria-hidden="true"/>已掌握</span><span data-mastered="false"><i aria-hidden="true"/>未掌握</span></div>
       </div>
       <svg ref={board} className="capability-board" data-keyboard-mode={keyboardMode} viewBox={`0 0 ${viewWidth} ${viewHeight}`} preserveAspectRatio="xMidYMid meet" role="group" aria-label="职业能力拼图" aria-describedby={uid + '-keyboard-help'}>
-        {paintedSkills.map(({skill, index}) => <CapabilityPiece key={skill.id} skill={skill} index={index} rows={rows} padding={padding} uid={uid} has={mastery[skill.id] === true}
+        {paintedSkills.map(({skill, index}) => <CapabilityPiece key={skill.id} skill={skill} index={index} rows={rows} padding={padding} uid={uid} has={skill.selfRating === true}
           selected={active.id === skill.id} onSelect={select} onNavigate={navigate}/>)}
       </svg>
       <section className="capability-detail" id={uid + '-detail'} aria-labelledby={uid + '-detail-title'} data-mastered={mastered}>
@@ -67,8 +66,8 @@ export default function CapabilityPuzzle({careerId, preferences, onChange, headi
           <div className="capability-current"><span>当前状态</span><strong>{mastered ? '已掌握' : '未掌握'}</strong></div>
         </div></div>
         {!readOnly && <><div className="capability-record" role="group" aria-label="记录掌握状态">
-          <button type="button" data-mastery-choice="true" aria-pressed={mastery[active.id] === true} onClick={() => record(true)}>已掌握</button>
-          <button type="button" data-mastery-choice="false" aria-pressed={mastery[active.id] === false} onClick={() => record(false)}>未掌握</button>
+          <button type="button" data-mastery-choice="true" aria-pressed={active.selfRating === true} onClick={() => record(true)}>已掌握</button>
+          <button type="button" data-mastery-choice="false" aria-pressed={active.selfRating === false} onClick={() => record(false)}>未掌握</button>
         </div>
         <p className="capability-record-status" role="status">{changed ? '自评已更新' : ''}</p>
         {heading && <div className="capability-progress">

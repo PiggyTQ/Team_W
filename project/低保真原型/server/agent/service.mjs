@@ -184,18 +184,31 @@ export function createAgentService({business,provider=null,knowledge=createRevie
   let active=0;const users=new Set();
   const allowed=allowedUserIds===null?null:new Set(allowedUserIds);
   function capabilities(userId){return {enabled:enabled&&!!provider&&(allowed===null||allowed.has(userId)),accessMode:allowed===null?'all':'allowlist',modes:MODES,readOnly:true,promptVersion:PROMPT_VERSION,retrievalVersion:'public-fts5-v2',knowledgePolicy:'approved_agent_advice_only',market:'CN',language:'zh',externalConsentVersion:AI_CONSENT_VERSION,conversationHistory:true,proposals:false,...(configurationError?{configurationError}:{} ),...(!enabled||!provider?{unavailableReason:configurationError||'AI_NOT_CONFIGURED'}:allowed!==null&&!allowed.has(userId)?{unavailableReason:'AI_ACCESS_DENIED'}:{})};}
-  async function respond(userId,input,{stillAuthorized=()=>true,signal}={}) {
-    const request={...validateAgentRequest(input)};
+  function requireProvider(userId) {
     if(!enabled||!provider)fail('AI_NOT_CONFIGURED',503);
     if(allowed!==null&&!allowed.has(userId))fail('AI_ACCESS_DENIED',403);
+  }
+  function acquireProviderSlot(userId) {
+    if(active>=maxConcurrent||users.has(userId))fail('AI_BUSY',429);
+    active++;users.add(userId);
+    return ()=>{active--;users.delete(userId);};
+  }
+  async function summarizeWorkStyle(userId,messages) {
+    requireProvider(userId);
+    const release=acquireProviderSlot(userId);
+    try {return await provider.respond({messages});}
+    finally {release();}
+  }
+  async function respond(userId,input,{stillAuthorized=()=>true,signal}={}) {
+    const request={...validateAgentRequest(input)};
+    requireProvider(userId);
     if(signal?.aborted)fail('AI_CANCELLED',499);
     if(!stillAuthorized())fail('SESSION_EXPIRED',401);
     const saved=business.read(userId);
     if(saved.revision!==request.baseVersion)throw businessError('VERSION_CONFLICT',409,{currentVersion:saved.revision});
     if(request.conversationId!==undefined&&!saved.state.conversations.some(c=>c.id===request.conversationId))fail('NOT_FOUND',404);
     if(!hasExternalConsent(saved.state))fail('AI_CONSENT_REQUIRED',403);
-    if(active>=maxConcurrent||users.has(userId))fail('AI_BUSY',429);
-    active++;users.add(userId);
+    const release=acquireProviderSlot(userId);
     const start=now();
     try {
       const snapshot=knowledge.snapshot();
@@ -279,9 +292,9 @@ export function createAgentService({business,provider=null,knowledge=createRevie
         ...result,...(suggestionRefs.length?{suggestionRefs}:{}),...(discussion?{discussionBasis:discussion.basis}:{}),citations:evidence.filter(e=>used.has(e.id)),tools:trace,scope:{...request.scope},
         limitations:[...result.limitations,...(bounded.omitted?['部分证据因上下文上限未送入模型，本次结论仅覆盖已返回范围。']:[]),...(projectRows?[]:['材料原文最多取每项前2000字符，任务最多30项；不代表全部材料与任务。','引用ID与原文范围已校验；语义支持性仍需人工核对。','仅使用同主题近期问答；历史建议仍是未确认文本，未自动应用业务变更。'])],
         meta:{...meta,playbook,knowledgeUsed:meta.providerCalled&&retrievedSent.length>0,evidence:{retrievedCount:chunks.length,retrievedSentCount:meta.providerCalled?retrievedSent.length:0,sentIds:meta.providerCalled?evidence.map(row=>row.id):[],citedIds:[...used]},durationMs:Math.max(0,now()-start)}};
-    }finally{active--;users.delete(userId);}
+    }finally{release();}
   }
-  return {capabilities,respond,close:()=>provider?.close?.()};
+  return {capabilities,respond,summarizeWorkStyle,close:()=>provider?.close?.()};
 }
 
 export function agentFromEnvironment(business,env=process.env) {

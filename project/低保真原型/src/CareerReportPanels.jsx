@@ -3,8 +3,7 @@ import ProductIcon from './ProductIcon';
 import {taskCopy} from './native-task-copy';
 import {displayPublicText,useLanguage} from './i18n/render';
 import {careerDetailContent} from './career-detail-content';
-import {taskRoute} from './flow-navigation';
-import {skillTreeRoute} from './skill-tree-model';
+import {newPlanUrl} from './plan-stage-model';
 import './report-full.css';
 
 const excerpt=(value,length=500)=>typeof value==='string'&&value.length>length?value.slice(0,length)+'…':value;
@@ -93,27 +92,18 @@ export function ReportRequirements({insights,onTarget,t,link}){
   <div className="report-requirement-branches">{role.branches.map(branch=><section key={branch.id}>
    <header><h4>{pair(branch.title,language)}</h4><span>{branch.leaves.filter(leaf=>leaf.status!=='gap').length} / {branch.leaves.length}</span></header>
    <p>{pair(branch.purpose,language)}</p>
-   <ul>{branch.leaves.map(leaf=><li key={leaf.id}>{link(leaf.to,pair(leaf.title,language))}<span className={'report-status is-'+leaf.status}>{stateLabel(leaf,t)}</span></li>)}</ul>
+   <ul>{branch.leaves.map(leaf=>{
+    const title=pair(leaf.title,language);
+    return <li key={leaf.id}>
+     {link(leaf.to,title)}
+     {leaf.status==='gap'?React.cloneElement(link(newPlanUrl(),<>
+      <span className="report-gap-label" aria-hidden="true">{t.gapLabel}</span>
+      <span className="report-gap-action" aria-hidden="true">{t.gapAction}</span>
+     </>,'report-gap-plan'),{'aria-label':`${t.gapLabel} · ${t.gapAction} · ${title}`}):
+      <span className={'report-status is-'+leaf.status}>{stateLabel(leaf,t)}</span>}
+    </li>;
+   })}</ul>
   </section>)}</div>
   <div className="report-frameworks"><h3>{t.official}</h3>{role.frameworks.map(source=><a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.publisher} · {source.title}<ProductIcon name="external" size={14}/></a>)}</div>
- </>;
-}
-
-export function ReportNext({s,insights,onTarget,t,link}){
- const language=useLanguage(),role=insights.target;
- const active=s.tasks.find(task=>task.career===role.id&&!task.completed&&['待开始','进行中','受阻'].includes(task.status));
- return <>
-  <header className="report-subhead"><h3>{publicText(role.name)}</h3><RoleSelector {...{insights,onTarget,t}}/></header>
-  {active&&<div className="report-continue"><div><span>{t.continue}</span><h3 translate="no">{taskCopy(active,'title')}</h3></div>{link(taskRoute(s,active),t.continueTask,'button')}</div>}
-  <div className="report-next-paths">{insights.next.map(leaf=><article key={leaf.id} data-next-skill={leaf.id}>
-   <div><span className="report-next-branch">{pair(leaf.branch.title,language)}</span><h3>{pair(leaf.title,language)}</h3>
-    <p>{pair(leaf.lesson,language)}</p><span className={'report-status is-'+leaf.status}>{stateLabel(leaf,t)}</span></div>
-   <nav aria-label={pair(leaf.title,language)}>
-    {['learn','practice','check'].map((step,index)=>link(skillTreeRoute(role.id,{branch:leaf.branch.id,skill:leaf.id,step,from:'report'}),
-     <><span>{t[{learn:'learn',practice:'practice',check:'check'}[step]]}</span>{index<2&&<ProductIcon name="arrow" size={14}/>}</>,step==='check'&&leaf.status!=='gap'?'is-recommended':''))}
-   </nav>
-  </article>)}</div>
-  {!insights.next.length&&<p>{t.allPassed}</p>}
-  <div className="report-return-path"><p>{t.returnFlow}</p>{link('/career-map?career='+role.id+'&from=report',t.fullTree,'button')}</div>
  </>;
 }
