@@ -1,0 +1,58 @@
+[
+  {
+    "name": "desktop-account-zh",
+    "checks": [
+      "All three labelled cards are visible and stacked in order, with one sticky preview beside them and no editor tabs or preview modes",
+      "Name, contact, education selection and project ordering update the shared preview without view switching",
+      "Explicit source and job wording are contained in the Projects card and restore focus; the other cards stay visible",
+      "Readiness and review dialog save the selected resume and profile snapshot",
+      "Legacy report alias scrolls and focuses the Education card; reload retains draft and saved version"
+    ],
+    "screenshots": [
+      "account-desktop-stack-1440.png"
+    ],
+    "geometry": {
+      "cards": [
+        {
+          "x": 304,
+          "y": 384.984375,
+          "width": 463.703125,
+          "height": 502.015625,
+          "right": 767.703125,
+          "bottom": 887
+        },
+        {
+          "x": 304,
+          "y": 909,
+          "width": 463.703125,
+          "height": 247.84375,
+          "right": 767.703125,
+          "bottom": 1156.84375
+        },
+        {
+          "x": 304,
+          "y": 1178.84375,
+          "width": 463.703125,
+          "height": 479.40625,
+          "right": 767.703125,
+          "bottom": 1658.25
+        }
+      ],
+      "preview": {
+        "x": 787.703125,
+        "y": 384.984375,
+        "width": 618.296875,
+        "height": 795.96875,
+        "right": 1406,
+        "bottom": 1180.953125
+      },
+      "previewPosition": "sticky",
+      "viewport": 1440,
+      "scrollWidth": 1440
+    },
+    "pageErrors": [],
+    "modelRequests": [],
+    "externalRequests": [],
+    "passed": true
+  }
+]

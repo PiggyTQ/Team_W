@@ -1,0 +1,32 @@
+{
+  "results": [
+    {
+      "width": 1600,
+      "normal": {
+        "clientWidth": 1244,
+        "scrollWidth": 1244,
+        "overflowPixels": 0,
+        "dateOverflow": -0.016,
+        "scale": "none",
+        "animations": []
+      },
+      "hovering": {
+        "clientWidth": 1244,
+        "scrollWidth": 1245,
+        "overflowPixels": 1,
+        "dateOverflow": 0.575,
+        "scale": "1.00665",
+        "animations": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "button-motion"
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "errors": []
+}

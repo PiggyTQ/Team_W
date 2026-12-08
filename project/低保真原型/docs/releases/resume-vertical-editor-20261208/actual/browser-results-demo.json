@@ -1,0 +1,123 @@
+[
+  {
+    "name": "desktop-demo-zh",
+    "checks": [
+      "All three labelled cards are visible and stacked in order, with one sticky preview beside them and no editor tabs or preview modes",
+      "Name, contact, education selection and project ordering update the shared preview without view switching",
+      "Explicit source and job wording are contained in the Projects card and restore focus; the other cards stay visible",
+      "Readiness and review dialog save the selected resume and profile snapshot",
+      "Legacy report alias scrolls and focuses the Education card; reload retains draft and saved version"
+    ],
+    "screenshots": [
+      "desktop-stack-1440.png"
+    ],
+    "geometry": {
+      "cards": [
+        {
+          "x": 304,
+          "y": 325.390625,
+          "width": 463.703125,
+          "height": 502.015625,
+          "right": 767.703125,
+          "bottom": 827.40625
+        },
+        {
+          "x": 304,
+          "y": 849.40625,
+          "width": 463.703125,
+          "height": 247.84375,
+          "right": 767.703125,
+          "bottom": 1097.25
+        },
+        {
+          "x": 304,
+          "y": 1119.25,
+          "width": 463.703125,
+          "height": 479.40625,
+          "right": 767.703125,
+          "bottom": 1598.65625
+        }
+      ],
+      "preview": {
+        "x": 787.703125,
+        "y": 325.390625,
+        "width": 618.296875,
+        "height": 795.96875,
+        "right": 1406,
+        "bottom": 1121.359375
+      },
+      "previewPosition": "sticky",
+      "viewport": 1440,
+      "scrollWidth": 1440
+    },
+    "pageErrors": [],
+    "modelRequests": [],
+    "externalRequests": [],
+    "passed": true
+  },
+  {
+    "name": "narrow-demo-en",
+    "checks": [
+      "390px English layout presents three cards with preview below, with no horizontal overflow or retired buttons"
+    ],
+    "screenshots": [
+      "narrow-stack-390.png"
+    ],
+    "geometry": {
+      "cards": [
+        {
+          "x": 18,
+          "y": 595.171875,
+          "width": 354,
+          "height": 640.53125,
+          "right": 372,
+          "bottom": 1235.703125
+        },
+        {
+          "x": 18,
+          "y": 1249.703125,
+          "width": 354,
+          "height": 266.375,
+          "right": 372,
+          "bottom": 1516.078125
+        },
+        {
+          "x": 18,
+          "y": 1530.078125,
+          "width": 354,
+          "height": 649.515625,
+          "right": 372,
+          "bottom": 2179.59375
+        }
+      ],
+      "preview": {
+        "x": 18,
+        "y": 2199.59375,
+        "width": 354,
+        "height": 953.140625,
+        "right": 372,
+        "bottom": 3152.734375
+      },
+      "previewPosition": "static",
+      "viewport": 390,
+      "scrollWidth": 390
+    },
+    "pageErrors": [],
+    "modelRequests": [],
+    "externalRequests": [],
+    "passed": true
+  },
+  {
+    "name": "empty-demo-zh",
+    "checks": [
+      "Empty preview actions scroll and focus the relevant editor card without hiding the others"
+    ],
+    "screenshots": [
+      "desktop-empty-stack-1440.png"
+    ],
+    "pageErrors": [],
+    "modelRequests": [],
+    "externalRequests": [],
+    "passed": true
+  }
+]

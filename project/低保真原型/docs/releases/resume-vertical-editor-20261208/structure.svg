@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1020" viewBox="0 0 1440 1020" role="img" aria-labelledby="title description">
+  <title id="title">简历编辑区纵向排列灰阶线框</title>
+  <desc id="description">桌面左侧依次显示个人信息、学历背景、项目经历，右侧是单一成稿预览。窄屏按同样顺序排列三个区块，预览在下方。</desc>
+  <style>
+    text{font:15px "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#242424}
+    .page{fill:#f7f7f7;stroke:#bcbcbc}
+    .card{fill:#fff;stroke:#bdbdbd}
+    .field{fill:#f9f9f9;stroke:#cecece}
+    .bar{fill:#ededed;stroke:#d5d5d5}
+    .line{stroke:#d6d6d6;stroke-width:1}
+    .action{fill:#393939}
+    .on-action{fill:#fff}
+    .h1{font-size:26px;font-weight:700}
+    .h2{font-size:21px;font-weight:700}
+    .h3{font-size:17px;font-weight:700}
+    .note{font-size:13px;fill:#565656}
+    .small{font-size:13px}
+  </style>
+  <rect width="1440" height="1020" fill="#fff"/>
+  <text class="h1" x="32" y="48">岗位求职简历</text>
+  <text class="note" x="32" y="76">实施前灰阶线框</text>
+
+  <text class="h2" x="32" y="120">桌面</text>
+  <rect class="page" x="32" y="136" width="950" height="838" rx="14"/>
+  <text class="h3" x="56" y="178">岗位求职简历</text>
+  <text x="518" y="178">查看成稿 ↓</text>
+  <rect class="card" x="628" y="153" width="122" height="40" rx="8"/>
+  <text x="651" y="178">保存前检查</text>
+  <rect class="action" x="760" y="153" width="198" height="40" rx="8"/>
+  <text class="on-action" x="785" y="178">核对原文与措辞差异</text>
+
+  <rect class="card" x="56" y="214" width="406" height="238" rx="10"/>
+  <text class="h2" x="76" y="250">个人信息</text>
+  <text class="note" x="76" y="284">简历显示姓名</text>
+  <text class="note" x="251" y="284">目标岗位</text>
+  <rect class="field" x="76" y="297" width="164" height="36" rx="6"/>
+  <rect class="field" x="251" y="297" width="190" height="36" rx="6"/>
+  <text class="small" x="88" y="320">填写姓名</text>
+  <text class="small" x="263" y="320">通用简历</text>
+  <rect class="bar" x="76" y="346" width="365" height="84" rx="7"/>
+  <text x="90" y="375">简历联系资料</text>
+  <rect class="field" x="91" y="392" width="15" height="15" rx="3"/>
+  <text class="small" x="116" y="405">使用已确认的联系资料</text>
+
+  <rect class="card" x="56" y="464" width="406" height="172" rx="10"/>
+  <text class="h2" x="76" y="500">学历背景</text>
+  <rect class="field" x="76" y="519" width="365" height="48" rx="6"/>
+  <rect class="card" x="91" y="534" width="15" height="15" rx="3"/>
+  <text x="116" y="548">选择已确认的学历记录</text>
+  <text class="note" x="76" y="602">管理学历资料 →</text>
+
+  <rect class="card" x="56" y="648" width="406" height="221" rx="10"/>
+  <text class="h2" x="76" y="684">项目经历</text>
+  <rect class="field" x="76" y="704" width="365" height="54" rx="6"/>
+  <rect class="card" x="91" y="724" width="15" height="15" rx="3"/>
+  <text x="116" y="737">选择已确认的项目经历</text>
+  <rect class="card" x="76" y="772" width="169" height="37" rx="6"/>
+  <text class="small" x="91" y="796">归类与顺序</text>
+  <rect class="card" x="254" y="772" width="187" height="37" rx="6"/>
+  <text class="small" x="269" y="796">查看项目原文依据</text>
+  <text class="note" x="76" y="842">补充项目经历 →</text>
+
+  <text class="h2" x="484" y="247">成稿预览</text>
+  <rect class="card" x="484" y="263" width="474" height="514" rx="10"/>
+  <text class="h2" x="507" y="306">姓名</text>
+  <text class="note" x="507" y="335">目标岗位和已选联系方式</text>
+  <path class="line" d="M507 360h427"/>
+  <text class="h3" x="507" y="396">教育经历</text>
+  <rect class="bar" x="507" y="409" width="317" height="8" rx="4"/>
+  <rect class="bar" x="507" y="426" width="233" height="8" rx="4"/>
+  <text class="h3" x="507" y="478">项目经历</text>
+  <rect class="bar" x="507" y="492" width="354" height="8" rx="4"/>
+  <rect class="bar" x="507" y="509" width="291" height="8" rx="4"/>
+  <rect class="card" x="56" y="886" width="902" height="65" rx="8"/>
+  <text class="h3" x="76" y="925">已保存的简历版本</text>
+
+  <text class="h2" x="1010" y="120">窄屏</text>
+  <rect class="page" x="1010" y="136" width="398" height="838" rx="14"/>
+  <text class="h3" x="1030" y="171">岗位求职简历</text>
+  <text class="small" x="1030" y="203">查看成稿 ↓</text>
+  <text class="small" x="1130" y="203">保存前检查</text>
+  <rect class="action" x="1030" y="216" width="357" height="33" rx="6"/>
+  <text class="small on-action" x="1044" y="238">核对原文与措辞差异</text>
+  <rect class="card" x="1030" y="261" width="357" height="183" rx="8"/>
+  <text class="h3" x="1046" y="289">个人信息</text>
+  <rect class="field" x="1046" y="303" width="325" height="32" rx="6"/>
+  <text class="small" x="1058" y="324">简历显示姓名</text>
+  <rect class="field" x="1046" y="344" width="325" height="32" rx="6"/>
+  <text class="small" x="1058" y="365">目标岗位</text>
+  <text class="note" x="1046" y="411">使用已确认的联系资料</text>
+  <rect class="card" x="1030" y="454" width="357" height="110" rx="8"/>
+  <text class="h3" x="1046" y="483">学历背景</text>
+  <text class="small" x="1046" y="513">选择已确认的学历记录</text>
+  <text class="note" x="1046" y="540">管理学历资料 →</text>
+  <rect class="card" x="1030" y="574" width="357" height="132" rx="8"/>
+  <text class="h3" x="1046" y="603">项目经历</text>
+  <text class="small" x="1046" y="632">选择已确认的项目经历</text>
+  <text class="note" x="1046" y="660">归类与顺序 · 查看项目原文依据</text>
+  <text class="note" x="1046" y="686">补充项目经历 →</text>
+  <text class="h3" x="1030" y="740">成稿预览</text>
+  <rect class="card" x="1030" y="753" width="357" height="127" rx="8"/>
+  <text class="h3" x="1046" y="784">姓名</text>
+  <path class="line" d="M1046 800h324"/>
+  <text class="note" x="1046" y="829">教育经历</text>
+  <text class="note" x="1046" y="855">项目经历</text>
+  <text class="h3" x="1030" y="924">已保存的简历版本</text>
+</svg>

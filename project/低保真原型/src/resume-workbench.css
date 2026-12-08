@@ -1,3 +1,12 @@
+#root #main.workspace .output-workspace .resume-three-sections > .output-resume-layout > .output-resume-editor {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: clamp(14px,2cqi,22px);
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+}
+
 #main.workspace .output-workspace .resume-three-sections {
   --resume-border: #e4dac8;
   --resume-blue-line: #cddfec;
@@ -8,6 +17,7 @@
 
   & .output-resume-toolbar {
     align-items: center;
+    justify-content: flex-end;
     flex-wrap: wrap;
     gap: 10px 18px;
     padding: 2px 0 14px;
@@ -15,7 +25,6 @@
     border: 0;
   }
 
-  & .resume-document-origin,
   & .output-resume-actions {
     display: flex;
     align-items: center;
@@ -23,51 +32,7 @@
     gap: 8px 12px;
   }
 
-  & .resume-document-origin>a {padding-block: 6px;}
   & .output-resume-actions>button {min-height: 42px;}
-
-  & .resume-section-tabs {
-    display: grid;
-    grid-template-columns: repeat(3,minmax(0,1fr));
-    align-items: stretch;
-    width: 100%;
-    gap: 6px;
-    padding: 5px;
-    margin: 0 0 18px;
-    overflow: visible;
-    border: 1px solid var(--resume-border);
-    border-radius: 15px;
-    background: #faf5e9;
-  }
-
-  & .resume-section-tabs>.selection-plate {
-    border: 1px solid #c9dfef;
-    border-radius: 10px;
-    background: #e8f3fb;
-    box-shadow: none;
-  }
-
-  & .resume-section-tabs>button {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 12px;
-    min-width: 0;
-    min-height: 68px;
-    padding: 10px 16px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--resume-ink);
-    box-shadow: none;
-    text-align: start;
-  }
-
-  & .resume-section-tabs>button[aria-selected=true] {color: #103d67; border-color: var(--resume-blue-line);}
-  & .resume-section-tabs>button:hover:not([aria-selected=true]) {background: #f3f8fb;}
-  & .resume-section-tabs>button>svg {flex: none;}
-  & .resume-section-tabs>button>span {display: grid; gap: 1px; min-width: 0; overflow-wrap: anywhere;}
-  & .resume-section-tabs>button>span>small {margin: 0; color: var(--resume-muted);}
 
   & .output-resume-layout {
     grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr);
@@ -76,7 +41,7 @@
     padding: 0;
   }
 
-  & .output-resume-editor,
+  & .resume-editor-section,
   & .resume-readiness-panel {
     min-width: 0;
     padding: clamp(16px,2cqi,24px);
@@ -172,9 +137,7 @@
   & .resume-empty-fields p {margin: 0;}
 
   & .output-resume-preview {top: 14px;}
-  & .output-preview-controls {flex-direction: row; align-items: center; flex-wrap: wrap; margin: 0 0 12px;}
-  & .output-preview-controls h3 {color: var(--resume-ink); margin: 0;}
-  & .output-preview-controls [aria-pressed=true] {color: var(--resume-ink); background: #eaf4fb; border-color: var(--resume-blue-line);}
+  & .resume-preview-heading {color: var(--resume-ink); margin: 0 0 12px;}
   & .output-resume-paper {min-height: 400px; border-radius: 12px; border-color: var(--resume-border); scroll-margin-block-start: 14px;}
   & .output-resume-paper>header {border-bottom-color: var(--resume-blue-line);}
   & .output-resume-paper>header h3 {color: var(--resume-ink);}
@@ -196,9 +159,6 @@
   #main.workspace .output-workspace .resume-three-sections {
     & .output-resume-toolbar {align-items: flex-start;}
     & .output-resume-actions {gap: 6px;}
-    & .resume-section-tabs {gap: 3px; margin-block-end: 12px; padding: 3px;}
-    & .resume-section-tabs>button {flex-direction: column; justify-content: center; gap: 4px; padding: 7px 4px; min-height: 82px; text-align: center;}
-    & .resume-section-tabs>button>svg {width: 18px; height: 18px;}
     & .resume-field-grid {grid-template-columns: minmax(0,1fr);}
     & .resume-field-card,.resume-material-card {padding: 11px;}
     & .resume-material-tools {display: grid; grid-template-columns: minmax(0,1fr);}
