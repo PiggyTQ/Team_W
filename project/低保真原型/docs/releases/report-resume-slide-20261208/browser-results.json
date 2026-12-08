@@ -1,0 +1,47 @@
+{
+  "results": [
+    {
+      "name": "zh desktop two directions, fixed top-right control, two panes and measured offsets",
+      "left": {
+        "direction": "left",
+        "animations": 2,
+        "duration": 320,
+        "viewport": 1102,
+        "out": -728,
+        "in": 374,
+        "outgoingHidden": "true"
+      },
+      "right": {
+        "direction": "right",
+        "animations": 2,
+        "duration": 320,
+        "viewport": 1102,
+        "out": 728,
+        "in": -374,
+        "outgoingHidden": "true"
+      }
+    },
+    {
+      "name": "Back restores report deep link; ArrowRight preserves focus; saved report export entry available"
+    },
+    {
+      "name": "en 390 px, clip during slide, instant with reduced motion",
+      "narrow": {
+        "direction": "left",
+        "animations": 2,
+        "duration": 320,
+        "viewport": 354,
+        "out": -234,
+        "in": 120,
+        "outgoingHidden": "true"
+      },
+      "dims": {
+        "window": 390,
+        "page": 390,
+        "content": 390,
+        "main": 390
+      }
+    }
+  ],
+  "pageErrors": []
+}

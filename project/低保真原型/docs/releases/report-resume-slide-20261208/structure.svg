@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 552" role="img" aria-labelledby="title desc">
+  <title id="title">职业报告与岗位简历双向切换线框</title>
+  <desc id="desc">上排为向左推出职业报告并从右侧滑入岗位简历。下排为向右推出岗位简历并从左侧滑入职业报告。右上切换按钮、页头和侧栏位置固定。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;fill:#2b2b2b;font-size:13px}
+      .title{font-size:23px;font-weight:700}.direction{font-size:17px;font-weight:650}.note{fill:#595959;font-size:13px}
+      .mode{font-size:10px;fill:#383838}.pane-title{font-size:12px;font-weight:650}
+    </style>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#424242"/>
+    </marker>
+    <clipPath id="viewport"><rect x="51" y="64" width="249" height="100" rx="3"/></clipPath>
+    <g id="shell">
+      <rect x=".5" y=".5" width="309" height="175" rx="8" fill="#fff" stroke="#9f9f9f"/>
+      <path d="M1 24H309M42 24V175" fill="none" stroke="#c5c5c5"/>
+      <rect x="8" y="31" width="27" height="134" rx="3" fill="#f4f4f4"/>
+      <path d="M13 45H30M13 56H26M13 67H29M13 78H25" stroke="#b8b8b8" stroke-width="3" stroke-linecap="round"/>
+      <rect x="52" y="40" width="67" height="7" rx="3" fill="#777"/>
+      <rect x="167" y="31" width="133" height="26" rx="13" fill="#f3f3f3" stroke="#d4d4d4"/>
+      <rect x="51" y="64" width="249" height="100" rx="3" fill="#f8f8f8" stroke="#e0e0e0"/>
+    </g>
+    <g id="labels">
+      <text class="mode" x="180" y="48">职业报告</text><text class="mode" x="246" y="48">岗位简历</text>
+    </g>
+    <g id="report">
+      <rect x="0" y="0" width="249" height="100" rx="3" fill="#ececec" stroke="#c6c6c6"/>
+      <text x="12" y="19" class="pane-title">职业报告</text>
+      <rect x="12" y="29" width="225" height="13" rx="4" fill="#d0d0d0"/>
+      <rect x="12" y="52" width="106" height="32" rx="4" fill="#fff"/><rect x="131" y="52" width="106" height="32" rx="4" fill="#fff"/>
+    </g>
+    <g id="resume">
+      <rect x="0" y="0" width="249" height="100" rx="3" fill="#dfdfdf" stroke="#b3b3b3"/>
+      <text x="12" y="19" class="pane-title">岗位简历</text>
+      <rect x="12" y="29" width="38" height="53" rx="4" fill="#b9b9b9"/>
+      <rect x="59" y="29" width="178" height="53" rx="4" fill="#fff"/>
+      <path d="M70 42H181M70 51H160M70 60H173" stroke="#bebebe" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="1100" height="552" fill="#f8f8f8"/>
+  <text x="33" y="39" class="title">右上模式切换</text>
+  <text x="33" y="76" class="direction">职业报告 → 岗位简历</text>
+  <text x="257" y="76" class="note">正文向左移动</text>
+  <g transform="translate(32 88)">
+    <use href="#shell"/><rect x="170" y="34" width="62" height="20" rx="10" fill="#c7c7c7"/><use href="#labels"/>
+    <g clip-path="url(#viewport)"><use href="#report" x="51" y="64"/></g>
+  </g>
+  <g transform="translate(395 88)">
+    <use href="#shell"/><rect x="207" y="34" width="62" height="20" rx="10" fill="#c7c7c7"/><use href="#labels"/>
+    <g clip-path="url(#viewport)"><use href="#report" x="-83" y="64"/><use href="#resume" x="166" y="64"/></g>
+    <path d="M211 136H120" stroke="#424242" marker-end="url(#arrow)"/>
+  </g>
+  <g transform="translate(758 88)">
+    <use href="#shell"/><rect x="234" y="34" width="62" height="20" rx="10" fill="#c7c7c7"/><use href="#labels"/>
+    <g clip-path="url(#viewport)"><use href="#resume" x="51" y="64"/></g>
+  </g>
+  <text x="33" y="313" class="direction">岗位简历 → 职业报告</text>
+  <text x="257" y="313" class="note">正文向右移动</text>
+  <g transform="translate(32 325)">
+    <use href="#shell"/><rect x="234" y="34" width="62" height="20" rx="10" fill="#c7c7c7"/><use href="#labels"/>
+    <g clip-path="url(#viewport)"><use href="#resume" x="51" y="64"/></g>
+  </g>
+  <g transform="translate(395 325)">
+    <use href="#shell"/><rect x="207" y="34" width="62" height="20" rx="10" fill="#c7c7c7"/><use href="#labels"/>
+    <g clip-path="url(#viewport)"><use href="#report" x="-83" y="64"/><use href="#resume" x="166" y="64"/></g>
+    <path d="M120 136H211" stroke="#424242" marker-end="url(#arrow)"/>
+  </g>
+  <g transform="translate(758 325)">
+    <use href="#shell"/><rect x="170" y="34" width="62" height="20" rx="10" fill="#c7c7c7"/><use href="#labels"/>
+    <g clip-path="url(#viewport)"><use href="#report" x="51" y="64"/></g>
+  </g>
+  <text x="33" y="529" class="note">页头、侧栏和切换区固定。开启减少动态效果时直接显示目标页。</text>
+</svg>
