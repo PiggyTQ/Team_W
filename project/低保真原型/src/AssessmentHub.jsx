@@ -1,4 +1,4 @@
-import React,{useState,useEffect} from 'react';
+import React,{useState,useEffect,useId} from 'react';
 import {careers} from './model';
 import {assessmentCards,assessmentHub,hubSections,hubSectionForTab,assessmentEntryLink,assessmentSectionLink,assessmentExamplePath,careerSimulationPath} from './assessment-hub-model';
 import {ProfileEvidenceArchive} from './ProfileInsights';
@@ -21,6 +21,7 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,r
  const {ability}=recommendation;
  const showArchive=target==='profile'&&hash==='#profile-evidence';
  const [jumpRequest,setJumpRequest]=useState(0);
+ const assessmentEntryId=useId();
  useEffect(()=>{
   if(!target)return;
   let inner;
@@ -52,6 +53,17 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,r
  };
  const localLink=(to,label,cls)=>link(assessmentEntryLink(to),label,cls);
  const noExperience=!p.pending.length&&!p.facts.length;
+ const assessmentEntry=React.cloneElement(link(careerSimulationPath,<>
+  <span className="capability-simulation-icon"><ProductIcon name="clipboard" size={22} accent={false}/></span>
+  <span className="capability-simulation-copy">
+   <span id={assessmentEntryId}>开始能力测评</span>
+   <span id={assessmentEntryId+'-description'} className="capability-simulation-description">用情境题检验技能，提交后更新能力拼图。</span>
+  </span>
+  <ProductIcon name="arrow" size={18}/>
+ </>,'capability-simulation-link'),{
+  'aria-labelledby':assessmentEntryId,
+  'aria-describedby':assessmentEntryId+'-description',
+ });
  return <div className="assessment-hub">
  <section className="hub-next" aria-label="本次优先行动">
   <div className="hub-next-copy">
@@ -82,11 +94,8 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,r
  </section>
  <section className="hub-section hub-analysis" id="assessment-analysis" tabIndex={-1} aria-labelledby="hub-analysis-title">
  <CapabilityPuzzle careerId={p.career.id} preferences={s.preferences} onChange={(skill,mastered)=>update(previous=>({...previous,preferences:setCapabilityMastery(previous.preferences,skill,mastered)}))}
-  heading={<>
-   <h2 id="hub-analysis-title">能力评估</h2>
-   {link(careerSimulationPath,<><span className="capability-simulation-icon"><ProductIcon name="clipboard" size={20} accent={false}/></span>
-    <span>开始能力测评</span><ProductIcon name="arrow" size={18} className="capability-simulation-arrow"/></>,'capability-simulation-link')}
-  </>}
+  heading={<h2 id="hub-analysis-title">能力评估</h2>}
+  assessmentEntry={assessmentEntry}
   careerPicker={<div className="hub-direction"><label className="field"><span>职业选择</span>
    <span className="hub-direction-control"><select value={p.career.id} onChange={e=>update({assessmentCareer:e.target.value,analysisStale:!!s.analysis})}>{careers.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></span>
   </label></div>}/>

@@ -3,7 +3,7 @@ import {capabilityMastery, capabilitySkills, puzzleCell} from './capability-puzz
 import CapabilityPiece, {CapabilitySkillIcon} from './CapabilityPiece';
 import './capability-puzzle.css';
 
-export default function CapabilityPuzzle({careerId, preferences, onChange, heading, careerPicker, readOnly = false}) {
+export default function CapabilityPuzzle({careerId, preferences, onChange, heading, assessmentEntry, careerPicker, readOnly = false}) {
   const skills = capabilitySkills(careerId), mastery = capabilityMastery(preferences);
   const [selectedId, setSelectedId] = useState(skills[0].id), [changed, setChanged] = useState(false);
   const [keyboardMode, setKeyboardMode] = useState(true), board = useRef(null);
@@ -52,6 +52,7 @@ export default function CapabilityPuzzle({careerId, preferences, onChange, headi
     onPointerDownCapture={() => setKeyboardMode(false)} onKeyDownCapture={() => setKeyboardMode(true)}>
     <div className="capability-puzzle-layout">
       {heading && <header className="capability-puzzle-heading">{heading}</header>}
+      {assessmentEntry}
       <div className="capability-puzzle-toolbar">
         {careerPicker}
         <div className="capability-legend" role="group" aria-label="掌握状态图例"><span data-mastered="true"><i aria-hidden="true"/>已掌握</span><span data-mastered="false"><i aria-hidden="true"/>未掌握</span></div>
