@@ -49,7 +49,7 @@ export default function AgentMessage({s,message,onSave,onReport,saved=false,read
           {structured?<>
             {response.citations.length?response.citations.filter(c=>c&&typeof c.id==='string').map((citation,index)=><Citation key={citation.id} citation={citation} index={index}/>):<p>本次回答暂无引用。</p>}
             <h4>局限与待核对</h4><ul className="agent-limitations">{strings(response.limitations).map((item,index)=><li key={index} translate="no">{item}</li>)}</ul>
-          </>:<p>原创职业示例 v1</p>}
+          </>:<p>原创职业案例 v1</p>}
           <p>本次范围：{strings(m.scope).join('、')}</p>
         </details>}
         {assistant&&onSave&&<button type="button" className="agent-save-note" disabled={saved} onClick={()=>onSave(m)}>{saved?'已保存为本人笔记':'保存回答为本人笔记'}</button>}

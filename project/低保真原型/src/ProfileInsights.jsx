@@ -45,7 +45,7 @@ export default function ProfileInsights({s,link,compact=false,onExpand}) {
       <dl className="profile-insight-counts"><div><dt>本人确认经历</dt><dd>{data.facts.length}<span> 项</span></dd></div><div><dt>当前方向关联材料</dt><dd>{data.related.length}<span> 项 · {data.career.skill}</span></dd></div><div><dt>待核对候选</dt><dd>{data.pending.length}<span> 项</span></dd></div></dl>
     </section>
     {!compact&&<><section className="profile-insight-gaps" aria-labelledby={uid+'-gaps'}><header><h2 id={uid+'-gaps'}>优先补这几处</h2><p>对照方向：{data.career.name}。</p></header>
-      {data.gaps.length?<ol>{data.gaps.map(g=><li key={g.id}><div><h3>{g.title}</h3><p>{g.detail}</p>{g.context&&<small>关联技能：{g.context} · 示例职业范围</small>}{g.count>0&&<small>{g.count} {g.unit}</small>}</div>{link(g.to,g.action+' →')}</li>)}</ol>:<div className="profile-insight-next"><h3>基础记录已串联，下一步看具体任务</h3><p>可以对照职业任务，继续核对对应产物。</p>{link('/assessment?tab=四维与差距','对照职业要求 →')}</div>}
+      {data.gaps.length?<ol>{data.gaps.map(g=><li key={g.id}><div><h3>{g.title}</h3><p>{g.detail}</p>{g.context&&<small>关联技能：{g.context}</small>}{g.count>0&&<small>{g.count} {g.unit}</small>}</div>{link(g.to,g.action+' →')}</li>)}</ol>:<div className="profile-insight-next"><h3>基础记录已串联，下一步看具体任务</h3><p>可以对照职业任务，继续核对对应产物。</p>{link('/assessment?tab=四维与差距','对照职业要求 →')}</div>}
     </section>
     <ProfileEvidenceArchive s={s} link={link}/></>}
   </div>;
@@ -56,7 +56,7 @@ export function ProfileEvidenceArchive({s,link}) {
   return (
     <section className="profile-insight-archive" id="profile-evidence" aria-labelledby={uid+'-archive'}><header><div><h2 id={uid+'-archive'}>材料与成果档案</h2></div>{link('/assessment','补充经历 →')}</header>
       {s.claims.length>0&&<div className="profile-insight-filters" role="group" aria-label="筛选档案状态">{[['all','全部'],['confirmed','已确认'],['pending','待核对'],['excluded','未采用 / 已撤回']].map(([value,label])=><button type="button" key={value} aria-pressed={filter===value} onClick={()=>setFilter(value)}>{label}<span>{profileArchive(s.claims,value).length}</span></button>)}</div>}
-      <div aria-live="polite">{archive.length?<ul className="profile-insight-records">{archive.map(c=><li key={c.id}><div><h3>{c.title}</h3><p>{c.skill || '未标注技能'} · {c.taskId?'来源任务 '+c.taskId:c.origin || '手填 / 示例材料'}</p><p>本人贡献：{c.contribution || '待说明'}</p></div><div><span className="status-chip">{c.status}</span>{link('/assessment?tab=原文确认','查看原文与处置 →')}</div></li>)}</ul>:<div className="profile-insight-empty"><h3>{s.claims.length?'当前筛选没有材料':'用一段经历，开始积累自己的依据'}</h3><p>{s.claims.length?'可以切换状态查看其他记录。':'写下任务、产物和自己负责的部分；先核对原文，再把确认内容用于画像。'}</p>{s.claims.length?<button type="button" onClick={()=>setFilter('all')}>查看全部材料</button>:link('/assessment','记录经历或作品','button primary')}</div>}</div>
+      <div aria-live="polite">{archive.length?<ul className="profile-insight-records">{archive.map(c=><li key={c.id}><div><h3>{c.title}</h3><p>{c.skill || '未标注技能'} · {c.taskId?'来源任务 '+c.taskId:c.origin === '合成示例' ? '演示资料' : c.origin || '未记录来源'}</p><p>本人贡献：{c.contribution || '待说明'}</p></div><div><span className="status-chip">{c.status}</span>{link('/assessment?tab=原文确认','查看原文与处置 →')}</div></li>)}</ul>:<div className="profile-insight-empty"><h3>{s.claims.length?'当前筛选没有材料':'用一段经历，开始积累自己的依据'}</h3><p>{s.claims.length?'可以切换状态查看其他记录。':'写下任务、产物和自己负责的部分；先核对原文，再把确认内容用于画像。'}</p>{s.claims.length?<button type="button" onClick={()=>setFilter('all')}>查看全部材料</button>:link('/assessment','记录经历或作品','button primary')}</div>}</div>
     </section>
   );
 }

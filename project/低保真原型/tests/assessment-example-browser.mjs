@@ -13,8 +13,8 @@ const exampleRoute = '/assessment/example';
 const marker = '私有经历隔离验证';
 const sourceIds = ['assessment-review', 'assessment-profile', 'assessment-analysis'];
 const labels = {
-  zh: {title: '综合评估示例', back: '返回我的综合评估'},
-  en: {title: 'Integrated assessment example', back: 'Back to my integrated assessment'},
+  zh: {title: '综合评估演示', back: '返回我的综合评估'},
+  en: {title: 'Combined assessment demo', back: 'Back to my integrated assessment'},
 };
 
 if (output) await mkdir(output, {recursive: true});
@@ -68,7 +68,7 @@ async function checkExample(width, language) {
     assert.equal(JSON.parse(rawBefore).claims[0].title, marker);
 
     if (language === 'zh') {
-      await personalResults.getByRole('link', {name: '查看固定示例', exact: true}).click();
+      await personalResults.getByRole('link', {name: '查看评估演示', exact: true}).click();
     } else {
       await page.goto(origin + exampleRoute);
     }

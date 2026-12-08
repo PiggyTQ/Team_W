@@ -25,6 +25,9 @@ export function savedReportBrief(report){
  const rows=reportRows(report.body),read=title=>{const row=rows.find(r=>r.title===title);return row?row.text.slice(row.text.indexOf('：')+1):'此快照未记录这一项。';};
  return [{title:'方向与选择',text:read('目标与理由')},{title:'依据与待核对',text:read('材料与差距')},{title:'安排与行动',text:read('计划与预算')}];
 }
+export function savedResumeTitle(resume){
+ return resume.title?.replace(/((?:岗位|通用)简历)（示例）$/, '$1');
+}
 export function resumeReadiness(s,draft){
  const confirmedFacts=confirmed(s),facts=draft.claimIds.map(id=>confirmedFacts.find(c=>c.id===id)).filter(Boolean),education=educationFacts(s).filter(e=>draft.educationIds.includes(e.id)),profile=draft.includeProfile?confirmedResumeProfile(s):null;
  const job=s.jobs.find(j=>j.id===draft.target),relations=resumeRelations(s,draft),expressions=resumeExpressionRows(s,draft),requirements=jdRequirements(job);
@@ -48,8 +51,8 @@ export function createResumeVersion(s,draft,{id,date}){
  const issue=tailoringError(job,facts,draft.tailoring);
  if(issue)throw Error(issue);
  const name=draft.name.trim()||profile?.name||'';
- const title=(name?name+' · ':'')+(draft.target?'岗位简历（示例）':'通用简历（示例）');
- return {id,prior:draft.sourceResumeId||null,title,name,target:draft.target,claimIds:facts.map(fact=>fact.id),
+ const title=(name?name+' · ':'')+(draft.target?'岗位简历':'通用简历');
+ return {id,prior:draft.sourceResumeId||null,title,name,nameOverride:draft.name.trim(),target:draft.target,claimIds:facts.map(fact=>fact.id),
    profileVersion:s.profileVersion,version:s.resumes.filter(resume=>resume.target===draft.target).length+1,
    educationFacts:education.map(record=>({...record,history:undefined})),profileSnapshot:profile?{...profile,history:undefined}:null,
    placements:{...draft.placements},tailoring:JSON.parse(JSON.stringify(draft.tailoring)),

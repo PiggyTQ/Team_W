@@ -2,6 +2,7 @@ import React,{useState} from 'react';
 import GuidanceBubble from './GuidanceBubble';
 import {contactFields} from './material-review-model';
 import {saveResumeProfile,withdrawResumeProfile} from './resume-content-model';
+import {resumeEditorPath} from './route-model';
 
 const fields=Object.entries(contactFields);
 
@@ -74,7 +75,7 @@ export default function ResumeProfileEditor({s,update,link}){
     </form>}
     <div className="actions resume-contact-actions">
       {profile?.status==='已确认'&&!draft&&!withdrawing&&<button type="button" onClick={()=>setWithdrawing(true)}>撤回联系资料确认</button>}
-      {link('/reports?tab=岗位简历','回简历选择内容 →')}
+      {link(resumeEditorPath+'&resumeSection=profile','回简历选择内容 →')}
     </div>
   </section>;
 }

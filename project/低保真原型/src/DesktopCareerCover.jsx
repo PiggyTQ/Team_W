@@ -29,7 +29,7 @@ export default function DesktopCareerCover({en, go, follow, mobileIntro, mobileL
           <button type="button" className="career-cover__primary" onClick={() => go(assessment)}>
             {en ? 'Start my career analysis' : '开始我的职业分析'}<ProductIcon name="arrow" size={18}/>
           </button>
-          <a href="#case-study">{en ? 'See a project example' : '看项目示例'}<ProductIcon name="arrow" size={17}/></a>
+          <a href="#case-study">{en ? 'See a project case study' : '看项目案例'}<ProductIcon name="arrow" size={17}/></a>
         </div>
         <p className="career-cover__note">{en ? 'Start with a class assignment or a student club activity.' : '可以从一份课程作业或一次社团活动开始。'}</p>
       </section>

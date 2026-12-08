@@ -3,7 +3,7 @@ import {lessonSections,resolveLessonSection} from './skill-lesson-sequence';
 import WebVitalsDiagnosis from './WebVitalsDiagnosis';
 import {skillTeaching} from './skill-teaching';
 import {TeachingWorkedExample,TeachingSelfCheck} from './SkillTeachingLesson';
-export function LessonCode({text,language}){const [copied,setCopied]=useState(false);return <div className="lesson-code"><div><span>{language==='en'?'Example / input':'示例 / 输入'}</span><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(text);setCopied(true);}catch{const area=document.createElement('textarea');area.value=text;area.style.cssText='position:fixed;left:-9999px';document.body.append(area);area.select();setCopied(document.execCommand('copy'));area.remove();}}}>{copied?(language==='en'?'Copied':'已复制'):(language==='en'?'Copy':'复制')}</button></div><pre><code>{text}</code></pre></div>;}
+export function LessonCode({text,language}){const [copied,setCopied]=useState(false);return <div className="lesson-code"><div><span>{language==='en'?'Exercise input':'练习输入'}</span><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(text);setCopied(true);}catch{const area=document.createElement('textarea');area.value=text;area.style.cssText='position:fixed;left:-9999px';document.body.append(area);area.select();setCopied(document.execCommand('copy'));area.remove();}}}>{copied?(language==='en'?'Copied':'已复制'):(language==='en'?'Copy':'复制')}</button></div><pre><code>{text}</code></pre></div>;}
 export function LessonTable({text}){
  const rows=text.trim().split(/\n/).map(row=>row.split(','));
  if(rows.length<2||rows[0].length<2||rows.some(r=>r.length!==rows[0].length))return null;
@@ -33,7 +33,7 @@ export default function SkillDeepLesson({skillKey,lesson,depth,section,setSectio
    </>}
    {current==='examples'&&hasLab&&<section className="teaching-operations lesson-lab"><p className="teaching-eyebrow">{tx('把示范变成可复核的操作','Turn the worked example into verifiable operations')}</p><h3>{tx('材料、操作和检查结果','Material, operations and results')}</h3>
     <p className="depth-scope">{lesson.lab.scope?label(lesson.lab.scope):tx('合成材料；未标注实际执行的操作仍需在自己的隔离环境核对。','Synthetic material;operations without an execution note require verification in an isolated environment.')}</p>
-    <LessonMaterial lab={lesson.lab} {...{label,language}}/><h4>{tx('操作示例','Operational example')}</h4><LessonCode text={lesson.lab.code} language={language}/><h4>{tx('怎样执行与比较','How to run and compare')}</h4><p>{label(lesson.lab.procedure)}</p><div className="teaching-result"><h4>{tx('用什么证据复核','Verification evidence')}</h4><p>{label(depth.verify)}</p></div>
+    <LessonMaterial lab={lesson.lab} {...{label,language}}/><h4>{tx('操作演示','Walkthrough')}</h4><LessonCode text={lesson.lab.code} language={language}/><h4>{tx('怎样执行与比较','How to run and compare')}</h4><p>{label(lesson.lab.procedure)}</p><div className="teaching-result"><h4>{tx('用什么证据复核','Verification evidence')}</h4><p>{label(depth.verify)}</p></div>
    </section>}
    {isTrial&&<TeachingSelfCheck {...{skillKey,label,language,lessonState,onLessonState}}/>}
   </div>

@@ -1,5 +1,9 @@
 /* Keep the texture stationary while two soft pools of light cross the conversation canvas. */
 html body #root#root#root#root#root #main.assistant-workspace:has(> .page-surface > .assistant-discussion-page:not(.assistant-task-page)) {
+  --thread-content: 1560px;
+  --thread-gutter: 28px;
+  padding-block-start: 0 !important;
+  padding-inline: 0 !important;
   background-color: #fffdf5;
   background-image:
     radial-gradient(circle at 1px 2px, #82682913 0, transparent 1px),
@@ -9,6 +13,15 @@ html body #root#root#root#root#root #main.assistant-workspace:has(> .page-surfac
   background-size: 7px 9px, 11px 7px, 120% 155%, 115% 140%;
   background-position: 0 0, 3px 4px, -230% -95%, 255% 145%;
   background-repeat: repeat, repeat, no-repeat, no-repeat;
+
+  & > :is(.server-save-error, .route-recovery) {
+    width: min(var(--thread-content), calc(100% - 2 * var(--thread-gutter)));
+    margin-inline: auto;
+  }
+
+  @media (max-width: 720px) {
+    --thread-gutter: 16px;
+  }
 
   @media (prefers-reduced-motion: no-preference) {
     animation: assistant-paper-light 26s ease-in-out infinite alternate;
@@ -50,9 +63,16 @@ html body #root#root#root#root#root #main.assistant-workspace .assistant-referen
     --thread-copy: #203b53;
     --thread-muted: #405c72;
     --thread-paper: #fffdf5;
+    max-width: none;
 
-    & .assistant-chat-top {
-      background: radial-gradient(ellipse 74% 110% at right 28%, var(--thread-paper) 40%, transparent 100%);
+    & > .assistant-chat-top {
+      padding-block: 10px;
+      padding-inline: max(var(--thread-gutter), calc((100% - var(--thread-content)) / 2));
+    }
+
+    & > .assistant-main {
+      width: min(var(--thread-content), calc(100% - 2 * var(--thread-gutter)));
+      margin-inline: auto;
     }
 
     & .assistant-thread-log :is(.chat-message-user .chat-message-body, .discussion-user) {

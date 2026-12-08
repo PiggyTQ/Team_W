@@ -82,7 +82,7 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,r
  <section className="hub-section hub-review background-assessment" id="assessment-review" tabIndex={-1} aria-labelledby="hub-review-title">
  <header><h2 id="hub-review-title">背景评估</h2></header>
  <div className="background-profile-column">
-  <BackgroundEducation selections={s.educationBackground} records={s.education} link={link}/>
+  <BackgroundEducation s={s} link={link}/>
   <BackgroundAwards claims={s.claims} update={update}/>
  </div>
  <BackgroundFolders claims={s.claims} renderExperience={renderExperience} go={go} link={link} routeKey={tab+(hash||'')}/>
@@ -101,6 +101,6 @@ export default function AssessmentHub({s,tab,hash,update,link,go,reviewReceipt,r
   </label></div>}/>
  </section>
  <AssessmentRecommendations result={recommendation} section={hubSections.recommendation} jump={jump} link={link}
-  exampleLink={link(assessmentExamplePath,'查看固定示例','button')}/>
+  exampleLink={link(assessmentExamplePath,'查看评估演示','button')}/>
  </div>;
 }

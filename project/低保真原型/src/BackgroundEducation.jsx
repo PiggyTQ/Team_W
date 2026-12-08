@@ -1,13 +1,12 @@
 import React, {useEffect, useRef} from 'react';
 import {assessmentEducationPath, assessmentSectionLink} from './assessment-hub-model';
-import {educationEntryFields, educationEntryValue} from './completion-model';
+import {educationBackgroundNotes, educationEntryFields, educationEntryValue, educationFacts} from './completion-model';
 import {displayPublicText} from './i18n/render';
 import ProductIcon from './ProductIcon';
 
-export default function BackgroundEducation({selections, records = [], link}) {
-  const saved = records.filter(record => record.status === '已确认');
-  const legacy = Object.keys(educationEntryFields).map(id =>
-    ({id,summary:educationEntryValue(selections,id,displayPublicText).trim()})).filter(row=>row.summary);
+export default function BackgroundEducation({s, link}) {
+  const saved = educationFacts(s);
+  const legacy = educationBackgroundNotes(s.educationBackground,displayPublicText);
   const edit = '/assessment?tab=资料经历&resumeSection=education#resume-education-source';
   const rowLink = (to, content) => link(to,<><ProductIcon name="graduation" size={24} accent={false}/>
     <span className="education-summary-text">{content}</span><ProductIcon name="chevron" size={16} accent={false}/></>,'education-summary-link');

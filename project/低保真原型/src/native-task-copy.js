@@ -30,7 +30,10 @@ function copyPair(task, field) {
 }
 
 export function taskCopy(task, field, language = getLanguage()) {
-  return copyPair(task,field)?.[language] ?? task?.[field];
+  const value = copyPair(task,field)?.[language] ?? task?.[field];
+  if (field !== 'title' || typeof value !== 'string') return value;
+  // Older task records can contain a prefix from the demo UI. Keep the stored title intact.
+  return value.replace(/^\s*(?:【示例】|\[(?:示例|example|sample)\])\s*/i, '') || value;
 }
 
 export function matchesTaskTitle(task, query) {

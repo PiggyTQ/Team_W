@@ -1,12 +1,14 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {uid} from './model';
-import {createResumeVersion,resumeReadiness} from './output-workspace-model';
-import {resumeStudioDraft} from './report-studio-model';
+import {resumeUnavailable} from './completion-model';
+import {createResumeVersion,resumeReadiness,savedResumeTitle} from './output-workspace-model';
+import {resumeStudioDraft,reviseResumeStudio} from './report-studio-model';
 import {resumeEditorPath} from './route-model';
 import ResumeSections,{ResumeContactLine} from './ResumeSections';
+import ControlIcon from './ControlIcon';
 import './resume-workbench.css';
 
-export default function ResumePreviewPage({s,update,link,tell,initialClaim}){
+export default function ResumePreviewPage({s,update,link,open,go,tell,initialClaim}){
  const draft=resumeStudioDraft(s);
  const {facts,education,profile,job,expressions}=resumeReadiness(s,draft);
  const name=draft.name.trim()||profile?.name||'';
@@ -39,6 +41,10 @@ export default function ResumePreviewPage({s,update,link,tell,initialClaim}){
   {claim.contribution&&<p>本人贡献：<span translate="no">{claim.contribution}</span></p>}
  </section>;
  const confirmedExpressions=expressions.filter(row=>row.confirmed);
+ const revise=version=>{
+  update(previous=>reviseResumeStudio(previous,version));
+  go(resumeEditorPath);
+ };
  return <div className="output-workspace">
   <section className="output-resume resume-three-sections resume-preview-page" aria-labelledby="resume-preview-title">
    <header className="resume-preview-page-heading">
@@ -71,6 +77,24 @@ export default function ResumePreviewPage({s,update,link,tell,initialClaim}){
      </div>
     </div>}
    </article>
+   <details className="workspace-section resume-history">
+    <summary>已保存的简历版本</summary>
+    <div className="resume-history-content">
+     <p>{link('/assessment?tab=当前简历','按目标查看和选择当前简历 →')}</p>
+     {s.resumes.length ? s.resumes.map(version=><article className="report-directory-row" key={version.id}>
+      <ControlIcon name="file"/>
+      <div className="resume-history-record">
+       <h3>{savedResumeTitle(version)} · v{version.version}</h3>
+       <p>{version.target ? version.jobSnapshot?.title||s.jobs.find(j=>j.id===version.target)?.title||'原岗位已不可用' : '通用简历'} · 本人资料 v{version.profileVersion}</p>
+      </div>
+      <div className="resume-history-actions">
+       {resumeUnavailable(s,version) ? <span className="status-chip">依据已撤回，请重建</span> :
+        <button type="button" onClick={()=>open('resumeExport',{resumeId:version.id})}>查看 / 打印为 PDF（模拟输出）</button>}
+       <button type="button" onClick={()=>revise(version)}>基于此版本修订</button>
+      </div>
+     </article>) : <p className="muted">尚未保存简历版本。</p>}
+    </div>
+   </details>
   </section>
  </div>;
 }

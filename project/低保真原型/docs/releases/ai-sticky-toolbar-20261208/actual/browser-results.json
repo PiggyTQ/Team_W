@@ -1,0 +1,304 @@
+{
+  "browser": "Microsoft Edge",
+  "testData": "isolated accounts with synthetic discussion data, no model requests",
+  "passes": [
+    {
+      "viewport": {
+        "width": 2468,
+        "height": 1000,
+        "lang": "zh"
+      },
+      "unscrolled": {
+        "main": {
+          "x": 320,
+          "y": 73,
+          "width": 2148,
+          "height": 927
+        },
+        "toolbar": {
+          "x": 320,
+          "y": 73,
+          "width": 2138,
+          "height": 66.390625
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 2468,
+          "height": 73
+        },
+        "button": {
+          "x": 1714,
+          "y": 83,
+          "width": 119,
+          "height": 46.390625
+        },
+        "bubble": {
+          "x": 1481,
+          "y": 181.390625,
+          "width": 386,
+          "height": 52.46875
+        },
+        "horizontal": [
+          2138,
+          2138
+        ],
+        "scroll": 0,
+        "position": "sticky",
+        "background": "rgb(255, 253, 245)",
+        "backgroundImage": "none",
+        "backdrop": "assistant-paper-light"
+      },
+      "scrolled": {
+        "main": {
+          "x": 320,
+          "y": 73,
+          "width": 2148,
+          "height": 927
+        },
+        "toolbar": {
+          "x": 320,
+          "y": 73,
+          "width": 2138,
+          "height": 66.390625
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 2468,
+          "height": 73
+        },
+        "button": {
+          "x": 1714,
+          "y": 83,
+          "width": 119,
+          "height": 46.390625
+        },
+        "bubble": {
+          "x": 1481,
+          "y": 78.390625,
+          "width": 386,
+          "height": 52.46875
+        },
+        "horizontal": [
+          2138,
+          2138
+        ],
+        "scroll": 103,
+        "position": "sticky",
+        "background": "rgb(255, 253, 245)",
+        "backgroundImage": "none",
+        "backdrop": "assistant-paper-light"
+      },
+      "pixels": [
+        {
+          "name": "left-top",
+          "x": 323,
+          "y": 75,
+          "color": [
+            255,
+            253,
+            245,
+            255
+          ]
+        },
+        {
+          "name": "over-message",
+          "x": 1689,
+          "y": 80,
+          "color": [
+            255,
+            253,
+            245,
+            255
+          ]
+        },
+        {
+          "name": "right-top",
+          "x": 2454,
+          "y": 75,
+          "color": [
+            255,
+            253,
+            245,
+            255
+          ]
+        },
+        {
+          "name": "left-bottom",
+          "x": 323,
+          "y": 137,
+          "color": [
+            255,
+            253,
+            245,
+            255
+          ]
+        },
+        {
+          "name": "right-bottom",
+          "x": 2454,
+          "y": 137,
+          "color": [
+            255,
+            253,
+            245,
+            255
+          ]
+        }
+      ],
+      "historyOpenedAndClosed": true,
+      "welcomeSameScope": true
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "unscrolled": {
+        "main": {
+          "x": 280,
+          "y": 73,
+          "width": 1160,
+          "height": 827
+        },
+        "toolbar": {
+          "x": 280,
+          "y": 73,
+          "width": 1150,
+          "height": 66.390625
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 73
+        },
+        "button": {
+          "x": 947,
+          "y": 83,
+          "width": 119,
+          "height": 46.390625
+        },
+        "bubble": {
+          "x": 947,
+          "y": 181.390625,
+          "width": 386,
+          "height": 52.46875
+        },
+        "horizontal": [
+          1150,
+          1150
+        ],
+        "scroll": 0,
+        "position": "sticky",
+        "background": "rgb(255, 253, 245)",
+        "backgroundImage": "none",
+        "backdrop": "assistant-paper-light"
+      },
+      "scrolled": {
+        "main": {
+          "x": 280,
+          "y": 73,
+          "width": 1160,
+          "height": 827
+        },
+        "toolbar": {
+          "x": 280,
+          "y": 73,
+          "width": 1150,
+          "height": 66.390625
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 73
+        },
+        "button": {
+          "x": 947,
+          "y": 83,
+          "width": 119,
+          "height": 46.390625
+        },
+        "bubble": {
+          "x": 947,
+          "y": 78.390625,
+          "width": 386,
+          "height": 52.46875
+        },
+        "horizontal": [
+          1150,
+          1150
+        ],
+        "scroll": 103,
+        "position": "sticky",
+        "background": "rgb(255, 253, 245)",
+        "backgroundImage": "none",
+        "backdrop": "assistant-paper-light"
+      },
+      "pixels": [
+        {
+          "name": "left-top",
+          "x": 283,
+          "y": 75,
+          "color": [
+            255,
+            253,
+            245,
+            255
+          ]
+        },
+        {
+          "name": "over-message",
+          "x": 1155,
+          "y": 80,
+          "color": [
+            255,
+            253,
+            245,
+            255
+          ]
+        },
+        {
+          "name": "right-top",
+          "x": 1426,
+          "y": 75,
+          "color": [
+            255,
+            253,
+            245,
+            255
+          ]
+        },
+        {
+          "name": "left-bottom",
+          "x": 283,
+          "y": 137,
+          "color": [
+            255,
+            253,
+            245,
+            255
+          ]
+        },
+        {
+          "name": "right-bottom",
+          "x": 1426,
+          "y": 137,
+          "color": [
+            255,
+            253,
+            245,
+            255
+          ]
+        }
+      ],
+      "historyOpenedAndClosed": true,
+      "welcomeSameScope": true
+    }
+  ],
+  "errors": [],
+  "requests": []
+}

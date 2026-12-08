@@ -72,7 +72,7 @@ export function reportExportText(r,selection,privateSnippets=[],s) {
   if(!s&&privateSnippets.some(x=>x.sourceReportId))throw new Error('私人片段需要核对原报告引用后才能导出。');
   if(s){const allowed=reportPrivateSnippets(s,r);if(privateSnippets.some(x=>!allowed.some(a=>a.id===x.id&&a.text===x.text)))throw new Error('所选私人片段或原引用已变化，请重新选择导出范围。');}
   const rows=r.sectionRecords||reportRows(r.body);
-  return `【低保真原型 / 示例输出】\n${r.title} v${r.version}\n${selection.map(title=>rows.filter(row=>row.title===title).map(row=>row.text).join('\n')||`${title}：待补充（未知）`).join('\n')}\n引用与局限：报告 ${r.id} v${r.version}；本人确认不等于实核。${privateSnippets.length?'\n主动选中的私人片段：\n'+privateSnippets.map(x=>`${x.title}\n${x.text}`).join('\n'):''}`;
+  return `职业报告\n${r.title} v${r.version}\n${selection.map(title=>rows.filter(row=>row.title===title).map(row=>row.text).join('\n')||`${title}：待补充（未知）`).join('\n')}\n引用与局限：报告 ${r.id} v${r.version}；本人确认不等于实核。${privateSnippets.length?'\n主动选中的私人片段：\n'+privateSnippets.map(x=>`${x.title}\n${x.text}`).join('\n'):''}`;
 }
 export function createSkillCandidates(s,t,attempt,entries,contribution) {
   const result=[];for(const entry of entries){const skill=entry.skill?.trim();if(!skill)continue;if(s.claims.some(c=>c.attemptId===attempt.id&&c.skill===skill)||result.some(c=>c.skill===skill))continue;result.push({id:uid('claim'),version:1,status:'待确认',title:`${t.title} · 成果 v${attempt.version} · ${skill}`,text:attempt.text,contribution,skill,...(careers.some(c=>c.id===t.career)?{careerLinks:[{career:t.career}]}:{}),supportScope:entry.scope?.trim()||'支持范围待本人核对',artifactLocation:entry.location?.trim()||'位置待本人补充',aid:attempt.aid,taskId:t.id,attemptId:attempt.id,origin:'任务产物 / 本人记录',type:t.kind});}return result;

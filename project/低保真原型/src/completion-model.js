@@ -27,6 +27,9 @@ export function legacyEducationEntryLabels(selections={},entry){
 export function educationEntryValue(selections, entry, formatLabel = label => label) {
  return selections?.[entry] ?? legacyEducationEntryLabels(selections ?? {}, entry).map(formatLabel).join(' · ');
 }
+export function educationBackgroundNotes(selections, formatLabel) {
+ return Object.keys(educationEntryFields).map(id=>({id,summary:educationEntryValue(selections,id,formatLabel).trim()})).filter(row=>row.summary);
+}
 export const educationFacts=s=>(s.education||[]).filter(e=>e.status==='已确认');
 export function saveEducation(s,d){
  if(!d.school?.trim())throw Error('请填写学校；不清楚的其他信息可以留空。');

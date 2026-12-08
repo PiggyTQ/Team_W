@@ -12,8 +12,8 @@ import './career-jobs-typography.css';
 
 // Only these explicitly authored demo records belong to discovery. Private jobs never enter it.
 export const discoveryJobs = [
-  { id:'demo-analysis', legacyId:'job-a', title:'分析方向岗位研究 A（合成）', company:'合成组织 A', career:'data', location:'未知', form:'未知', text:'熟悉 SQL 或表格工具；具体条件未知。', source:'原创合成材料，不代表在招', date:'2026-10-16', scope:'整理数据、核对口径并解释结果的研究示例。', salaryRaw:'未提供' },
-  { id:'demo-ops', legacyId:'job-b', title:'运维方向岗位研究 B（合成）', company:'合成组织 B', career:'ops', location:'未知', form:'未知', text:'值守要求待核对；薪酬未提供。', source:'原创合成材料，不代表在招', date:'2026-10-16', scope:'了解恢复、回退与值守边界的研究示例。', salaryRaw:'未提供' },
+  { id:'demo-analysis', legacyId:'job-a', title:'分析方向岗位研究 A（合成）', company:'合成组织 A', career:'data', location:'未知', form:'未知', text:'熟悉 SQL 或表格工具；具体条件未知。', source:'原创合成材料，不代表在招', date:'2026-10-16', scope:'研究如何整理数据、核对口径并解释结果。', salaryRaw:'未提供' },
+  { id:'demo-ops', legacyId:'job-b', title:'运维方向岗位研究 B（合成）', company:'合成组织 B', career:'ops', location:'未知', form:'未知', text:'值守要求待核对；薪酬未提供。', source:'原创合成材料，不代表在招', date:'2026-10-16', scope:'研究恢复、回退与值守的职责边界。', salaryRaw:'未提供' },
 ];
 export const savedDiscoveryJob = (jobs, source) => jobs.find(j=>j.catalogId===source.id || j.id===source.legacyId&&j.source===source.source);
 export const isArchivedJob = job => !!job.archived || job.status==='归档';
@@ -41,8 +41,8 @@ function DemoJobDiscovery({ s, update, link, url }) {
   return <div className="job-discovery information-discovery career-jobs-experience demo-jobs" data-i18n="public">
 
     <ExternalJobLinks link={link}/>
-    <section className="jobs-querybar" aria-label="岗位查找与筛选"><label className="field"><span>搜索岗位或组织</span><input aria-label="搜索岗位或组织" value={query} onChange={e=>filterView({query:e.target.value})} placeholder="合成示例关键词"/></label><label className="field"><span>岗位职业方向</span><select aria-label="岗位职业方向" value={career} onChange={e=>filterView({career:e.target.value})}><option value="全部">全部</option>{careers.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><button onClick={()=>filterView({query:'',career:'全部'})}>清空筛选</button><span className="jobs-query-count" role="status">{visible.length} 条合成示例</span></section>
-    <div className="jobs-results-header"><h2>研究示例</h2></div>
+    <section className="jobs-querybar" aria-label="岗位查找与筛选"><label className="field"><span>搜索岗位或组织</span><input aria-label="搜索岗位或组织" value={query} onChange={e=>filterView({query:e.target.value})} placeholder="岗位或组织关键词"/></label><label className="field"><span>岗位职业方向</span><select aria-label="岗位职业方向" value={career} onChange={e=>filterView({career:e.target.value})}><option value="全部">全部</option>{careers.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><button onClick={()=>filterView({query:'',career:'全部'})}>清空筛选</button><span className="jobs-query-count" role="status">{visible.length} 条合成岗位资料</span></section>
+    <div className="jobs-results-header"><h2>岗位研究</h2></div>
     {message&&!job&&<p className="discovery-receipt" role="status">{message}</p>}
     {compare.length>0&&<section className="jobs-comparison-bar" aria-label="已选比较岗位"><div><ProductIcon name="compare" size={21}/><strong>岗位字段比较</strong><span>{compare.length} / 3</span></div>{compare.length>0?<ul>{compare.map(id=><li key={id}><span>{discoveryJobs.find(j=>j.id===id).title}</span><button aria-label={'移出比较：'+discoveryJobs.find(j=>j.id===id).title} onClick={()=>toggle(id)}><ProductIcon name="close" size={16}/></button></li>)}</ul>:<p>选两份岗位要求，看看工作和条件有什么不同。</p>}<button ref={comparisonTrigger} disabled={compare.length<2} aria-expanded={showCompare} aria-controls="demo-job-comparison" onClick={()=>setShowCompare(!showCompare)}>{showCompare?'收起字段比较':'比较所选岗位'}</button></section>}
     <JobFieldComparison open={showCompare} id="demo-job-comparison" publicExamples jobs={compare.map(id=>discoveryJobs.find(j=>j.id===id))} onRemove={j=>toggle(j.id)} onClose={()=>{setShowCompare(false);comparisonTrigger.current?.focus();}}/>

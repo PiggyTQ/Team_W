@@ -52,6 +52,16 @@ test('legacy defaults, edited fields and personal records remain distinct', () =
   assert.equal(taskCopy(external,'purpose','en'),unit.product);
 });
 
+test('legacy title markers are hidden without rewriting task records or ordinary wording', () => {
+  const title = '梳理技能差距与学习顺序';
+  const task = {title:'【示例】 '+title, purpose:'整理示例资料'};
+  assert.equal(taskCopy(task,'title','zh'),title);
+  assert.equal(taskCopy(task,'purpose','zh'),task.purpose);
+  assert.equal(task.title,'【示例】 '+title);
+  assert.equal(taskCopy({title:'[Sample] Draft résumé bullets'},'title','en'),'Draft résumé bullets');
+  assert.equal(taskCopy({title:'整理【示例】标题'},'title','zh'),'整理【示例】标题');
+});
+
 test('existing skill practice records can switch from either stored language', () => {
   for (const {id:career} of careers) {
     const branch = getSkillTree(career).branches[0];

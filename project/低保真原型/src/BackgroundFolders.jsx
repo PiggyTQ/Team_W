@@ -20,7 +20,7 @@ function folderTone(id) {
 
 const projectFolders = backgroundProjects.map((project, index) => {
   const id = 'project:' + project.id;
-  return {id, project, title: project.title, number: String(index + 1).padStart(2, '0'), stamp: '项目经历', tone: folderTone(id)};
+  return {id, project, title: project.title, number: String(index + 1).padStart(2, '0'), stamp: '参考案例', tone: folderTone(id)};
 });
 
 function FolderSymbol({kind}) {
@@ -80,7 +80,7 @@ function FolderLabelMark({variant = 0}) {
 
 function BackgroundProject({project}) {
   return <article className="folder-project-content">
-    <div className="folder-project-meta"><span>项目经历</span><span>{project.type}</span><span>{project.period}</span></div>
+    <div className="folder-project-meta"><span>参考案例</span><span>{project.type}</span><span>{project.period}</span></div>
     <dl>{[['background', '项目背景'], ['action', '具体行动'], ['contribution', '项目贡献'], ['outcome', '结果与收获']].map(([key, title]) =>
       <div key={key}><dt>{title}</dt><dd>{project[key]}</dd></div>)}</dl>
   </article>;

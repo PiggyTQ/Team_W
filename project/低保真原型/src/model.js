@@ -41,21 +41,21 @@ export function checkStart(s,d){
  return '';
 }
 export function makeTask(s,d){return {id:uid('task'),owner:'demo-owner',title:d.title,template:d.template||'external',career:d.career||null,purpose:d.purpose,hours:Number(d.hours),association:d.association||'独立探索',kind:d.kind||'原创模拟',mode:s.stage==='S2'&&d.template&&d.template!=='external'?'S2':'S1',status:'待开始',version:1,source:d.source||'/plan',...(d.courseVersion?{courseVersion:d.courseVersion}:{}),...(d.practiceInstance?{practiceInstance:d.practiceInstance}:{}),...(d.atlas?{atlas:{...d.atlas,steps:[...d.atlas.steps]}}:{}),standard:d.product||'实际行动记录、结果及限制',note:'',draft:'',contribution:'',aid:'无',attempts:[],check:'未检查',completed:false,claimStatus:'未形成候选',milestone:'业务理解',selfcheck:false,reflection:'',due:d.due||'',learningStage:d.learningStage||'',priority:d.priority||'未排序',placementReason:d.placementReason||'',dependsOn:[]};}
-export function makeAnalysis(s){return {id:uid('analysis'),profileVersion:s.profileVersion,version:s.version,occupation:s.assessmentCareer||s.goal||'data',rule:'示例规则 R1',claims:confirmed(s).map(c=>({id:c.id,version:c.version})),claimSnapshots:confirmed(s).map(c=>({id:c.id,version:c.version,title:c.title,text:c.text,contribution:c.contribution,skill:c.skill})),reviewRefs:s.reviews.map(r=>({id:r.id,taskId:r.taskId,date:r.date,version:r.version||1})),date:new Date().toISOString()};}
+export function makeAnalysis(s){return {id:uid('analysis'),profileVersion:s.profileVersion,version:s.version,occupation:s.assessmentCareer||s.goal||'data',rule:'评估规则 R1',claims:confirmed(s).map(c=>({id:c.id,version:c.version})),claimSnapshots:confirmed(s).map(c=>({id:c.id,version:c.version,title:c.title,text:c.text,contribution:c.contribution,skill:c.skill})),reviewRefs:s.reviews.map(r=>({id:r.id,taskId:r.taskId,date:r.date,version:r.version||1})),date:new Date().toISOString()};}
 export function addClaim(s,c){return {...s,claims:[...s.claims,{...c,id:uid('claim'),version:1,status:'待确认',origin:c.origin||'手填'}],analysisStale:!!s.analysis};}
 export function invalidate(s){return {...s,analysisStale:true,proposal:null,scenario:s.scenario?{...s.scenario,stale:true}:null};}
 export function scenarioState(name){let s=fresh();s.logged=true;s.onboard=true;
  if(name==='PT01')return s;
- s.preferences.interest='数据与 AI';s.claims=[{id:'claim-demo',title:'Python 课程练习（合成示例）',text:'使用课程样例整理表格；未提供独立核验。',contribution:'本人整理问题清单',type:'课程项目',skill:'Python',aid:'参考阅读',origin:'合成示例',version:1,status:name==='PT02'?'待确认':'已确认'}];
+ s.preferences.interest='数据与 AI';s.claims=[{id:'claim-demo',title:'Python 课程练习',text:'使用课程样例整理表格；未提供独立核验。',contribution:'本人整理问题清单',type:'课程项目',skill:'Python',aid:'参考阅读',origin:'合成示例',version:1,status:name==='PT02'?'待确认':'已确认'}];
  if(name==='PT02')return s;
- s.goal='data';s.claims.push({id:'claim-sql',title:'SQL 报告（合成示例）',text:'使用合成表记录查询思路。',contribution:'本人编写查询说明',type:'课程项目',skill:'SQL',aid:'参考阅读',origin:'合成示例',version:1,status:'已确认'});
- s.preferences.constraint='地域待确认；不接受轮班（自述示例）';
+ s.goal='data';s.claims.push({id:'claim-sql',title:'SQL 报告',text:'使用合成表记录查询思路。',contribution:'本人编写查询说明',type:'课程项目',skill:'SQL',aid:'参考阅读',origin:'合成示例',version:1,status:'已确认'});
+ s.preferences.constraint='地域待确认；不接受轮班（演示资料）';
  if(name==='PT03'){s.claims.push({...s.claims[1],id:'claim-dup',status:'疑似重复'},{...s.claims[0],id:'claim-conflict',status:'矛盾',text:'本人贡献范围待核对'});return s;}
  s.budget=name==='PT04'?8:3;
- const t=makeTask(s,{template:'quality',title:'数据质量小项目（合成示例）',purpose:'验证是否愿意处理数据质量问题',hours:2,career:'data',product:learning[0].product,source:'/careers?tab=比较'});t.id='task-demo';t.status='进行中';s.tasks=[t];
+ const t=makeTask(s,{template:'quality',title:'数据质量小项目',purpose:'验证是否愿意处理数据质量问题',hours:2,career:'data',product:learning[0].product,source:'/careers?tab=比较'});t.id='task-demo';t.status='进行中';s.tasks=[t];
  if(name==='PT05')s.jobs=[{id:'job-a',title:'分析方向岗位研究 A（合成）',company:'合成组织 A',career:'data',location:'未知',form:'未知',text:'熟悉 SQL 或表格工具；具体条件未知。',status:'准备',source:'原创合成材料，不代表在招',date:'2026-10-16',taskId:t.id,note:''},{id:'job-b',title:'运维方向岗位研究 B（合成）',company:'合成组织 B',career:'ops',location:'未知',form:'未知',text:'值守要求待核对；薪酬未提供。',status:'收藏',source:'原创合成材料，不代表在招',date:'2026-10-16',taskId:t.id,note:''}];
- if(['PT06','PT07'].includes(name)){t.attempts=[{id:'attempt-v1',version:1,text:'只有问题清单，未写限制（合成示例）',contribution:'本人记录',aid:'参考阅读',result:'待修订',feedback:'示例文本反馈：请补充处理理由与限制说明。',date:'2026-10-16'}];t.check='待修订';}
- if(name==='PT07'){s.analysis=makeAnalysis(s);s.analysisStale=true;s.reports=[{id:'report-demo',title:'职业规划报告（合成旧快照）',version:1,profileVersion:1,planVersion:1,claimIds:s.claims.map(c=>c.id),body:'人工编辑示例：先保留未知，继续做小范围验证。',goal:'data',saved:true,sections:['目标与理由','材料与差距','行动与成果','引用与局限'],date:'2026-10-16',manual:true}];}
+ if(['PT06','PT07'].includes(name)){t.attempts=[{id:'attempt-v1',version:1,text:'只有问题清单，未写限制',contribution:'本人记录',aid:'参考阅读',result:'待修订',feedback:'预录反馈：请补充处理理由与限制说明。',date:'2026-10-16'}];t.check='待修订';}
+ if(name==='PT07'){s.analysis=makeAnalysis(s);s.analysisStale=true;s.reports=[{id:'report-demo',title:'职业规划报告（合成旧快照）',version:1,profileVersion:1,planVersion:1,claimIds:s.claims.map(c=>c.id),body:'先保留未知，继续做小范围验证。',goal:'data',saved:true,sections:['目标与理由','材料与差距','行动与成果','引用与局限'],date:'2026-10-16',manual:true}];}
  return s;
 }
 

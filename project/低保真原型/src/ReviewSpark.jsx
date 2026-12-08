@@ -5,5 +5,5 @@ export function ReviewCuePicker({value,onChange}){
 }
 export default function ReviewSpark({value,onChange}){
  const cue=reviewCue(value);
- return <section className="review-spark" aria-labelledby="review-spark-title"><header><h3 id="review-spark-title">复盘示例</h3><p>选择复盘重点，查看对应的填写示例。</p></header><ReviewCuePicker value={value} onChange={onChange}/><div className="review-spark-demo" aria-live="polite"><p className="review-example-label">{cue.scene} · 只读示例，不会写入本人记录</p><ol>{[['result','结果与反馈'],['reason','原因分析'],['next','改进措施']].map(([key,label])=><li key={key}><h4>{label}</h4><p>{cue.example[key]}</p></li>)}</ol></div></section>;
+ return <section className="review-spark" aria-labelledby="review-spark-title"><header><h3 id="review-spark-title">复盘案例</h3><p>选择复盘重点，查看对应的写法。</p></header><ReviewCuePicker value={value} onChange={onChange}/><div className="review-spark-demo" aria-live="polite"><p className="review-example-label">{cue.scene} · 只读案例</p><ol>{[['result','结果与反馈'],['reason','原因分析'],['next','改进措施']].map(([key,label])=><li key={key}><h4>{label}</h4><p>{cue.example[key]}</p></li>)}</ol></div></section>;
 }

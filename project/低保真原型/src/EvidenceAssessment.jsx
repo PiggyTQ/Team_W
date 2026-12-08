@@ -17,7 +17,7 @@ export default function EvidenceAssessment({ s, link, precheck, feedback }) {
   const reviews=a.reviewRefs;
   const dims=[
     {id:'BR',name:'条件与可行性',status:'具体条件仍待核对',text:'按具体岗位核对学历、地点和轮班要求。',to:'/careers?tab=企业与岗位',action:'核对具体岗位条件'},
-    {id:'PS',name:'专业任务与材料',status:related.length?'有相关确认材料，范围待验证':'证据不足，保持未知',text:`当前方向的示例重点为 ${career.skill}。`,to:'/assessment?tab=成果档案',action:'补充已有作品与贡献'},
+    {id:'PS',name:'专业任务与材料',status:related.length?'有相关确认材料，范围待验证':'证据不足，保持未知',text:`当前方向可先关注 ${career.skill}。`,to:'/assessment?tab=成果档案',action:'补充已有作品与贡献'},
     {id:'TQ',name:'具体行为与协作',status:'行为证据待逐项核对',text:'记录具体的沟通、协作与取舍。',to:'/assessment',action:'记录具体行为经历'},
     {id:'DP',name:'学习与改进过程',status:reviews?.length?'有复盘过程记录，支持范围待核对':'过程证据未知',text:'回看已有反馈和改进记录。',to:'/plan?tab=复盘',action:'记录反馈与下一调整'},
   ];

@@ -47,7 +47,7 @@ function DemoSearchWorkbench({s,update,link,tell}){
     <p>点击只填入问题，条件仍由你核对。</p>
     <div className="research-prompt-list">{['想了解前端开发','上海的数据分析，希望远程','了解软件测试的工作'].map(text=><button type="button" className="quality-prompt" key={text} onClick={()=>{patch({query:displayText(text),parsed:false});query.current?.focus();}}><span>{text}</span><SearchSymbol kind="arrow"/></button>)}</div>
    </aside>
-   <small id="research-simulation-note" className="research-simulation-note">仅使用确定性示例规则。未连接真实 AI 或实时招聘源。</small>
+   <small id="research-simulation-note" className="research-simulation-note">使用固定规则筛选。未连接 AI 或实时招聘源。</small>
   </div>
   {f.parsed&&<section className="research-filter-editor" aria-label="核对检索条件">
    <header className="research-section-heading"><span className="research-section-symbol"><SearchSymbol kind="filter"/></span><div>
@@ -74,7 +74,7 @@ function DemoSearchWorkbench({s,update,link,tell}){
     {link(r.name?'/careers?career='+r.id:'/careers?tab=我的机会&job='+encodeURIComponent(r.id),r.name?'了解这个职业 →':'打开已保存研究卡 →','button')}
    </article>):<div className="quality-empty">
     <span className="research-empty-symbol"><SearchSymbol/></span>
-    <div><h4>没有找到符合条件的内容</h4><p>{f.scope==='获准岗位（无数据源）'?'当前没有获准的招聘源，不用合成示例冒充真实岗位。':'当前保存记录未满足这些字段。可以改条件或补充本人允许处理的岗位原文。'}</p><div className="quality-actions"><button onClick={()=>patch({location:'不限',form:'不限',scope:'职业原创知识'})}>放宽并重新确认</button>{link('/careers?tab=我的机会','手动添加岗位','button')}</div></div>
+    <div><h4>没有找到符合条件的内容</h4><p>{f.scope==='获准岗位（无数据源）'?'当前没有获准的招聘源。':'当前保存记录未满足这些字段。可以改条件或补充本人允许处理的岗位原文。'}</p><div className="quality-actions"><button onClick={()=>patch({location:'不限',form:'不限',scope:'职业原创知识'})}>放宽并重新确认</button>{link('/careers?tab=我的机会','手动添加岗位','button')}</div></div>
    </div>}
   </section>}
  </div>;

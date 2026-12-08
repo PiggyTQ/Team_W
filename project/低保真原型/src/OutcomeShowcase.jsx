@@ -8,7 +8,7 @@ import OutcomeArtwork from './OutcomeArtwork';
 gsap.registerPlugin(ScrollTrigger);
 const chapters=[
  {label:'方向与依据',title:['看清工作，','找到自己的切入点。'],text:'比较方向，把已有经历放到具体要求旁。缺少的材料与尚未明确的部分，也一起留下。',inputs:['数据分析','AI 应用','SQL 课程项目'],question:'我更想解决哪一类问题？',result:'职业探索记录',rows:[['先探索','数据分析：整理与解释数据'],['已有材料','SQL 查询与课程项目自述'],['待验证','数据质量处理与独立分析范围']],note:'方向比较 + 经历记录 + 差距清单',step:0},
- {label:'有限实践',title:['从一个疑问，','到这周能做的事。'],text:'把缺口变成一次小范围尝试。先划清投入与交付边界，再决定是否继续。',inputs:['待验证的问题','每周可用 3 小时','问题清单与处理理由'],question:'用一次小实践，验证数据质量处理。',result:'本周实践安排',rows:[['预计投入','实践 2 小时，预留 1 小时'],['留下产物','问题清单、处理理由与局限'],['检查边界','本人贡献与尚未验证的部分']],note:'示例学习计划',step:3},
+ {label:'有限实践',title:['从一个疑问，','到这周能做的事。'],text:'把缺口变成一次小范围尝试。先划清投入与交付边界，再决定是否继续。',inputs:['待验证的问题','每周可用 3 小时','问题清单与处理理由'],question:'用一次小实践，验证数据质量处理。',result:'本周实践安排',rows:[['预计投入','实践 2 小时，预留 1 小时'],['留下产物','问题清单、处理理由与局限'],['检查边界','本人贡献与尚未验证的部分']],note:'拟定的学习计划',step:3},
  {label:'报告表达',title:['让每次探索，','都有可以回看的记录。'],text:'把选择、行动与变化连接起来。形成有依据的报告，为下一次调整和求职表达提供材料。',inputs:['选择与理由','实践产物与本人贡献','复盘与未知'],question:'我的选择，如何由行动与材料支持？',result:'阶段职业规划报告',rows:[['选择','先探索数据分析，保留 AI 应用备选'],['行动','一次小范围实践与本人贡献记录'],['下一步','补充表达与验证，继续调整计划']],note:'报告预览 · 不编造经历或能力结论',step:4}
 ];
 
@@ -20,9 +20,9 @@ function Scene({chapter,index,open}){
    <div className="os-diagram-note">{chapter.note}</div>
   </div>
   <div className="os-finished">
-   <header><span>小林的探索 / 合成示例</span><span>0{index+1} — 03</span></header>
+   <header><span>小林的探索 / 虚构案例</span><span>0{index+1} — 03</span></header>
    <div className="os-document"><span className="os-document-label">留下的记录</span><h3>{chapter.result}</h3><div className="os-document-rows">{chapter.rows.map(([label,value])=><div key={label}><span>{label}</span><p>{value}</p></div>)}</div></div>
-   <footer><span>{chapter.note}</span><button onClick={()=>open('example',{step:chapter.step})}>打开完整示例 ↗</button></footer>
+   <footer><span>{chapter.note}</span><button onClick={()=>open('example',{step:chapter.step})}>打开完整案例 ↗</button></footer>
   </div>
  </div>;
 }

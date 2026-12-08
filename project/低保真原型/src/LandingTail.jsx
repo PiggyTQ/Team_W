@@ -9,7 +9,7 @@ import {detailsDisclosureOpen} from './disclosure-motion';
 import LanguageSwitch from './i18n/LanguageSwitch';
 import {StudioIcon} from './CareerPreviewStage';
 
-const anchors=[['how','如何使用'],['directions','了解 IT 职业'],['case-study','项目示例'],['questions','使用疑问']];
+const anchors=[['how','如何使用'],['directions','了解 IT 职业'],['case-study','项目案例'],['questions','使用疑问']];
 
 export function PublicNavigation({logged,go,open}){
   const en=useLanguage()==='en';
@@ -47,7 +47,7 @@ function BeforeStarting(){
   const open=rows.some(row=>!detailsDisclosureOpen(row));
   for(const row of rows)if(detailsDisclosureOpen(row)!==open)row.querySelector(':scope > summary').click();
  };
- return <section id="before-start" className="landing-section before-start" aria-labelledby="tail-before-title"><SceneDecor scene="faq"/><header><h2 id="tail-before-title"><MotionText lines={['常见问题']}/></h2></header><div className="start-list-toolbar"><button aria-controls="start-answers" aria-expanded={allOpen} onClick={toggleAll}>{allOpen?'全部收起':'全部展开'}<ProductIcon name="chevronDown" className="usage-chevron" size={22}/></button></div><div id="start-answers"><div ref={answers} id="questions" className="usage-single-list">{usageAnswers.map(row=><AnswerRow key={row.id} id={row.id} anchor={row.anchor} title={row.title[index]} expanded={expanded.includes(row.id)} onToggle={rememberOpen}><p>{row.text[index]}</p></AnswerRow>)}</div></div><footer><a href="#report-preview">回看报告示例 <span aria-hidden="true">↑</span></a></footer></section>;
+ return <section id="before-start" className="landing-section before-start" aria-labelledby="tail-before-title"><SceneDecor scene="faq"/><header><h2 id="tail-before-title"><MotionText lines={['常见问题']}/></h2></header><div className="start-list-toolbar"><button aria-controls="start-answers" aria-expanded={allOpen} onClick={toggleAll}>{allOpen?'全部收起':'全部展开'}<ProductIcon name="chevronDown" className="usage-chevron" size={22}/></button></div><div id="start-answers"><div ref={answers} id="questions" className="usage-single-list">{usageAnswers.map(row=><AnswerRow key={row.id} id={row.id} anchor={row.anchor} title={row.title[index]} expanded={expanded.includes(row.id)} onToggle={rememberOpen}><p>{row.text[index]}</p></AnswerRow>)}</div></div><footer><a href="#report-preview">回看报告片段 <span aria-hidden="true">↑</span></a></footer></section>;
 }
 
 function Closing({go}){

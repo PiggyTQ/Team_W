@@ -34,7 +34,7 @@ export function profileInsights(s) {
   ].map(d=>({...d,has:d.count>0}));
   const gaps = [];
   if (pending.length) gaps.push({id:'pending',title:'先核对已有候选',detail:'待确认、重复或矛盾的候选不会作为画像依据。',count:pending.length,unit:'项待核对',action:'核对候选',to:'/assessment?tab=原文确认'});
-  if (!related.length) gaps.push({id:'related',title:'补一份与当前方向相关的经历',detail:'当前方向的示例任务关联技能尚无确认材料。先写做过的部分，不必等到完成大项目。',context:career.skill,action:'整理相关经历',to:'/assessment'});
+  if (!related.length) gaps.push({id:'related',title:'补一份与当前方向相关的经历',detail:'当前方向的相关技能尚无确认材料。先写做过的部分，不必等到完成大项目。',context:career.skill,action:'整理相关经历',to:'/assessment'});
   if (facts.length > contributions.length) gaps.push({id:'contribution',title:'把自己的负责部分写清楚',detail:'有些确认经历还没有有效的贡献说明，补上你做了什么、产物在哪里。',count:facts.length-contributions.length,unit:'项待说明',action:'补充贡献',to:'/assessment?tab=原文确认'});
   if (!conditions.length) gaps.push({id:'conditions',title:'补充适合你的工作条件',detail:'地域、可投入时间或值守限制，会帮助你具体核对岗位条件。',action:'填写偏好与约束',to:'/settings?tab=偏好与通知'});
   if (!reviews.length) gaps.push({id:'review',title:'留下一次尝试后的复盘',detail:'记录遇到的问题、收到的反馈和下次做法，让画像不止停留在成果清单。',action:'开始复盘',to:'/plan?tab=复盘'});

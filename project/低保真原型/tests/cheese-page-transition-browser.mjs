@@ -290,7 +290,7 @@ try{
   await assessmentClick(page,page.locator('.capability-simulation-link'),'/assessment/simulation');
   await assessmentClick(page,page.locator('.career-sim-back'),'/assessment?tab=四维与差距');
   await focus(page,'assessment-analysis');
-  const example=page.getByRole('link',{name:'查看固定示例'});
+  const example=page.getByRole('link',{name:'查看评估演示'});
   await assessmentClick(page,example,'/assessment/example');
   await assessmentClick(page,page.locator('.assessment-example-back'),'/assessment?tab=综合评估');
   await focus(page,'assessment-recommendations');

@@ -7,6 +7,7 @@ import SkillPicker from './SkillPicker';
 import DisclosureContent from './DisclosureContent';
 import {experienceCandidate,experienceTypes,normalizeExperienceDraft,patchExperienceDraft,switchExperienceMode} from './experience-writing-model';
 import {contactFields} from './material-review-model';
+import {resumeEditorPath} from './route-model';
 import './assessment-materials.css';
 
 const reviewPath='/assessment?tab=原文确认#assessment-review';
@@ -67,20 +68,19 @@ function MaterialExperienceEditor({draft,update,commit}){
 
 export default function AssessmentMaterials({s,search,link,update,save,renderExperience}){
   const query=new URLSearchParams(search);
-  const material=query.get('material'), resumeType=query.get('resumeType');
-  const requested=['import','manual'].includes(material)?material:resumeType?'manual':'';
+  const material=query.get('material'), resumeType=query.get('resumeType'), section=query.get('resumeSection');
+  const requested=['import','manual'].includes(material)?material:(section==='projects'||resumeType)?'manual':'';
   const [view,setView]=useState(()=>requested||(s.resumeImportDraft?.text?'import':s.claimDraft.title||s.claimDraft.text?'manual':''));
   const [refs,setRefs]=useState(null),[expanded,setExpanded]=useState(null);
   const receipt=useRef(null);
   useEffect(()=>{if(requested)setView(requested);},[requested]);
   useEffect(()=>{if(refs)receipt.current?.focus();},[refs]);
   useEffect(()=>{
-    const section=query.get('resumeSection');
     const id=section==='education'?'resume-education-source':section==='profile'?'resume-contact-source':null;
     if(!id)return;
     const frame=requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:'start'}));
     return()=>cancelAnimationFrame(frame);
-  },[search]);
+  },[section]);
   const commit=async payload=>{setRefs(await save(payload));setExpanded(null);};
   const savedClaims=refs?.claimIds.map(id=>s.claims.find(row=>row.id===id)).filter(Boolean)||[];
   const savedAwards=savedClaims.filter(row=>row.type==='荣誉奖项');
@@ -101,6 +101,7 @@ export default function AssessmentMaterials({s,search,link,update,save,renderExp
       <button type="button" aria-pressed={view==='import'} aria-controls="material-entry-panel" onClick={()=>setView('import')}>从 PDF 导入</button>
       <button type="button" aria-pressed={view==='manual'} aria-controls="material-entry-panel" onClick={()=>setView('manual')}>手动添加</button>
       {link(resumesPath,'查看简历原稿 →')}
+      {(section==='projects'||resumeType)&&link(resumeEditorPath+'&resumeSection=projects','返回简历项目经历 →')}
     </div>
     {refs&&<section ref={receipt} tabIndex={-1} className="material-receipt" aria-labelledby="material-receipt-title">
       <h2 id="material-receipt-title">本次保存结果</h2>

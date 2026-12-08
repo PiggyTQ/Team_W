@@ -65,7 +65,7 @@ function BackgroundCard({s, link}) {
           <dt>已确认经历</dt>
           <dd><ul className="career-report-module-list">{experiences.slice(0, 3).map(experience => <li key={experience.id}>
             {hasProfileValue(experience.title) ? <bdi translate="no">{experience.title}</bdi> : '未命名经历'}
-            {experience.origin === '合成示例' && <span className="report-status is-demo">合成示例</span>}
+            {experience.origin === '合成示例' && <span className="report-status is-demo">演示资料</span>}
           </li>)}</ul></dd>
         </div>}
       </dl>}

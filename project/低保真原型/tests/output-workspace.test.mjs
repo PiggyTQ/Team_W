@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {scenarioState} from '../src/model.js';
 import {createResumeVersion,reportDecisionBrief,savedReportBrief,resumeReadiness} from '../src/output-workspace-model.js';
-import {resumeStudioDraft,reviseResumeStudio,toggleResumeRelation} from '../src/report-studio-model.js';
+import {changeResumeStudioDraft,resumeStudioDraft,reviseResumeStudio,targetResumeStudio,toggleResumeRelation} from '../src/report-studio-model.js';
+import {educationBackgroundNotes,resumeUnavailable,saveEducation,withdrawEducation} from '../src/completion-model.js';
+import {saveResumeProfile,withdrawResumeProfile} from '../src/resume-content-model.js';
 import {freezeReport} from '../src/alignment-model.js';
 import {planningReportBody} from '../src/continuity-model.js';
 import {readableReport,reportChanges} from '../src/report-studio-model.js';
@@ -17,6 +19,54 @@ test('保存报告摘要只解析该快照，不混入新选择或新任务',()=
 });
 test('简历检查区分必需内容与可选联系方式，已选教育可单独开始',()=>{
  const s=scenarioState('PT01');let d=resumeStudioDraft(s),r=resumeReadiness(s,d);assert.equal(r.checks[0].ready,false);assert.equal(r.checks.find(c=>c.id==='profile').required,false);s.education=[{id:'edu',status:'已确认',school:'合成学校'}];d=resumeStudioDraft(s);r=resumeReadiness(s,d);assert.equal(r.checks[0].ready,true);assert.equal(r.facts.length,0);assert.equal(r.education.length,1);
+});
+test('编辑姓名或切换岗位后，默认选材继续跟随个人评估确认状态',()=>{
+ let s=changeResumeStudioDraft(scenarioState('PT01'),{name:'简历署名'});
+ s=targetResumeStudio(s,'job-a');
+ s=saveEducation(s,{school:'本人填写的学校',confirmed:true});
+ s.claims=[{id:'project',status:'待确认',title:'本人填写的项目'}];
+ assert.deepEqual(resumeStudioDraft(s).educationIds,[s.education[0].id]);
+ assert.deepEqual(resumeStudioDraft(s).claimIds,[]);
+
+ s.claims[0].status='已确认';
+ assert.deepEqual(resumeStudioDraft(s).claimIds,['project']);
+ s=changeResumeStudioDraft(s,{claimIds:[]});
+ s.claims.push({id:'next',status:'已确认',title:'另一段项目'});
+ assert.deepEqual(resumeStudioDraft(s).claimIds,[]);
+
+ s=withdrawEducation(s,s.education[0].id);
+ assert.deepEqual(resumeStudioDraft(s).educationIds,[]);
+ assert.equal(resumeStudioDraft(s).name,'简历署名');
+});
+test('个人评估学历备注可读，成稿只选入已确认教育记录',()=>{
+ let s={...scenarioState('PT01'),educationBackground:{entry1:'本科自述',master:'studying',entry3:' '}};
+ assert.deepEqual(educationBackgroundNotes(s.educationBackground).map(({summary})=>summary),['本科自述','硕士 · 在读']);
+ assert.deepEqual(resumeReadiness(s,resumeStudioDraft(s)).education,[]);
+ s=saveEducation(s,{school:'本人核对学校',confirmed:true});
+ assert.deepEqual(resumeReadiness(s,resumeStudioDraft(s)).education.map(({school})=>school),['本人核对学校']);
+});
+test('简历实时使用已确认联系资料，保存版本冻结姓名，修订保留明确署名',()=>{
+ let s=scenarioState('PT05');
+ s=saveResumeProfile(s,{name:'原资料姓名',email:'first@example.invalid',confirmed:true});
+ const snapshot={id:'resume-profile',date:'2026-12-08'};
+ const inherited=createResumeVersion(s,resumeStudioDraft(s),snapshot);
+ const custom=createResumeVersion(s,{...resumeStudioDraft(s),name:'简历专用署名'},snapshot);
+ assert.equal(inherited.name,'原资料姓名');
+ assert.equal(inherited.profileSnapshot.email,'first@example.invalid');
+
+ s=saveResumeProfile(s,{...s.resumeProfile,name:'更新资料姓名',email:'second@example.invalid',confirmed:true});
+ const current=resumeStudioDraft(reviseResumeStudio(s,inherited));
+ assert.equal(current.name,'');
+ assert.equal(createResumeVersion(s,current,snapshot).name,'更新资料姓名');
+ assert.equal(resumeStudioDraft(reviseResumeStudio(s,custom)).name,'简历专用署名');
+ const legacy={...inherited};
+ delete legacy.nameOverride;
+ assert.equal(resumeStudioDraft(reviseResumeStudio(s,legacy)).name,'');
+ assert.equal(inherited.profileSnapshot.email,'first@example.invalid');
+
+ s=withdrawResumeProfile(s);
+ assert.equal(resumeReadiness(s,resumeStudioDraft(s)).profile,null);
+ assert.equal(resumeUnavailable(s,inherited),true);
 });
 test('岗位关联数量不是评分，未确认措辞与失效来源均进入检查',()=>{
  const s=scenarioState('PT05');s.resumeTarget='job-a';let d=resumeStudioDraft(s);d=toggleResumeRelation(s,d,0,d.claimIds[0]);d.tailoring.rows[0].wording='本人相关经历';let r=resumeReadiness(s,d);assert.equal(r.linked,1);assert.equal(r.pending,1);assert.equal(r.checks.find(c=>c.id==='wording').ready,false);assert.equal('score' in r,false);

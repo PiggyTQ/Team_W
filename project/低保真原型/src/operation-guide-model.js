@@ -40,14 +40,15 @@ export function operationSteps(flow,c,variant=''){
  step('report.profile','能力背景','查看技能记录、已确认经历与实践成果。',T('#report-tab-ability-background'),()=>false,{route:'/reports',clickSuccess:true}),
  step('report.interests','兴趣爱好','查看已保存的兴趣测评和工作偏好。',T('#report-tab-interests'),()=>false,{route:'/reports',clickSuccess:true}),
  step('report.recommendations','综合职业推荐','对照推荐依据，再查看职业要求。',T('#report-tab-recommendations'),()=>false,{route:'/reports',clickSuccess:true})
- ]:[step('report.export','按片段选择输出范围','点这里选择导出片段。私人反思默认不包括在内，不会因为跟随引导自动选中。',B('选择片段导出'),c=>c.modal==='export',{route:c.path}),step('report.download','核对所选片段后再导出','在本弹窗核对片段和边界，再点此按钮下载本地示例。',B('导出选中片段 TXT（本地示例）','dialog[open]'),()=>false,{modal:'export',route:c.path,clickSuccess:true}),step('report.close','导出后回到报告','下载完成后，点这里关闭导出窗口，再回到报告；保存版本仍然保留。',B('关闭面板','dialog[open]'),c=>c.modal!=='export',{modal:'export',route:c.path})];
+ ]:[step('report.export','按片段选择输出范围','点这里选择导出片段。私人反思默认不包括在内，不会因为跟随引导自动选中。',B('选择片段导出'),c=>c.modal==='export',{route:c.path}),step('report.download','核对所选片段后再导出','在弹窗中核对片段和范围，再点此按钮下载文件。',B('下载选中片段 TXT','dialog[open]'),()=>false,{modal:'export',route:c.path,clickSuccess:true}),step('report.close','导出后回到报告','下载完成后，点这里关闭导出窗口，再回到报告；保存版本仍然保留。',B('关闭面板','dialog[open]'),c=>c.modal!=='export',{modal:'export',route:c.path})];
  case 'resume':return [
   step('resume.sources','先补充可选入简历的材料','点这个板块入口去填写资料。保存候选并由本人确认后，再回简历编排。',T('[data-resume-section="projects"] .resume-source-tools a[href^="/assessment"]'),c=>c.path==='/assessment',{route:resumeEditorPath,handoff:'materials',returnFlow:'resume',satisfied:c=>c.path===resumePreviewPath||c.path==='/reports'&&c.tab==='岗位简历'&&hasResumeMaterials(c.s)}),
-  step('resume.preview','打开简历预览','按需填写个人信息，选入学历或经历，再点右下角文稿图标查看成稿。',T('.resume-preview-launch'),c=>c.path===resumePreviewPath,{route:resumeEditorPath,satisfied:c=>c.path===resumePreviewPath}),
+  step('resume.preview','打开简历预览','填写个人信息并选入学历或经历，然后点击页面底部的「生成专属简历」。',T('.resume-generate-link'),c=>c.path===resumePreviewPath,{route:resumeEditorPath,satisfied:c=>c.path===resumePreviewPath}),
   step('resume.save','本人核对后保存一个版本','核对成稿里的资料和表述，确认后保存。需要调整时，可返回简历编辑。',T('.resume-preview-page-actions button.primary'),(c,b)=>c.s.resumes.length>b.resumes,{route:resumePreviewPath}),
-  step('resume.return','返回简历编辑页','返回后可从已保存的简历版本中查看和打印。',T('.resume-preview-page-actions a'),c=>c.path==='/reports'&&c.tab==='岗位简历',{route:resumePreviewPath,satisfied:c=>c.path==='/reports'&&c.tab==='岗位简历'}),
-  step('resume.export','回看刚保存的简历','点这里查看保存版本并准备打印。以后修改资料不会悄悄改写这份快照。',B('查看 / 打印为 PDF（模拟输出）','.resume-history'),c=>c.modal==='resumeExport',{route:resumeEditorPath}),
-  step('resume.close','看完预览后回到编辑台','核对保存版本，打印或下载由你自行选择。看完后点这里关闭预览，再继续其他准备。',B('关闭面板','dialog[open]'),c=>c.modal!=='resumeExport',{modal:'resumeExport',route:resumeEditorPath})];
+  step('resume.history','展开已保存的简历版本','在成稿页下方展开版本记录。',T('.resume-history > summary'),()=>false,{domDone:'.resume-history[open] .resume-history-content',route:resumePreviewPath}),
+  step('resume.export','回看刚保存的简历','点这里查看保存版本并准备打印。以后修改资料不会悄悄改写这份快照。',B('查看 / 打印为 PDF（模拟输出）','.resume-history'),c=>c.modal==='resumeExport',{route:resumePreviewPath}),
+  step('resume.close','关闭版本预览','核对保存版本后，可以打印或下载。点击这里关闭版本预览。',B('关闭面板','dialog[open]'),c=>c.modal!=='resumeExport',{modal:'resumeExport',route:resumePreviewPath}),
+  step('resume.return','返回简历编辑页','点击这里继续编辑简历。',T('.resume-preview-page-actions a'),c=>c.path==='/reports'&&c.tab==='岗位简历',{route:resumePreviewPath,satisfied:c=>c.path==='/reports'&&c.tab==='岗位简历'})];
  case 'map':return [
  step('map.leaf','选择方向，开始培养技能','选择感兴趣的职业方向，再点一枚芽苞开始学习。树会留在左侧陪你练习。',
   T('[data-choose-career], [data-journey-start], .skill-leaf-node[aria-current="true"]'),c=>new URLSearchParams(c.search).has('skill'),
@@ -80,7 +81,7 @@ export function initialOperationStep(flow,c,steps){
  if(flow==='map'){const params=new URLSearchParams(c.search);return params.get('step')==='practice'?2:params.has('skill')?1:0;}
  return 0;
 }
-const guideVersions={report:['reportGuideVersion',3],resume:['resumeGuideVersion',1],map:['mapGuideVersion',2]};
+const guideVersions={report:['reportGuideVersion',3],resume:['resumeGuideVersion',2],map:['mapGuideVersion',2]};
 export function readOperationGuide(storage){try{const d=JSON.parse(storage?.getItem(OPERATION_GUIDE_KEY)||'null');if(!d)return {active:null,seen:[],enabled:readGuidance(storage).auto};const active=d.active;const version=guideVersions[active?.flow];return {active:active&&operationLabels[active.flow]&&Number.isInteger(active.index)&&active.index>=0&&active.index<20?{...active,index:['home','assistant'].includes(active.flow)||version&&active[version[0]]!==version[1]?0:active.index}:null,seen:Array.isArray(d.seen)?d.seen.filter(x=>operationLabels[x]):[],enabled:d.enabled!==false,...(typeof d.neverPrompt==='boolean'?{neverPrompt:d.neverPrompt}:{})};}catch{return {active:null,seen:[],enabled:true};}}
 export function saveOperationGuide(storage,value){const version=guideVersions[value.active?.flow];const next=version?{...value,active:{...value.active,[version[0]]:version[1]}}:value;try{storage?.setItem(OPERATION_GUIDE_KEY,JSON.stringify(next));}catch{}return next;}
 // A successful sign-in starts a new guide session; refresh keeps its checkpoint.

@@ -1,11 +1,12 @@
 import React from 'react';
-import {educationFacts} from './completion-model';
+import {assessmentEducationPath} from './assessment-hub-model';
+import {educationBackgroundNotes, educationFacts} from './completion-model';
 import {contactFields} from './material-review-model';
 import {confirmedResumeProfile, resumeFactSection, resumeModules} from './resume-content-model';
 import {orderedResumeFacts, selectResumeFact} from './report-studio-model';
-import {useLanguage} from './i18n/render';
+import {displayPublicText, useLanguage} from './i18n/render';
 
-const contactDetails = Object.entries(contactFields).filter(([key]) => key !== 'name');
+const contactDetails = Object.entries(contactFields);
 const experienceSections = resumeModules.filter(({id}) => id !== 'profile' && id !== 'education');
 
 export function ResumePersonalFields({s, draft, change, link, job}) {
@@ -40,7 +41,7 @@ export function ResumePersonalFields({s, draft, change, link, job}) {
         <span>使用已确认的联系资料</span>
       </label>
       <dl className="resume-profile-details">
-        {contactDetails.map(([key, label]) => <div key={key}>
+        {contactDetails.filter(([key]) => key !== 'name' || profile?.name).map(([key, label]) => <div key={key}>
           <dt>{label}</dt>
           <dd>{profile?.[key] ? <span translate="no">{profile[key]}</span> : '未提供'}</dd>
         </div>)}
@@ -51,6 +52,7 @@ export function ResumePersonalFields({s, draft, change, link, job}) {
 
 export function ResumeEducationFields({s, draft, change, link}) {
   const education = educationFacts(s);
+  const notes = educationBackgroundNotes(s.educationBackground, displayPublicText);
   return <div className="resume-education-fields">
     <div className="resume-field-card-header">
       <h4>已确认学历记录</h4>
@@ -75,6 +77,14 @@ export function ResumeEducationFields({s, draft, change, link}) {
     </ul> : <div className="resume-empty-fields">
       <p>暂无已确认的学历记录。核对学校、专业和就读时间后，即可选入简历。</p>
     </div>}
+    {notes.length > 0 && <div className="resume-empty-fields resume-education-notes">
+      <div className="resume-field-card-header">
+        <h4>个人评估中的学历备注</h4>
+        {link(assessmentEducationPath, '编辑原有学历备注 →')}
+      </div>
+      <ul>{notes.map(({id, summary}) => <li key={id}><bdi translate="no">{summary}</bdi></li>)}</ul>
+      <p>请核对备注并添加为教育经历，即可选入简历。</p>
+    </div>}
   </div>;
 }
 
@@ -94,7 +104,7 @@ export function ResumeProjectFields({s, draft, change, link, onInspect, onReorde
     <div className="resume-field-card-header">
       <h4>已确认经历</h4>
       <div className="resume-source-tools">
-        {link('/assessment?tab=资料经历&resumeType=课程项目', '补充项目经历 →')}
+        {link('/assessment?tab=资料经历&resumeSection=projects&resumeType=课程项目', '补充项目经历 →')}
       </div>
     </div>
     {experiences.length ? <ul className="resume-material-list">

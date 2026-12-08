@@ -27,7 +27,7 @@ export default function LearningLibrary({url, live, move, link}) {
       <ProductIcon name="book" size={34}/>
       <div>
         <h2 id="learning-library-title">{tx('查找学习资料','Find learning resources')}</h2>
-        <p>{tx('按技能找教程、示例和练习。标注的用时包含建议的动手练习。','Find tutorials, examples and exercises by skill. Estimated time includes the suggested hands-on work.')}</p>
+        <p>{tx('按技能找教程、案例和练习。标注的用时包含建议的动手练习。','Find tutorials, case studies and exercises by skill. Estimated time includes the suggested hands-on work.')}</p>
       </div>
     </header>
     <LibrarySearch key={q + ':' + career} {...{q, career, tx}} submit={value => move(learningLibraryRoute(value))}/>

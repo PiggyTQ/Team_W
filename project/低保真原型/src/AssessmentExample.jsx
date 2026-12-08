@@ -42,8 +42,8 @@ export default function AssessmentExample({link, backTo}) {
   return <div className="assessment-hub assessment-example">
     <header className="screen-heading assessment-example-heading">
       <div>
-        <h1>综合评估示例</h1>
-        <p>三项评估均使用固定示例数据。点击任一项可查看对应依据。</p>
+        <h1>综合评估演示</h1>
+        <p>三项评估使用演示资料。选择一项查看依据。</p>
       </div>
       {link(backTo, <><ProductIcon name="arrowBack" size={18}/>返回我的综合评估</>, 'button assessment-example-back')}
     </header>

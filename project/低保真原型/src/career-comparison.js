@@ -16,6 +16,6 @@ export function careerComparison(id,version){
   provenance:{type:'project_original',version:role.version,contentTypes:['referenced_occupational_activities','referenced_public_methods','site_teaching_classification','original_synthetic'],
    records:['src/content/career-exploration.json','src/content/career-exploration-sources.json'],
    reference:{label:reference.title,url:reference.url},
-   contentNote:'职业活动参考与本站教学分类分别呈现，案例、代码、数据和产物为原创合成示例。',
+   contentNote:'职业活动参考与本站教学分类分别呈现。案例、代码、数据和产物均为本站原创教学材料。',
    referenceNote:'工作活动按来源覆盖的地区与职业解读，技术资料按所列方法范围解读。'}};
 }
