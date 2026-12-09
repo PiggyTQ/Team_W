@@ -11,109 +11,6 @@
   background: transparent;
 }
 
-.resume-hover-anchor {
-  --resume-trigger-width: 162px;
-  --resume-trigger-height: 58px;
-  --resume-flyout-width: clamp(290px, 33.333vw, 100cqi);
-  --resume-flyout-height: clamp(232px, 56dvh, 560px);
-  position: sticky;
-  inset-block-start: 14px;
-  z-index: 4;
-  inline-size: var(--resume-trigger-width);
-  block-size: var(--resume-trigger-height);
-  margin-inline: auto 4px;
-  margin-block-end: 14px;
-  scroll-margin-block-start: 14px;
-}
-
-.resume-hover-preview {
-  --resume-flyout-duration: 420ms;
-  --resume-flyout-easing: cubic-bezier(.22,.72,.23,1);
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
-  display: grid;
-  grid-template-rows: calc(var(--resume-trigger-height) - 2px) minmax(0, 1fr);
-  inline-size: var(--resume-trigger-width);
-  block-size: var(--resume-trigger-height);
-  box-sizing: border-box;
-  overflow: clip;
-  border: 1px solid #073f73;
-  border-radius: 18px;
-  background: #06477e;
-  color: #fff;
-  box-shadow: 0 8px 22px #123d6735;
-  transition: inline-size var(--resume-flyout-duration) var(--resume-flyout-easing),
-    block-size var(--resume-flyout-duration) var(--resume-flyout-easing),
-    border-radius 320ms ease, border-color 260ms ease, color 240ms ease,
-    background-color 260ms ease, box-shadow 320ms ease;
-}
-
-.resume-hover-preview[data-expanded="true"] {
-  inline-size: var(--resume-flyout-width);
-  block-size: var(--resume-flyout-height);
-  border-radius: 22px;
-  border-color: #cbdbe8;
-  background-color: #fffdf8;
-  color: #103d67;
-  box-shadow: 0 14px 44px #18365336;
-}
-
-#root #main.workspace .resume-hover-preview > .resume-hover-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  justify-self: end;
-  gap: 9px;
-  margin: 0;
-  padding-inline: 12px;
-  inline-size: calc(var(--resume-trigger-width) - 2px);
-  min-height: 0;
-  border: 0;
-  border-radius: 17px;
-  background: transparent;
-  box-shadow: none;
-  color: inherit;
-  font-size: 16px;
-  font-weight: 650;
-  white-space: nowrap;
-}
-
-#root #main.workspace .resume-hover-trigger:focus-visible {outline: 3px solid currentColor; outline-offset: -5px;}
-.resume-hover-trigger > .product-icon {flex: none; color: inherit;}
-
-.resume-hover-placeholders {
-  display: grid;
-  grid-template-rows: 2.65fr repeat(3,1fr);
-  gap: clamp(7px,1.4cqi,12px);
-  min-block-size: 0;
-  min-inline-size: 0;
-  margin: 0 clamp(14px,2cqi,24px) clamp(14px,2cqi,24px);
-  padding-block-start: 10px;
-  border-block-start: 1px solid #e5ddd1;
-  opacity: 0;
-  translate: 0 -9px;
-  transition: opacity 140ms ease, translate 260ms ease;
-}
-
-.resume-hover-preview[data-expanded="true"] .resume-hover-placeholders {
-  opacity: 1;
-  translate: 0 0;
-  transition-delay: 70ms;
-  transition-duration: 260ms;
-}
-
-.resume-hover-placeholders > span {
-  min-block-size: 0;
-  border: 1px solid #d7e2eb;
-  border-radius: 6px;
-  background: #edf2f6;
-}
-
-.resume-hover-placeholders > span:first-child {background: #e4edf5;}
-
-.report-mode-stage[data-pane-sliding] .resume-hover-anchor {visibility: hidden;}
-
 #main.workspace .output-workspace .resume-three-sections {
   --resume-border: #e4dac8;
   --resume-blue-line: #cddfec;
@@ -268,11 +165,6 @@
 }
 
 @container workspace (max-width: 490px) {
-  .resume-hover-anchor {
-    --resume-trigger-height: 52px;
-    --resume-flyout-width: min(410px, calc(100cqi - 34px));
-    --resume-flyout-height: clamp(218px, 48dvh, 370px);
-  }
   #main.workspace .output-workspace .resume-three-sections {
     & .resume-field-grid {grid-template-columns: minmax(0,1fr);}
     & .resume-field-card,.resume-material-card {padding: 11px;}
@@ -285,10 +177,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .resume-hover-preview, .resume-hover-placeholders {transition: none;}
-}
-
 @media print {
-  .resume-hover-anchor, .resume-preview-page-actions, .resume-preview-page .resume-history {display: none !important;}
+  .resume-preview-page-actions, .resume-preview-page .resume-history {display: none !important;}
 }

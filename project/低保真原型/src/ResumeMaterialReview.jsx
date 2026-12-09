@@ -15,7 +15,7 @@ export default function ResumeMaterialReview({draft,s,patch,commit,file,busy,sta
   const locked=busy||saving;
   const contact=review?.contact||{};
   const selectedEducation=review?.education.filter(row=>row.selected)||[];
-  const selectedClaims=review?.claims.filter(row=>row.selected)||[];
+  const selectedClaims=[...(review?.claims||[]),...(review?.supplements||[])].filter(row=>row.selected);
   const selectedAwards=review?.awards.filter(row=>row.selected)||[];
   const hasSelection=!!review?.contactSelected||selectedEducation.length>0||selectedClaims.length>0||selectedAwards.length>0;
   const pdfReviewSource=review&&draft.fileName?draft.segmentedText:null;
@@ -102,7 +102,7 @@ export default function ResumeMaterialReview({draft,s,patch,commit,file,busy,sta
           contactSelected:event.target.checked,contactVersion:s.resumeProfile?.version??null
         })}/>写入简历联系资料</label>
         {s.resumeProfile?.status==='已确认'&&<p className="muted">已填写的导入字段会更新对应档案字段，空白字段会保留档案原值。</p>}
-        <div className="material-fields">{Object.entries(contactFields).map(([key,label])=><label className="field" key={key}>
+        <div className="material-fields">{Object.entries(contactFields).filter(([key])=>Object.hasOwn(contact,key)).map(([key,label])=><label className="field" key={key}>
           <span>{label}</span><input type={key==='email'?'email':key==='phone'?'tel':'text'} maxLength={500}
             autoComplete="off" value={contact[key]||''} onChange={event=>patchReview({contact:{...contact,[key]:event.target.value}})}/>
         </label>)}</div>
@@ -143,7 +143,6 @@ export default function ResumeMaterialReview({draft,s,patch,commit,file,busy,sta
       </section>
       <section className="material-review-section">
         <h3>逐条核对经历</h3>
-        <p className="muted">请逐条勾选要入档的经历。技能和个人陈述可在原文查看。</p>
         {!review.claims.length&&<p>没有识别到经历，可以从简历里复制一段到下方。</p>}
         {review.claims.map((row,index)=>{
           const extracted=pdfExperience.get(row.key);
@@ -166,6 +165,16 @@ export default function ResumeMaterialReview({draft,s,patch,commit,file,busy,sta
         })}
         <button type="button" onClick={()=>addRow('claims')}>再添加一条经历</button>
       </section>
+      {review.supplements?.length>0&&<section className="material-review-section">
+        <h3>其他简历栏目</h3>
+        {review.supplements.map(row=><fieldset key={row.key} className="material-review-entry">
+          <legend translate="no">{row.title}</legend>
+          <label className="check"><input type="checkbox" checked={row.selected}
+            onChange={event=>editRow('supplements',row.key,{selected:event.target.checked})}/>写入这个栏目</label>
+          <label className="field"><span>栏目内容</span><textarea rows={3} maxLength={MAX_RESUME_TEXT} value={row.text}
+            onChange={event=>editRow('supplements',row.key,{text:event.target.value})}/></label>
+        </fieldset>)}
+      </section>}
     </fieldset>}
     {!!draft.text?.trim()&&<div className="material-save">
       <details><summary>原稿名称与目标岗位</summary>

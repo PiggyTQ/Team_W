@@ -1,9 +1,4 @@
 /* AI conversation desk. Scoped to this surface; the shared type scale stays compact. */
-#root:has(>#main.student-workspace) > #workspace-sidebar .sidebar-bottom:has(.sidebar-companion) {
-  & .sidebar-companion { margin-bottom:8px; }
-  & .sidebar-goal { padding:8px 10px; margin-block:0 8px; }
-  & .sidebar-goal p { margin:2px 0 0; }
-}
 #root #main.student-workspace.assistant-workspace {
   --studio-ink:#293e35; --studio-copy:#626e61; --studio-soft:#f3f4ed;
   --studio-line:#e1e5d9; --studio-green:#345b4c; --studio-mint:#e4ece1;

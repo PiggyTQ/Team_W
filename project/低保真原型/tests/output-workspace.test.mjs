@@ -8,6 +8,27 @@ import {saveResumeProfile,withdrawResumeProfile} from '../src/resume-content-mod
 import {freezeReport} from '../src/alignment-model.js';
 import {planningReportBody} from '../src/continuity-model.js';
 import {readableReport,reportChanges} from '../src/report-studio-model.js';
+import {buildMyResumeDocument,saveMyResumeEdits} from '../src/my-resume-model.js';
+import {normalizePrototypeState} from '../src/storage-recovery-model.js';
+
+test('空账户可手填模板，保存的英文版本在回读和修订时保留文字',()=>{
+ let s=scenarioState('PT01'),draft=resumeStudioDraft(s);
+ const blank=buildMyResumeDocument(s,draft,'en');
+ const options={id:'resume-template',date:'2026-12-09',templateLanguage:'en'};
+ assert.throws(()=>createResumeVersion(s,draft,{...options,templateSnapshot:blank}),/填写简历内容/);
+ const edited={...blank,name:'Lin',projects:[{id:'manual-survey',title:'Survey',goal:'Review timing',contribution:'',result:''}]};
+ s=changeResumeStudioDraft(s,{...saveMyResumeEdits(s,draft,blank,edited,'en'),templateLanguage:'en'});
+ draft=resumeStudioDraft(s);
+ const snapshot=createResumeVersion(s,draft,{...options,templateSnapshot:buildMyResumeDocument(s,draft,'en')});
+ s=normalizePrototypeState(JSON.parse(JSON.stringify({...s,resumes:[snapshot]})));
+ assert.equal(s.resumes[0].name,'Lin');
+ assert.deepEqual(s.resumes[0].templateSnapshot,edited);
+ s=changeResumeStudioDraft(s,saveMyResumeEdits(s,draft,edited,{...edited,name:'New draft name'},'en'));
+ const revision=reviseResumeStudio(s,s.resumes[0]);
+ assert.equal(resumeStudioDraft(revision).templateLanguage,'en');
+ assert.deepEqual(buildMyResumeDocument(revision,resumeStudioDraft(revision),'en'),edited);
+ assert.equal(s.resumes[0].templateSnapshot.name,'Lin');
+});
 test('报告摘要以当前记录和实际行动为依据，不使用私人复盘正文',()=>{
  const s=scenarioState('PT05');s.reviews=[{id:'r',result:'PRIVATE_REFLECTION'}];const before=JSON.stringify(s),b=reportDecisionBrief(s);assert.equal(b.facts.length,2);assert.equal(b.next.id,s.tasks[0].id);assert.equal(b.target,'数据分析');assert.doesNotMatch(JSON.stringify(b),/PRIVATE_REFLECTION/);assert.equal(JSON.stringify(s),before);
 });

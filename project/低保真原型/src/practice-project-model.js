@@ -12,9 +12,9 @@ const invalid = () => { throw Object.assign(new Error('INVALID_PROJECT_PRACTICE'
 export const guidedCourse = (id, version) => PRACTICE_COURSES.includes(id) && Number.isInteger(version) && version >= 2;
 export const guidedTask = task => task?.mode === 'S2' && guidedCourse(task.template, task.courseVersion);
 
-export function projectRoute(id, {view, task, step, chapter} = {}) {
+export function projectRoute(id, {view, task, step, chapter, version} = {}) {
   const query = new URLSearchParams();
-  for (const [key, value] of Object.entries({view, task, step, chapter})) {
+  for (const [key, value] of Object.entries({view, task, step, chapter, version})) {
     if (value !== undefined && value !== null) query.set(key, value);
   }
   return '/learning/projects/' + encodeURIComponent(id) + (query.size ? '?' + query : '');

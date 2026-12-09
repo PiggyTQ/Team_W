@@ -7,7 +7,7 @@ import SkillPicker from './SkillPicker';
 import DisclosureContent from './DisclosureContent';
 import {experienceCandidate,experienceTypes,normalizeExperienceDraft,patchExperienceDraft,switchExperienceMode} from './experience-writing-model';
 import {contactFields} from './material-review-model';
-import {resumeEditorPath} from './route-model';
+import {myResumePath,resumeEditorPath} from './route-model';
 import './assessment-materials.css';
 
 const reviewPath='/assessment?tab=原文确认#assessment-review';
@@ -106,6 +106,8 @@ export default function AssessmentMaterials({s,search,link,update,save,renderExp
     {refs&&<section ref={receipt} tabIndex={-1} className="material-receipt" aria-labelledby="material-receipt-title">
       <h2 id="material-receipt-title">本次保存结果</h2>
       {refs.importId&&<p>简历原稿已保存。 {link(resumesPath,'前往当前简历 →')}</p>}
+      {refs.importId&&(refs.contactFields?.length>0||schools.length>0||savedClaims.length>0||reused>0)&&
+        link(myResumePath,'我的简历','button primary')}
       {!!refs.contactFields?.length&&<div className="material-saved-fields"><strong>已写入联系资料</strong><ul>
         {refs.contactFields.map(key=><li key={key}>{contactFields[key]}</li>)}
       </ul></div>}

@@ -139,6 +139,10 @@ export function createLearningLibrary({loadPack = () => null, db, now = Date.now
     getResource(id) {
       return snapshot().items.find(row => row.id === id) || null;
     },
+    getResources(ids) {
+      const selected = new Set(ids);
+      return new Map(snapshot().items.filter(row => selected.has(row.id)).map(row => [row.id, row]));
+    },
     reportGap({career,skill} = {}) {
       const gap = publicGap(career,skill);
       if (!gap || !report || coversGap(snapshot().items,gap)) return null;

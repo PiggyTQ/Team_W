@@ -22,11 +22,11 @@ export function createDiscussionWorkflow({db,business,now=Date.now}){
  const current=(user,input)=>{
   const saved=business.read(user);if(saved.revision!==input.baseVersion)fail('VERSION_CONFLICT',409);
   const conv=saved.state.conversations.find(c=>c.id===input.conversationId&&!c.archived);if(!conv?.discussion)fail('NOT_FOUND',404);
-  return {...saved,conv,...resolveDiscussion(saved.state,conv.discussion,business.courseLibrary)};
+  return {...saved,conv,...resolveDiscussion(saved.state,conv.discussion,business.courseLibrary,business.learningLibrary)};
  };
  function sources(user,input){
   if(!keys(input,['discussion']))fail();
-  return {items:discussionSources(business.read(user).state,input.discussion,business.courseLibrary).map(({content,...row})=>({...row,...(row.ref.kind==='career'&&row.ref.part==='profile'?{publicContent:content}:{}),...(input.discussion?.task&&input.discussion.refs.some(ref=>ref.kind===row.ref.kind&&ref.id===row.ref.id&&ref.part===row.ref.part&&(!ref.stamp||ref.stamp===row.ref.stamp))?{selectedContent:content}:{})}))};
+  return {items:discussionSources(business.read(user).state,input.discussion,business.courseLibrary,business.learningLibrary).map(({content,...row})=>({...row,...(row.ref.kind==='career'&&row.ref.part==='profile'?{publicContent:content}:{}),...(input.discussion?.task&&input.discussion.refs.some(ref=>ref.kind===row.ref.kind&&ref.id===row.ref.id&&ref.part===row.ref.part&&(!ref.stamp||ref.stamp===row.ref.stamp))?{selectedContent:content}:{})}))};
  }
  function review(user,input){
   if(!keys(input,['baseVersion','conversationId','hintLevel'])||input.hintLevel!==undefined&&![1,2,3].includes(input.hintLevel))fail();
@@ -165,7 +165,7 @@ export function createDiscussionWorkflow({db,business,now=Date.now}){
    const state=p.kind==='plan'?{...c.state,tasks:p.nextTasks,budget:p.budget.after,planVersion:c.state.planVersion+1,proposal:null,analysisStale:!!c.state.analysis}:
     {...c.state,claims:[...c.state.claims,p.candidate],profileVersion:c.state.profileVersion+1,analysisStale:!!c.state.analysis};
    const receipt={proposalId:p.id,draftId:p.draftId,revision:c.revision+1,kind:p.kind,objectIds:p.kind==='plan'?p.changes.map(c=>c.id):[p.candidate.id],returnTo:p.returnTo,appliedAt:now(),...(modelPlan?{reviewedDates:p.reviewedDateKeys}:{})};
-   const catalog=discussionSources(state,p.context,business.courseLibrary);
+   const catalog=discussionSources(state,p.context,business.courseLibrary,business.learningLibrary);
    const nextContext={...p.context,externalBasis:undefined,refs:p.context.refs.map(ref=>catalog.find(row=>row.ref.kind===ref.kind&&row.ref.id===ref.id&&row.ref.part===ref.part)?.ref).filter(Boolean)};
    state.conversations=state.conversations.map(conv=>conv.id===p.conversationId?{...conv,discussion:nextContext,discussionReceipt:receipt}:conv);
    const saved=business.save(user,{state,baseVersion:c.revision,mutationId:input.mutationId},{trustedCommand:true,auditCode:'DISCUSSION_APPLIED'});

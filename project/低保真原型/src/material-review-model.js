@@ -4,7 +4,7 @@ import {experienceTypes} from './experience-writing-model.js';
 import {saveResumeProfile} from './resume-content-model.js';
 import {resumeSegments, sameResumeSource, storeResumeImport} from './resume-import-model.js';
 
-export const contactFields = {name:'简历姓名', email:'联系邮箱', phone:'联系电话', city:'所在城市', portfolio:'作品链接'};
+export const contactFields = {name:'简历姓名', targetRole:'求职意向', email:'联系邮箱', phone:'联系电话', city:'所在城市', portfolio:'作品链接', wechat:'微信号'};
 export const educationFields = {school:'学校', major:'专业', degree:'学历', start:'入学时间', end:'结束时间'};
 export const educationDegrees = ['专科', '本科', '硕士', '博士', '其他'];
 export const RESUME_REVIEW_VERSION = 3;
@@ -29,21 +29,40 @@ function readLabel(text, labels) {
 }
 
 function readContact(text) {
+  // A PDF can place several labelled contact fields in a single text run.
+  text = text.replace(/[ \t]+(?=(?:姓名|Name|联系邮箱|电子邮箱|邮箱|E-?mail|联系电话|手机|电话|Phone|Mobile|微信(?:号|ID)?|WeChat(?: ID)?|个人主页|作品链接|作品集|Portfolio|Website|求职意向|目标岗位|应聘岗位|Target Role|所在城市|城市|City|Location)\s*[:：])/gi, '\n');
   const email = text.match(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/)?.[0] || '';
-  const phone = readLabel(text, /联系电话|手机|电话|Phone|Mobile/) || text.match(/(?:\+?86[ -]?)?1[3-9]\d{9}\b/)?.[0] || '';
-  const portfolioLabel = readLabel(text, /作品链接|作品集|Portfolio|Website/);
+  const wechat = readLabel(text, /微信(?:号|ID)?|WeChat(?: ID)?/) ||
+    text.match(/(?:^|[\n|｜])[ \t]*(?:微信号|WeChat ID)[ \t]+([^\s|｜;；]+)/i)?.[1] || '';
+  const labelledPhone = readLabel(text, /联系电话|手机|电话|Phone|Mobile/);
+  const phoneLine = labelledPhone ||
+    text.split('\n').find(line => email && line.includes(email))?.replace(email, '') || '';
+  const number = phoneLine.match(/(?:\+\d{1,3}[ .-]*)?(?:\(\d{2,4}\)|\d{2,4})(?:[ .()-]*\d){5,12}/)?.[0];
+  const phone = (labelledPhone && !/@|https?:\/\//i.test(labelledPhone) ? labelledPhone : number) ||
+    text.replace(wechat,'').match(/(?:\+?86[ -]?)?1[3-9]\d{9}\b/)?.[0] || '';
+  const portfolioLabel = readLabel(text, /作品链接|作品集|个人主页|Portfolio|Website/);
   const portfolio = (portfolioLabel || text).match(/https?:\/\/[^\s|｜;；，,<>（）]+/i)?.[0] || '';
   const [first='', ...lines] = text.split('\n').map(line=>line.trim()).filter(Boolean);
   const compactName=first.replace(/\s+/g,'');
   const chineseName=/^[\p{Script=Han}·]{2,4}$/u.test(compactName)&&!/简历|求职|个人|概况|资料/.test(compactName);
   const englishName=/^[A-Z][a-z'-]+(?: [A-Z][a-z'-]+){1,3}$/.test(first)&&!/resume|curriculum vitae/i.test(first);
-  const nextLineHasContact = [email,phone].some(value=>value&&lines.slice(0,2).some(line=>line.includes(value)));
+  const nextLineHasContact = [email,phone,wechat].some(value=>value&&lines.slice(0,2).some(line=>line.includes(value)));
   const academicHeader=chineseName&&(email||phone)&&schoolName.test(lines[0]||'');
   const inferredName=academicHeader||(nextLineHasContact&&(chineseName||englishName))?(chineseName?compactName:first):'';
   return {name:readLabel(text, /姓名|Name/) || inferredName,
-    email, phone, city:readLabel(text, /所在城市|城市|City|Location/), portfolio};
+    email, phone, city:readLabel(text, /所在城市|城市|City|Location/), portfolio, wechat, targetRole:readTargetRole(text)};
 }
 
+function readTargetRole(text) {
+  const lines = text.split('\n').map(line => line.trim()).filter(Boolean);
+  for (const [index, line] of lines.entries()) {
+    const match = line.match(/^(?:求职意向|目标岗位|应聘岗位|target role|target position|desired position)(?:\s*[:：]\s*|[ \t]+|$)(.*)$/i);
+    if (!match) continue;
+    const role = (match[1] || lines[index+1] || '').split(/\s*[|｜]\s*/)[0].trim();
+    if (role && !/@|^(?:\+?\d|phone\b|email\b|wechat\b|电话|邮箱|微信)/i.test(role)) return role;
+  }
+  return '';
+}
 function groupedLines(text, startsEntry) {
   const groups = [];
   let lines = [];
@@ -153,6 +172,11 @@ function experienceEntries(text) {
   return headings.map((start,index)=>({title:entryTitle(lines[start]),text:lines.slice(start,headings[index+1]).join('\n')}));
 }
 
+function resumeReviewSupplements(segments) {
+  return segments.filter(segment => ['skills','languages','certifications','summary'].includes(segment.kind))
+    .map(segment => ({key:'section-'+segment.key,title:segment.title,type:segment.type,text:segment.text,selected:false}));
+}
+
 export function prepareResumeReview(text) {
   const segments = resumeSegments(text);
   const contact = readContact(segments.filter(segment => ['contact','unclassified'].includes(segment.kind)).map(segment => segment.text).join('\n'));
@@ -167,7 +191,8 @@ export function prepareResumeReview(text) {
     })));
   const awards = segments.filter(segment=>segment.kind==='awards').flatMap(segment=>awardEntries(segment.text)
     .map((row,index)=>({key:'award-'+segment.key+'-'+index,...row,selected:false})));
-  return {version:RESUME_REVIEW_VERSION, contact, education, awards, claims};
+  const supplements = resumeReviewSupplements(segments);
+  return {version:RESUME_REVIEW_VERSION, contact, education, awards, claims, supplements};
 }
 
 function bounded(value, max = 500) {

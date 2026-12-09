@@ -12,12 +12,13 @@ const sectionRules=[
  [/^(教育背景|教育经历|education|academic background)$/i,'教育经历','education'],
  [/^(科研经历|研究经历|科研项目|research experience|research projects)$/i,'科研成果','experience'],
  [/^(竞赛项目|竞赛经历|比赛经历|competition[s]?)$/i,'竞赛项目','experience'],
- [/^(项目经历|项目经验|项目与科研|竞赛与项目经历|项目与竞赛经历|project[s]?|project experience|competition and project experience)$/i,'课程项目','experience'],
+ [/^(项目|项目经历|项目经验|项目与科研|竞赛与项目经历|项目与竞赛经历|project[s]?|project experience|competition and project experience)$/i,'课程项目','experience'],
  [/^(实习经历|工作经历|实习与工作|工作经验|实习经验|work experience|professional experience|internship[s]?|employment)$/i,'实习（本人记录）','experience'],
  [/^(校园经历|校园实践|社会实践|志愿服务|活动经历|activities|volunteer experience)$/i,'校园经历','experience'],
  [/^(专业技能|技能|技能特长|技术技能|skills|technical skills)$/i,'技能记录','skills'],
+ [/^(语言(?:能力|技能|水平|及熟练程度)?|外语(?:能力|水平)?|languages?(?: (?:skills|proficiency))?)$/i,'技能记录','languages'],
  [/^(荣誉奖项|奖项荣誉|荣誉与证书|获奖经历|获奖情况|所获荣誉|荣誉|奖项|honors(?: and awards)?|awards(?: and honors)?)$/i,'荣誉奖项','awards'],
- [/^(证书|certifications)$/i,'证书','certifications'],
+ [/^(证书|资格证书|证书或资格|certifications?|licenses|certifications (?:and|or) licenses)$/i,'证书','certifications'],
  [/^(个人简介|个人陈述|自我评价|个人总结|个人优势|summary|profile|personal statement|about me|objective)$/i,'个人简介','summary'],
  [/^(基本信息|个人信息|联系方式|联系资料|contact|contact information|personal information)$/i,'个人信息','contact']
 ];

@@ -5,6 +5,7 @@ import {reportRows,reportReferencesUnavailable} from './alignment-model.js';
 function resumeStudioSettings(s){
  const d=s.resumeStudioDraft||{},seed=s.resumeTarget||'',seedChanged=d.targetSeed!==undefined&&d.targetSeed!==seed;
  return {name:typeof d.name==='string'?d.name:'',sourceResumeId:d.sourceResumeId||null,includeProfile:d.includeProfile!==false,
+  templateEdits:d.templateEdits,templateLanguage:d.templateLanguage,
   placements:d.placements||{},target:seedChanged?seed:(d.target??seed),targetSeed:seed,tailoring:seedChanged?{}:(d.tailoring||{})};
 }
 export function resumeStudioDraft(s){
@@ -28,6 +29,7 @@ export function reviseResumeStudio(s,resume){
  return {...next,resumeStudioDraft:{...next.resumeStudioDraft,name,sourceResumeId:resume.id,
    claimIds:resume.claimIds.filter(id=>facts.some(fact=>fact.id===id)),
    educationIds:(resume.educationFacts||[]).filter(record=>education.some(fact=>fact.id===record.id)).map(record=>record.id),
+   templateEdits:resume.templateEdits,templateLanguage:resume.templateLanguage,
    placements:resume.placements||{},includeProfile:!!resume.profileSnapshot,tailoring:{}}};
 }
 export function selectResumeFact(d,id,selected){

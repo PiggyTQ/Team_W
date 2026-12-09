@@ -7,7 +7,6 @@ import {useLanguage} from './i18n/render';
 import {resumePreviewPath} from './route-model';
 import ResumeEvidenceStudio from './ResumeEvidenceStudio';
 import {ResumeEducationFields,ResumePersonalFields,ResumeProjectFields} from './ResumeEditorFields';
-import ResumeHoverPreview from './ResumeHoverPreview';
 import useLazyDisclosure from './useLazyDisclosure';
 import './resume-workbench.css';
 
@@ -83,7 +82,6 @@ export default function ResumeWorkbench({s,draft,change,link,initialSection,init
   [ids[from],ids[to]]=[ids[to],ids[from]];change({claimIds:ids});
  };
  return <section className="output-resume resume-three-sections resume-workspace-shell resume-edit-page" aria-label="岗位简历编辑工作台">
-  <ResumeHoverPreview/>
   {relations.issue&&<div className="notice resume-invalid-relation">
    <p>{relations.issue}</p>
    <button type="button" onClick={()=>change({tailoring:{jobText:job?.text,rows:{}}})}>清空失效关联并重新编排</button>

@@ -47,7 +47,9 @@ export function useChatAttachments({owner,conversationId,surface,blocked}) {
     const accepted=event=>{
       if(!Array.from(event.dataTransfer?.types||[]).includes('Files'))return false;
       const dialogs=[...document.querySelectorAll('dialog:modal')];
-      return surface==='sidebar'?dialogs.length===1&&dialogs[0].classList.contains('cheese-context-drawer'):dialogs.length===0;
+      if (surface !== 'sidebar') return dialogs.length === 0;
+      const panel = event.target?.closest?.('#chee-quick-panel');
+      return Boolean(panel && (dialogs.length === 0 || (dialogs.length === 1 && dialogs[0] === panel)));
     };
     const reset=()=>{depth=0;setDragging(false);};
     const enter=event=>{

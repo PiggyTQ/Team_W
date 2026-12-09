@@ -1,14 +1,14 @@
 import {confirmed} from './model.js';
 import {educationFacts} from './completion-model.js';
 import {readGuidance} from './guidance-model.js';
-import {resumeEditorPath,resumePreviewPath} from './route-model.js';
+import {myResumePath,resumeEditorPath,resumePreviewPath} from './route-model.js';
 export const OPERATION_GUIDE_KEY='career-prototype-operation-guide-v1';
 export const operationLabels={home:'工作区操作',explore:'职业探索与比较',materials:'整理与确认材料',plan:'安排一次行动',learning:'选择学习实践',work:'提交与检查成果',external:'记录实际行动',report:'职业综合报告',resume:'编排岗位简历',map:'使用职业技能地图',assistant:'开始一次讨论',jobs:'保存岗位研究',settings:'管理个人偏好',review:'保存实践复盘',evidence:'整理成果材料',search:'检索与保存条件'};
 const T=(selector,text,scope)=>({selector,text,scope}),B=(text,scope)=>T('button',Array.isArray(text)?text:[text],scope),L=(text,scope)=>T('a',Array.isArray(text)?text:[text],scope);
 const pending=s=>s.claims.filter(c=>!['已确认','已撤回','已拒绝','已关联重复'].includes(c.status));
 const hasResumeMaterials=s=>confirmed(s).length>0||educationFacts(s).length>0;
 export function operationFlow(path,tab='',search=''){
- if(path==='/app')return 'home';if(path==='/careers')return ['我的机会','企业与岗位'].includes(tab)?'jobs':'explore';if(path==='/assessment')return 'materials';if(path==='/learning')return 'learning';if(path==='/plan')return new URLSearchParams(search).has('practice')?'external':tab==='复盘'?'review':'plan';if(path.startsWith('/work/'))return 'work';if(path.startsWith('/reports'))return path===resumePreviewPath||tab==='岗位简历'?'resume':'report';if(path==='/assistant')return tab==='自然语言检索'?'search':'assistant';return {'/career-map':'map','/assistant':'assistant','/settings':'settings'}[path]||null;
+ if(path==='/app')return 'home';if(path==='/careers')return ['我的机会','企业与岗位'].includes(tab)?'jobs':'explore';if(path==='/assessment')return 'materials';if(path==='/learning')return 'learning';if(path==='/plan')return new URLSearchParams(search).has('practice')?'external':tab==='复盘'?'review':'plan';if(path.startsWith('/work/'))return 'work';if(path.startsWith('/reports'))return path===myResumePath||path===resumePreviewPath||tab==='岗位简历'?'resume':'report';if(path==='/assistant')return tab==='自然语言检索'?'search':'assistant';return {'/career-map':'map','/assistant':'assistant','/settings':'settings'}[path]||null;
 }
 export const tourSnapshot=s=>({version:s.version,profile:s.profileVersion,plan:s.planVersion,claims:s.claims.length,confirmed:confirmed(s).length,tasks:s.tasks.length,reports:s.reports.length,resumes:s.resumes.length,jobs:s.jobs.length,reviews:s.reviews.length,analyses:s.analysisHistory?.length||0,hasAnalysis:!!s.analysis,attempts:s.tasks.reduce((n,t)=>n+t.attempts.length,0),checked:s.tasks.reduce((n,t)=>n+t.attempts.filter(a=>a.result==='自检记录').length,0),completed:s.tasks.filter(t=>t.completed).length,messages:s.conversations.reduce((n,c)=>n+c.messages.length,0),compare:s.compare.length,presets:s.presets.length,decision:s.decision.version||0});
 const step=(id,title,copy,target,done,extra={})=>({id,title,copy,target,done,...extra});
@@ -41,14 +41,17 @@ export function operationSteps(flow,c,variant=''){
  step('report.interests','兴趣爱好','查看已保存的兴趣测评和工作偏好。',T('#report-tab-interests'),()=>false,{route:'/reports',clickSuccess:true}),
  step('report.recommendations','综合职业推荐','对照推荐依据，再查看职业要求。',T('#report-tab-recommendations'),()=>false,{route:'/reports',clickSuccess:true})
  ]:[step('report.export','按片段选择输出范围','点这里选择导出片段。私人反思默认不包括在内，不会因为跟随引导自动选中。',B('选择片段导出'),c=>c.modal==='export',{route:c.path}),step('report.download','核对所选片段后再导出','在弹窗中核对片段和范围，再点此按钮下载文件。',B('下载选中片段 TXT','dialog[open]'),()=>false,{modal:'export',route:c.path,clickSuccess:true}),step('report.close','导出后回到报告','下载完成后，点这里关闭导出窗口，再回到报告；保存版本仍然保留。',B('关闭面板','dialog[open]'),c=>c.modal!=='export',{modal:'export',route:c.path})];
- case 'resume':return [
-  step('resume.sources','先补充可选入简历的材料','点这个板块入口去填写资料。保存候选并由本人确认后，再回简历编排。',T('[data-resume-section="projects"] .resume-source-tools a[href^="/assessment"]'),c=>c.path==='/assessment',{route:resumeEditorPath,handoff:'materials',returnFlow:'resume',satisfied:c=>c.path===resumePreviewPath||c.path==='/reports'&&c.tab==='岗位简历'&&hasResumeMaterials(c.s)}),
-  step('resume.preview','打开简历预览','填写个人信息并选入学历或经历，然后点击页面底部的「生成专属简历」。',T('.resume-generate-link'),c=>c.path===resumePreviewPath,{route:resumeEditorPath,satisfied:c=>c.path===resumePreviewPath}),
-  step('resume.save','本人核对后保存一个版本','核对成稿里的资料和表述，确认后保存。需要调整时，可返回简历编辑。',T('.resume-preview-page-actions button.primary'),(c,b)=>c.s.resumes.length>b.resumes,{route:resumePreviewPath}),
-  step('resume.history','展开已保存的简历版本','在成稿页下方展开版本记录。',T('.resume-history > summary'),()=>false,{domDone:'.resume-history[open] .resume-history-content',route:resumePreviewPath}),
-  step('resume.export','回看刚保存的简历','点这里查看保存版本并准备打印。以后修改资料不会悄悄改写这份快照。',B('查看 / 打印为 PDF（模拟输出）','.resume-history'),c=>c.modal==='resumeExport',{route:resumePreviewPath}),
-  step('resume.close','关闭版本预览','核对保存版本后，可以打印或下载。点击这里关闭版本预览。',B('关闭面板','dialog[open]'),c=>c.modal!=='resumeExport',{modal:'resumeExport',route:resumePreviewPath}),
-  step('resume.return','返回简历编辑页','点击这里继续编辑简历。',T('.resume-preview-page-actions a'),c=>c.path==='/reports'&&c.tab==='岗位简历',{route:resumePreviewPath,satisfied:c=>c.path==='/reports'&&c.tab==='岗位简历'})];
+ case 'resume':{
+  const versionRoute=c.path===resumePreviewPath&&!new URLSearchParams(c.search).has('template')?resumePreviewPath:resumePreviewPath+'?template=1';
+  return [
+  step('resume.sources','先补充可选入简历的材料','点这个板块入口去填写资料。保存候选并由本人确认后，再回简历编排。',T('[data-resume-section="projects"] .resume-source-tools a[href^="/assessment"]'),c=>c.path==='/assessment',{route:resumeEditorPath,handoff:'materials',returnFlow:'resume',satisfied:c=>c.path===myResumePath||c.path===resumePreviewPath||c.path==='/reports'&&c.tab==='岗位简历'&&hasResumeMaterials(c.s)}),
+  step('resume.document','我的简历','打开模板，查看和编辑简历。',T('.my-resume-link'),c=>c.path===myResumePath,{route:resumeEditorPath,satisfied:c=>c.path===myResumePath||c.path===resumePreviewPath}),
+  step('resume.versions','简历版本管理','核对编辑后的内容，保存简历版本。',T('.resume-versions-link'),c=>c.path===resumePreviewPath,{route:myResumePath,satisfied:c=>c.path===resumePreviewPath}),
+  step('resume.save','本人核对后保存一个版本','核对成稿里的资料和表述，确认后保存。需要调整时，可返回简历编辑。',T('.resume-preview-page-actions button.primary'),(c,b)=>c.s.resumes.length>b.resumes,{route:versionRoute}),
+  step('resume.history','展开已保存的简历版本','在成稿页下方展开版本记录。',T('.resume-history > summary'),()=>false,{domDone:'.resume-history[open] .resume-history-content',route:versionRoute}),
+  step('resume.export','回看刚保存的简历','点这里查看保存版本并准备打印。以后修改资料不会悄悄改写这份快照。',B('查看 / 打印为 PDF（模拟输出）','.resume-history'),c=>c.modal==='resumeExport',{route:versionRoute}),
+  step('resume.close','关闭版本预览','核对保存版本后，可以打印或下载。点击这里关闭版本预览。',B('关闭面板','dialog[open]'),c=>c.modal!=='resumeExport',{modal:'resumeExport',route:versionRoute})];
+ }
  case 'map':return [
  step('map.leaf','选择方向，开始培养技能','选择感兴趣的职业方向，再点一枚芽苞开始学习。树会留在左侧陪你练习。',
   T('[data-choose-career], [data-journey-start], .skill-leaf-node[aria-current="true"]'),c=>new URLSearchParams(c.search).has('skill'),
@@ -76,12 +79,12 @@ export function initialOperationStep(flow,c,steps){
   if(pending(c.s).length)return 3;
   return confirmed(c.s).length?5:0;
  }
- if(flow==='resume')return c.path===resumePreviewPath?2:hasResumeMaterials(c.s)?1:0;
+ if(flow==='resume')return c.path===resumePreviewPath?3:c.path===myResumePath?2:hasResumeMaterials(c.s)?1:0;
  if(flow==='work')return c.tab==='完成回执'?5:c.tab==='贡献与表达'?4:c.tab==='尝试与反馈'?1:0;
  if(flow==='map'){const params=new URLSearchParams(c.search);return params.get('step')==='practice'?2:params.has('skill')?1:0;}
  return 0;
 }
-const guideVersions={report:['reportGuideVersion',3],resume:['resumeGuideVersion',2],map:['mapGuideVersion',2]};
+const guideVersions={report:['reportGuideVersion',3],resume:['resumeGuideVersion',3],map:['mapGuideVersion',2]};
 export function readOperationGuide(storage){try{const d=JSON.parse(storage?.getItem(OPERATION_GUIDE_KEY)||'null');if(!d)return {active:null,seen:[],enabled:readGuidance(storage).auto};const active=d.active;const version=guideVersions[active?.flow];return {active:active&&operationLabels[active.flow]&&Number.isInteger(active.index)&&active.index>=0&&active.index<20?{...active,index:['home','assistant'].includes(active.flow)||version&&active[version[0]]!==version[1]?0:active.index}:null,seen:Array.isArray(d.seen)?d.seen.filter(x=>operationLabels[x]):[],enabled:d.enabled!==false,...(typeof d.neverPrompt==='boolean'?{neverPrompt:d.neverPrompt}:{})};}catch{return {active:null,seen:[],enabled:true};}}
 export function saveOperationGuide(storage,value){const version=guideVersions[value.active?.flow];const next=version?{...value,active:{...value.active,[version[0]]:version[1]}}:value;try{storage?.setItem(OPERATION_GUIDE_KEY,JSON.stringify(next));}catch{}return next;}
 // A successful sign-in starts a new guide session; refresh keeps its checkpoint.

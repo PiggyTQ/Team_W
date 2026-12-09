@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890 345" role="img" aria-labelledby="title">
+ <title id="title">学习时就地提问的页面与资料范围线框</title>
+ <rect width="890" height="345" fill="#efefef"/>
+ <g fill="#fff" stroke="#777">
+  <rect x="10" y="10" width="870" height="45" rx="6"/>
+  <rect x="10" y="63" width="142" height="272" rx="5"/>
+  <rect x="160" y="63" width="452" height="272" rx="8"/>
+  <rect x="623" y="63" width="257" height="272" rx="11"/>
+  <rect x="642" y="260" width="219" height="60" rx="8"/>
+  <path d="M623 106h257"/>
+ </g>
+ <g font-family="Microsoft YaHei,sans-serif" fill="#272727" font-size="14">
+  <text x="24" y="39" font-size="19">chee</text><text x="172" y="39">搜索</text><text x="804" y="39">问本课</text>
+  <text x="23" y="102">学习实践</text><text x="23" y="143">职业与技能地图</text><text x="23" y="181">AI 工作台</text>
+  <text x="177" y="102" font-size="19">当前技能小节 / 项目步骤</text>
+  <text x="178" y="159">站内示例、材料与练习要求</text>
+  <text x="639" y="84" font-size="16">Chee</text><text x="639" y="100" font-size="11">当前课节或项目步骤</text>
+  <text x="646" y="165">已关联当前页面的站内资料</text><text x="646" y="204">这一节的重点是什么？</text>
+  <text x="653" y="282">说说你卡在哪一步…</text><text x="654" y="308">学习资料　　发送</text>
+ </g>
+</svg>

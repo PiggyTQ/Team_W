@@ -39,7 +39,7 @@ import { ReportReferences } from "./AlignmentDialogs";
 import {reportRows,reportReferencesUnavailable} from './alignment-model';
 import {careerMatches} from './workspace-search-model';
 import {displayText} from './i18n/render';
-import {jobPreparationSource,resumePreviewPath} from './route-model';
+import {jobPreparationSource,myResumePath} from './route-model';
 import {PlanBoard} from "./TaskEditing";
 import {reportIsStale} from "./alignment-model";
 import { OpportunitySummary, isArchivedJob } from './JobDiscovery';
@@ -144,7 +144,7 @@ function ReportWorkspace({ s, tab, id, accountId, link, open, update, go, tell, 
   const resume = <div className="resume-layout resume-document-layout"><ResumeDocumentStudio s={s} draft={draft}
     change={changeDraft} link={link} initialSection={resumeSection} initialClaim={resumeClaim}/>
   <div className="workspace-section resume-generation">
-    {link(resumePreviewPath,'生成专属简历','button primary resume-generate-link')}
+    {link(myResumePath,'我的简历','button primary my-resume-link')}
   </div></div>;
   const report = r ? <><div className="report-toolbar">{link("/reports", "\u2190 \u8FD4\u56DE\u62A5\u544A\u76EE\u5F55")}<span>v{r.version} · 本人资料 v{r.profileVersion} · 计划 v{r.planVersion}</span><div><a className="button" href="#report-versions">版本对照</a><button disabled={withdrawn} onClick={() => setEditing(!editing)}>{editing ? "\u9605\u8BFB\u5DF2\u4FDD\u5B58\u5FEB\u7167" : "\u7F16\u8F91\u62A5\u544A\u6B63\u6587"}</button><button onClick={() => open("export", { reportId: r.id, selection: [...r.sections], private: false })}>选择片段导出</button></div></div>{reportIsStale(s,r) && <div className="notice">依据有变化。旧快照保留，更新会建立新草稿，不自动覆盖人工改写。</div>}{r.retainedOldReferences && <div className="notice">本版保留了部分原文和旧依据，请逐段核对。</div>}{withdrawn && <div className="notice">引用已撤回或删除，受影响内容停止导出；请先使用有效依据更新。</div>}<ReportSnapshotBrief report={r} blocked={withdrawn}/><div className="report-reading-layout"><aside className="report-outline"><h2>报告目录</h2>{(withdrawn?[]:reportRows(r.body)).map((row,i)=><a key={row.id} href={"#report-section-"+i} onClick={editing?e=>{e.preventDefault();setEditing(false);requestAnimationFrame(()=>document.getElementById("report-section-"+i)?.scrollIntoView({block:"start"}));}:undefined}>{row.title}</a>)}<hr /><span className="caption">保存快照</span>{s.reports.filter((x) => x.title === r.title).map((x) => <p key={x.id}>{link(`/reports/${x.id}`, `\u7248\u672C ${x.version}${x.id === r.id ? " \xB7 \u5F53\u524D" : ""}`)}</p>)}</aside><section className="report-paper"><header><span>职业探索与阶段准备</span><h2>{r.title}</h2><p>个人资料 v{r.profileVersion} · 计划 v{r.planVersion}</p></header>{withdrawn ? <p>引用已不可访问，请先更新报告依据。</p> : editing ? <><label className="field"><span>章节正文 / 人工编辑草稿（自动保留）</span><textarea aria-label="章节正文 / 人工编辑草稿（自动保留）" className="reportbody" value={s.reportDrafts?.[r.id] ?? r.body} onChange={(e) => update({ reportDrafts: { ...s.reportDrafts, [r.id]: e.target.value } })} /></label><button className="primary" onClick={() => {
     if(reportReferencesUnavailable(s,r)){setEditing(false);tell('报告引用已不可访问，请使用有效依据建立新草稿。');return;}

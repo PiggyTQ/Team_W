@@ -12,16 +12,37 @@ import {businessError} from '../business-error.mjs';
 import {agentMessageAvailable,agentKnowledgeAvailable} from '../../src/agent-contract.js';
 import {projectTutorSkillContext} from './tutor-context.mjs';
 import {materialCareerLinks} from '../../src/career-material-links.js';
+import {cheePublicSource} from '../../src/chee-page-context.js';
+import {projectTutorSources} from './project-tutor-sources.mjs';
 export function discussionClaimLinks(claim,careerIds){
  return materialCareerLinks(claim).filter(row=>careerIds.includes(row.career)&&getSkillTree(row.career)?.branches.some(b=>!row.skill||b.leaves.some(l=>l.id===row.skill)));
 }
 export const discussionHash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const fail=()=>{throw businessError('AI_CONTEXT_CHANGED',409);};
 const cut=t=>typeof t==='string'?t.slice(0,6000):'';
-export function discussionSources(state,context,courseLibrary=null){
- const d=normalizeDiscussion(context),rows=[];
+export function discussionSources(state,context,courseLibrary=null,learningLibrary=null){
+ const d=normalizeDiscussion(context),rows=projectTutorSources(d,courseLibrary,learningLibrary);
  if(!careers.some(c=>c.id===d.career)||d.compareCareer&&!careers.some(c=>c.id===d.compareCareer))fail();
  const add=(kind,id,part,label,content,to,personal=true)=>rows.push({ref:{kind,id,...(part?{part}:{})},label,content,to,personal});
+ // These references identify a public chapter or a position in a displayed comparison.
+ // Rebuild the text from our catalog; clients send identities only.
+ const pageSources=d.refs.flatMap(ref=>{
+  const source=cheePublicSource(ref);
+  if(!source)return [];
+  return [{ref,source}];
+ });
+ for(const {ref,source} of pageSources){
+  const url=new URLSearchParams();
+  if(ref.part.startsWith('compare-')){
+   url.set('tab','比较');url.set('set',pageSources.map(row=>row.ref.id).join(','));
+   if(ref.part!=='compare-overview')url.set('case',ref.part.slice('compare-'.length));
+  }else{
+   url.set('career',ref.id);url.set('section',ref.part.slice('detail-'.length));
+  }
+  const en=cheePublicSource(ref,'en');
+  rows.push({ref:{kind:'career',id:ref.id,part:ref.part},label:source.label,labelEn:en.label,
+   content:source.content,to:'/careers?'+url,personal:false});
+ }
  for(const career of [d.career,...d.compareCareer?[d.compareCareer]:[]]){
   const tree=getSkillTree(career);if(!tree)continue;
   add('career',career,null,tree.title?.[0]||careers.find(c=>c.id===career)?.name,{branches:tree.branches.map(b=>({id:b.id,title:b.title,purpose:b.purpose,skills:b.leaves.map(l=>({id:l.id,title:l.title,lesson:l.lesson}))}))}, '/career-map?career='+career,false);
@@ -56,11 +77,11 @@ export function discussionSources(state,context,courseLibrary=null){
  if(d.task&&hasTaskInput(d.task))add('statement','task-input',null,'本次讨论说明（未核对）',{type:'unverified_discussion_input',...Object.fromEntries(['goal','time','focus','purpose','note'].filter(k=>d.task[k]).map(k=>[k,d.task[k]])),...(d.task.object?{object:d.task.object}:{})},'/assistant/'+d.task.page);
  return rows.map(r=>{
   const leaf=r.ref.kind==='skill'?getSkillTree(r.ref.id.split(':')[0])?.branches.flatMap(b=>b.leaves).find(l=>l.id===r.ref.id.split(':')[1]):null;
-  return {...r,...(leaf?{labelEn:leaf.title[1]}:r.ref.kind==='plan'?{labelEn:'Current goal and budget'}:r.ref.kind==='career'?{labelEn:careerComparison(r.ref.id)?.titleEn||r.ref.id}:r.ref.kind==='statement'?{labelEn:'Discussion input (unverified)'}:{}),ref:{...r.ref,stamp:discussionHash(r.content)}};
+  return {...r,...(leaf?{labelEn:leaf.title[1]}:r.ref.kind==='plan'?{labelEn:'Current goal and budget'}:r.ref.kind==='career'?{labelEn:r.labelEn||careerComparison(r.ref.id)?.titleEn||r.ref.id}:r.ref.kind==='statement'?{labelEn:'Discussion input (unverified)'}:{}),ref:{...r.ref,stamp:discussionHash(r.content)}};
  });
 }
-export function resolveDiscussion(state,context,courseLibrary=null){
- const d=normalizeDiscussion(context),catalog=discussionSources(state,d,courseLibrary);
+export function resolveDiscussion(state,context,courseLibrary=null,learningLibrary=null){
+ const d=normalizeDiscussion(context),catalog=discussionSources(state,d,courseLibrary,learningLibrary);
  const selected=d.refs.map(ref=>{
   const source=catalog.find(r=>refKey(r.ref)===refKey(ref));
   if(!source||ref.stamp&&source.ref.stamp!==ref.stamp)fail();
@@ -78,7 +99,7 @@ export function resolveDiscussion(state,context,courseLibrary=null){
  const basis=discussionHash({intent:d.intent,career:d.career,compareCareer:d.compareCareer,returnStep:d.returnStep,practiceMode:d.practiceMode,tutor:d.tutor,publicSearch:d.publicSearch,task:d.task,refs:selected.map(s=>s.ref)});
  const primary=selected.find(s=>s.ref.kind==='skill');
  const returnRoute=primary&&d.returnStep?primary.to.replace(/step=\w+/,'step='+d.returnStep):null;
- return {discussion:d,selected,basis,returnTo:returnRoute||selected.find(s=>s.ref.kind==='skill'||s.ref.kind==='task'||s.ref.kind==='report'||s.ref.kind==='resume')?.to||'/careers'};
+ return {discussion:d,selected,basis,returnTo:returnRoute||selected.find(s=>['project','project-list','resource','skill','task','report','resume'].includes(s.ref.kind))?.to||'/careers'};
 }
 export function recentDiscussion(state,conversation,basis,knowledgeDigest){
  // Forward only messages still visible under the current grant and source versions.

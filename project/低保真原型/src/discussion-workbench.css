@@ -89,10 +89,6 @@ html body #root#root#root :is(#main, dialog.cheese-context-drawer) {
  & .discussion-draft-links {border-top:1px solid var(--discussion-line);padding:20px 0;margin-top:15px;}
  & .discussion-draft-links>div {display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:14px 0;}
  & .chat-first [role=alert],& .discussion-business-draft [role=alert] {color:#903b2d;line-height:1.7;}
- & .learning-discussion-layout {min-width:0;}
- & .learning-discussion-layout.has-learning-discussion {display:block;}
- & .learning-discussion-main {min-width:0;}
- & .learning-discussion-sidebar {position:relative;min-width:0;background:var(--discussion-paper);border:1px solid #d8e2e8;border-radius:14px;overflow:hidden;}
  & .discussion-compact {padding:18px;}
  & .discussion-sidebar-heading {display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--discussion-line);}
  & .discussion-sidebar-heading>img {width:42px;height:42px;object-fit:contain;}
@@ -177,7 +173,6 @@ html body #root#root#root #main {
  & .chat-first .discussion-transcript p {color:var(--discussion-ink);}
  & .discussion-summary-disclosure {margin:22px 0 10px;}
  & .discussion-summary-disclosure>summary {cursor:pointer;color:var(--discussion-muted);padding:10px 0;}
- & .learning-discussion-sidebar .discussion-compact {display:flex;flex-direction:column;height:var(--tutor-height,calc(100dvh - 160px));max-height:var(--tutor-height,calc(100dvh - 160px));box-sizing:border-box;}
  & .discussion-compact .discussion-sidebar-heading,& .discussion-compact .discussion-contextline,& .discussion-compact .discussion-composer,& .discussion-compact .discussion-service {flex-shrink:0;}
  & .discussion-compact .discussion-transcript {min-height:80px;max-height:none;flex:1;}
  & .discussion-compact .discussion-sources {min-height:100px;max-height:300px;overflow:auto;flex:1;}
@@ -210,26 +205,7 @@ html body #root#root#root #main {
  & .discussion-starters small {margin-top:6px;color:var(--discussion-muted);line-height:1.5;}
  & .discussion-agency {text-align:center;margin:42px 0 0;color:var(--discussion-muted);}
  & .discussion-home .discussion-service {margin-top:8px;}
- & .workspace-contextbar:has(#learning-tutor-slot:not(:empty)) {padding-right:0;max-width:none;}
- &.workspace:has(#learning-tutor-slot:not(:empty))>.server-save-status:not(.server-save-error) {position:absolute;width:1px;min-height:0;height:1px;padding:0;margin:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
  & .workspace-context-actions {display:flex;align-items:center;justify-content:flex-end;gap:14px;height:28px;}
- & #learning-tutor-slot:empty,&>#learning-discussion-dock:not(:has(>aside:not([hidden]))) {display:none;}
- & .learning-tutor-launcher {position:relative;display:inline-flex;}
- & .learning-tutor-launcher>button {display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:8px 17px;background:var(--discussion-ink);border:1px solid var(--discussion-ink);color:#fffefa;border-radius:22px;font-weight:600;box-shadow:0 3px 8px #163a561a;white-space:nowrap;}
- & .learning-tutor-launcher>button[aria-expanded=true] {background:#e7f1f8;color:var(--discussion-ink);border-color:#bcd2e2;box-shadow:none;}
- & .learning-tutor-launcher>button:hover {background:#19527e;color:#fffefa;}
- & .learning-tutor-launcher>button:focus-visible {outline:2px solid #14699d;outline-offset:3px;}
- & .learning-tutor-launcher>button:disabled {opacity:.65;cursor:wait;}
- & .learning-tutor-launcher .product-icon-accent ellipse,& .learning-tutor-launcher .product-icon-accent circle {fill:#ffc90a;opacity:.45;}
- & .learning-tutor-error {position:absolute;right:0;top:calc(100% + 8px);width:300px;max-width:65vw;padding:12px;background:#fff8ee;color:#903b2d;border:1px solid #edd7bb;border-radius:8px;z-index:15;}
- &>#learning-discussion-dock {min-width:0;}
- &:has(>#learning-discussion-dock>aside:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:22px;grid-template-rows:auto auto minmax(0,1fr) auto;align-items:start;}
- &:has(>#learning-discussion-dock>aside:not([hidden]))>.server-save-status {grid-column:1/-1;grid-row:1;}
- &:has(>#learning-discussion-dock>aside:not([hidden]))>.workspace-contextbar {grid-column:1/-1;grid-row:2;}
- &:has(>#learning-discussion-dock>aside:not([hidden]))>.page-surface {grid-column:1;grid-row:3;width:100%;max-width:100%;min-width:0;}
- &:has(>#learning-discussion-dock>aside:not([hidden]))>#learning-discussion-dock {grid-column:2;grid-row:3;position:sticky;top:16px;align-self:start;}
- &:has(>#learning-discussion-dock>aside:not([hidden]))>footer {grid-column:1;grid-row:4;}
- & #learning-discussion-dock .learning-discussion-sidebar {width:100%;}
  & .discussion-compact .discussion-sidebar-heading {padding-bottom:16px;}
  & .discussion-compact .discussion-transcript:empty {display:block;}
  & .discussion-compact .discussion-composer {margin-top:18px;}
@@ -242,9 +218,6 @@ html body #root#root#root #main {
   & .discussion-starters small,& .discussion-home .discussion-agency {font-size:var(--ui-type-secondary)!important;}
   & .discussion-home .discussion-service {font-size:var(--ui-type-note)!important;}
  }
-}
-@media(max-width:1450px){
- html body #root#root#root #main:has(>#learning-discussion-dock>aside:not([hidden])) {grid-template-columns:minmax(0,1fr) 360px;column-gap:18px;}
 }
 
 .discussion-public-search { display:flex; align-items:flex-start; gap:8px; margin-block:12px; }

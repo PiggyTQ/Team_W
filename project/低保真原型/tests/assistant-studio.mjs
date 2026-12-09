@@ -7,7 +7,6 @@ import {OPERATION_GUIDE_KEY} from '../src/operation-guide-model.js';
 // Real Microsoft Edge, isolated synthetic data, browser zoom 100%.
 const base = 'http://127.0.0.1:5187';
 const dir = '检查记录/AI工作台视觉重设计_20261023';
-const companionKey = 'career-prototype-sidebar-companion-v1';
 const englishOnly = process.argv.includes('--en-final-only');
 const results = [], checks = [], errors = [];
 const empty = scenarioState('PT04');
@@ -35,13 +34,12 @@ page.on('pageerror', error => errors.push(error.message));
 async function load(state=empty, viewport=[1440,900], lang='zh', collapsed=false) {
   await page.setViewportSize({width:viewport[0], height:viewport[1]});
   if (!page.url().startsWith(base)) await page.goto(`${base}/app`);
-  await page.evaluate(({KEY, state, guideKey, companionKey, lang, collapsed}) => {
+  await page.evaluate(({KEY, state, guideKey, lang, collapsed}) => {
     localStorage.setItem(KEY, JSON.stringify(state));
     localStorage.setItem('career-prototype-language', lang);
     localStorage.setItem('career-prototype-sidebar-v1', collapsed?'collapsed':'expanded');
     localStorage.setItem(guideKey, JSON.stringify({enabled:false, neverPrompt:true, seen:[], active:null}));
-    localStorage.setItem(companionKey, JSON.stringify({hidden:false, sleeping:false}));
-  }, {KEY, state, guideKey:OPERATION_GUIDE_KEY, companionKey, lang, collapsed});
+  }, {KEY, state, guideKey:OPERATION_GUIDE_KEY, lang, collapsed});
   await page.goto(`${base}/assistant`, {waitUntil:'networkidle'});
   await page.locator('#main.student-workspace .ai-chat-surface').waitFor();
   await page.evaluate(async () => {
@@ -71,7 +69,7 @@ async function inspect(name, {capture=true, layout=true}={}) {
       .filter(element => visible(element) && !isNativeField(element) && getComputedStyle(element).overflowX==='visible' && element.scrollWidth>element.clientWidth+3)
       .slice(0,16).map(element => ({className:typeof element.className==='string'?element.className:'', text:element.textContent.trim().slice(0,55), pixels:element.scrollWidth-element.clientWidth}));
     const controlTextOverflow = [];
-    const controls = [...document.querySelectorAll('#main button,#main summary,dialog[open] button,dialog[open] summary,.sidebar-companion button')];
+    const controls = [...document.querySelectorAll('#main button,#main summary,dialog[open] button,dialog[open] summary')];
     for (const control of controls.filter(visible)) {
       const box = control.getBoundingClientRect(), walker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT);
       let node;
@@ -86,7 +84,7 @@ async function inspect(name, {capture=true, layout=true}={}) {
         }
       }
     }
-    const boxes = Object.fromEntries(['.assistant-page','.assistant-section-bar','.ai-chat-surface','.empty-chat-home','.empty-chat-intro','.chat-toolbar','.chat-scope-summary','.chat-composer','.empty-prompt-starts','.chat-stream','.chat-send','.sidebar-companion'].map(selector => {
+    const boxes = Object.fromEntries(['.assistant-page','.assistant-section-bar','.ai-chat-surface','.empty-chat-home','.empty-chat-intro','.chat-toolbar','.chat-scope-summary','.chat-composer','.empty-prompt-starts','.chat-stream','.chat-send'].map(selector => {
       const element = document.querySelector(selector);
       if (!element) return [selector,null];
       const box = element.getBoundingClientRect();
@@ -104,15 +102,10 @@ async function inspect(name, {capture=true, layout=true}={}) {
     }
     const sidebar = document.querySelector('#workspace-sidebar'), nav = sidebar?.querySelector('.sidebar-links');
     const selected = nav?.querySelector('a[aria-current=page]');
-    let selectedNavigation = null, companionMaterial = null;
+    let selectedNavigation = null;
     if (innerWidth>720 && nav && selected) {
       const viewport = nav.getBoundingClientRect(), item = selected.getBoundingClientRect();
       selectedNavigation = {label:selected.getAttribute('aria-label'),scrollTop:nav.scrollTop,viewport:{top:viewport.top,bottom:viewport.bottom},item:{top:item.top,bottom:item.bottom},inView:item.top>=viewport.top-2 && item.bottom<=viewport.bottom+2};
-    }
-    const companion = document.querySelector('.sidebar-companion'), pet = companion?.querySelector('.sidebar-companion-pet');
-    if (innerWidth>720 && pet?.checkVisibility()) {
-      const css = getComputedStyle(pet);
-      companionMaterial = {color:css.color,background:css.backgroundColor,controls:[...companion.querySelectorAll('.sidebar-companion-controls button')].map(button=>getComputedStyle(button).backgroundColor)};
     }
     return {
       url:location.href, width:innerWidth, height:innerHeight, zoom:getComputedStyle(document.documentElement).zoom,
@@ -122,7 +115,7 @@ async function inspect(name, {capture=true, layout=true}={}) {
       headingFont:heading?getComputedStyle(heading).fontSize:null, inputFont:field?getComputedStyle(field).fontSize:null,
       horizontalOverflow, controlTextOverflow:controlTextOverflow.slice(0,16),
       sendOutsideViewport:!!sendRect && innerWidth>720 && (sendRect.bottom>innerHeight+2 || sendRect.right>innerWidth+2),
-      demoMenu,selectedNavigation,companionMaterial,
+      demoMenu,selectedNavigation,
       boxes,
     };
   });
@@ -237,47 +230,12 @@ try {
   await inspect('behavior-failure-draft',{layout:false});
   checks.push('模拟失败显示错误并关闭演示菜单，未发送草稿保留');
 
-  // Companion state belongs only to UI preferences, with direct keyboard controls.
+  // The full workspace already contains the conversation and its composer.
   await load();
-  const pet = page.getByTestId('companion-pet'), companion = page.locator('.sidebar-companion');
-  const petBusiness = businessState(await readState());
-  await pet.scrollIntoViewIfNeeded();
-  await pet.focus();
-  await pet.press('Enter');
-  assert.match(await companion.getByRole('status').innerText(),/摸摸收到/);
-  await pet.click();
-  await page.waitForFunction(() => document.querySelector('.sidebar-companion')?.dataset.petting==='true');
-  assert.equal(await pet.locator('.sidebar-companion-tail').evaluate(element=>getComputedStyle(element).transform),'none','Reduced motion keeps the companion still.');
-  const rest = page.getByTestId('companion-rest');
-  await rest.focus();
-  await rest.press('Enter');
-  assert.equal(await companion.getAttribute('data-sleeping'),'true');
-  await rest.press('Enter');
-  assert.equal(await companion.getAttribute('data-sleeping'),'false');
-  const hide = page.getByTestId('companion-hide');
-  await hide.focus();
-  await hide.press('Enter');
-  assert.equal(await companion.getAttribute('data-hidden'),'true');
-  const restore = page.getByTestId('companion-restore');
-  await restore.focus();
-  await restore.press('Enter');
-  assert.equal(await companion.getAttribute('data-hidden'),'false');
-  assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).hidden,companionKey),false);
-  assert.equal(businessState(await readState()),petBusiness);
-  checks.push('侧栏伙伴支持键盘摸摸、休息/唤醒、隐藏/恢复；只保存界面偏好');
-  await rest.focus();
-  await rest.press('Enter');
-  assert.equal(await companion.getAttribute('data-sleeping'),'true');
+  assert.equal(await page.locator('.sidebar-companion, [data-chee-ask]').count(),0);
   await page.locator('.sidebar-toggle').click();
-  await pet.scrollIntoViewIfNeeded();
-  await pet.focus();
-  await pet.press('Enter');
-  assert.equal(await companion.getAttribute('data-sleeping'),'false');
-  const collapsedPet = await pet.boundingBox();
-  assert.ok(collapsedPet && collapsedPet.width>=40 && collapsedPet.height>=40, 'Collapsed companion remains a reachable button.');
-  checks.push('侧栏收起后保留可键盘操作的伙伴入口');
-  await inspect('behavior-companion-collapsed',{layout:false});
-
+  assert.equal(await page.locator('.sidebar-companion, [data-chee-ask]').count(),0);
+  checks.push('AI 工作台在展开或收起导航时均使用本页会话');
   await load(empty,[390,844]);
   assert.equal(await page.locator('#assistant-question').evaluate(element => getComputedStyle(element).fontSize),'16px');
   await page.locator('#assistant-question').fill('手机宽度下的合成发送检查');
@@ -299,8 +257,7 @@ try {
 
   const problems = results.filter(result => result.documentOverflow>3 || result.mainOverflow>3 || result.horizontalOverflow.length || result.controlTextOverflow.length || result.sendOutsideViewport || result.zoom!=='1'
     || (result.width<=720 && result.demoMenu && (result.demoMenu.width<70 || result.demoMenu.textLines!==1))
-    || result.selectedNavigation?.inView===false
-    || (result.companionMaterial && (result.companionMaterial.color!=='rgb(250, 247, 237)' || !['rgb(86, 119, 98)','rgb(72, 105, 83)'].includes(result.companionMaterial.background) || result.companionMaterial.controls.some(color=>color!=='rgba(0, 0, 0, 0)'))));
+    || result.selectedNavigation?.inView===false);
   console.log(JSON.stringify({browser:browser.version(),layoutCases:results.filter(result=>result.layout).length,behaviorScreenshots:results.filter(result=>!result.layout).length,checks,errors,problems},null,2));
   assert.deepEqual(errors,[],'No page runtime errors.');
   assert.deepEqual(problems,[],'No visible horizontal overflow, escaped control text or inaccessible desktop send button.');

@@ -5,8 +5,11 @@ import CourseMarkdown from './CourseMarkdown';
 import ProductIcon from './ProductIcon';
 import {useCatalog,CatalogState} from './CatalogData';
 import {courseReadingPosition} from './practice-project-model';
-import {useLanguage} from './i18n/render';
+import {displayPublicText,useLanguage} from './i18n/render';
 import './course-reader.css';
+import LearningDiscussion from './LearningDiscussion';
+import {projectTutorRef} from './project-tutor-context';
+import {registeredProject,growthProject} from './practice-registry';
 
 const readerModes = [
   {id:'reading', label:'正文阅读', icon:'book'},
@@ -100,11 +103,11 @@ function CourseVideoReferences({videos=[]}){
   </>;
 }
 
-export default function CourseReader({course,chapter=0,onPosition,onSave,precheck}){
+export default function CourseReader({course,chapter=0,initialMode='reading',onPosition,onSave,precheck,tutorEnabled=false}){
   const chapters=course.chapters||[];
   const initialChapter=Math.max(0,Math.min(chapters.length-1,Number(chapter)||0));
   const [selected,setSelected]=useState(initialChapter);
-  const [mode,setMode]=useState('reading'), panelId=useId();
+  const [mode,setMode]=useState(initialMode), panelId=useId();
   const panel=useRef(null);
   const chapterRow=chapters[selected], activeMode=readerModes.find(item=>item.id===mode);
   useEffect(()=>setSelected(initialChapter),[initialChapter]);
@@ -114,7 +117,7 @@ export default function CourseReader({course,chapter=0,onPosition,onSave,prechec
     onPosition?.(index,course);
     if (returnToText) requestAnimationFrame(()=>panel.current?.focus());
   };
-  return <section className="course-reader" data-i18n="public">
+  const reader=<section className="course-reader" data-i18n="public">
     <nav className="project-nav course-mode-tabs" aria-label="课程内容">
       {readerModes.map(({id,label,icon})=><button key={id} type="button" aria-pressed={mode===id} aria-controls={panelId} onClick={()=>setMode(id)}>
         <ProductIcon name={icon} size={18}/>{label}
@@ -161,6 +164,11 @@ export default function CourseReader({course,chapter=0,onPosition,onSave,prechec
       </section>
     </div>
   </section>;
+  const lesson=mode==='reading'&&chapterRow, assignment=mode==='practice'&&course.practice?.trim();
+  if (!tutorEnabled||(!lesson&&!assignment)||course.status!=='published'||!registeredProject(course.id)||growthProject(course.id)) return reader;
+  const ref=projectTutorRef(course.id,course.content_version,mode,lesson?selected+1:undefined);
+  return <LearningDiscussion context={{intent:'learning',career:course.career_id,refs:[ref]}}
+    contextLabel={displayPublicText(course.title)+' · '+displayPublicText(lesson?chapterRow.title:activeMode.label)} launcherKind="lesson">{reader}</LearningDiscussion>;
 }
 export function CourseTaskMaterials({task}){
   const request=useCatalog(`/api/catalog/courses/${task.template}${task.courseVersion?'?version='+task.courseVersion:''}`),course=request.data?.course;
@@ -168,5 +176,5 @@ export function CourseTaskMaterials({task}){
 }
 export function CourseTaskReading({task,position,...props}){
   const request=useCatalog(`/api/catalog/courses/${task.template}${task.courseVersion?'?version='+task.courseVersion:''}`),course=request.data?.course;
-  return <CatalogState request={request}>{course?.status==='published'&&<CourseReader key={course.id+course.content_version} course={course} chapter={courseReadingPosition(position,course.content_version)?.chapter} {...props}/>}</CatalogState>;
+  return <CatalogState request={request}>{course?.status==='published'&&<CourseReader key={course.id+course.content_version} tutorEnabled course={course} chapter={courseReadingPosition(position,course.content_version)?.chapter} {...props}/>}</CatalogState>;
 }

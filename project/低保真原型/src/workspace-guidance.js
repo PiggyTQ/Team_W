@@ -1,3 +1,4 @@
+import {myResumePath,resumePreviewPath} from './route-model.js';
 import {confirmed} from './model.js';
 import {practiceDestination,taskRoute} from './flow-navigation.js';
 
@@ -49,7 +50,7 @@ export function workspaceGuide(s,path,tab='',search=''){
   return make(3,task.completed?'回看成果，再记录反馈与调整':tab==='尝试与反馈'?'先保留草稿，再提交当前尝试':'按任务标准完成一次实践','任务目标与交付标准，以及你实际做出的内容。',output,task.status==='受阻'?'任务受阻时可先记录困难，或返回计划调整安排；不必反复强行开始。':'保存草稿、提交尝试、检查与完成任务是不同操作，请按实际状态处理。',task.completed?'/plan?tab=复盘&task='+encodeURIComponent(task.id):'/plan?tab=执行',task.completed?'为这项行动写复盘':'查看或调整任务安排');
  }
  if(path.startsWith('/reports')){
-  if(tab==='岗位简历')return make(4,'按岗位要求选择可用材料','本人确认过的经历、教育记录，以及可选的岗位要求。','可检查、编辑并导出的简历版本。','简历导出不代表已经投递；缺少依据的内容不会补写成事实。','/assessment?tab=原文确认','补充确认经历');
+  if(path===myResumePath||path===resumePreviewPath||tab==='岗位简历')return make(4,'按岗位要求选择可用材料','本人确认过的经历、教育记录，以及可选的岗位要求。','可检查、编辑并导出的简历版本。','简历导出不代表已经投递；缺少依据的内容不会补写成事实。','/assessment?tab=原文确认','补充确认经历');
   return make(4,path==='/reports'?'整理当前阶段的选择与成果':'回看保存版本，按需另存更新','目标或探索理由、本人确认材料、行动与复盘；缺项保留未知。','有来源与版本的阶段报告。',s.analysisStale?'部分依据有变化，先核对影响，再决定是否另存更新。':'阅读不修改报告；新材料或行动不会自动覆盖保存版本。',s.analysisStale?'/assessment?tab=四维与差距':'/plan?tab=复盘',s.analysisStale?'复查变化的依据':'整理本人复盘');
  }
  if(path==='/assistant')return make(null,'先说明问题，再决定是否采用提议','你的具体疑问；个人材料的使用范围由你选择。','可回看的讨论，以及需要在业务页预览的行动提议。','当前回复为模拟结果；发送问题不会创建任务、确认经历或更改目标。','/plan','回计划确认行动');

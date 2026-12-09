@@ -25,7 +25,7 @@ export const confirmedResumeProfile=s=>s.resumeProfile?.status==='已确认'?s.r
 export function saveResumeProfile(s,d){
  const prior=s.resumeProfile;if(prior&&prior.version!==d.version)throw Error('联系方式版本已变化，请重新打开。');
  if(!d.confirmed)throw Error('请本人核对联系资料后再确认。');
- const fields=Object.fromEntries(['name','email','phone','city','portfolio'].map(key=>[key,(d[key]||'').trim()]));
+ const fields=Object.fromEntries(['name','email','phone','city','portfolio','wechat','targetRole'].map(key=>[key,(d[key]||'').trim()]));
  if(!Object.values(fields).some(Boolean))throw Error('至少填写一项联系资料；未知字段可以留空。');
  if(fields.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email))throw Error('请检查邮箱格式，或留空。');
  if(fields.portfolio&&!/^https?:\/\/[^\s]+$/i.test(fields.portfolio))throw Error('作品链接请使用完整的 http 或 https 地址，或留空。');

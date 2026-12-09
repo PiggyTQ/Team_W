@@ -1,0 +1,78 @@
+#root > #workspace-sidebar .sidebar-account-menu {
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  margin: 10px 0 0;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid #e4e9ef;
+  border-radius: 0;
+  background: transparent;
+}
+#root > #workspace-sidebar .sidebar-account-menu > summary {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 16px;
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  box-sizing: border-box;
+  align-items: center;
+  column-gap: 10px;
+  padding: 6px 10px;
+  color: #405572;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+  cursor: pointer;
+  list-style: none;
+}
+#root > #workspace-sidebar .sidebar-account-menu > summary::after,
+#root > #workspace-sidebar .sidebar-account-menu > summary::-webkit-details-marker { display: none; }
+#root > #workspace-sidebar .sidebar-account-menu > summary:is(:hover,:focus-visible),
+#root > #workspace-sidebar .sidebar-account-menu:is([open],:has([aria-current="page"])) > summary { background: #f1f6fb; }
+#root > #workspace-sidebar .sidebar-account-menu > summary:focus-visible { outline: 2px solid #316b9c; outline-offset: 2px; }
+#root > #workspace-sidebar .sidebar-account-menu .workspace-account-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #f4f6fa;
+}
+#root > #workspace-sidebar .sidebar-account-menu .workspace-account-avatar img { width: 100%; height: 100%; object-fit: cover; }
+#root > #workspace-sidebar .account-menu-identity { display: grid; gap: 2px; min-width: 0; text-align: start; }
+#root > #workspace-sidebar .account-menu-identity > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#root > #workspace-sidebar .account-menu-identity strong { color: #1c2d43; font-size: 15px; line-height: 1.35; font-weight: 600; }
+#root > #workspace-sidebar .account-menu-identity small { color: #627389; font-size: 12px; line-height: 1.4; }
+#root > #workspace-sidebar .account-menu-chevron { justify-self: end; }
+#root > #workspace-sidebar .sidebar-account-menu[open] .account-menu-chevron { transform: rotate(180deg); }
+#root > #workspace-sidebar .sidebar-account-menu .header-right {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  margin: 0;
+  width: 272px;
+  padding: 8px;
+  border: 1px solid #dbe4eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #243a51;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 7px 28px #172c451f;
+}
+#root > #workspace-sidebar .sidebar-account-menu .header-right [aria-current="page"] { background: #ecf4fb; color: #134c78; }
+@media (min-width: 721px) {
+  #root > #workspace-sidebar[data-collapsed="true"] .sidebar-account-menu > summary {
+    display: grid;
+    grid-template-columns: 40px;
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    margin: 0 auto;
+    padding: 2px;
+  }
+  #root > #workspace-sidebar[data-collapsed="true"] .sidebar-account-menu :is(.account-menu-identity,.account-menu-chevron) { display: none; }
+}

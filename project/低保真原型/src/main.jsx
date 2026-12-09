@@ -63,7 +63,7 @@ import LearningLibrary from './LearningLibrary';
 import {clearResourceProjects,resourceProjectErrorMessage} from './resource-project-client';
 import ReviewDesk from './ReviewDesk';
 import './action-cycle.css';
-import React, { useState, useEffect, useRef } from "react";
+import React, { useCallback, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {matchesTaskTitle,taskCopy} from './native-task-copy.js';
 import {useLanguage,protectUserContent,getFormattingLocale,OriginalText,displayText} from './i18n/render';
@@ -77,6 +77,7 @@ import {planBudgetOverage} from './plan-budget';
 import './workspace-focus.css';
 import './resume-import.css';
 import ResumeSections,{ResumeContactLine} from './ResumeSections';
+import {MyResumePaper} from './MyResumeDocument';
 import {resumeFactSection} from './resume-content-model';
 import {resumeUnavailable,dependencyBlock} from './completion-model';
 import {targetResumeStudio} from './report-studio-model';
@@ -107,6 +108,12 @@ import "./growth.css";
 import "./job-discovery.css";
 import FlowNavigation from "./FlowNavigation";
 import WorkspaceContextBar from "./WorkspaceContextBar";
+import AskCheeButton from './AskCheeButton';
+import CheeSidebar from './CheeSidebar';
+import {cheePrompts} from './chee-prompts';
+import DemoCheeChat from './DemoCheeChat';
+import useCheePageBinding from './useCheePageBinding';
+import {cheeDemoAnswer, setCheeDraft} from './chee-page-context';
 
 import UnifiedPlan from './UnifiedPlan';
 import useCheesePageTransition from './CheesePageTransition';
@@ -146,8 +153,9 @@ import WorkspaceSearch from './WorkspaceSearch';
 import {PageGuidanceProvider} from './PageGuidance';
 import OperationGuide from './OperationGuide';
 import {beginOperationGuideSession} from './operation-guide-model';
-import {normalizeWorkspaceRoute,resumeEditorPath,resumePreviewPath} from './route-model';
+import {myResumePath,normalizeWorkspaceRoute,resumeEditorPath,resumePreviewPath} from './route-model';
 import ResumePreviewPage from './ResumePreviewPage';
+import MyResumePage from './MyResumePage';
 import './workspace-layout.css';
 import './workspace-density.css';
 import './workspace-type.css';
@@ -246,7 +254,6 @@ function Modal({ title, children, onClose, drawer = false, className = '', compa
     const previousOverflow=document.documentElement.style.overflow;
     if(className==='auth-dialog')document.documentElement.style.overflow='hidden';
     el.showModal();
-    if(className==='cheese-context-drawer')el.querySelector('.section-head > button:last-child')?.focus({preventScroll:true});
     const cancel = (e) => {
       e.preventDefault();
       closeRef.current();
@@ -280,6 +287,8 @@ function App() {
   protectUserContent(s,form,{query:search});
   const urlObj = new URL(url, location.origin), path = urlObj.pathname, tab = urlObj.searchParams.get("tab") || "", id = path.split("/")[2];
   const aiSideTrigger=useRef(null);
+  const [tutorActive,setTutorActive]=useState(false);
+  const closeQuickChee=useCallback(()=>setAiSide(false),[]);
   const projectPage=path.startsWith('/learning/projects/');
   const mbtiPage=path===mbtiAssessmentPath,educationPage=path===assessmentEducationPath;
   const interestPage=path===interestAssessmentPath;
@@ -287,14 +296,14 @@ function App() {
   const assessmentExamplePage=path===assessmentExamplePath;
   const assessmentView=assessmentPageView(urlObj);
   const assessmentSubpage=Boolean(assessmentView)&&path!=='/assessment';
-  const resumePage=assessmentView==='resumes',resumePreview=path===resumePreviewPath;
+  const resumePage=assessmentView==='resumes',myResume=path===myResumePath,resumePreview=path===resumePreviewPath;
   const taskPage=assistantTaskPage(path),assistantPath=path==='/assistant'||!!taskPage;
   const freeAssistantPage=path==='/assistant'&&(!tab||tab==='咨询与方案');
   const assistantDiscussionId=urlObj.searchParams.get('discussion');
   const discussionView=freeAssistantPage&&!!assistantDiscussionId;
   const page = pages.find((p) => p[1] === (assessmentSubpage ? "/assessment" : projectPage ? "/learning" : taskPage ? "/assistant" : path==='/plan/schedule' ? "/plan" : path.startsWith("/work") ? "/work" : path.startsWith("/reports") ? "/reports" : path)) || pages[2];
   const adjustingPlan=path==='/plan'&&(!tab||tab==='计划总览')&&urlObj.searchParams.get('adjust')==='1';
-  const scheduling=path==='/plan/schedule',planSubpage=scheduling||adjustingPlan,pageTitle=assessmentExamplePage?'综合评估演示':simulationPage?'能力评估':mbtiPage?'MBTI 兴趣偏好测评':educationPage?'填写学历':scheduling?'计划排期':adjustingPlan?'方案调整':resumePreview?'成稿预览':taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:page[2];
+  const scheduling=path==='/plan/schedule',planSubpage=scheduling||adjustingPlan,pageTitle=assessmentExamplePage?'综合评估演示':simulationPage?'能力评估':mbtiPage?'MBTI 兴趣偏好测评':educationPage?'填写学历':scheduling?'计划排期':adjustingPlan?'方案调整':myResume?'我的简历':resumePreview?(urlObj.searchParams.get('template')==='1'?'简历版本管理':'成稿预览'):taskPage?assistantTasks[taskPage].title[language==='en'?1:0]:page[2];
   const publicRoute=path==='/'||path==='/companion';
   const authPage=path==='/auth';
   const onAuthPage=useRef(authPage);
@@ -308,6 +317,15 @@ function App() {
   const [mailLink,setMailLink]=useState(()=>SERVER_AUTH?readMailLink():null);
   useEffect(()=>{const changed=()=>{const next=readMailLink();if(next)setMailLink(next);};window.addEventListener('hashchange',changed);return()=>window.removeEventListener('hashchange',changed);},[]);
   const workspace=useServerWorkspace(SERVER_AUTH?authUser:null,s,setS);
+  const chee = useCheePageBinding({url, state:s, language, owner:SERVER_AUTH?authUser?.id:(s.logged?'demo':null),
+    open:aiSide, setOpen:setAiSide, update});
+  const [narrowDock, setNarrowDock] = useState(false);
+  useEffect(() => {
+    const media = matchMedia('(min-width:1024px) and (max-width:1279px)');
+    const fit = () => setNarrowDock(media.matches);
+    fit(); media.addEventListener('change', fit);
+    return () => media.removeEventListener('change', fit);
+  }, []);
   useEffect(()=>{
     if(!resumePage||!s.logged||(SERVER_AUTH&&(!authReady||!workspace.ready)))return;
     const frame=requestAnimationFrame(()=>{
@@ -325,7 +343,7 @@ function App() {
   const activeDiscussion=s.conversations.find(c=>c.id===s.conversationId)?.discussion;
   if(activeDiscussion)agentContext.career=activeDiscussion.career;
   const liveAgent=useAgentSession({user:SERVER_AUTH?authUser:null,state:s,workspace,context:agentContext,update,language});
-  const fileSurface=s.logged&&!modal&&(aiSide?'sidebar':taskPage||freeAssistantPage?'workbench':null);
+  const fileSurface=s.logged&&!modal&&(chee.visible&&!chee.waiting?'sidebar':taskPage||freeAssistantPage?'workbench':null);
   const chatFiles=useChatAttachments({owner:SERVER_AUTH?authUser?.id:s.logged?'demo':null,conversationId:s.conversationId,
     surface:fileSurface,blocked:liveAgent.pending||!!liveAgent.outgoing});
   useEffect(()=>{
@@ -427,6 +445,10 @@ function App() {
     }
     if (type === 'skill') {
       go(legacySkillLink(data.career || s.goal, data.skill));
+      return;
+    }
+    if (type === 'reading' && growthProject(data.template)) {
+      go(projectRoute(data.template,{view:'practice',task:data.taskId})+'#project-materials');
       return;
     }
     if (type === 'reading' && PRACTICE_COURSES.includes(data.template) && (SERVER_AUTH || !data.taskId || guidedTask(s.tasks.find(task=>task.id===data.taskId)))) {
@@ -607,16 +629,21 @@ function App() {
     }}>跳过全部，继续探索</B></div></form></Panel>;
   }
   function openAiSide(trigger=document.activeElement) {
+    if (chee.visible) { setAiSide(false); return; }
+    if (!s.logged || assistantPath || path.startsWith('/admin/') || document.querySelector('.skill-learning[data-study-step="check"]')) return;
     aiSideTrigger.current=trigger;
+    setMobile(false);
     update({aiReturn:url});
-    setAiSide(true);
+    chee.show();
+  }
+  function expandAiSide() {
+    liveAgent.prepareHandoff();
+    setAiSide(false);
+    go(discussionRoute(conv));
   }
   function dashboard() {
-    return <DashboardView s={s} link={link} open={(type, data) => {
-      if (type === "aiEntry") {
-        openAiSide();
-      } else open(type, data);
-    }} precheck={precheck} startTask={startTask} update={update} tell={tell} suggestions={<PersonalSuggestions owner={authUser?.id} workspace={workspace} state={s} link={link}/>}/>;
+    return <DashboardView s={s} link={link} open={open} precheck={precheck} startTask={startTask} update={update} tell={tell}
+      suggestions={<PersonalSuggestions owner={authUser?.id} workspace={workspace} state={s} link={link}/>}/>;
   }
   function renderBackgroundExperience(c, {inFolder=false}={}) {
     return <article className={inFolder ? "record folder-experience" : "record"} key={c.id}><div className="section-head">{inFolder ? <span className="muted">{c.type || '经历'}</span> : <h3 translate="no">{c.title}</h3>}<Pill>{c.status} · v{c.version}</Pill></div><div className="cols2"><div><span className="muted">原文 / {c.origin} / {c.id}</span><p translate="no">{c.text}</p></div><div><p>本人贡献：{c.contribution || "\u5F85\u8865\u5145"}</p><p>关联技能：{c.skill}；辅助：{c.aid || "\u672A\u8BF4\u660E"}</p><p>实际核验：未核验</p></div></div><CareerMaterialLinks claim={c} workspace={workspace} update={update} live={SERVER_AUTH}/><div className="actions">{!["\u5DF2\u786E\u8BA4", "\u5DF2\u64A4\u56DE"].includes(c.status) && <B primary data-folder-review={inFolder || undefined} onClick={() => open("claim", { claimId: c.id, text: c.text, contribution: c.contribution || "", skill: c.skill, resolve: c.status === "\u7591\u4F3C\u91CD\u590D" ? "\u4FDD\u7559\u4E3A\u72EC\u7ACB\u6750\u6599" : "\u4FEE\u6B63\u4E3A\u672C\u4EBA\u9648\u8FF0" })}>{c.status === "\u5DF2\u62D2\u7EDD" ? "\u660E\u786E\u91CD\u65B0\u5BA1\u9605" : "\u4FEE\u6B63 / \u786E\u8BA4\u6B64\u9879"}</B>}{canRejectClaim(c) && <B onClick={() => update((x) => rejectClaimCandidate(x,c.id))}>拒绝此候选</B>}{c.status === "\u5DF2\u786E\u8BA4" && <B onClick={() => open("claim", { claimId: c.id, text: c.text, contribution: c.contribution || "", skill: c.skill, resolve: "\u4FEE\u6B63\u4E3A\u672C\u4EBA\u9648\u8FF0" })}>编辑确认声明</B>}{c.status === "\u5DF2\u786E\u8BA4" && <B onClick={() => confirmAction("\u64A4\u56DE\u6B64\u58F0\u660E\uFF1F", "\u76F8\u5173\u5206\u6790\u3001\u62A5\u544A\u548C\u7B80\u5386\u5F15\u7528\u5C06\u5931\u6548\uFF1B\u65E7\u5FEB\u7167\u4FDD\u7559\u7248\u672C\u4F46\u4E0D\u80FD\u5BFC\u51FA\u53D7\u9650\u5185\u5BB9\u3002", () => {
@@ -707,6 +734,25 @@ function App() {
       <CareerSimulationPage careerId={careerId} language={language} onComplete={saveCareerSimulation}
         onBack={()=>go(withMapReturn(assessmentSectionLink('analysis')))}/>
     </React.Suspense>;
+  }
+  async function persistMyResume(apply) {
+    const owner=authUser?.id;
+    const active=()=>owner&&authSubject.current===owner&&workspace.current().owner===owner;
+    const failure='简历保存失败，请重试。';
+    if(SERVER_AUTH&&!active())throw new Error(authMessage('ACCOUNT_CHANGED',language));
+    const next=apply(SERVER_AUTH?{...s,...workspace.current().state}:s);
+    if(SERVER_AUTH){
+      try{await workspace.flush(next);}catch(error){throw new Error(authMessage(error.code,language));}
+      if(!active())throw new Error(authMessage('ACCOUNT_CHANGED',language));
+      const persisted=workspace.current();
+      if(persisted.dirty||JSON.stringify(persisted.state?.resumeStudioDraft?.templateEdits)!==JSON.stringify(next.resumeStudioDraft.templateEdits))throw new Error(failure);
+    }else{
+      if(storageBlocked.current)throw new Error('档案尚未保存，请先处理本机存储问题。');
+      const result=savePrototypeState(prototypeStorage,next);
+      setStorageStatus(result.status);
+      if(result.status!=='saved')throw new Error(failure);
+    }
+    update(previous=>({...previous,resumeStudioDraft:{...next.resumeStudioDraft,...previous.resumeStudioDraft,templateEdits:next.resumeStudioDraft.templateEdits}}));
   }
   async function saveAssessmentMaterials(payload) {
     const result = saveReviewedMaterials(s,payload);
@@ -847,7 +893,7 @@ function App() {
       {tabs(['资源中心','我的资源'])}
       {tab==='学习资料库'?<LearningLibrary key={ownerKey} url={url} move={move} link={link} live={SERVER_AUTH}/>
        :<LearningModeSlide key={ownerKey} mode={tab==='我的资源'?'resources':'centre'} url={url}
-        centre={paneUrl=><><LearningTaskFocus s={s} url={paneUrl} link={link} open={open} startTask={startTask}/><LearningCatalogue live={SERVER_AUTH} catalog={workspace.catalog} catalogError={workspace.catalogError} retryCatalog={workspace.retryCatalog} s={s} url={paneUrl} move={move} link={link} open={open} precheck={precheck} startTask={startTask}/></>}
+        centre={(paneUrl,active)=><><LearningTaskFocus s={s} url={paneUrl} link={link} open={open} startTask={startTask}/><LearningCatalogue live={SERVER_AUTH} active={active} catalog={workspace.catalog} catalogError={workspace.catalogError} retryCatalog={workspace.retryCatalog} s={s} url={paneUrl} move={move} link={link} open={open} precheck={precheck} startTask={startTask}/></>}
         resources={paneUrl=><MyResources s={s} url={paneUrl} move={move} link={link} live={SERVER_AUTH} ownerId={ownerId}/>} />}</>;
   }
   function workPage() {
@@ -911,10 +957,12 @@ function App() {
         tell("\u8BF7\u5148\u8F93\u5165\u95EE\u9898\u3002");
         return;
       }
-      const refs=direct?[]:validScopeRefs(s);
-      const scope=direct?['职业原创知识']:refs.length?s.aiScope:s.aiScope.filter(x=>x!=='本人确认片段');
-      const msg = [{ id:uid('msg'),role:'user',text:question,scope,claimRefs:refs,...(files.length?{attachmentNames:files.map(file=>file.name)}:{}) }, { id:uid('msg'),role:'assistant',text:'模拟回答：先确认要回答的问题，再比较有限范围的行动。预算、先修和已有材料需在业务页预览确认；未知仍保持未知。',scope,claimRefs:refs }];
-      update(prev=>({...prev,conversations:prev.conversations.map(c=>c.id===conv.id?{...c,draft:'',messages:[...c.messages,...msg]}:c),aiDraft:'',...(direct?{}:{aiClaimRefs:refs,aiScope:scope,authorized:refs.length>0}),proposal:{id:uid('proposal'),conversationId:conv.id,base:s.planVersion,context:s.profileVersion}}));
+      const pageAnswer=cheeDemoAnswer(conv.discussion,language);
+      const publicOnly=direct||Boolean(pageAnswer);
+      const refs=publicOnly?[]:validScopeRefs(s);
+      const scope=publicOnly?['职业原创知识']:refs.length?s.aiScope:s.aiScope.filter(x=>x!=='本人确认片段');
+      const msg = [{ id:uid('msg'),role:'user',text:question,scope,claimRefs:refs,...(files.length?{attachmentNames:files.map(file=>file.name)}:{}) }, { id:uid('msg'),role:'assistant',text:pageAnswer||'模拟回答：先确认要回答的问题，再比较有限范围的行动。预算、先修和已有材料需在业务页预览确认；未知仍保持未知。',scope,claimRefs:refs }];
+      update(prev=>({...prev,conversations:prev.conversations.map(c=>c.id===conv.id?{...c,draft:'',...(c.discussion?{discussion:{...c.discussion,question:''}}:{}),messages:[...c.messages,...msg]}:c),aiDraft:'',...(publicOnly?{}:{aiClaimRefs:refs,aiScope:scope,authorized:refs.length>0}),proposal:{id:uid('proposal'),conversationId:conv.id,base:s.planVersion,context:s.profileVersion}}));
       if(freeAssistantPage)openDiscussion();
       if(files.length)chatFiles.removeSent(files);
   };
@@ -930,15 +978,15 @@ function App() {
       tell("\u5DF2\u53D6\u6D88\u63D0\u8BAE\uFF0C\u4E8B\u5B9E\u4E0E\u8BA1\u5212\u672A\u6539\u53D8\u3002");
     }}>取消提议，继续讨论</B></div></article>);
   function aiContent(side = false) {
-    if(SERVER_AUTH)return <DiscussionWorkbench key={conv.id} state={s} conv={conv} workspace={workspace} user={authUser} update={update} link={link} open={open} liveAgent={liveAgent} chatFiles={chatFiles} replySurface={side?'sidebar':undefined} discussionView={side?undefined:discussionView} onOpenDiscussion={side?undefined:openDiscussion}/>;
+    if(SERVER_AUTH)return <DiscussionWorkbench key={conv.id} state={s} conv={conv} workspace={workspace} user={authUser} update={update} link={link} open={open} liveAgent={liveAgent} chatFiles={chatFiles} replySurface={side?'sidebar':undefined} showTopicTitle={!side||!chee.context} quickPrompts={side?cheePrompts(chee.context,language):undefined} discussionView={side?undefined:discussionView} onOpenDiscussion={side?undefined:openDiscussion}/>;
     if(!side)return <AssistantChat key={conv.id} s={s} conv={conv} update={update} open={open} link={link} chatFiles={chatFiles} send={()=>sendAI(s.aiDraft,{direct:true,withChatFiles:true})} proposal={proposalContent()} discussionView={discussionView}/>;
-    return <><Notice>模拟 AI · 未连接模型。会话 {conv?.id || "\u65E0"}；计划 v{s.planVersion}；本人资料 {s.authorized ? "\u4EC5\u9009\u4E2D\u786E\u8BA4\u7247\u6BB5" : "\u672A\u6388\u6743\uFF0C\u4EC5\u901A\u7528\u77E5\u8BC6"}。私人反思默认排除。</Notice><Field label="意图 / 六种咨询模式"><select value={conv?.mode || "\u804C\u4E1A\u54A8\u8BE2"} onChange={(e) => update({ conversations: s.conversations.map((c) => c.id === conv.id ? { ...c, mode: e.target.value } : c) })}>{["\u804C\u4E1A\u54A8\u8BE2", "\u8BC4\u4F30\u89E3\u91CA", "\u8BA1\u5212\u63A8\u6F14", "\u5B66\u4E60\u8F85\u5BFC", "\u6210\u679C\u53CD\u9988", "\u62A5\u544A\u7F16\u8F91"].map((x) => <option key={x}>{x}</option>)}</select></Field><div className="actions"><B onClick={() => open("scope")}>选择本次可用资料</B>{side ? <B onClick={() => {
-      update({ aiReturn: url });
-      setAiSide(false);
-      go(discussionRoute(conv));
-    }}>展开同一会话</B> : link(s.aiReturn || "/app", "\u8FD4\u56DE\u539F\u5DE5\u4F5C\u533A\u4E0E\u6807\u7B7E")}</div><div className="messages" aria-live="polite">{conv?.messages.length ? conv.messages.map((m) => <article key={m.id} className={m.role === "user" ? "user-message" : "assistant-message"}><span className="muted">{m.role === "user" ? "\u672C\u4EBA\u95EE\u9898" : "\u9884\u5F55\u6A21\u62DF\u56DE\u7B54"}</span>{m.role==="user"&&<ChatFileNames names={m.attachmentNames}/>}<p>{m.text}</p>{m.role !== "user" && <small>引用：原创职业案例 v1。范围：{m.scope.join("\u3001")}</small>}</article>) : <p>会话尚无内容。关闭侧栏不删除会话；展开后保留相同会话 ID。</p>}</div><ChatFileDraft attachments={chatFiles} demo/><Field label="当前问题（本机自动保留）"><textarea value={s.aiDraft} onChange={(e) => update({ aiDraft: e.target.value })} placeholder="例如：每周只有三小时，怎么安排…" /></Field><div className="actions"><ChatFilePicker attachments={chatFiles}/><B primary onClick={() => {
-      sendAI(s.aiDraft,{withChatFiles:true});
-    }}>发送并显示模拟结果</B><B onClick={() => tell("\u6A21\u62DF AI \u65AD\u6D41 / \u4E0D\u53EF\u7528\uFF1A\u95EE\u9898\u8349\u7A3F\u5DF2\u4FDD\u7559\uFF0C\u53EF\u91CD\u8BD5\u6216\u8D70\u624B\u52A8\u4E3B\u7EBF\u3002")}>模拟 AI 失败</B></div>{proposalContent()}</>;
+    const options = !chee.context && <details><summary>{language==='en'?'Discussion options':'讨论选项'}</summary>
+      <Field label="意图 / 六种咨询模式"><select value={conv.mode||'职业咨询'} onChange={e=>update(prev=>({...prev,conversations:prev.conversations.map(c=>c.id===conv.id?{...c,mode:e.target.value}:c)}))}>
+        {['职业咨询','评估解释','计划推演','学习辅导','成果反馈','报告编辑'].map(mode=><option key={mode}>{mode}</option>)}</select></Field>
+      <B type="button" onClick={()=>open('scope')}>选择本次可用资料</B>
+      <B type="button" onClick={()=>tell('问题草稿已保留，可稍后重试或手动继续准备。')}>模拟 AI 失败</B></details>;
+    return <DemoCheeChat conv={conv} draft={s.aiDraft||''} setDraft={text=>update(prev=>setCheeDraft(prev,text))}
+      send={()=>sendAI(s.aiDraft,{withChatFiles:true})} chatFiles={chatFiles} options={options} prompts={cheePrompts(chee.context,language)} proposal={proposalContent()}/>;
   }
   function assistantPage() {
     if((taskPage||discussionView)&&assistantDiscussionId){
@@ -1010,7 +1058,8 @@ function App() {
   }
   function reportPage() {
     const resumeClaim=urlObj.searchParams.get('resumeClaim');
-    if(resumePreview)return <ResumePreviewPage s={s} update={update} link={link} open={open} go={go} tell={tell} initialClaim={resumeClaim}/>;
+    if(myResume)return <MyResumePage key={authUser?.id||'demo'} s={s} update={update} link={link} persist={persistMyResume}/>;
+    if(resumePreview)return <ResumePreviewPage templateMode={urlObj.searchParams.get('template')==='1'} s={s} update={update} link={link} open={open} go={go} tell={tell} initialClaim={resumeClaim}/>;
     return <ReportWorkspace s={reportState} tab={tab} id={id} accountId={authUser?.id} link={link} open={open} update={update} go={go} tell={tell} createReport={createReport} reportSnapshot={reportSnapshot} defaultBody={defaultBody} tabs={tabs} resumeSection={urlObj.searchParams.get('resumeSection')} resumeClaim={resumeClaim} />;
   }
   function download(name, text, type = "text/plain;charset=utf-8") {
@@ -1308,7 +1357,7 @@ function App() {
         title = "\u7B80\u5386 PDF \u8F93\u51FA\u9884\u89C8\uFF08\u6D4F\u89C8\u5668\u6253\u5370\uFF09";
         const r = s.resumes.find((x) => x.id === f.resumeId);
         if(!r||resumeUnavailable(s,r)){body=<p>简历依据已撤回，停止输出；请返回岗位简历重建。</p>;break;}
-        body = <><div id="printable"><h2>{savedResumeTitle(r)}</h2><p>目标：{r.jobSnapshot?.title || s.jobs.find((j) => j.id === r.target)?.title || "\u901A\u7528"} · v{r.version} · {r.date}</p><ResumeContactLine profile={r.profileSnapshot}/><ResumeSections facts={r.facts} education={r.educationFacts||[]} placements={r.placements||{}} renderFact={c=><section key={c.id}><h3>{c.title}</h3><p>{r.wording=== "保留原文" || !c.contribution&&!['projects','work','campus'].includes(resumeFactSection(c,r.placements)) ? c.text : `本人记录：${c.contribution || "贡献待补充"}；经历原文：${c.text}`}</p><p>{(c.contribution||["projects","work","campus"].includes(resumeFactSection(c,r.placements)))&&<>本人贡献：{c.contribution || "\u672A\u586B\u5199"}；</>}辅助：{c.aid || "\u672A\u8BF4\u660E"}；材料 v{c.version}</p></section>}/>{Object.entries(r.tailoring?.rows||{}).filter(([,row])=>row.confirmed&&row.wording?.trim()).map(([key,row])=><section key={key}><h3>岗位相关表达 · 本人确认</h3><p className="preserve">{row.wording}</p></section>)}<p>依据为本人确认记录。</p></div><B primary onClick={() => {
+        body = <><div id="printable">{r.templateSnapshot?<MyResumePaper document={r.templateSnapshot} language={r.templateLanguage}/>:<><h2>{savedResumeTitle(r)}</h2><p>目标：{r.jobSnapshot?.title || s.jobs.find((j) => j.id === r.target)?.title || "\u901A\u7528"} · v{r.version} · {r.date}</p><ResumeContactLine profile={r.profileSnapshot}/><ResumeSections facts={r.facts} education={r.educationFacts||[]} placements={r.placements||{}} renderFact={c=><section key={c.id}><h3>{c.title}</h3><p>{r.wording=== "保留原文" || !c.contribution&&!['projects','work','campus'].includes(resumeFactSection(c,r.placements)) ? c.text : `本人记录：${c.contribution || "贡献待补充"}；经历原文：${c.text}`}</p><p>{(c.contribution||["projects","work","campus"].includes(resumeFactSection(c,r.placements)))&&<>本人贡献：{c.contribution || "\u672A\u586B\u5199"}；</>}辅助：{c.aid || "\u672A\u8BF4\u660E"}；材料 v{c.version}</p></section>}/>{Object.entries(r.tailoring?.rows||{}).filter(([,row])=>row.confirmed&&row.wording?.trim()).map(([key,row])=><section key={key}><h3>岗位相关表达 · 本人确认</h3><p className="preserve">{row.wording}</p></section>)}<p>依据为本人确认记录。</p></>}</div><B primary onClick={() => {
           document.body.classList.add("printing");
           window.print();
           document.body.classList.remove("printing");
@@ -1431,19 +1480,65 @@ function App() {
   if(authPage&&!storageBlocked.current)return <>{renderAuthPage()}<StatusToast message={toast} revision={toastRevision} onDismiss={()=>setToast("")}/></>;
   if(interestPage&&s.logged&&(!SERVER_AUTH||authReady&&workspace.ready))return <>{transitionOverlay}<InterestAssessment key={authUser?.id || 'demo'} draftOwner={authUser?.id || 'demo'} link={link} returnTo={withMapReturn('/assessment?tab=成果档案#assessment-profile')} savedResult={s.preferences.interestAssessment} onComplete={saveInterestAssessment}/></>;
   const demoTools = <div><B onClick={() => open("coverage")}>覆盖索引</B>{!SERVER_AUTH&&<B onClick={() => open("fixture")}>演示设置 / 场景</B>}</div>;
-  return <>{transitionOverlay}{admin&&<LanguageSwitch floating/>}<a className="skip" href="#main">跳到主要内容</a>{!publicRoute&&<div className="prototype-bar">{demoTools}</div>}{!publicRoute && (!SERVER_AUTH||authReady&&s.logged&&workspace.ready) && <><header className="app-header">{React.cloneElement(link("/", <BrandLogo/>, "brand"),{"aria-label":"chee",title:"chee"})}<B className="workspace-mobile-nav" onClick={() => setMobile(!mobile)} aria-expanded={mobile} aria-controls="workspace-sidebar"><span className="workspace-mobile-nav-icon"><NavigationControlIcon name={mobile?"close":"route"} size={20}/></span><span className="workspace-mobile-nav-label">{mobile?"收起导航":"导航"}</span></B><WorkspaceSearch s={s} query={search} setQuery={setSearch} scope={form.globalScope || "职业知识"} setScope={value=>setForm(x=>({...x,globalScope:value}))} go={go} open={open} startTask={startTask}/>{!admin&&<><span className="workspace-local-label">{SERVER_AUTH?"账户存储":"本机演示"}</span><button type="button" className="workspace-alert-button" aria-label={displayText('站内提醒')} onClick={()=>open('notifications')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button><LanguageSwitch/></>}<WorkspaceUtilities key={url} avatar={<AccountAvatar preferences={s.preferences} size={32}/>}>{!admin&&<><p className="workspace-demo-note">{SERVER_AUTH?authUser?.email:"本机演示 · 资料保存在当前浏览器。"}</p><B onClick={()=>open("coverage")}>覆盖索引</B>{!SERVER_AUTH&&<B onClick={()=>open("fixture")}>演示设置 / 场景</B>}</>}<B onClick={() => open("notifications")}>站内提醒</B>{path !== "/assistant" && <B onClick={event => {
-    const tutor=document.querySelector("[data-learning-discussion-trigger]");if(tutor){tutor.click();return;}
-    openAiSide(event.currentTarget.closest('.workspace-utilities')?.querySelector('summary'));
-  }}>AI 侧栏</B>}{link("/settings", "\u8D26\u6237\u4E0E\u6570\u636E")}<B onClick={() => confirmAction(SERVER_AUTH?'退出当前账户？':"\u9000\u51FA\u6A21\u62DF\u4F1A\u8BDD\uFF1F", SERVER_AUTH?'退出前会保存本页改动并撤销会话。已保存的账户记录将保留。':"\u672C\u673A\u8349\u7A3F\u4FDD\u7559\uFF1B\u79C1\u4EBA\u5185\u5BB9\u5728\u91CD\u65B0\u8BA4\u8BC1\u524D\u4E0D\u53EF\u4ECE\u754C\u9762\u8BBF\u95EE\u3002\u771F\u5B9E\u8D26\u6237\u548C\u591A\u7528\u6237\u9694\u79BB\u5C1A\u672A\u63A5\u5165\u3002", () => {
-    if(SERVER_AUTH){logoutServer();return;}
-    update({ logged: false, authorized: false, aiClaimRefs:[], aiScope: ["\u804C\u4E1A\u539F\u521B\u77E5\u8BC6"] });
-    setAiSide(false);
-    move("/");
-  })}>退出</B></WorkspaceUtilities></header><WorkspaceSidebar s={s} page={page[0]} admin={admin} mobile={mobile} collapsed={sidebarLayout.collapsed} toggle={sidebarLayout.toggle} go={go} onNavigate={navigateSidebar} open={open} Icon={Icon} navIcons={navIcons} route={url} ai={{s,conv,update,onOpen:()=>setAiSide(false),send:sendAI,liveAgent:SERVER_AUTH?liveAgent:null}}/></>}
- <DiscussionEnvironment.Provider value={{state:s,workspace,user:authUser,update,link,open,liveAgent}}><PageGuidanceProvider routeKey={path+tab}><main ref={mainRef} id="main" className={publicRoute ? "publicmain" : `workspace ${!admin?"student-workspace":""} ${path==="/app"?"workbench-home":""} ${path === "/career-map" ? "atlas-workspace" : ""} ${assistantPath && (!tab || tab === "咨询与方案") ? "assistant-workspace" : ""}`}>{SERVER_AUTH&&authUser&&!publicRoute&&<ServerSaveStatus sync={workspace} onDownload={()=>download("职业成长_本页未保存记录.json",JSON.stringify(workspace.current().state||s,null,2),"application/json")} onReload={()=>confirmAction("重新载入账户记录？","这会用服务器最新记录替换本页未保存改动。请先下载本页记录；取消会保留当前输入。",()=>workspace.reload().catch(error=>tell(authMessage(error.code,language))))}/>} {!SERVER_AUTH&&storageRecovery}{!publicRoute && !assistantPath && (<WorkspaceContextBar s={s} path={path} tab={tab} search={urlObj.search} page={pageTitle} parentPage={assessmentSubpage?{to:"/assessment",label:page[2]}:planSubpage?{to:"/plan",label:page[2]}:resumePreview?{to:resumeEditorPath,label:"岗位简历"}:undefined} admin={admin} hideGuide={path==="/career-map"||planSubpage||projectPage||assessmentSubpage} link={link}/>)}{navigationNotice&&<div role="status" className="notice route-recovery">该页签已不可用，已返回本页默认内容。请从页面页签继续。</div>}<div className={`page-surface surface-${page[0]}`}>{SERVER_AUTH&&authUser&&['/plan','/assessment'].includes(path)&&urlObj.searchParams.get('discussionDraft')&&<DiscussionDraftReview key={authUser.id+urlObj.searchParams.get('discussionDraft')} id={urlObj.searchParams.get('discussionDraft')} state={s} workspace={workspace} link={link} update={update}/>} {content()}</div>{!publicRoute&&<div id="learning-discussion-dock"/>}{publicRoute&&!assistantPath&&<footer><div className="prototype-bar public-demo-tools">{demoTools}</div></footer>}</main></PageGuidanceProvider></DiscussionEnvironment.Provider>
- {!publicRoute&&!projectPage&&!resumePreview&&<FlowNavigation s={s} path={path} tab={tab} search={urlObj.search} link={link} />}
+  const compactSidebar = sidebarLayout.collapsed || ((chee.visible || tutorActive) && narrowDock);
+  const allowChee = s.logged && !admin && !assistantPath && path !== '/onboarding' && !simulationPage &&
+    !(path === '/career-map' && urlObj.searchParams.get('step') === 'check');
+  const accountMenu = <WorkspaceUtilities key={url}
+    avatar={<AccountAvatar preferences={s.preferences} size={36}/>}
+    name={s.preferences.displayName || (SERVER_AUTH ? (language === 'en' ? 'My account' : '我的账户') : (language === 'en' ? 'Local demo account' : '本机演示账户'))}
+    email={authUser?.email}>
+    {!admin&&<>
+      <p className="workspace-demo-note" translate={SERVER_AUTH?'no':undefined}>{SERVER_AUTH?authUser?.email:'本机演示 · 资料保存在当前浏览器。'}</p>
+      <B onClick={()=>open('coverage')}>覆盖索引</B>
+      {!SERVER_AUTH&&<B onClick={()=>open('fixture')}>演示设置 / 场景</B>}
+    </>}
+    <B onClick={()=>open('notifications')}>站内提醒</B>
+    {React.cloneElement(link('/settings','账户与数据'),{'aria-current':path==='/settings'?'page':undefined})}
+    <B onClick={() => confirmAction(SERVER_AUTH?'退出当前账户？':'退出模拟会话？',
+      SERVER_AUTH?'退出前会保存本页改动并撤销会话。已保存的账户记录将保留。':
+        '本机草稿保留；个人内容在重新认证前无法在界面访问。真实服务账户和多用户隔离未接通。', () => {
+        if(SERVER_AUTH){logoutServer();return;}
+        update({logged:false,authorized:false,aiClaimRefs:[],aiScope:['职业原创知识']});
+        setAiSide(false);
+        move('/');
+      })}>退出</B>
+  </WorkspaceUtilities>;
+  return <>{transitionOverlay}{admin&&<LanguageSwitch floating/>}<a className="skip" href="#main">跳到主要内容</a>
+    {!publicRoute&&<div className="prototype-bar">{demoTools}</div>}
+    {!publicRoute && (!SERVER_AUTH||authReady&&s.logged&&workspace.ready) && <>
+      <header className="app-header">
+        {React.cloneElement(link('/',<BrandLogo/>,'brand'),{'aria-label':'chee',title:'chee'})}
+        <B className="workspace-mobile-nav" onClick={()=>setMobile(!mobile)} aria-expanded={mobile} aria-controls="workspace-sidebar">
+          <span className="workspace-mobile-nav-icon"><NavigationControlIcon name={mobile?'close':'route'} size={20}/></span>
+          <span className="workspace-mobile-nav-label">{mobile?'收起导航':'导航'}</span>
+        </B>
+        <WorkspaceSearch s={s} query={search} setQuery={setSearch} scope={form.globalScope||'职业知识'}
+          setScope={value=>setForm(x=>({...x,globalScope:value}))} go={go} open={open} startTask={startTask}/>
+        {!admin&&<>
+          <span className="workspace-local-label">{SERVER_AUTH?'账户存储':'本机演示'}</span>
+          <button type="button" className="workspace-alert-button" aria-label={displayText('站内提醒')} onClick={()=>open('notifications')}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+            </svg>
+          </button>
+          <LanguageSwitch/>
+          {allowChee&&<div className="workspace-chee-entry">
+            <span id="learning-tutor-slot"/>
+            <AskCheeButton onClick={event=>openAiSide(event.currentTarget)} expanded={chee.visible}/>
+          </div>}
+        </>}
+      </header>
+      <WorkspaceSidebar s={s} page={page[0]} admin={admin} mobile={mobile} collapsed={compactSidebar}
+        toggle={sidebarLayout.toggle} go={go} onNavigate={navigateSidebar} open={open} Icon={Icon} navIcons={navIcons} account={accountMenu}/>
+    </>}
+ <DiscussionEnvironment.Provider value={{state:s,workspace,user:authUser,update,link,open,liveAgent,setTutorActive,closeQuickChee}}><PageGuidanceProvider routeKey={path+tab}><main ref={mainRef} id="main" className={publicRoute ? "publicmain" : `workspace ${!admin?"student-workspace":""} ${path==="/app"?"workbench-home":""} ${path === "/career-map" ? "atlas-workspace" : ""} ${assistantPath && (!tab || tab === "咨询与方案") ? "assistant-workspace" : ""}`}>{SERVER_AUTH&&authUser&&!publicRoute&&<ServerSaveStatus sync={workspace} onDownload={()=>download("职业成长_本页未保存记录.json",JSON.stringify(workspace.current().state||s,null,2),"application/json")} onReload={()=>confirmAction("重新载入账户记录？","这会用服务器最新记录替换本页未保存改动。请先下载本页记录；取消会保留当前输入。",()=>workspace.reload().catch(error=>tell(authMessage(error.code,language))))}/>} {!SERVER_AUTH&&storageRecovery}{!publicRoute && !assistantPath && (<WorkspaceContextBar s={s} path={path} tab={tab} search={urlObj.search} page={pageTitle} parentPage={assessmentSubpage?{to:"/assessment",label:page[2]}:planSubpage?{to:"/plan",label:page[2]}:myResume||resumePreview?{to:resumeEditorPath,label:"岗位简历"}:undefined} admin={admin} hideGuide={path==="/career-map"||planSubpage||projectPage||assessmentSubpage} link={link}/>)}{navigationNotice&&<div role="status" className="notice route-recovery">该页签已不可用，已返回本页默认内容。请从页面页签继续。</div>}<div className={`page-surface surface-${page[0]}`}>{SERVER_AUTH&&authUser&&['/plan','/assessment'].includes(path)&&urlObj.searchParams.get('discussionDraft')&&<DiscussionDraftReview key={authUser.id+urlObj.searchParams.get('discussionDraft')} id={urlObj.searchParams.get('discussionDraft')} state={s} workspace={workspace} link={link} update={update}/>} {content()}</div>{publicRoute&&!assistantPath&&<footer><div className="prototype-bar public-demo-tools">{demoTools}</div></footer>}</main></PageGuidanceProvider></DiscussionEnvironment.Provider>
+ {!publicRoute&&!projectPage&&!myResume&&!resumePreview&&<FlowNavigation s={s} path={path} tab={tab} search={urlObj.search} link={link} />}
  {!publicRoute&&!projectPage&&(!assessmentSubpage||simulationPage)&&<OperationGuide s={s} path={path} tab={tab} search={urlObj.search} modal={modal?.type} error={error} toast={toast} go={go} hidden={simulationPage}/>}
- {aiSide && s.logged && <Modal title="AI 上下文侧栏 · 同一会话" drawer className="cheese-context-drawer" companion="perch" returnFocus={aiSideTrigger.current} onClose={() => setAiSide(false)}>{aiContent(true)}{chatFiles.dragging&&<ChatFileDropOverlay/>}</Modal>}
+ {chee.visible && s.logged && <CheeSidebar triggerRef={aiSideTrigger} onClose={()=>setAiSide(false)}
+   onExpand={chee.waiting?undefined:expandAiSide} contextLabel={chee.context?.label||''} language={language}>
+   {chee.waiting ? <DemoCheeChat waiting draft={chee.draft} setDraft={chee.setDraft} chatFiles={chatFiles}/> : aiContent(true)}
+   {chatFiles.dragging&&<ChatFileDropOverlay/>}
+ </CheeSidebar>}
  {!aiSide&&chatFiles.dragging&&<ChatFileDropOverlay workspaceRef={mainRef}/>}{dialogContent()}<StatusToast message={toast} revision={toastRevision} onDismiss={()=>setToast("")}/></>;
 }
 createRoot(document.getElementById("root")).render(<App />);

@@ -3,13 +3,19 @@ import {uid} from './model';
 import {resumeUnavailable} from './completion-model';
 import {createResumeVersion,resumeReadiness,savedResumeTitle} from './output-workspace-model';
 import {resumeStudioDraft,reviseResumeStudio} from './report-studio-model';
-import {resumeEditorPath} from './route-model';
+import {myResumePath,resumeEditorPath} from './route-model';
+import {useLanguage} from './i18n/render';
+import {buildMyResumeDocument} from './my-resume-model';
+import {MyResumePaper} from './MyResumeDocument';
 import ResumeSections,{ResumeContactLine} from './ResumeSections';
 import ControlIcon from './ControlIcon';
 import './resume-workbench.css';
 
-export default function ResumePreviewPage({s,update,link,open,go,tell,initialClaim}){
+export default function ResumePreviewPage({s,update,link,open,go,tell,initialClaim,templateMode}){
  const draft=resumeStudioDraft(s);
+ const siteLanguage=useLanguage();
+ const templateLanguage=draft.templateLanguage||siteLanguage;
+ const templateSnapshot=templateMode?buildMyResumeDocument(s,draft,templateLanguage):null;
  const {facts,education,profile,job,expressions}=resumeReadiness(s,draft);
  const name=draft.name.trim()||profile?.name||'';
  const [error,setError]=useState(''),[saved,setSaved]=useState(false);
@@ -24,7 +30,7 @@ export default function ResumePreviewPage({s,update,link,open,go,tell,initialCla
  const save=()=>{
   if(saved)return;
   try{
-   const version=createResumeVersion(s,draft,{id:uid('resume'),date:new Date().toISOString().slice(0,10)});
+   const version=createResumeVersion(s,draft,{id:uid('resume'),date:new Date().toISOString().slice(0,10),templateSnapshot,templateLanguage});
    update(previous=>({...previous,resumes:[...previous.resumes,version]}));
    setSaved(true);
    setError('');
@@ -43,19 +49,19 @@ export default function ResumePreviewPage({s,update,link,open,go,tell,initialCla
  const confirmedExpressions=expressions.filter(row=>row.confirmed);
  const revise=version=>{
   update(previous=>reviseResumeStudio(previous,version));
-  go(resumeEditorPath);
+  go(version.templateSnapshot?myResumePath:resumeEditorPath);
  };
  return <div className="output-workspace">
   <section className="output-resume resume-three-sections resume-preview-page" aria-labelledby="resume-preview-title">
    <header className="resume-preview-page-heading">
-    <h1 id="resume-preview-title" ref={heading} tabIndex={-1}>成稿预览</h1>
+    <h1 id="resume-preview-title" ref={heading} tabIndex={-1}>{templateMode?'简历版本管理':'成稿预览'}</h1>
     <div className="resume-preview-page-actions">
-     {link(resumeEditorPath,'返回简历编辑','button')}
+     {link(templateMode?myResumePath:resumeEditorPath,'返回简历编辑','button')}
      <button type="button" className="primary" disabled={saved} onClick={save}>{saved?'简历版本已保存':'保存简历版本'}</button>
     </div>
    </header>
    {error&&<p className="notice" role="alert">{error}</p>}
-   <article className="resume-preview-paper output-resume-paper" ref={paper} aria-label="简历即时结构预览">
+   {templateMode?<MyResumePaper document={templateSnapshot} language={templateLanguage}/>:<article className="resume-preview-paper output-resume-paper" ref={paper} aria-label="简历即时结构预览">
     <header>
      <h3>{name?<span translate="no">{name}</span>:'姓名待填写'}</h3>
      <p>求职目标：{job?<span translate="no">{job.title}</span>:draft.target?'原岗位已不可用':'通用简历'}</p>
@@ -76,7 +82,7 @@ export default function ResumePreviewPage({s,update,link,open,go,tell,initialCla
       {link(resumeEditorPath+'&resumeSection=projects','选择项目经历','button')}
      </div>
     </div>}
-   </article>
+   </article>}
    <details className="workspace-section resume-history">
     <summary>已保存的简历版本</summary>
     <div className="resume-history-content">

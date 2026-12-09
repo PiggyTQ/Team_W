@@ -55,7 +55,35 @@ function attempt(value){return checkedRecord(value,{text:'',contribution:'',aid:
 function task(value){return checkedRecord(value,{title:'',purpose:'',note:'',draft:'',contribution:'',aid:'未说明',standard:'',check:'未检查',claimStatus:'未形成候选',completed:false,selfcheck:false,version:1,attempts:[],dependsOn:[]},{hours:numeric,completed:bool,selfcheck:bool,attempts:value=>records(value,attempt),dependsOn:strings,atlas:nullable(atlas)});}
 function conversation(value){return checkedRecord(value,{title:'',mode:'职业咨询',messages:[]},{discussion:normalizeDiscussion,messages:value=>records(value,item=>checkedRecord(item,{}, {scope:strings}),false)});}
 function report(value){return checkedRecord(value,{title:'',body:'',claimIds:[]},{sections:strings,sectionRecords:value=>records(value,item=>checkedRecord(item)),privateReflections:value=>records(value,item=>checkedRecord(item)),educationFacts:value=>records(value,item=>checkedRecord(item)),facts:value=>records(value,claim),placements:value=>mapping(value,string),tailoring,wording:string,profileSnapshot:nullable(item=>checkedRecord(item)),jobSnapshot:nullable(item=>checkedRecord(item))});}
-function resume(value){return {...report(value),facts:own(value,'facts')?records(value.facts,claim):[]};}
+const templateFields='name target phone email portfolio skills languages certifications summary';
+const templateRows={education:'school dates degree major details',projects:'title goal contribution result'};
+function templateLanguage(value){if(value!=='en'&&value!=='zh')invalid();return value;}
+function templateSnapshot(value){
+  const result=fields(value,{},textTypes(templateFields));
+  for(const key of templateFields.split(' '))string(result[key]);
+  for(const [section,keys] of Object.entries(templateRows)){
+    result[section]=records(result[section],row=>{
+      for(const key of keys.split(' '))string(row[key]);
+      return row;
+    });
+  }
+  return result;
+}
+function templateEdits(value){
+  const result=fields(value,{},{
+    fields:values=>mapping(values,item=>fields(item,{}, {value:string,refs:strings}))
+  });
+  for(const [section,keys] of Object.entries(templateRows))if(own(result,section)){
+    result[section]=records(result[section],row=>fields(row,{}, {
+      ref:string,removed:bool,values:item=>fields(item,{},textTypes(keys))
+    }));
+  }
+  return result;
+}
+function resume(value){
+  const result=report(value);
+  return fields(result,{facts:[]},{facts:items=>records(items,claim),templateSnapshot,templateLanguage,templateEdits});
+}
 function atlas(value){return checkedRecord(value,{}, {steps:strings});}
 function nullable(normalize){return value=>value===null?null:normalize(value);}
 function mapping(value,normalize){if(!object(value))invalid();return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,normalize(item)]));}
@@ -92,7 +120,7 @@ export function normalizePrototypeState(value){
     currentResumeByTarget:item=>mapping(item,string),reviewDrafts:item=>mapping(item,row=>checkedRecord(row)),
     atlasDrafts:item=>mapping(item,row=>checkedRecord(row,{}, {hours:numeric,atlas:nullable(atlas)})),
     resumeProfile:nullable(item=>checkedRecord(item)),aiClaimRefs:refs,
-    resumeStudioDraft:item=>checkedRecord(item,{}, {claimIds:strings,educationIds:strings,placements:value=>mapping(value,string),tailoring}),
+    resumeStudioDraft:item=>checkedRecord(item,{}, {claimIds:strings,educationIds:strings,placements:value=>mapping(value,string),tailoring,templateEdits,templateLanguage}),
     resumeTarget:string
   };
   for(const [key,normalize] of Object.entries(arrayModels))types[key]=items=>records(items,normalize);

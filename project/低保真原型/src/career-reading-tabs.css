@@ -16,6 +16,12 @@ html body #root#root#root#root#root #main .career-reading {
  & .career-reading-panel > .career-reading-section{border-bottom:0;padding-top:0;margin-top:0;}
  & .career-reading-panel :is(p,li,dd){overflow-wrap:anywhere;}
 }
+@media (min-width: 721px) {
+ /* Desktop scrolls inside #main. Align the sticky bar with its unpadded edge. */
+ html body #root#root#root#root#root #main .career-reading .career-section-nav.report-runway-nav {
+  top: calc(0px - var(--layout-top-gutter));
+ }
+}
 @media (max-width: 620px) {
  html body #root#root#root#root#root #main .career-reading {
   & .career-section-nav.report-runway-nav {

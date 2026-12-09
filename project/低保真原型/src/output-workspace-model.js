@@ -43,18 +43,23 @@ export function resumeReadiness(s,draft){
    ]};
 }
 
-export function createResumeVersion(s,draft,{id,date}){
+export function createResumeVersion(s,draft,{id,date,templateSnapshot,templateLanguage}){
  const {facts,education,job,profile}=resumeReadiness(s,draft);
  if(draft.target&&!job)throw Error('原岗位已不可用，请回编排页重新选择。');
  if(facts.length!==draft.claimIds.length||education.length!==draft.educationIds.length)throw Error('部分经历已不可用，请重新选择。');
- if(!facts.length&&!education.length)throw Error('请选择至少一项确认经历或教育记录；缺材料可返回事实源补充。');
+ if(templateSnapshot){
+  const hasContent=Object.values(templateSnapshot).some(value=>typeof value==='string'?value.trim():
+   Array.isArray(value)&&value.some(row=>Object.entries(row).some(([field,text])=>field!=='id'&&text.trim())));
+  if(!hasContent)throw Error('请先填写简历内容。');
+ }else if(!facts.length&&!education.length)throw Error('请选择至少一项确认经历或教育记录；缺材料可返回事实源补充。');
  const issue=tailoringError(job,facts,draft.tailoring);
  if(issue)throw Error(issue);
- const name=draft.name.trim()||profile?.name||'';
+ const name=templateSnapshot?templateSnapshot.name.trim():draft.name.trim()||profile?.name||'';
  const title=(name?name+' · ':'')+(draft.target?'岗位简历':'通用简历');
  return {id,prior:draft.sourceResumeId||null,title,name,nameOverride:draft.name.trim(),target:draft.target,claimIds:facts.map(fact=>fact.id),
    profileVersion:s.profileVersion,version:s.resumes.filter(resume=>resume.target===draft.target).length+1,
    educationFacts:education.map(record=>({...record,history:undefined})),profileSnapshot:profile?{...profile,history:undefined}:null,
+   ...(templateSnapshot?{templateSnapshot,templateLanguage,templateEdits:draft.templateEdits}:{}),
    placements:{...draft.placements},tailoring:JSON.parse(JSON.stringify(draft.tailoring)),
    jobSnapshot:job?{...job}:null,wording:'保留原文',facts:facts.map(fact=>({...fact})),date};
 }

@@ -83,6 +83,12 @@ export default function SkillLearningPanel({tree,leaf,step,label,t,j,language,li
  const worksheetContext=[skillKey,step,section,taskMode].join('/');
  const tutorPosition={skillId:skillKey,...(step==='learn'?{section}:{}),
   ...(focusedWorksheet?.context===worksheetContext?{worksheetStep:focusedWorksheet.step}:{})};
+ const sectionNumber=lessonSections(skillKey,!!lesson.lab).indexOf(section)+1;
+ const tutorSection=step==='practice'?tx('动手练习','Practice'):
+  tx('小节','Section')+' '+sectionNumber;
+ const tutorLabel=[label(leaf.title),tutorSection,
+  tutorPosition.worksheetStep?tx('工作纸步骤','Worksheet step')+' '+tutorPosition.worksheetStep:null,
+ ].filter(Boolean).join(' · ');
  function noteWorksheetFocus(event){
   const field=event.target.dataset?.workbookAnswer;
   const area=field&&event.target.closest('[data-workbook]');
@@ -108,7 +114,9 @@ export default function SkillLearningPanel({tree,leaf,step,label,t,j,language,li
   notes={isAlertLesson?<AlertReference language={language} notesOnly/>:null}>
   {children}
  </SkillLessonMaterials>;
- return <LearningDiscussion context={{intent:'learning',career:tree.id,refs:[{kind:'skill',id:tree.id+':'+leaf.id,part:'context'}],returnStep:step,practiceMode:taskMode,...(step!=='check'?{tutor:tutorPosition}:{})}} disabled={step==='check'}><article className="skill-learning" onFocusCapture={noteWorksheetFocus} data-skill-study={leaf.id} data-study-step={step} aria-labelledby="skill-path-title" ref={contentRef}>
+ return <LearningDiscussion context={{intent:'learning',career:tree.id,refs:[{kind:'skill',id:tree.id+':'+leaf.id,part:'context'}],returnStep:step,practiceMode:taskMode,...(step!=='check'?{tutor:tutorPosition}:{})}}
+  contextLabel={tutorLabel} disabled={step==='check'}>
+  <article className="skill-learning" onFocusCapture={noteWorksheetFocus} data-skill-study={leaf.id} data-study-step={step} aria-labelledby="skill-path-title" ref={contentRef}>
   {step!=='check'&&<nav className="lesson-stages" aria-label={tx('学习阶段','Learning stages')}><button type="button" aria-current={step==='learn'?'step':undefined} onClick={()=>onStep('learn')}>{tx('学习与示范','Learn & see examples')}</button><button type="button" aria-current={step==='practice'?'step':undefined} onClick={()=>onStep('practice')}>{tx('动手练习','Practice')}</button></nav>}
   {step==='learn'&&(isAlertLesson?<ServiceAlertCourse {...{section,setSection:selectSection,language,onLessonState,materials,handsOn}} lessonState={work.lessonState||{}}/>:hasFollowLesson(skillKey)?<SkillFollowLesson {...{skillKey,depth,section,label,language,materials,handsOn,onLessonState}} lessonState={work.lessonState||{}} setSection={selectSection}/>:<SkillDeepLesson {...{skillKey,lesson,depth,section,label,language,materials,handsOn,onLessonState}} lessonState={work.lessonState||{}} setSection={selectSection}/>)}
   {step==='practice'&&<>

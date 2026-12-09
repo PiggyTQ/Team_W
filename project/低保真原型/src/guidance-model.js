@@ -1,6 +1,7 @@
+import {myResumePath,resumePreviewPath} from './route-model.js';
 export const GUIDANCE_KEY='career-prototype-guidance-v1';
 export function guidanceId(path,tab=''){
- if(path.startsWith('/reports'))return tab==='岗位简历'?'resume':'reports';
+ if(path.startsWith('/reports'))return path===myResumePath||path===resumePreviewPath||tab==='岗位简历'?'resume':'reports';
  if(path.startsWith('/work/'))return 'work';
  return ({'/app':'workspace','/careers':'careers','/assessment':'assessment','/plan':'plan','/learning':'learning','/assistant':'assistant','/settings':'settings','/career-map':'map'})[path]||null;
 }

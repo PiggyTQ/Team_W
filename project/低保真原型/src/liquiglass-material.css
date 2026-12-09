@@ -22,7 +22,7 @@ html body #root#root#root :is(
  .plan-context,.schedule-budget,.calendar-area,.atlas-dock,.atlas-phase-strip,
  .output-report-nav,.opportunity-detail,.opportunity-list,
  .quality-surface,.research-query-layout,.completion-panel,.workspace-section,
- .sidebar-companion,.sidebar-goal
+ .sidebar-goal
 ) {
  --lg-material:glass;
  background-color:var(--lg-tint);

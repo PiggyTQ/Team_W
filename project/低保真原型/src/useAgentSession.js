@@ -12,7 +12,7 @@ export function useAgentSession({user,state,workspace,context,update,language}){
   const [status,setStatus]=useState({pending:false,error:null});
   const [outgoing,setOutgoing]=useState(null),[replyReveal,setReplyReveal]=useState(null);
   const [preparing,setPreparing]=useState(false),[prepareError,setPrepareError]=useState('');
-  const sender=useRef(null),cancelledReply=useRef(false);
+  const sender=useRef(null),cancelledReply=useRef(false),activeSend=useRef(null);
   const [capabilityEpoch,setCapabilityEpoch]=useState(0);
   const current=useRef(null),session=useRef(null),handoffContext=useRef(null);
   current.current={user,state,workspace,context:handoffContext.current||context,update,language};
@@ -78,15 +78,20 @@ export function useAgentSession({user,state,workspace,context,update,language}){
     error:prepareError?authMessage(prepareError,language):status.error?authMessage(status.error,language):capability.error?authMessage(capability.error,language):'',
     draft,setDraft,
     // Keep the original context when expanding the same conversation into the workspace.
-    prepareHandoff:()=>{if(session.current.current().pending)handoffContext.current=current.current.context;},
+    prepareHandoff:()=>{if(activeSend.current)handoffContext.current=current.current.context;},
     send:(message=draft,options={})=>{
-      if(!enabled)return;
+      if(!enabled||activeSend.current)return;
       if(message!==draft)setDraft(message);
       cancelledReply.current=false;
+      const request=Symbol('send');activeSend.current=request;
       setPrepareError('');
       setOutgoing({conversationId:state.conversationId,text:message,attachmentNames:options.attachments?.map(file=>file.name)});
-      return sender.current.send(message,options).catch(error=>{if(error.code!=='AI_CANCELLED')setPrepareError(error.code||'SERVICE_UNAVAILABLE');}).finally(()=>setOutgoing(null));
-    },cancel:()=>{cancelledReply.current=true;sender.current.cancel();session.current.cancel();setOutgoing(null);setPrepareError('');},reload:()=>setCapabilityEpoch(value=>value+1),
+      return sender.current.send(message,options).catch(error=>{
+        if(activeSend.current===request&&error.code!=='AI_CANCELLED')setPrepareError(error.code||'SERVICE_UNAVAILABLE');
+      }).finally(()=>{
+        if(activeSend.current===request){activeSend.current=null;handoffContext.current=null;setOutgoing(null);}
+      });
+    },cancel:()=>{activeSend.current=null;cancelledReply.current=true;handoffContext.current=null;sender.current.cancel();session.current.cancel();setOutgoing(null);setPrepareError('');},reload:()=>setCapabilityEpoch(value=>value+1),
     report:async data=>{const owner=current.current.user?.id;await current.current.workspace.flush();if(!owner||current.current.user?.id!==owner)throw {code:'ACCOUNT_CHANGED'};return apiRequest('/api/agent/feedback',{data});}
   };
 }

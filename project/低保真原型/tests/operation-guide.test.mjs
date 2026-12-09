@@ -28,20 +28,22 @@ test('each workflow has unique actionable steps, readable button guidance and no
 test('existing confirmed materials, comparison candidates and education choose a usable start',()=>{let c=context('/assessment','','PT05');assert.equal(initialOperationStep('materials',c),5);c=context('/assessment','原文确认','PT03');assert.equal(initialOperationStep('materials',c),3);c=context('/careers','比较');c.s.compare=['data','ai'];assert.equal(initialOperationStep('explore',c),5);c=context('/reports','岗位简历');assert.equal(initialOperationStep('resume',c),0);c.s.education=[{status:'已确认'}];assert.equal(initialOperationStep('resume',c),1);});
 test('creating a task, confirming materials and saving outputs wait for actual success',()=>{const c=context('/assessment','','PT01'),b=tourSnapshot(c.s);const confirm=operationSteps('materials',c)[4];assert.equal(confirm.done({...c,modal:'claim'},b),false);c.s.profileVersion++;assert.equal(confirm.done({...c,modal:'claim'},b),false);assert.equal(confirm.done({...c,modal:null},b),true);const r=operationSteps('resume',c).find(step=>step.id==='resume.save');assert.equal(r.done(c,b),false);c.s.resumes.push({id:'saved'});assert.equal(r.done(c,b),true);});
 
-test('resume guide previews and saves on the standalone route before reopening the saved version',()=>{
- const c=context('/reports','岗位简历','PT05'),preview={...c,path:'/reports/resume/preview',tab:'',search:''};
- const steps=operationSteps('resume',c);
- assert.equal(operationFlow(preview.path),'resume');
- assert.equal(steps[initialOperationStep('resume',c,steps)].target.selector,'.resume-generate-link');
- assert.equal(steps[initialOperationStep('resume',preview,steps)].id,'resume.save');
- assert.equal(steps[1].done(preview),true);
- assert.equal(steps[2].route,preview.path);
- assert.equal(steps[2].modal,undefined);
- assert.equal(steps[3].target.selector,'.resume-history > summary');
- assert.equal(steps[4].done({...preview,modal:'resumeExport'}),true);
- assert.equal(steps[4].route,preview.path);
- assert.equal(steps[6].done(c),true);
- assert.equal(readOperationGuide({getItem:()=>JSON.stringify({active:{flow:'resume',index:3,resumeGuideVersion:1}})}).active.index,0);
+test('resume guide opens the editable document, then the targeted version workflow',()=>{
+ const c=context('/reports','岗位简历','PT05'),doc={...c,path:'/reports/resume',tab:'',search:''};
+ const versions={...doc,path:'/reports/resume/preview'},steps=operationSteps('resume',c);
+ assert.equal(operationFlow(doc.path),'resume');
+ assert.equal(operationFlow(versions.path),'resume');
+ assert.equal(steps[initialOperationStep('resume',c)].target.selector,'.my-resume-link');
+ assert.equal(steps[initialOperationStep('resume',doc)].target.selector,'.resume-versions-link');
+ assert.equal(steps[initialOperationStep('resume',versions)].id,'resume.save');
+ assert.equal(steps[1].done(doc),true);
+ assert.equal(steps[2].done(versions),true);
+ assert.equal(steps[3].route,versions.path+'?template=1');
+ assert.equal(operationSteps('resume',versions)[3].route,versions.path);
+ assert.equal(steps[4].target.selector,'.resume-history > summary');
+ assert.equal(steps[5].done({...versions,modal:'resumeExport'}),true);
+ assert.equal(steps[6].done(versions),true);
+ assert.equal(readOperationGuide({getItem:()=>JSON.stringify({active:{flow:'resume',index:3,resumeGuideVersion:2}})}).active.index,0);
 });
 test('task submit and selfcheck advance independently, editing a draft does not count as submission',()=>{const c=context('/work/task-demo','尝试与反馈','PT04'),b=tourSnapshot(c.s),steps=operationSteps('work',c);c.s.tasks[0].draft='draft';assert.equal(steps[1].done(c,b),false);c.s.tasks[0].attempts.push({result:'未检查'});assert.equal(steps[1].done(c,b),true);assert.equal(steps[2].done(c,b),false);c.s.tasks[0].attempts[0].result='自检记录';assert.equal(steps[2].done(c,b),true);});
 test('guide checkpoint persists separately, includes no copied user content, and supports skipping',()=>{const m=new Map(),storage={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)},c=context(),value={active:{flow:'explore',index:2,baseline:tourSnapshot(c.s),paused:false},seen:[],enabled:true};saveOperationGuide(storage,value);assert.deepEqual(readOperationGuide(storage),value);assert.ok(m.has(OPERATION_GUIDE_KEY));assert.equal(JSON.stringify(tourSnapshot(c.s)).includes('contribution'),false);const done=finishOperationGuide(value,'explore');assert.equal(done.active,null);assert.deepEqual(done.seen,['explore']);assert.deepEqual(finishOperationGuide(done,'explore').seen,['explore']);});

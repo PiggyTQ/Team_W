@@ -1,5 +1,6 @@
 import {assistantTaskPage} from './assistant-task-model.js';
 export const resumeEditorPath='/reports?tab=岗位简历';
+export const myResumePath='/reports/resume';
 export const resumePreviewPath='/reports/resume/preview';
 const tabs={
  '/assessment':['准备总览','资料经历','原文确认','四维与差距','成果档案','综合评估','当前简历'],
@@ -42,7 +43,7 @@ export function normalizeWorkspaceRoute(value){
   if(url.searchParams.has('period')&&!periods.includes(url.searchParams.get('period')))url.searchParams.set('period','week');
   if(url.searchParams.get('goal')?.trim())url.searchParams.delete('task');else url.searchParams.delete('goal');
  }
- if(assistantTaskPage(url.pathname)||url.pathname===resumePreviewPath)url.searchParams.delete('tab');
+ if(assistantTaskPage(url.pathname)||url.pathname===myResumePath||url.pathname===resumePreviewPath)url.searchParams.delete('tab');
  const key=url.pathname.startsWith('/work/')?'/work':url.pathname.startsWith('/reports/')?'/reports':url.pathname;
  const folds={'/careers':{'薪酬参考':['企业与岗位','focus','salary']},'/plan':{'方案调整':['计划总览','adjust','1']},'/settings':{'资料与隐私':[null,'section','records'],'资料授权':[null,'section','authorization'],'导出与删除':[null,'section','data'],'反馈状态':[null,'section','feedback'],'偏好与支持':[null],'偏好与通知':[null]}};
  const folded=folds[key]?.[url.searchParams.get('tab')];

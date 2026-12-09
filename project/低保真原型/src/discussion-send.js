@@ -1,5 +1,6 @@
 import {AI_CONSENT_VERSION,hasExternalConsent,hasDiscussionExternalConsent,scopeKey} from './agent-contract.js';
 import {discussionLocalKey} from './discussion-contract.js';
+import {cheeReferenceContext} from './chee-page-context.js';
 
 // The send action covers the typed question and public context. Account records
 // require an explicit confirmation of the server-resolved source versions.
@@ -21,7 +22,8 @@ export function createDiscussionSender({getCurrent,commit,flush,review,send,onPr
    const original=first.state.conversations.find(c=>c.id===id);
    const options={surface,...(attachments?.length?{attachments}:{})};
    if(!original?.discussion)return await send(message,options);
-   const general=original.discussion.intent==='direction'&&!original.discussion.task&&!original.discussion.compareCareer;
+    const general=original.discussion.intent==='direction'&&!original.discussion.task&&!original.discussion.compareCareer
+      &&!original.discussion.refs.some(cheeReferenceContext);
    // Keep the source basis of existing replies so their history remains visible.
    if(general&&!original.messages.length&&!original.discussion.publicSearch&&(!hasExternalConsent(first.state)||first.state.aiScope.includes('职业原创知识'))) {
     commit(s=>({...s,conversations:s.conversations.map(c=>c.id===id?{...c,discussion:{...c.discussion,publicSearch:true,externalBasis:undefined,externalGrantId:undefined}}:c)}));

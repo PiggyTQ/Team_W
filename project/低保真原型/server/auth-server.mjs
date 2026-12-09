@@ -70,6 +70,7 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
   administration.seedBaseline(baseline.pack,{replaces:baseline.replaces});
   business.guidancePack=()=>administration.currentPack(()=>baseline.pack);
   const learningLibrary=createLearningLibrary({loadPack:business.guidancePack,db,now});
+  business.learningLibrary=learningLibrary;
   const learningPlanner=createLearningPlanner({business,library:learningLibrary,now});
   const agent=agentFactory(business);
   const workStyleSummaries=createWorkStyleSummaries({db,business,agent,limitProvider:limitAgentProvider});

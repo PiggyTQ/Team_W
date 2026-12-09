@@ -1,6 +1,7 @@
 import GrowthProjectPage from './GrowthProjectPage';
 import {growthProject} from './practice-registry';
 import LearningDiscussion from './LearningDiscussion';
+import {projectTutorRef} from './project-tutor-context';
 import React, {useEffect, useRef, useState} from 'react';
 import {useCatalog} from './CatalogData';
 import CourseReader, {CourseDownload} from './CourseReader';
@@ -20,14 +21,25 @@ const caseIcons = {quality: 'file', 'ai-eval': 'brain', log: 'search', restore: 
 const views = ['overview', 'reading', 'practice', 'outcome'];
 
 export default function PracticeProjectPage(props) {
-  return growthProject(props.courseId) ? <GrowthProjectPage {...props}/> : <LegacyPracticeProjectPage {...props}/>;
+  const language=useLanguage();
+  const params=new URL(props.url,location.origin).searchParams;
+  const pin=params.get('version');
+  const version=props.requestedTask?.courseVersion ?? (pin===null ? undefined : Number(pin));
+  if (!props.requestedTask?.courseVersion && pin!==null && (!/^[1-9]\d*$/.test(pin)||!Number.isSafeInteger(version))) {
+    const t=ui[language];
+    return <ProjectState title={t.noMaterial} link={props.link} t={t}/>;
+  }
+  // Remount when the version changes so data or reading position from an older request cannot leak into this page.
+  return growthProject(props.courseId)
+    ? <GrowthProjectPage key={[version,params.get('view'),params.get('step')].join('/')} {...props} requestedVersion={version}/>
+    : <LegacyPracticeProjectPage key={version??'current'} {...props} requestedVersion={version}/>;
 }
 
 function LegacyPracticeProjectPage(props) {
-  const {courseId, url, state, live, ownerId, link, catalog, requestedTask} = props;
+  const {courseId, url, state, live, ownerId, link, catalog, requestedTask, requestedVersion} = props;
   const language = useLanguage(), t = ui[language];
   const requestPath = live && PRACTICE_COURSES.includes(courseId) && requestedTask !== false
-    ? '/api/catalog/courses/' + courseId + (requestedTask?.courseVersion ? '?version=' + requestedTask.courseVersion : '') : null;
+    ? '/api/catalog/courses/' + courseId + (requestedVersion ? '?version=' + requestedVersion : '') : null;
   const request = useCatalog(requestPath);
   const [local, setLocal] = useState({course:null,error:false});
   useEffect(() => {
@@ -41,7 +53,7 @@ function LegacyPracticeProjectPage(props) {
   if (!PRACTICE_COURSES.includes(courseId)) return <ProjectState title={t.noProject} link={link} t={t}/>;
   if (requestedTask === false) return <ProjectState title={t.noTask} link={link} t={t}/>;
   const course = live ? request.data?.course : local.course;
-  const valid = course?.id === courseId && (!requestedTask?.courseVersion || requestedTask.courseVersion === course.content_version);
+  const valid = course?.id === courseId && (!requestedVersion || requestedVersion === course.content_version);
   if (!course && (live ? request.loading : !local.error)) return <section className="practice-project">
     {link('/learning', <><ProductIcon name="arrowBack" size={17}/>{t.back}</>, 'project-back')}
     <div className="project-paper"><p role="status">{t.loading}</p></div>
@@ -54,7 +66,9 @@ function LegacyPracticeProjectPage(props) {
   const numbered = params.has('chapter') ? Number(params.get('chapter')) - 1
     : record?.chapter ?? 0;
   const chapter = Number.isInteger(numbered) && numbered >= 0 && numbered < course.chapters.length ? numbered : 0;
-  if (!course.project || course.status==='retired') return <HistoricalProject {...{course,chapter,latest,language,t,link}}
+  const assignment = params.get('material') === 'assignment' && params.get('view') === 'practice';
+  if (assignment && !course.practice?.trim()) return <ProjectState title={t.noMaterial} link={link} t={t}/>;
+  if (assignment || !course.project || course.status==='retired') return <ProjectCourseReader {...{course,chapter,assignment,latest,language,t,link}}
     task={requestedTask} onPosition={props.onPosition} move={props.move} download={props.download}/>;
   const matchingTask = requestedTask || null;
   return <ProjectWorkspace key={(ownerId || 'local') + ':' + courseId + ':' + course.content_version + ':' + (matchingTask?.id || 'preview')}
@@ -72,19 +86,20 @@ function ProjectMasthead({view,title,career,description,children}) {
   </header>;
 }
 
-function HistoricalProject({course,chapter,latest,language,t,link,task,onPosition,move,download}) {
+function ProjectCourseReader({course,chapter,assignment,latest,language,t,link,task,onPosition,move,download}) {
   const retired = course.status==='retired';
   const hasNewer = latest?.content_version > course.content_version;
   return <section className="practice-project project-legacy" data-project={course.id}>
     {link('/learning', <><ProductIcon name="arrowBack" size={17}/>{t.back}</>, 'project-back')}
     <ProjectMasthead view="reading" title={displayPublicText(course.title)} career={course.career_id}>
-      <span>{t.legacyVersion} v{course.content_version}</span>
+      <span>{(!course.project||retired||hasNewer) && t.legacyVersion+' '}v{course.content_version}</span>
       <span>{displayPublicText(cname(course.career_id))}</span>
       {retired && <span>{language==='en' ? 'Retired' : '已退役'}</span>}
     </ProjectMasthead>
-    {((task && !retired) || hasNewer) && <div className="project-buttons course-history-links">
+    {((task && !retired) || hasNewer || (assignment && course.project && !retired)) && <div className="project-buttons course-history-links">
       {task && !retired && link('/work/' + encodeURIComponent(task.id), t.backToWork, 'button primary')}
       {hasNewer && link(projectRoute(course.id), t.overview, 'button')}
+      {assignment && course.project && !retired && !hasNewer && link(projectRoute(course.id,{version:course.content_version}),t.overview,'button')}
     </div>}
     {retired && task && <section className="project-paper course-history-record">
       <h2>{language==='en' ? 'Your historical record' : '本人历史记录'}</h2>
@@ -93,7 +108,7 @@ function HistoricalProject({course,chapter,latest,language,t,link,task,onPositio
         <ProductIcon name="download" size={16}/>{language==='en' ? 'Export this record' : '导出本次记录'}
       </button>
     </section>}
-    <CourseReader key={course.id+':'+course.content_version} course={course} chapter={chapter} onPosition={onPosition}
+    <CourseReader key={[course.id,course.content_version,assignment].join(':')} tutorEnabled={!retired} course={course} chapter={chapter} initialMode={assignment?'practice':'reading'} onPosition={onPosition}
       onSave={(index,item)=>{onPosition(index,item);move('/learning');}}/>
   </section>;
 }
@@ -109,7 +124,7 @@ function ProjectState({title, link, t, retry}) {
 }
 
 function ProjectWorkspace({course, project, chapter, params, task, language, t, state, live, link, move,
-    onPosition, precheck, startTask, liveAgent, workspace, onSave, onResponse, onCommand, onCandidate, download}) {
+    onPosition, precheck, startTask, liveAgent, workspace, onSave, onResponse, onCommand, onCandidate, download, requestedVersion, catalog}) {
   const copy = value => value[language];
   const sourceHeading = language === 'en' ? 'Case and method sources' : '案例与方法来源';
   const sourceNote = language === 'en'
@@ -139,6 +154,7 @@ function ProjectWorkspace({course, project, chapter, params, task, language, t, 
   const route = (next, extra = {}) => projectRoute(project.id, {
     view: next === 'overview' ? undefined : next,
     task: task?.id,
+    version: task ? undefined : requestedVersion,
     ...(next === 'practice' ? {step: (view === 'practice' ? step : nextStep).id} : {}),
     ...extra
   });
@@ -152,7 +168,14 @@ function ProjectWorkspace({course, project, chapter, params, task, language, t, 
     });
   }
 
-  return <LearningDiscussion context={{intent:'learning',career:project.career,refs:task?[{kind:'task',id:task.id,part:step.id}]:[]}} disabled={view!=='practice'||!task}><section className="practice-project" data-project={project.id} data-project-view={view} data-i18n="off">
+  const locationInProject=view==='reading' ? chapter+1 : view==='practice' ? step.id : undefined;
+  const sectionTitle=view==='reading' ? copy(project.reading[chapter].title) : view==='practice' ? copy(step.title) : t[view];
+  const currentVersion=catalog?.courses.find(item=>item.id===project.id)?.content_version;
+  const pinnedHistory=!task&&requestedVersion&&live&&currentVersion!==requestedVersion;
+  const context={intent:'learning',career:project.career,refs:[projectTutorRef(project.id,course.content_version,view,locationInProject)]};
+  return <LearningDiscussion context={context} contextLabel={copy(project.title)+' · '+sectionTitle}
+    launcherKind={view==='reading'?'lesson':view==='practice'?'step':'project'}
+    disabled={course.status!=='published'&&!course.deliveryReady}><section className="practice-project" data-project={project.id} data-project-view={view} data-i18n="off">
     {link('/learning', <><ProductIcon name="arrowBack" size={17}/>{t.back}</>, 'project-back')}
     <ProjectMasthead view={view} title={copy(project.title)} career={project.career} description={view==='overview' ? copy(project.brief) : undefined}>
       <span>{displayPublicText(cname(project.career))}</span>
@@ -180,7 +203,7 @@ function ProjectWorkspace({course, project, chapter, params, task, language, t, 
         </dl>
         {task ? <div className="project-buttons">
           {link(route(task.completed ? 'outcome' : 'practice'), task.completed ? t.outcome : t.resume, 'button primary')}
-        </div> : active ? <div className="project-buttons">
+        </div> : pinnedHistory ? <div className="project-buttons">{link(projectRoute(project.id),t.overview,'button')}</div> : active ? <div className="project-buttons">
           <button className="primary" onClick={() => startTask(active)}>{guidedTask(active) ? t.resume : t.legacy}</button>
         </div> : <div className="project-setup">
           <fieldset>

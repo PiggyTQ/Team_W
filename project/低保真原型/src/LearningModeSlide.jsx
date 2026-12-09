@@ -15,7 +15,7 @@ export default function LearningModeSlide({mode,url,centre,resources}){
    const paneUrl=id===mode?url:lastRoutes.current[id];
    return <div key={id} ref={node=>{panels.current[id]=node;}} data-learning-mode={id} data-slide-pane=""
     data-page-reveal-group="" inert={id!==mode} aria-hidden={id!==mode||undefined}>
-    {id==='centre'?centre(paneUrl):resources(paneUrl)}
+    {id==='centre'?centre(paneUrl,id===mode):resources(paneUrl)}
    </div>;
   })}
  </div>;

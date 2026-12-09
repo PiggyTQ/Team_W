@@ -15,7 +15,7 @@ export function validDiscussionDraft(d){
 export function createDiscussionDrafts({db,business,now=Date.now}){
  const insert=p=>db.prepare('INSERT INTO agent_proposals VALUES(?,?,?,?,?,?,NULL,NULL)').run(p.id,p.owner,p.baseVersion,p.basis,JSON.stringify(p),Number.MAX_SAFE_INTEGER);
  const row=(user,id)=>{const r=db.prepare('SELECT payload_json FROM agent_proposals WHERE id=? AND user_id=?').get(id,user);if(!r)fail('NOT_FOUND',404);return JSON.parse(r.payload_json);};
- const context=(user,input)=>{const saved=business.read(user);if(saved.revision!==input.baseVersion)fail('VERSION_CONFLICT');const conv=saved.state.conversations.find(c=>c.id===input.conversationId&&!c.archived);if(!conv?.discussion)fail();return {...saved,conv,...resolveDiscussion(saved.state,conv.discussion,business.courseLibrary)};};
+ const context=(user,input)=>{const saved=business.read(user);if(saved.revision!==input.baseVersion)fail('VERSION_CONFLICT');const conv=saved.state.conversations.find(c=>c.id===input.conversationId&&!c.archived);if(!conv?.discussion)fail();return {...saved,conv,...resolveDiscussion(saved.state,conv.discussion,business.courseLibrary,business.learningLibrary)};};
  const allowed=(c,p)=>(p.kind==='candidate'?c.discussion.intent==='expression':['plan','learning'].includes(c.discussion.intent))&&(p.kind!=='plan'||p.edits.every(e=>c.selected.some(s=>s.ref.kind==='task'&&s.ref.part==='plan'&&s.ref.id===e.taskId)&&c.state.tasks.some(t=>t.id===e.taskId&&!t.completed)));
  function issue(user,c,result){
   return result.statements.flatMap((s,index)=>{
@@ -26,7 +26,7 @@ export function createDiscussionDrafts({db,business,now=Date.now}){
   });
  }
  // Invoked only after provider validation, authorization and late-response checks.
- business.issueDiscussionSuggestions=(user,conversationId,result)=>{const saved=business.read(user),conv=saved.state.conversations.find(c=>c.id===conversationId);if(!conv?.discussion)return [];return issue(user,{...saved,conv,...resolveDiscussion(saved.state,conv.discussion,business.courseLibrary)},result);};
+ business.issueDiscussionSuggestions=(user,conversationId,result)=>{const saved=business.read(user),conv=saved.state.conversations.find(c=>c.id===conversationId);if(!conv?.discussion)return [];return issue(user,{...saved,conv,...resolveDiscussion(saved.state,conv.discussion,business.courseLibrary,business.learningLibrary)},result);};
  function create(user,input){
   if(!keys(input,['baseVersion','conversationId','suggestionId','kind']))fail('INVALID_REQUEST',400);
   const c=context(user,input);if(!c.selected.length)fail('AI_SCOPE_REJECTED',403);
@@ -45,7 +45,7 @@ export function createDiscussionDrafts({db,business,now=Date.now}){
  }
  function get(user,input){
   if(!keys(input,['id']))fail('INVALID_REQUEST',400);const p=row(user,input.id);if(p.schema!=='discussion-draft')fail('NOT_FOUND',404);
-  let valid=false;try{const s=business.read(user),conv=s.state.conversations.find(c=>c.id===p.conversationId&&!c.archived);valid=!!conv&&resolveDiscussion(s.state,conv.discussion,business.courseLibrary).basis===p.basis&&allowed({...s,...resolveDiscussion(s.state,p.context,business.courseLibrary)},p.payload);}catch{}
+  let valid=false;try{const s=business.read(user),conv=s.state.conversations.find(c=>c.id===p.conversationId&&!c.archived);valid=!!conv&&resolveDiscussion(s.state,conv.discussion,business.courseLibrary,business.learningLibrary).basis===p.basis&&allowed({...s,...resolveDiscussion(s.state,p.context,business.courseLibrary,business.learningLibrary)},p.payload);}catch{}
   const receiptRow=db.prepare('SELECT receipt_json FROM agent_proposals WHERE user_id=? AND receipt_json IS NOT NULL ORDER BY rowid DESC').all(user).map(r=>JSON.parse(r.receipt_json)).find(r=>r.draftId===p.id);
   return {...p,valid:valid&&!receiptRow,receipt:receiptRow||null,to:(p.payload.kind==='plan'?'/plan':'/assessment?tab=原文确认')+(p.payload.kind==='plan'?'?':'&')+'discussionDraft='+encodeURIComponent(p.id)};
  }

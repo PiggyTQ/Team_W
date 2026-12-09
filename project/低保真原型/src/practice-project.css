@@ -1,10 +1,8 @@
-/* Legacy projects use the available work area, including the discussion wrapper. */
+/* Legacy projects use the available work area. */
 #root #main.workspace:has(.practice-project) {
   --layout-content: 100%;
 }
-#root #main.workspace > .page-surface:has(.practice-project),
-#root #main .learning-discussion-layout:has(.practice-project),
-#root #main .learning-discussion-main:has(> .practice-project) {
+#root #main.workspace > .page-surface:has(.practice-project) {
   width: 100%;
   max-width: none;
   min-width: 0;

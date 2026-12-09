@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, {useState} from 'react';
 import ProductIcon from './ProductIcon';
 import {authMessage} from './auth-contract';
 import {dependencyBlock} from './completion-model';
@@ -10,7 +10,6 @@ export default function ProjectPractice({task, project, step, state, t, language
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const assistant = useRef(null);
   const practice = task?.projectPractice;
   const stepIndex = project.steps.indexOf(step);
   const answer = {...emptyProjectResponse(), ...practice?.responses[step.id]};
@@ -20,13 +19,6 @@ export default function ProjectPractice({task, project, step, state, t, language
   const progress = project.steps.filter(item => !projectStepIssue(item, practice)).length;
   const feedback = step.choices.find(item => item.id === answer.choice);
   const atDelivery = step.id === 'delivery';
-  const openAssistant = () => {
-    const button=document.getElementById('learning-tutor-slot')?.querySelector('[data-learning-discussion-trigger]');
-    if(button?.getAttribute('aria-expanded')==='false')button.click();
-    button?.scrollIntoView({block:'center'});
-    button?.focus({preventScroll:true});
-  };
-
   async function save(advance) {
     if (!editable || busy) return;
     setNotice('');
@@ -63,7 +55,6 @@ export default function ProjectPractice({task, project, step, state, t, language
         <p><strong>{t.yourRole}</strong> {copy(step[currentRole])}</p>
       </div>
       <div className="project-step-tools">
-        <button type="button" className="project-inline-action" onClick={openAssistant}><ProductIcon name="brain" size={18}/>{t.askStep}</button>
         {link(route('reading', {chapter: stepIndex + 1}), t.readStart)}
       </div>
       {!task && <div className="project-entry-note"><p>{t.previewOnly}</p>{link(route('overview'), t.schedule, 'button primary')}</div>}
@@ -121,7 +112,7 @@ export default function ProjectPractice({task, project, step, state, t, language
       <p className="project-step-handoff"><strong>{t.handoff}</strong> {copy(step.handoff)}</p>
     </div>
 
-    <aside className="project-rail" ref={assistant}>
+    <aside className="project-rail">
       <nav className="project-rail-section" aria-label={t.stepNav}>
         <div className="project-rail-heading">
           <h2>{t.stepNav}</h2>

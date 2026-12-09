@@ -4,6 +4,8 @@ import {useCatalog} from './CatalogData';
 import {displayPublicText, useLanguage} from './i18n/render';
 import {careers} from './model';
 import ProductIcon from './ProductIcon';
+import LearningDiscussion from './LearningDiscussion';
+import {learningResourceRef} from './project-tutor-context';
 import './learning-library.css';
 
 const PAGE_SIZE = 12;
@@ -74,7 +76,10 @@ function LibraryResults({requestPath, request, filters, language, tx, live, page
     {!results.total && <p>{tx('换一个关键词，或扩大搜索方向。','Try another term or broaden the career filter.')}</p>}
     {link(learningLibraryRoute(results.total ? filters : {}), results.total ? tx('回到第一页','Return to the first page') : tx('查看全部资料','Browse all resources'), 'button')}
   </div>;
-  return <>
+  const detail=filters.resource&&results.items.length===1;
+  const context={intent:'learning',career:filters.career||results.items[0].career,refs:results.items.map(learningResourceRef)};
+  const label=detail?results.items[0].title[language]:tx('学习资料库','Learning resource library');
+  return <LearningDiscussion context={context} contextLabel={label} launcherKind="resources">
     <p className="learning-library-count" role="status">{tx(`找到 ${results.total} 项资料`, `${results.total} ${results.total === 1 ? 'resource' : 'resources'}`)}</p>
     <div className="learning-library-list">
       {results.items.map(item => <ResourceCard key={item.id} {...{item, language, tx, link}}/>) }
@@ -84,7 +89,7 @@ function LibraryResults({requestPath, request, filters, language, tx, live, page
       <span>{tx(`第 ${page} / ${pages} 页`, `Page ${page} of ${pages}`)}</span>
       {page < pages && link(learningLibraryRoute({...filters, page:page + 1}), tx('下一页','Next page'), 'button')}
     </nav>}
-  </>;
+  </LearningDiscussion>;
 }
 
 function ResourceCard({item, language, tx, link}) {

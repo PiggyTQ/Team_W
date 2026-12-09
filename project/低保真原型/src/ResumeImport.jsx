@@ -15,6 +15,15 @@ export async function structureResumeDraft(text,signal){
       throw new Error(authMessage(error.code==='NOT_FOUND'?'MATERIAL_SERVICE_OUTDATED':error.code));
     }
     if(review?.version!==RESUME_REVIEW_VERSION)throw new Error(authMessage('MATERIAL_SERVICE_OUTDATED'));
+    if (!review.supplements) {
+      const local = prepareResumeReview(text);
+      const contact = {...review.contact};
+      for (const [key,value] of Object.entries(local.contact)) {
+        if (!Object.hasOwn(contact,key)) continue;
+        if (!contact[key] || (key==='phone' && /@|https?:\/\//i.test(contact.phone))) contact[key] = value;
+      }
+      review = {...review,contact,supplements:local.supplements};
+    }
   }else review=prepareResumeReview(text);
   return {review,segmentedText:text,segments:null};
 }

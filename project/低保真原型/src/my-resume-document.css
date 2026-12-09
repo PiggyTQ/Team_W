@@ -1,0 +1,222 @@
+.my-resume-page {
+  width: min(100%, 870px);
+  min-width: 0;
+  margin: 0 auto;
+  container: my-resume / inline-size;
+}
+
+#root #main.workspace .my-resume-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 0 0 15px;
+  border-bottom: 1px solid #d9dbdc;
+}
+#root #main.workspace .my-resume-page-head h1 {
+  margin: 0;
+  font-size: clamp(25px, 4cqi, 32px);
+  font-weight: 650;
+  line-height: 1.25;
+}
+.my-resume-actions, .my-resume-form-footer, .my-resume-options, .my-resume-language {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+#root #main.workspace .my-resume-actions :is(button,a),
+#root #main.workspace .my-resume-form-footer button,
+#root #main.workspace .my-resume-form :is(.my-resume-add,.my-resume-remove) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  margin: 0;
+}
+#root #main.workspace .my-resume-actions a {
+  font-size: 14px;
+  font-weight: 500;
+  text-underline-offset: .22em;
+}
+.my-resume-options {
+  justify-content: space-between;
+  margin: 16px 0;
+}
+.my-resume-language {
+  gap: 3px;
+  font-size: 13px;
+  color: #41505f;
+}
+.my-resume-language > span {margin-right: 6px;}
+#root #main.workspace .my-resume-language button {
+  min-height: 36px;
+  margin: 0;
+  padding: 5px 11px;
+  font-size: 13px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: #41505f;
+}
+#root #main.workspace .my-resume-language button[aria-pressed=true] {
+  background: #fff;
+  color: #183955;
+  border-color: #aab9c6;
+  font-weight: 650;
+}
+#root #main.workspace .my-resume-language button:hover {background: #eaf0f3;}
+.my-resume-status, .my-resume-help {
+  color: #435464;
+  font-size: 14px;
+}
+
+/* The typography and ruled headings follow both supplied Word templates. */
+#root .my-resume-paper {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: clamp(22px, 6.1cqi, 55px) clamp(20px, 7.5cqi, 64px);
+  border: 1px solid #d6d9dc;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 4px 18px #242e3a0a;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+#root #main.workspace .my-resume-paper h2, #root .my-resume-paper h2 {
+  margin: 0;
+}
+#root .my-resume-paper p {
+  margin: 0;
+  white-space: pre-line;
+}
+#root .my-resume-paper-head {display: block; margin: 0;}
+#root .my-resume-paper .my-resume-target {
+  margin: 7px 0 2px;
+}
+#root .my-resume-paper .my-resume-contacts {margin-top: 4px;}
+#root .my-resume-paper .my-resume-paper-section {margin: 24px 0 0; padding: 0;}
+#root #main.workspace .my-resume-paper-section h3, #root .my-resume-paper-section h3 {
+  margin: 0 0 9px;
+  padding: 0 0 3px;
+  border-bottom: 2.33px solid #2c5096;
+}
+#root .my-resume-entry + .my-resume-entry {margin-top: 12px;}
+#root .my-resume-school-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+#root .my-resume-entry p {margin-top: 2px;}
+#root .my-resume-bullets {list-style: disc outside; margin: 4px 0 0; padding-inline-start: 22px;}
+#root .my-resume-bullets li {display: list-item; margin: 1px 0; padding: 0 0 0 2px; white-space: pre-line;}
+/* The site's type scale and brand font use !important. Keep the Word
+   typography inside the same type layer, scoped to the document itself. */
+@layer type-system {
+  #root .my-resume-paper {
+    --paper-font: Calibri, 'Microsoft YaHei', Arial, sans-serif;
+    font: 400 16px/1.48 var(--paper-font) !important;
+    color: #252932 !important;
+  }
+  #root .my-resume-paper * {
+    font: inherit !important;
+    color: inherit !important;
+    letter-spacing: normal !important;
+  }
+  #root .my-resume-paper h2 {
+    font: 700 clamp(28px, 4.6cqi, 36px)/1.22 var(--paper-font) !important;
+    color: #000 !important;
+  }
+  #root .my-resume-paper h3 {
+    font: 700 clamp(19px, 3.5cqi, 22.67px)/1.35 var(--paper-font) !important;
+    color: #2c5096 !important;
+  }
+  #root .my-resume-paper .my-resume-target {
+    font-size: 17.33px !important;
+    font-weight: 700 !important;
+    color: #2c5096 !important;
+  }
+  #root .my-resume-paper .my-resume-contacts {font-size: 15.33px !important;}
+  #root .my-resume-paper strong {font-size: 16.67px !important; font-weight: 700 !important;}
+  #root .my-resume-paper .my-resume-empty-line {color: #89929e !important;}
+}
+#root #main.workspace .my-resume-form {
+  display: block;
+  margin-top: 16px;
+  padding: clamp(18px, 4cqi, 36px);
+  background: #fff;
+  border: 1px solid #d6d9dc;
+  border-radius: 7px;
+}
+#root .my-resume-form-body {border: 0; padding: 0; margin: 0; min-width: 0;}
+#root .my-resume-editor-section + .my-resume-editor-section {margin-top: 26px;}
+#root #main.workspace .my-resume-editor-section h3 {
+  margin: 0 0 14px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #c2cedb;
+  color: #2c5096;
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+#root .my-resume-editor-section fieldset {
+  margin: 0 0 10px;
+  padding: 10px 16px;
+  border: 1px solid #d6dde4;
+  border-radius: 5px;
+  min-inline-size: 0;
+}
+#root .my-resume-editor-section legend {padding: 0 6px; font-weight: 600;}
+#root .my-resume-fields {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px 18px;
+}
+#root .my-resume-fields label {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  margin: 0;
+  font-size: 14px;
+}
+#root .my-resume-field-wide {grid-column: 1 / -1;}
+#root .my-resume-form :is(input,textarea) {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #a5b2bf;
+  border-radius: 5px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #182738;
+}
+#root .my-resume-form textarea {resize: vertical;}
+#root #main.workspace .my-resume-form .my-resume-remove {margin-top: 8px; color: #743f41; background: transparent; box-shadow: none;}
+#root .my-resume-form-footer {
+  justify-content: flex-end;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #d6dde4;
+}
+@container my-resume (max-width: 520px) {
+  #root #main.workspace .my-resume-page-head {align-items: flex-start;}
+  #root .my-resume-fields {grid-template-columns: minmax(0,1fr);}
+  #root #main.workspace .my-resume-language button, #root #main.workspace .my-resume-actions :is(button,a) {min-height: 44px;}
+}
+@media print {
+  .my-resume-page-head,.my-resume-options,.my-resume-help {display: none !important;}
+  #root .my-resume-paper {padding: 0; border: 0; box-shadow: none;}
+  #root .my-resume-paper-section h3, #root .my-resume-school-line {break-after: avoid;}
+  #root .my-resume-entry, #root .my-resume-bullets li {break-inside: avoid;}
+}

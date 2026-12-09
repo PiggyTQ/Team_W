@@ -2,10 +2,11 @@
 #main.workspace{
  --layout-content:1260px;
  --layout-gutter:24px;
+ --layout-top-gutter:20px;
  --layout-gap:20px;
  --layout-section-gap:24px;
  container:workspace / inline-size;
- padding:20px var(--layout-gutter) 28px;
+ padding:var(--layout-top-gutter) var(--layout-gutter) 28px;
 }
 #main.workspace>.workspace-contextbar,#main.workspace>.page-surface,#main.workspace>.route-recovery,#main.workspace>footer{
  width:100%;max-width:var(--layout-content);margin-inline:auto;min-width:0;

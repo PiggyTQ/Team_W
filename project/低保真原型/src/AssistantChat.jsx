@@ -9,6 +9,7 @@ import {ChatFileDraft,ChatFilePicker} from './ChatAttachments';
 import {AssistantDiscussionLayout,DiscussionContext} from './AssistantDiscussionLayout';
 import useDiscussionScroll from './useDiscussionScroll';
 import './agent-live.css';
+import {setCheeDraft} from './chee-page-context';
 
 const taskStarts = [
   ['/assistant/next-step','signpost','梳理我的下一步','Work out my next step','根据选中资料一起想','Think it through with selected sources'],
@@ -21,7 +22,7 @@ export default function AssistantChat({ s, conv, update, open, send, link, propo
   const en=useLanguage()==='en',tx=(zh,english)=>en?english:zh,empty=!conv.messages.length;
   const live=liveAgent!==null,pending=live&&!!liveAgent.pending;
   const draft=live?(liveAgent.draft||''):s.aiDraft;
-  const setDraft=value=>live?liveAgent.setDraft(value):update({aiDraft:value});
+  const setDraft=value=>live?liveAgent.setDraft(value):update(previous=>setCheeDraft(previous,value));
   const supported=['职业咨询','评估解释','计划推演'].includes(conv.mode||'职业咨询');
   const consent=!live||hasExternalConsent(s);
   const canSend=(!!draft.trim()||!!chatFiles?.files.length)&&!chatFiles?.pending&&(!live||!!liveAgent.enabled&&!pending&&supported&&consent);
