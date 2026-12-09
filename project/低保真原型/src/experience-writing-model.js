@@ -34,4 +34,11 @@ export function experienceErrors(d){const n=normalizeExperienceDraft(d),errors=[
   if(!n.title.trim())errors.push({id:'experience-title',message:'请填写经历标题。'});
  return errors;
 }
-export function experienceCandidate(d){const n=normalizeExperienceDraft(d),errors=experienceErrors(n);if(errors.length)throw Error(errors[0].message);return {title:n.title.trim(),text:experienceText(n).trim(),contribution:n.contribution.trim(),type:n.type,skill:['','其他','未知'].includes(n.skill)?'未知':n.skill,aid:n.aid};}
+export function experienceCandidate(d){
+ const n=normalizeExperienceDraft(d),errors=experienceErrors(n);
+ if(errors.length)throw Error(errors[0].message);
+ const candidate={title:n.title.trim(),text:experienceText(n).trim(),contribution:n.contribution.trim(),type:n.type,
+  skill:['','其他','未知'].includes(n.skill)?'未知':n.skill,aid:n.aid};
+ if(n.entryMode==='guided')candidate.guidedParts=Object.fromEntries(experienceStory(n).map(({key,text})=>[key,text]));
+ return candidate;
+}

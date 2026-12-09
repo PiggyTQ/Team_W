@@ -8,7 +8,8 @@ import {saveResumeProfile,withdrawResumeProfile} from '../src/resume-content-mod
 import {freezeReport} from '../src/alignment-model.js';
 import {planningReportBody} from '../src/continuity-model.js';
 import {readableReport,reportChanges} from '../src/report-studio-model.js';
-import {buildMyResumeDocument,saveMyResumeEdits} from '../src/my-resume-model.js';
+import {isResumePhoto,MAX_RESUME_PHOTO_LENGTH} from '../src/resume-photo-model.js';
+import {buildMyResumeDocument,hasMyResumeContent,saveMyResumeEdits} from '../src/my-resume-model.js';
 import {normalizePrototypeState} from '../src/storage-recovery-model.js';
 
 test('空账户可手填模板，保存的英文版本在回读和修订时保留文字',()=>{
@@ -66,6 +67,20 @@ test('个人评估学历备注可读，成稿只选入已确认教育记录',()=
  s=saveEducation(s,{school:'本人核对学校',confirmed:true});
  assert.deepEqual(resumeReadiness(s,resumeStudioDraft(s)).education.map(({school})=>school),['本人核对学校']);
 });
+test('模板版本记录实际回填的教育项目并在来源撤回后阻止读取',()=>{
+ const s=scenarioState('PT01');
+ s.education=[{id:'school',school:'当前学校',status:'已确认',version:1}];
+ s.claims=[{id:'project',status:'已确认',title:'新项目',type:'课程项目',text:'项目原文',version:1},
+   {id:'award',status:'已确认',title:'奖项',type:'荣誉奖项',text:'荣誉原文',version:1}];
+ const draft={...resumeStudioDraft(s),claimIds:['award'],educationIds:[]};
+ const templateSnapshot=buildMyResumeDocument(s,draft);
+ const version=createResumeVersion(s,draft,{id:'current-template',templateSnapshot,templateLanguage:'zh'});
+ assert.deepEqual(version.claimIds,['project']);
+ assert.deepEqual(version.educationFacts.map(row=>row.id),['school']);
+ assert.equal(resumeUnavailable({...s,claims:s.claims.map(row=>row.id==='award'?{...row,status:'已撤回'}:row)},version),false);
+ assert.equal(resumeUnavailable({...s,claims:s.claims.map(row=>row.id==='project'?{...row,status:'已撤回'}:row)},version),true);
+ assert.equal(resumeUnavailable(withdrawEducation(s,'school'),version),true);
+});
 test('简历实时使用已确认联系资料，保存版本冻结姓名，修订保留明确署名',()=>{
  let s=scenarioState('PT05');
  s=saveResumeProfile(s,{name:'原资料姓名',email:'first@example.invalid',confirmed:true});
@@ -118,3 +133,51 @@ test('成稿页直接保存仍拒绝空稿、失效岗位和未确认的定向�
  assert.throws(()=>createResumeVersion(s,draft,snapshot),/逐项确认/);
 });
 test('来源撤回后版本对照不读取报告缓存，现有材料不会解除来源限制',()=>{const s=scenarioState('PT05'),prior=freezeReport(s,'报告','材料与差距：SOURCE_PRIVATE_TEXT'),current=freezeReport(s,'报告','材料与差距：更新文本',prior);s.adminSource.status='已撤回';assert.equal(readableReport(s,prior),false);const diff=reportChanges(s,prior,current);assert.equal(diff.blocked,true);assert.deepEqual(diff.rows,[]);assert.doesNotMatch(JSON.stringify(diff),/SOURCE_PRIVATE_TEXT/);});
+
+// One synthetic grayscale JPEG pixel.
+const photo='data:image/jpeg;base64,'+
+ '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHR'+
+ 'ofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QA'+
+ 'FAABAAAAAAAAAAAAAAAAAAAAB//EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AcH'+
+ '//2Q==';
+test('简历照片随草稿保存、移除和修订，版本只保存一份照片',()=>{
+ let state=scenarioState('PT01'),draft=resumeStudioDraft(state);
+ const document=buildMyResumeDocument(state,draft);
+ const edited={...document,name:'Lin',photo};
+ assert.equal(document.photo,'');
+ assert.equal(hasMyResumeContent({...document,photo}),false);
+ assert.throws(()=>createResumeVersion(state,draft,{templateSnapshot:{...document,photo}}),/填写简历内容/);
+ state=changeResumeStudioDraft(state,saveMyResumeEdits(state,draft,document,edited));
+ draft=resumeStudioDraft(state);
+ assert.deepEqual(buildMyResumeDocument(state,draft,'en'),edited);
+ const version=createResumeVersion(state,draft,{id:'photo-version',date:'2026-12-09',templateSnapshot:edited,templateLanguage:'en'});
+ assert.equal(version.templateSnapshot.photo,photo);
+ assert.equal(Object.hasOwn(version.templateEdits,'photo'),false);
+ state=normalizePrototypeState(JSON.parse(JSON.stringify({...state,resumes:[version]})));
+ assert.equal(resumeStudioDraft(state).templateEdits.photo,photo);
+ const removed={...edited,photo:''};
+ state=changeResumeStudioDraft(state,saveMyResumeEdits(state,resumeStudioDraft(state),edited,removed));
+ assert.equal(buildMyResumeDocument(state,resumeStudioDraft(state)).photo,'');
+ const revised=reviseResumeStudio(state,state.resumes[0]);
+ assert.deepEqual(buildMyResumeDocument(revised,resumeStudioDraft(revised),'en'),edited);
+ // Older saved versions have no photo anywhere, even when opened from a newer draft.
+ const legacy=structuredClone(version);
+ delete legacy.templateSnapshot.photo;
+ const older=normalizePrototypeState({...revised,resumes:[legacy]});
+ const oldRevision=reviseResumeStudio(older,older.resumes[0]);
+ assert.equal(buildMyResumeDocument(oldRevision,resumeStudioDraft(oldRevision)).photo,'');
+});
+
+test('草稿与快照只接受限制大小的 JPEG 照片',()=>{
+ const state=scenarioState('PT01'),draft=resumeStudioDraft(state);
+ const before=buildMyResumeDocument(state,draft);
+ const version=createResumeVersion(state,draft,{id:'validated',date:'2026-12-09',templateSnapshot:{...before,name:'Lin'}});
+ assert.equal(isResumePhoto(photo),true);
+ for(const invalid of [null,'https://example.test/photo.jpg','data:image/svg+xml,<svg/>',
+   'data:image/jpeg;base64,YWJjZA==',photo.slice(0,-4),photo+'A'.repeat(MAX_RESUME_PHOTO_LENGTH)]){
+  assert.equal(isResumePhoto(invalid),false);
+  assert.throws(()=>saveMyResumeEdits(state,draft,before,{...before,photo:invalid}),/照片无效/);
+  assert.throws(()=>normalizePrototypeState({...state,resumeStudioDraft:{templateEdits:{photo:invalid}}}));
+  assert.throws(()=>normalizePrototypeState({...state,resumes:[{...version,templateSnapshot:{...version.templateSnapshot,photo:invalid}}]}));
+ }
+});

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queue Desk – release review</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #1c2d42; background: #f5f7fa; font: 1rem/1.55 system-ui, sans-serif; }
+  header { color: #fff; background: #173453; padding: 1rem max(1rem, calc((100% - 55rem) / 2)); }
+  header a { color: #fff; font-weight: 650; }
+  header p { margin: .25rem 0 0; color: #d4e2ee; }
+  main { display: grid; max-width: 57rem; gap: 1rem; padding: 1rem; margin: auto; }
+  section { min-width: 0; padding: clamp(.85rem, 3vw, 1.5rem); border: 1px solid #ccd6e2; border-radius: .7rem; background: #fff; }
+  h1, h2 { margin: 0 0 .65rem; line-height: 1.25; }
+  p { margin: 0 0 .65rem; }
+  a { color: #174c83; }
+  :focus-visible { outline: 3px solid #1a66ae; outline-offset: 3px; }
+  header :focus-visible { outline-color: #a9dcfc; }
+  label { display: block; margin-bottom: .3rem; font-weight: 650; }
+  form div, .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  form { margin-bottom: .8rem; }
+  input, select, button { min-width: 0; min-height: 44px; color: inherit; padding: .5rem .65rem; border: 1px solid #8094ab; border-radius: .4rem; font: inherit; }
+  input { flex: 1 1 18rem; }
+  button { color: #fff; background: #214f7d; cursor: pointer; }
+  .controls { display: flex; flex-wrap: wrap; gap: .7rem 1.6rem; align-items: end; }
+  .hint { color: #435b74; }
+  .list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .65rem; }
+  .list li { min-width: 0; border: 1px solid #cfdae6; border-radius: .45rem; padding: .65rem; overflow-wrap: anywhere; }
+  .list a { display: block; font-weight: 680; }
+  .list small { color: #435b74; }
+  .report { margin: .4rem 0 .8rem; padding: .5rem .65rem; background: #eaf3fa; border-inline-start: 4px solid #41658a; }
+  .report[data-state="contract"] { color: #762525; background: #fdf0ed; border-color: #a5504b; }
+  dl { display: grid; grid-template-columns: minmax(5rem, 1fr) minmax(0, 2fr); gap: .3rem .7rem; }
+  dt { font-weight: 650; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+</style>
+<header>
+  <nav aria-label="Queue Desk"><a id="home" href="#/requests" data-route="/requests">All requests</a></nav>
+  <p>Queue Desk · staging release review</p>
+</header>
+<main>
+  <section aria-labelledby="review-heading">
+    <h2 id="review-heading">Release review tools</h2>
+    <form id="open-route">
+      <label for="review-link">Review link</label>
+      <div><input id="review-link" spellcheck="false" aria-describedby="link-hint"><button type="button">Open link</button></div>
+    </form>
+    <p id="link-hint" class="hint">Example: #/requests/REQ-102</p>
+    <div class="controls">
+      <div><label for="contract">API response contract</label>
+        <select id="contract"><option value="2">Version 2 · expected</option><option value="1">Version 1 · incompatible</option></select>
+      </div>
+      <button id="reopen" type="button">Reopen current route</button>
+    </div>
+  </section>
+  <section aria-labelledby="page-title">
+    <h1 id="page-title" tabindex="-1"></h1>
+    <p id="release-status" role="status" aria-atomic="true" class="report"></p>
+    <div id="route-content"></div>
+  </section>
+</main>
+<script>
+  const requests = [
+    {id: 'REQ-101', title: 'Badge printer setup', owner: 'Office operations', state: 'Ready for review'},
+    {id: 'REQ-102', title: 'Workshop check-in', owner: 'Learning team', state: 'Waiting for review'},
+    {id: 'REQ-103', title: 'Venue signage', owner: 'Event support', state: 'Approved'}
+  ];
+  const byId = id => document.getElementById(id);
+  const topLevel = window === window.top;
+  const contractControl = byId('contract');
+  const routeInput = byId('review-link');
+  const heading = byId('page-title');
+  const status = byId('release-status');
+  const content = byId('route-content');
+  const home = byId('home');
+  const listPath = '/requests';
+  let current = {path: listPath, version: '2'};
+
+  function parseLink(value, defaultVersion = '2') {
+    const [path, ...queries] = value.trim().replace(/^#/, '').split('?');
+    const query = new URLSearchParams(queries.join('?'));
+    const version = query.get('api') || defaultVersion;
+    // Release defect: every incoming link falls back to the list.
+    // Recover the requested route and keep the declared API version.
+    return {path: listPath, version: version === '1' ? '1' : '2'};
+  }
+
+  function linkFor(path, version) {
+    return '#' + path + (version === '1' ? '?api=1' : '');
+  }
+
+  function routeLink(path, label, id) {
+    const anchor = document.createElement('a');
+    anchor.textContent = label;
+    anchor.href = linkFor(path, current.version);
+    anchor.dataset.route = path;
+    if (id) anchor.id = id;
+    return anchor;
+  }
+
+  function showList() {
+    const list = document.createElement('ul');
+    list.className = 'list';
+    list.id = 'request-list';
+    for (const request of requests) {
+      const row = document.createElement('li');
+      const metadata = document.createElement('small');
+      metadata.textContent = request.id + ' · ' + request.state;
+      row.append(routeLink(listPath + '/' + request.id, request.title, request.id), metadata);
+      list.append(row);
+    }
+    content.append(list);
+  }
+
+  function showDetails(request) {
+    const fields = document.createElement('dl');
+    fields.id = 'request-details';
+    for (const [label, value] of [['Request', request.id], ['Owner', request.owner], ['State', request.state]]) {
+      const key = document.createElement('dt');
+      const detail = document.createElement('dd');
+      key.textContent = label;
+      detail.textContent = value;
+      fields.append(key, detail);
+    }
+    content.append(fields, routeLink(listPath, 'Back to all requests', 'back-to-list'));
+  }
+
+  function render(focus = false) {
+    content.replaceChildren();
+    const path = current.path;
+    const selected = requests.find(request => path === listPath + '/' + request.id);
+    contractControl.value = current.version;
+    routeInput.value = linkFor(path, current.version);
+    home.href = linkFor(listPath, current.version);
+    if (path === listPath) home.setAttribute('aria-current', 'page');
+    else home.removeAttribute('aria-current');
+    // Release defect: an unknown ID falls through to the success state.
+    if (!path) {
+      heading.textContent = 'Request unavailable';
+      status.dataset.state = 'missing';
+      status.textContent = 'This link does not match a request.';
+      content.append(routeLink(listPath, 'Back to all requests', 'back-to-list'));
+    // Release defect: checking for any version is weaker than checking the supported version.
+    } else if (!current.version) {
+      heading.textContent = 'Release blocked';
+      status.dataset.state = 'contract';
+      status.textContent = 'API version 1 is incompatible. This route requires version 2.';
+      const help = document.createElement('p');
+      help.textContent = 'Restore version 2 in the review tools and reopen this route before signing off.';
+      content.append(help);
+    } else {
+      heading.textContent = selected?.title ?? 'Service requests';
+      status.dataset.state = 'ready';
+      status.textContent = selected ? 'Detail ready for review.' : 'Request list ready.';
+      if (selected) showDetails(selected);
+      else showList();
+    }
+    // Give keyboard users a predictable focus target when the route changes.
+  }
+
+  function openRoute(next, focus = true) {
+    current = next;
+    // Persist navigation for real reload and Back/Forward in a standalone browser.
+    // The in-site frame needs its own route state and must never move the parent page.
+    render(focus);
+  }
+
+  const openEnteredRoute = () => openRoute(parseLink(routeInput.value, current.version));
+  byId('open-route').querySelector('button').addEventListener('click', openEnteredRoute);
+  routeInput.addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    openEnteredRoute();
+  });
+  byId('reopen').addEventListener('click', () => openRoute(parseLink(linkFor(current.path, current.version))));
+  contractControl.addEventListener('change', () => openRoute({...current, version: contractControl.value}, false));
+  document.addEventListener('click', event => {
+    const anchor = event.target.closest('a[data-route]');
+    if (!anchor || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openRoute({path: anchor.dataset.route, version: current.version});
+  });
+  if (topLevel) {
+    current = parseLink(location.hash);
+    window.addEventListener('hashchange', () => {
+      const next = parseLink(location.hash);
+      if (next.path === current.path && next.version === current.version) return;
+      current = next;
+      render(true);
+    });
+  }
+  render();
+</script>
+</html>

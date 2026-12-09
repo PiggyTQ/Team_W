@@ -1,0 +1,150 @@
+{
+  "catalog": [
+    "accessible-form",
+    "data-workbench",
+    "frontend-release-delivery",
+    "cross-registration-service",
+    "cross-service-incident",
+    "cross-security-remediation"
+  ],
+  "projects": [
+    {
+      "id": "accessible-form",
+      "version": 1,
+      "downloadSha256": "1fc5c55c566b3064e5009908d4372f1d13437327c54d968d6623ec49d731336e",
+      "previewKeyboard": true,
+      "online": {
+        "pass": 6,
+        "total": 6
+      },
+      "savedHTML": true,
+      "archived": true,
+      "offline": {
+        "starter": {
+          "pass": 0,
+          "total": 6
+        },
+        "completed": {
+          "pass": 6,
+          "total": 6
+        },
+        "baseReferenceRan": true
+      }
+    },
+    {
+      "id": "data-workbench",
+      "version": 1,
+      "downloadSha256": "c0ae295cf1f31b257099bc6ebb692dd5a70eaec68b8b7c3de183b100039e8e51",
+      "online": {
+        "pass": 5,
+        "total": 5
+      },
+      "savedHTML": true,
+      "archived": true,
+      "offline": {
+        "starter": {
+          "pass": 2,
+          "total": 5
+        },
+        "completed": {
+          "pass": 5,
+          "total": 5
+        },
+        "baseReferenceRan": true
+      }
+    },
+    {
+      "id": "frontend-release-delivery",
+      "version": 1,
+      "downloadSha256": "bc3969e0b221f42ba4d5b851d6b35939ce5a668d965635780307ba29ede5ff78",
+      "online": {
+        "pass": 5,
+        "total": 5
+      },
+      "savedHTML": true,
+      "archived": true,
+      "offline": {
+        "starter": {
+          "pass": 1,
+          "total": 5
+        },
+        "completed": {
+          "pass": 5,
+          "total": 5
+        },
+        "baseReferenceRan": true
+      }
+    },
+    {
+      "id": "cross-registration-service",
+      "version": 1,
+      "downloadSha256": "453e662da6672eafc6f68ae12fca5d538a908ae693ac1017606d8922bf15e58a",
+      "online": {
+        "pass": 4,
+        "total": 4
+      },
+      "savedHTML": true,
+      "archived": true,
+      "offline": {
+        "starter": {
+          "pass": 1,
+          "total": 4
+        },
+        "completed": {
+          "pass": 4,
+          "total": 4
+        },
+        "baseReferenceRan": true
+      }
+    },
+    {
+      "id": "cross-service-incident",
+      "version": 1,
+      "downloadSha256": "8fd43a1d769c785736769611a0631c2d65a0ccc90d2b0c3b8cf6b3f9c71edf08",
+      "online": {
+        "pass": 4,
+        "total": 4
+      },
+      "archived": true,
+      "offline": {
+        "starter": {
+          "pass": 1,
+          "total": 4
+        },
+        "completed": {
+          "pass": 4,
+          "total": 4
+        },
+        "baseReferenceRan": true
+      }
+    },
+    {
+      "id": "cross-security-remediation",
+      "version": 2,
+      "downloadSha256": "09733514012ce681edebe0657b16667e7c94d3c69a271e19421c5bd95b2ea7d8",
+      "online": {
+        "pass": 4,
+        "total": 4
+      },
+      "archived": true,
+      "offline": {
+        "starter": {
+          "pass": 2,
+          "total": 4
+        },
+        "completed": {
+          "pass": 4,
+          "total": 4
+        },
+        "baseReferenceRan": true
+      }
+    }
+  ],
+  "pageErrors": [],
+  "external": [],
+  "englishMobile": {
+    "width": 312,
+    "horizontalOverflow": false,
+    "columns": 1
+  }
+}

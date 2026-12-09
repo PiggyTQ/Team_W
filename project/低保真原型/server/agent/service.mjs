@@ -11,6 +11,7 @@ import {createReviewedKnowledge} from './knowledge.mjs';
 import {reviewedLibrary} from './library.mjs';
 import {createDeepSeekClient} from './deepseek.mjs';
 import {createBudgetLedger} from './budget.mjs';
+import {buildResumeRewrite,validateResumeRewrite} from './resume-rewrite.mjs';
 import {AI_CONSENT_VERSION,scopeKey,hasDiscussionExternalConsent,hasExternalConsent,agentMessageAvailable,agentKnowledgeAvailable} from '../../src/agent-contract.js';
 import {guidedTask,PRACTICE_STEPS} from '../../src/practice-project-model.js';
 import {validChatAttachments} from '../../src/chat-attachments-contract.js';
@@ -199,6 +200,19 @@ export function createAgentService({business,provider=null,knowledge=createRevie
     try {return await provider.respond({messages});}
     finally {release();}
   }
+  async function rewriteResume(userId,input,{stillAuthorized=()=>true,signal}={}) {
+    const {text,messages}=buildResumeRewrite(input);
+    requireProvider(userId);
+    if(signal?.aborted)fail('AI_CANCELLED',499);
+    if(!stillAuthorized())fail('SESSION_EXPIRED',401);
+    const release=acquireProviderSlot(userId);
+    try {
+      const response=await provider.respond({messages,signal});
+      if(signal?.aborted)fail('AI_CANCELLED',499);
+      if(!stillAuthorized())fail('SESSION_EXPIRED',401);
+      return validateResumeRewrite(response?.output,text);
+    }finally{release();}
+  }
   async function respond(userId,input,{stillAuthorized=()=>true,signal}={}) {
     const request={...validateAgentRequest(input)};
     requireProvider(userId);
@@ -295,7 +309,7 @@ export function createAgentService({business,provider=null,knowledge=createRevie
         meta:{...meta,playbook,knowledgeUsed:meta.providerCalled&&retrievedSent.length>0,evidence:{retrievedCount:chunks.length,retrievedSentCount:meta.providerCalled?retrievedSent.length:0,sentIds:meta.providerCalled?evidence.map(row=>row.id):[],citedIds:[...used]},durationMs:Math.max(0,now()-start)}};
     }finally{release();}
   }
-  return {capabilities,respond,summarizeWorkStyle,close:()=>provider?.close?.()};
+  return {capabilities,respond,summarizeWorkStyle,rewriteResume,close:()=>provider?.close?.()};
 }
 
 export function agentFromEnvironment(business,env=process.env) {

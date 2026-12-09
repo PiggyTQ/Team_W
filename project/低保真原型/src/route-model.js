@@ -1,6 +1,6 @@
 import {assistantTaskPage} from './assistant-task-model.js';
-export const resumeEditorPath='/reports?tab=岗位简历';
 export const myResumePath='/reports/resume';
+export const resumeEditorPath=myResumePath+'?edit=1';
 export const resumePreviewPath='/reports/resume/preview';
 const tabs={
  '/assessment':['准备总览','资料经历','原文确认','四维与差距','成果档案','综合评估','当前简历'],
@@ -23,6 +23,15 @@ const aliases={
  '/career-map':{'职业地图':'职业关系'},
  '/reports':{'报告':'职业报告','简历':'岗位简历'}
 };
+
+// Source links open the confirmed record on the assessment materials page.
+export function resumeClaimSourcePath(id, search, hash=''){
+ const params=new URLSearchParams(search);
+ for(const key of ['edit','resumeSection','resumeClaim'])params.delete(key);
+ params.set('tab','资料经历');
+ params.set('sourceClaim',id);
+ return '/assessment?'+params.toString()+hash;
+}
 
 // Keep object IDs, filters, return locations and hashes when resolving legacy routes.
 export function normalizeWorkspaceRoute(value){
@@ -57,6 +66,15 @@ export function normalizeWorkspaceRoute(value){
   const alias=aliases[key]?.[current];
   if(alias){url.searchParams.set('tab',alias);if(key==='/plan'&&['日程','本周日程'].includes(current))url.searchParams.set('view','calendar');}
   else if(!allowed.includes(current)){url.searchParams.delete('tab');invalidTab=true;}
+ }
+ if(url.pathname==='/reports'&&url.searchParams.get('tab')==='岗位简历'){
+  url.pathname=myResumePath;
+  url.searchParams.delete('tab');
+  url.searchParams.set('edit','1');
+ }
+ const claim=url.searchParams.get('resumeClaim');
+ if(url.pathname===myResumePath&&url.searchParams.get('edit')==='1'&&claim){
+  return {to:resumeClaimSourcePath(claim,url.searchParams,url.hash),invalidTab};
  }
  return {to:url.pathname+url.search+url.hash,invalidTab};
 }

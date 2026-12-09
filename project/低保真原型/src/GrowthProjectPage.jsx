@@ -15,6 +15,7 @@ import {deliverableGuide,inputMaterialGroups,projectCheckGuide} from './growth-p
 import './practice-growth.css';
 import LearningDiscussion from './LearningDiscussion';
 import {projectTutorRef} from './project-tutor-context';
+import FrontendBrowserLab, {frontendBrowserLab} from './FrontendBrowserLab';
 
 const fingerprint = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(n=>n.toString(16).padStart(2,'0')).join('');
 const blankFiles = project => Object.fromEntries(project.requiredFiles.map(name=>[name,name==='result.json'?'{}':'']));
@@ -51,7 +52,7 @@ export default function GrowthProjectPage(props) {
   useEffect(()=>{if(!project?.handoffs?.length)return;let current=true;setHandoff(null);fetch(base+'/input/handoff-'+(handoffIndex+1)+'.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(value=>{if(current)setHandoff(value);}).catch(()=>{if(current)setHandoff(false);});return()=>{current=false;};},[base,handoffIndex,project?.id]);
   useEffect(()=>{
     const target=location.hash.slice(1);
-    if(project&&['project-delivery','project-materials','project-review','project-handoff'].includes(target)){
+    if(project&&['project-delivery','project-materials','project-review','project-handoff','project-browser-lab'].includes(target)){
       document.getElementById(target)?.scrollIntoView({block:'start'});
     }
   },[project,task?.id]);
@@ -67,6 +68,8 @@ export default function GrowthProjectPage(props) {
   const activeTask=!task&&state.tasks.find(row=>row.template===courseId&&row.courseVersion===version&&
     !row.completed&&!['取消','跳过','延期','暂停'].includes(row.status));
   const formProject=courseId===FORM_PROJECT;
+  const browserLab=frontendBrowserLab(courseId,version);
+  const labAcceptsHtml=project.requiredFiles.includes('index.html');
   const result=live?task?.projectCheck:localCheck;
   const stale=Boolean(result&&result.artifactDigest!==digest);
   const selectedGuide=deliverableGuide(selected,language);
@@ -133,10 +136,11 @@ export default function GrowthProjectPage(props) {
     launcherKind={handoffStep?'step':'project'} disabled={live&&!(course.status==='published'||course.status==='local_trial'&&deliveryReady)}>
    <article className="growth-project" data-i18n="off" onFocusCapture={captureView} onClickCapture={captureView}>
     <header data-project-tutor-view="overview" className="growth-heading growth-project-heading"><div>{link('/learning',tx('返回项目库','Back to projects'))}<div className="growth-project-title-line"><ProductIcon name={project.career} size={36}/><h1>{project.title[language]}</h1></div><p>{project.brief[language]}</p></div><div className="growth-project-meta"><span className="growth-project-status">{course?.status==='retired'?tx('已退役，可回看历史','Retired; history remains readable'):course?.status==='published'?tx('正式项目','Published project'):deliveryReady?tx('交付版','Delivery ready'):tx('本地试用','Local trial')}</span><span>{tx('版本','Version')} {version}</span><details className="growth-effort"><summary><ProductIcon name="clock" size={17}/>{tx('预计投入','Estimated effort')} {project.estimatedHours.join('–')}{tx('小时','h')}</summary><p>{tx('编辑估算，包含理解材料、学习、制作、调试和整理产物，并非只阅读下面的数据。可在预算预览中按自己的情况调整；不会自动计为实际用时。','An editorial estimate covering materials, learning, implementation, debugging and delivery notes. Adjust it in the budget preview; it is not recorded as actual time.')}</p>{project.effortMeasured===false&&<p>{tx('尚未经过真实学习者用时校准。','Not yet calibrated against learner completion times.')}</p>}</details></div></header>
-    <ol data-project-tutor-view="overview" className="growth-workflow" aria-label={tx('实践流程','Practice workflow')}><li><ProductIcon name="database" size={24}/><span><strong>{tx('读懂材料','Understand the inputs')}</strong><small>{tx('核对情境、字段与本次约束','Read the scenario, fields and constraints')}</small></span></li><li><ProductIcon name="edit" size={24}/><span><strong>{tx('制作产物','Create the deliverables')}</strong><small>{formProject?tx('在站内配置或修改项目包','Configure here or work from the project pack'):tx('从起始文件修改，在本机运行','Revise the starter and run it locally')}</small></span></li><li><ProductIcon name="testing" size={24}/><span><strong>{tx('核对并交付','Check and deliver')}</strong><small>{tx('导入结果，修正后提交与复核','Import results, fix issues, submit and review')}</small></span></li></ol>
+    <ol data-project-tutor-view="overview" className="growth-workflow" aria-label={tx('实践流程','Practice workflow')}><li><ProductIcon name="database" size={24}/><span><strong>{tx('读懂材料','Understand the inputs')}</strong><small>{tx('核对情境、字段与本次约束','Read the scenario, fields and constraints')}</small></span></li><li><ProductIcon name="edit" size={24}/><span><strong>{tx('制作产物','Create the deliverables')}</strong><small>{browserLab?tx('在站内运行代码，或下载到本机完成','Run code here or download and work locally'):tx('从起始文件修改，在本机运行','Revise the starter and run it locally')}</small></span></li><li><ProductIcon name="testing" size={24}/><span><strong>{tx('核对并交付','Check and deliver')}</strong><small>{tx('导入结果，修正后提交与复核','Import results, fix issues, submit and review')}</small></span></li></ol>
     <div className="growth-project-overview" data-project-tutor-view="overview"><section className="growth-deliverables"><h2 className="growth-section-title"><ProductIcon name="target" size={24}/>{tx('这次要完成什么','What you will create')}</h2><ul>{project.outputs[language].map(text=><li key={text}>{text}</li>)}</ul><p>{tx('下面是需要制作并保存的文件。练习材料是输入，产物文件记录你的处理、结果和复核。','Create and save the following files. The materials supply the inputs; your deliverables record the implementation, results and review.')}</p><ul className="growth-deliverable-list">{project.requiredFiles.slice(0,3).map(name=>{const guide=deliverableGuide(name,language);return <li key={name}><ProductIcon name="file" size={19}/><div><strong>{guide.title}</strong><code>{name}</code></div></li>;})}</ul>{project.requiredFiles.length>3&&<details className="growth-deliverable-extra"><summary>{tx('其他必需文件','Other required files')} · {project.requiredFiles.length-3}</summary><ul className="growth-deliverable-list">{project.requiredFiles.slice(3).map(name=>{const guide=deliverableGuide(name,language);return <li key={name}><ProductIcon name="file" size={19}/><div><strong>{guide.title}</strong><code>{name}</code></div></li>;})}</ul></details>}<details className="growth-delivery-checks"><summary>{tx('制作时要核对什么','What to verify as you work')}</summary><ul>{project.checks?.[language]?.map(text=><li key={text}>{text}</li>)}</ul><p>{tx('这些是任务要求。本站自动检查与需要本人复核的范围，在核对区分别说明。','These are assignment criteria. Automated checks and personal review are distinguished in the checking area.')}</p></details></section>
     <aside className="growth-start-panel" id="project-start"><h2 className="growth-section-title"><ProductIcon name="download" size={24}/>{tx('从这里开始','Start here')}</h2>
-    {(formProject||task||resume)&&<div className="growth-actions">
+    {(browserLab||formProject||task||resume)&&<div className="growth-actions">
+      {browserLab&&<a href="#project-browser-lab" className="button primary">{tx('打开浏览器实验','Open browser lab')}</a>}
       {formProject&&<a href="#project-form-builder" className="button primary">{tx('在站内制作表单','Build the form here')}</a>}
       {task?deliveryLink:resume}
     </div>}
@@ -165,6 +169,8 @@ export default function GrowthProjectPage(props) {
         note={editable?tx('链接写入 notes.md，随项目提交供本人复核。请在提交区补完项目说明。','The link is added to notes.md for personal review. Complete the project notes in the deliverables area.')
           :tx('安排或恢复可编辑的项目任务后，可在此记录站外作品。','Schedule or resume an editable task to record your external work here.')}/>
     </div>}
+    {browserLab&&<FrontendBrowserLab key={task?.id||courseId} projectId={courseId} base={browserLab} language={language}
+      acceptsHtml={labAcceptsHtml} html={files['index.html']} onSave={editable&&labAcceptsHtml?value=>saveFile('index.html',value):undefined}/>}
     {task&&<section data-project-tutor-view="practice" className="growth-workspace practice-written-link" id="project-delivery"><header><h2 className="growth-section-title"><ProductIcon name="edit" size={24}/>{tx('制作与核对','Create and check')}</h2><span>{en?({'待开始':'Ready','进行中':'In progress','待复核':'Review pending','受阻':'Blocked','完成':'Completed','延期':'Deferred','跳过':'Skipped','取消':'Cancelled','暂停':'Paused'}[task.status]||task.status):task.status} · {tx('修改后请保存并重新检查','Save changes and recheck')}</span></header><p className="growth-editor-note">{tx('选择一个产物文件，导入本机文件或直接编辑。每个文件分别保存，修改后原检查结果会失效。','Choose a deliverable and import a local file or edit it here. Each file keeps its own content; changes make the previous check stale.')}</p>
       <nav className="growth-file-tabs" aria-label={tx('产物文件','Deliverable files')}>{project.requiredFiles.map(name=><button key={name} aria-label={name} aria-pressed={selected===name} onClick={()=>setSelected(name)}>{name}<small>{files[name]?.trim()?tx('已填写','Filled'):tx('待制作','To create')}</small></button>)}</nav>
       <div className="growth-editor-heading"><h3><ProductIcon name="file" size={20}/>{selectedGuide.title} <code>{selected}</code></h3><p>{selectedGuide.description}</p></div>

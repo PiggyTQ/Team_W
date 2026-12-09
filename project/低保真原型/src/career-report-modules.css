@@ -91,6 +91,10 @@ html body #root#root#root#root #main .career-report.report-full.career-report-mo
     gap: var(--report-space);
   }
 
+  & .career-report-module-grid[data-layout=ability] {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+
   & .career-report-module-grid[data-layout=interest] {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   }
@@ -192,24 +196,94 @@ html body #root#root#root#root #main .career-report.report-full.career-report-mo
     line-height: 1.55;
   }
 
-  & .career-report-module-facts[data-layout=counts] {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  & .career-report-skill-heading,
+  & .career-report-skill-group > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  & .career-report-skill-heading > span {
+    --ui-type-body: .875rem;
+    color: var(--report-copy);
+  }
+
+  & .career-report-skill-groups {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  & .career-report-skill-group {
+    --skill-panel: #f7fbff;
+    --skill-border: #c9deee;
+    --skill-status: #e2eff9;
+    display: grid;
     gap: 10px;
+    min-width: 0;
+    padding: clamp(10px, 1.5cqi, 16px);
+    border: 1px solid var(--skill-border);
+    border-radius: 12px;
+    background: var(--skill-panel);
   }
 
-  & .career-report-module-facts[data-layout=counts] > div {
-    padding: 9px 12px;
-    border: 1px solid #d1e1ef;
-    border-radius: 10px;
-    background: #fcfeff;
+  & .career-report-skill-group[data-mastered=true] {
+    --skill-panel: #fff9eb;
+    --skill-border: #eddaab;
+    --skill-status: #f7e8bf;
   }
 
-  & .career-report-module-facts[data-layout=counts] dd {
-    --ui-type-body: 1.4rem;
+  & .career-report-skill-group h5 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    margin: 0;
+    --ui-type-body: 1rem;
     color: var(--report-ink);
     font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  & .career-report-skill-group h5 > svg {
+    flex: none;
+    box-sizing: content-box;
+    padding: 5px;
+    border-radius: 7px;
+    background: var(--skill-status);
+  }
+
+  & .career-report-skill-group .career-report-module-count {
+    background: var(--skill-status);
     font-variant-numeric: tabular-nums;
   }
+
+  & .career-report-skill-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.125rem), 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & .career-report-skill-tiles > li {
+    display: grid;
+    align-content: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--skill-border);
+    border-radius: 8px;
+    background: #fff;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  & .career-report-skill-name { --ui-type-body: .9375rem; color: var(--report-ink); font-weight: 650; }
+  & .career-report-skill-level { --ui-type-body: .8125rem; color: var(--report-copy); }
 
   & .career-report-module-count {
     display: inline-block;
@@ -438,7 +512,7 @@ html body #root#root#root#root #main .career-report.report-full.career-report-mo
 @container report-modules (max-width: 660px) {
   html body #root#root#root#root #main .career-report.report-full.career-report-modules {
     & .career-report-module-grid,
-    & .career-report-module-grid[data-layout=interest],
+    & .career-report-module-grid:is([data-layout=ability], [data-layout=interest]),
     & .report-requirement-branches { grid-template-columns: minmax(0, 1fr); }
 
     & .career-report-module-tabs > button { flex-direction: column; gap: 3px; padding: 7px 4px; }

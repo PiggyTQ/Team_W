@@ -59,6 +59,7 @@ import ExecutionDesk from './ExecutionDesk';
 import LearningTaskFocus from './LearningTaskFocus';
 import MyResources from './MyResources';
 import LearningModeSlide from './LearningModeSlide';
+import ReportModeSlide from './ReportModeSlide';
 import LearningLibrary from './LearningLibrary';
 import {clearResourceProjects,resourceProjectErrorMessage} from './resource-project-client';
 import ReviewDesk from './ReviewDesk';
@@ -297,6 +298,8 @@ function App() {
   const assessmentView=assessmentPageView(urlObj);
   const assessmentSubpage=Boolean(assessmentView)&&path!=='/assessment';
   const resumePage=assessmentView==='resumes',myResume=path===myResumePath,resumePreview=path===resumePreviewPath;
+  const editingResume=myResume&&urlObj.searchParams.get('edit')==='1';
+  const reportHeading=useRef(null);
   const taskPage=assistantTaskPage(path),assistantPath=path==='/assistant'||!!taskPage;
   const freeAssistantPage=path==='/assistant'&&(!tab||tab==='咨询与方案');
   const assistantDiscussionId=urlObj.searchParams.get('discussion');
@@ -498,10 +501,14 @@ function App() {
     go(to);
   };
   const withMapReturn=to=>{const back=(path==='/assessment'||assessmentSubpage)&&atlasReturn({source:urlObj.searchParams.get('mapReturn')});if(back&&/^\/assessment(?:\/(?:mbti|education|interest|simulation|example))?(?:[?#]|$)/.test(to)){const next=new URL(to,location.origin);if(!next.searchParams.has('mapReturn'))next.searchParams.set('mapReturn',back);return next.pathname+next.search+next.hash;}return to;};
-  const tabs = (names) => <SegmentedControl className="tabs" aria-label="页面模式">{names.map((n) => <a key={n} aria-current={(tab || names[0]) === n ? "page" : void 0} href={withMapReturn(`${path}?tab=${encodeURIComponent(n)}`)} onClick={(e) => {
-    e.preventDefault();
-    move(withMapReturn(`${path}?tab=${encodeURIComponent(n)}`));
-  }}>{path === "/assessment" ? { "\u8D44\u6599\u7ECF\u5386": "\u8D44\u6599\u4E0E\u7ECF\u5386", "\u539F\u6587\u786E\u8BA4": "\u63D0\u53D6\u4E0E\u786E\u8BA4", "\u56DB\u7EF4\u4E0E\u5DEE\u8DDD": "\u804C\u4E1A\u8BC4\u4F30", "\u6210\u679C\u6863\u6848": "\u6211\u7684\u753B\u50CF" }[n] || n : path === "/settings" && n === "偏好与通知" ? "偏好与支持" : n}</a>)}</SegmentedControl>;
+  const tabs = (names) => <SegmentedControl className="tabs" aria-label="页面模式">{names.map((n) => {
+    const to=withMapReturn(`${path}?tab=${encodeURIComponent(n)}`);
+    return <a key={n} aria-current={(tab || names[0]) === n ? "page" : void 0} href={to} onClick={(e) => {
+      if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      move(to);
+    }}>{path === "/assessment" ? { "\u8D44\u6599\u7ECF\u5386": "\u8D44\u6599\u4E0E\u7ECF\u5386", "\u539F\u6587\u786E\u8BA4": "\u63D0\u53D6\u4E0E\u786E\u8BA4", "\u56DB\u7EF4\u4E0E\u5DEE\u8DDD": "\u804C\u4E1A\u8BC4\u4F30", "\u6210\u679C\u6863\u6848": "\u6211\u7684\u753B\u50CF" }[n] || n : path === "/settings" && n === "偏好与通知" ? "偏好与支持" : n}</a>;
+  })}</SegmentedControl>;
   const link = (to, label, cls = "") => <a className={cls} href={withMapReturn(to)} onClick={(e) => {
     if (e.button===0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
       e.preventDefault();
@@ -740,9 +747,22 @@ function App() {
     const active=()=>owner&&authSubject.current===owner&&workspace.current().owner===owner;
     const failure='简历保存失败，请重试。';
     if(SERVER_AUTH&&!active())throw new Error(authMessage('ACCOUNT_CHANGED',language));
-    const next=apply(SERVER_AUTH?{...s,...workspace.current().state}:s);
+    const localWorkspace=SERVER_AUTH?workspace.current().state:null;
+    const current=SERVER_AUTH?{...s,...localWorkspace}:s;
+    const next=apply(current);
     if(SERVER_AUTH){
-      try{await workspace.flush(next);}catch(error){throw new Error(authMessage(error.code,language));}
+      try{await workspace.flush(next);}catch(error){
+        const priorEdits=current.resumeStudioDraft?.templateEdits;
+        const editsKey=state=>JSON.stringify(state.resumeStudioDraft?.templateEdits);
+        const attemptedEdits=editsKey(next);
+        if(active()&&attemptedEdits!==editsKey(current))workspace.discardFailedPatch((latest,failed)=>{
+          if(editsKey(latest)!==attemptedEdits||editsKey(failed)!==attemptedEdits)return null;
+          const draft=JSON.stringify(latest.resumeStudioDraft)===JSON.stringify(next.resumeStudioDraft)?
+            current.resumeStudioDraft:{...latest.resumeStudioDraft,templateEdits:priorEdits};
+          return {...latest,resumeStudioDraft:draft};
+        });
+        throw new Error(authMessage(error.code,language));
+      }
       if(!active())throw new Error(authMessage('ACCOUNT_CHANGED',language));
       const persisted=workspace.current();
       if(persisted.dirty||JSON.stringify(persisted.state?.resumeStudioDraft?.templateEdits)!==JSON.stringify(next.resumeStudioDraft.templateEdits))throw new Error(failure);
@@ -893,7 +913,9 @@ function App() {
       {tabs(['资源中心','我的资源'])}
       {tab==='学习资料库'?<LearningLibrary key={ownerKey} url={url} move={move} link={link} live={SERVER_AUTH}/>
        :<LearningModeSlide key={ownerKey} mode={tab==='我的资源'?'resources':'centre'} url={url}
-        centre={(paneUrl,active)=><><LearningTaskFocus s={s} url={paneUrl} link={link} open={open} startTask={startTask}/><LearningCatalogue live={SERVER_AUTH} active={active} catalog={workspace.catalog} catalogError={workspace.catalogError} retryCatalog={workspace.retryCatalog} s={s} url={paneUrl} move={move} link={link} open={open} precheck={precheck} startTask={startTask}/></>}
+        centre={(paneUrl,active)=><><LearningTaskFocus s={s} url={paneUrl} link={link} open={open} startTask={startTask}/>
+          <LearningCatalogue live={SERVER_AUTH} active={active} catalog={workspace.catalog} catalogError={workspace.catalogError} retryCatalog={workspace.retryCatalog}
+            s={s} url={paneUrl} move={move} link={link} update={update} open={open} precheck={precheck} startTask={startTask}/></>}
         resources={paneUrl=><MyResources s={s} url={paneUrl} move={move} link={link} live={SERVER_AUTH} ownerId={ownerId}/>} />}</>;
   }
   function workPage() {
@@ -1058,9 +1080,26 @@ function App() {
   }
   function reportPage() {
     const resumeClaim=urlObj.searchParams.get('resumeClaim');
-    if(myResume)return <MyResumePage key={authUser?.id||'demo'} s={s} update={update} link={link} persist={persistMyResume}/>;
     if(resumePreview)return <ResumePreviewPage templateMode={urlObj.searchParams.get('template')==='1'} s={s} update={update} link={link} open={open} go={go} tell={tell} initialClaim={resumeClaim}/>;
-    return <ReportWorkspace s={reportState} tab={tab} id={id} accountId={authUser?.id} link={link} open={open} update={update} go={go} tell={tell} createReport={createReport} reportSnapshot={reportSnapshot} defaultBody={defaultBody} tabs={tabs} resumeSection={urlObj.searchParams.get('resumeSection')} resumeClaim={resumeClaim} persistResume={persistMyResume} download={download} />;
+    const report=!myResume&&id?reportState.reports.find(item=>item.id===id):undefined;
+    const content=myResume?
+      <MyResumePage key={authUser?.id||'demo'} s={s} update={update} link={link} persist={persistMyResume}
+        headingRef={reportHeading} editing={editingResume} download={download} initialSection={urlObj.searchParams.get('resumeSection')}
+        onEdit={()=>move(resumeEditorPath,true)}
+        onCloseEditor={()=>{if(normalizeWorkspaceRoute(readBrowserRoute()).to===url)move(myResumePath,true);}}/>:
+      <ReportWorkspace s={reportState} report={report} id={id} accountId={authUser?.id} link={link} open={open} update={update} go={go} tell={tell} reportSnapshot={reportSnapshot} defaultBody={defaultBody}/>;
+    if(!myResume&&id&&!report)return content;
+    return <div className="output-workspace">
+      <div className="report-resume-header" data-report-resume-header="">
+        <PageHead headingRef={reportHeading} title={myResume?'我的简历':'职业综合报告'}
+          description={myResume?undefined:'综合个人评估、目标计划与学习实践，形成岗位建议和项目补充方案。'}/>
+        <SegmentedControl className="tabs" aria-label="页面模式">
+          {React.cloneElement(link('/reports','职业报告'),{'aria-current':myResume?undefined:'page'})}
+          {React.cloneElement(link(resumeEditorPath,'岗位简历'),{'aria-current':myResume?'page':undefined})}
+        </SegmentedControl>
+      </div>
+      <ReportModeSlide key={authUser?.id||'demo'} mode={myResume?'resume':'report'}>{content}</ReportModeSlide>
+    </div>;
   }
   function download(name, text, type = "text/plain;charset=utf-8") {
     const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type }));
@@ -1531,7 +1570,7 @@ function App() {
       <WorkspaceSidebar s={s} page={page[0]} admin={admin} mobile={mobile} collapsed={compactSidebar}
         toggle={sidebarLayout.toggle} go={go} onNavigate={navigateSidebar} open={open} Icon={Icon} navIcons={navIcons} account={accountMenu}/>
     </>}
- <DiscussionEnvironment.Provider value={{state:s,workspace,user:authUser,update,link,open,liveAgent,setTutorActive,closeQuickChee}}><PageGuidanceProvider routeKey={path+tab}><main ref={mainRef} id="main" className={publicRoute ? "publicmain" : `workspace ${!admin?"student-workspace":""} ${path==="/app"?"workbench-home":""} ${path === "/career-map" ? "atlas-workspace" : ""} ${assistantPath && (!tab || tab === "咨询与方案") ? "assistant-workspace" : ""}`}>{SERVER_AUTH&&authUser&&!publicRoute&&<ServerSaveStatus sync={workspace} onDownload={()=>download("职业成长_本页未保存记录.json",JSON.stringify(workspace.current().state||s,null,2),"application/json")} onReload={()=>confirmAction("重新载入账户记录？","这会用服务器最新记录替换本页未保存改动。请先下载本页记录；取消会保留当前输入。",()=>workspace.reload().catch(error=>tell(authMessage(error.code,language))))}/>} {!SERVER_AUTH&&storageRecovery}{!publicRoute && !assistantPath && (<WorkspaceContextBar s={s} path={path} tab={tab} search={urlObj.search} page={pageTitle} parentPage={assessmentSubpage?{to:"/assessment",label:page[2]}:planSubpage?{to:"/plan",label:page[2]}:myResume||resumePreview?{to:resumeEditorPath,label:"岗位简历"}:undefined} admin={admin} hideGuide={path==="/career-map"||planSubpage||projectPage||assessmentSubpage} link={link}/>)}{navigationNotice&&<div role="status" className="notice route-recovery">该页签已不可用，已返回本页默认内容。请从页面页签继续。</div>}<div className={`page-surface surface-${page[0]}`}>{SERVER_AUTH&&authUser&&['/plan','/assessment'].includes(path)&&urlObj.searchParams.get('discussionDraft')&&<DiscussionDraftReview key={authUser.id+urlObj.searchParams.get('discussionDraft')} id={urlObj.searchParams.get('discussionDraft')} state={s} workspace={workspace} link={link} update={update}/>} {content()}</div>{publicRoute&&!assistantPath&&<footer><div className="prototype-bar public-demo-tools">{demoTools}</div></footer>}</main></PageGuidanceProvider></DiscussionEnvironment.Provider>
+ <DiscussionEnvironment.Provider value={{state:s,workspace,user:authUser,update,link,open,liveAgent,setTutorActive,closeQuickChee}}><PageGuidanceProvider routeKey={path+tab}><main ref={mainRef} id="main" className={publicRoute ? "publicmain" : `workspace ${!admin?"student-workspace":""} ${path==="/app"?"workbench-home":""} ${path === "/career-map" ? "atlas-workspace" : ""} ${assistantPath && (!tab || tab === "咨询与方案") ? "assistant-workspace" : ""}`}>{SERVER_AUTH&&authUser&&!publicRoute&&<ServerSaveStatus sync={workspace} onDownload={()=>download("职业成长_本页未保存记录.json",JSON.stringify(workspace.current().state||s,null,2),"application/json")} onReload={()=>confirmAction("重新载入账户记录？","这会用服务器最新记录替换本页未保存改动。请先下载本页记录；取消会保留当前输入。",()=>workspace.reload().catch(error=>tell(authMessage(error.code,language))))}/>} {!SERVER_AUTH&&storageRecovery}{!publicRoute && !assistantPath && (<WorkspaceContextBar s={s} path={path} tab={tab} search={urlObj.search} page={pageTitle} parentPage={assessmentSubpage?{to:"/assessment",label:page[2]}:planSubpage?{to:"/plan",label:page[2]}:resumePreview?{to:myResumePath,label:"我的简历"}:undefined} admin={admin} hideGuide={path==="/career-map"||planSubpage||projectPage||assessmentSubpage} link={link}/>)}{navigationNotice&&<div role="status" className="notice route-recovery">该页签已不可用，已返回本页默认内容。请从页面页签继续。</div>}<div className={`page-surface surface-${page[0]}`}>{SERVER_AUTH&&authUser&&['/plan','/assessment'].includes(path)&&urlObj.searchParams.get('discussionDraft')&&<DiscussionDraftReview key={authUser.id+urlObj.searchParams.get('discussionDraft')} id={urlObj.searchParams.get('discussionDraft')} state={s} workspace={workspace} link={link} update={update}/>} {content()}</div>{publicRoute&&!assistantPath&&<footer><div className="prototype-bar public-demo-tools">{demoTools}</div></footer>}</main></PageGuidanceProvider></DiscussionEnvironment.Provider>
  {!publicRoute&&!projectPage&&!myResume&&!resumePreview&&<FlowNavigation s={s} path={path} tab={tab} search={urlObj.search} link={link} />}
  {!publicRoute&&!projectPage&&(!assessmentSubpage||simulationPage)&&<OperationGuide s={s} path={path} tab={tab} search={urlObj.search} modal={modal?.type} error={error} toast={toast} go={go} hidden={simulationPage}/>}
  {chee.visible && s.logged && <CheeSidebar triggerRef={aiSideTrigger} onClose={()=>setAiSide(false)}

@@ -98,12 +98,13 @@
 
 /* Keep the page title and its mode switch together when both fit comfortably.
    DOM/tab order is unchanged: title/actions, mode switch, then page content. */
+#main.workspace .report-resume-header{display:flow-root;min-width:0}
 @container workspace (min-width:1050px){
- #main.workspace :is(.page-surface,.output-workspace):has(>.screen-heading+.tabs){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:start;align-content:start}
- #main.workspace :is(.page-surface,.output-workspace):has(>.screen-heading+.tabs)>*{grid-column:1/-1;min-width:0}
- #main.workspace :is(.page-surface,.output-workspace):has(>.screen-heading+.tabs)>.screen-heading{grid-column:1;align-items:center;min-height:54px;margin-bottom:20px}
- #main.workspace :is(.page-surface,.output-workspace):has(>.screen-heading+.tabs)>.screen-heading h1{margin:0}
- #main.workspace :is(.page-surface,.output-workspace):has(>.screen-heading+.tabs)>.tabs{grid-column:2;align-self:center;margin:0 0 20px}
+ #main.workspace :is(.page-surface,.output-workspace,.report-resume-header):has(>.screen-heading+.tabs){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:start;align-content:start}
+ #main.workspace :is(.page-surface,.output-workspace,.report-resume-header):has(>.screen-heading+.tabs)>*{grid-column:1/-1;min-width:0}
+ #main.workspace :is(.page-surface,.output-workspace,.report-resume-header):has(>.screen-heading+.tabs)>.screen-heading{grid-column:1;align-items:center;min-height:54px;margin-bottom:20px}
+ #main.workspace :is(.page-surface,.output-workspace,.report-resume-header):has(>.screen-heading+.tabs)>.screen-heading h1{margin:0}
+ #main.workspace :is(.page-surface,.output-workspace,.report-resume-header):has(>.screen-heading+.tabs)>.tabs{grid-column:2;align-self:center;margin:0 0 20px}
  #main.workspace .plan-primary .goal-statement{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
  #main.workspace .plan-primary .goal-statement>.plan-goal-context{margin:0;padding:0 0 0 20px;border-top:0;border-left:1px solid #d3d3d3}
  #main.workspace .plan-primary .goal-statement>button{grid-column:1/-1;justify-self:start}

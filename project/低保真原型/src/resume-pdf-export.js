@@ -1,19 +1,25 @@
 import {PDFDocument, PageSizes, rgb} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import english from './i18n/my-resume-en.json' with {type:'json'};
+import {isResumePhoto} from './resume-photo-model.js';
+import {resumeContactFields} from './resume-contact-fields.js';
 
 const margin = 37;
 const bottomMargin = 42.5;
 const [pageWidth, pageHeight] = PageSizes.A4;
 const contentWidth = pageWidth - 2 * margin;
+const photoWidth = 72;
+const photoHeight = 96;
+const photoGutter = 16;
 const ink = rgb(.145, .161, .196);
 const blue = rgb(.173, .314, .588);
 const body = {size: 11, leading: 16};
 const name = {size: 27, leading: 37};
-const target = {size: 13, leading: 19, color: blue};
 const heading = {size: 16, leading: 23, color: blue};
 const entry = {size: 12, leading: 17};
 const compact = {size: 10.5, leading: 15};
+const contactValue = {...compact, leading: 18};
+const contactLabel = {...contactValue, color: blue};
 const filled = value => typeof value === 'string' && Boolean(value.trim());
 const hasFields = row => Object.entries(row).some(([key,value]) => key !== 'id' && filled(value));
 const join = values => values.filter(filled).join(' | ');
@@ -84,15 +90,16 @@ export async function createResumePdf(resume, language = 'zh') {
     if (text) page.drawText(text, {x, y:cursor - style.size, font, size:style.size, color:style.color || ink});
   }
 
-  function paragraph(value, style = body, bullet = false) {
+  function paragraph(value, style = body, {bullet = false, lineWidth = contentWidth, fieldLabel = '', labelWidth = 0} = {}) {
     if (!filled(value)) return;
-    const indent = bullet ? 13 : 0;
+    const indent = bullet ? 13 : labelWidth;
     const width = text => measure(text, style);
     let firstLine = true;
     for (const row of textValue(value).trim().split('\n')) {
-      for (const line of wrapParagraph(row, contentWidth - indent, width)) {
+      for (const line of wrapParagraph(row, lineWidth - indent, width)) {
         ensureSpace(style.leading);
         if (firstLine && bullet) page.drawCircle({x:margin + 4,y:cursor - style.size + 3,size:1.5,color:ink});
+        if (firstLine && fieldLabel) drawLine(fieldLabel, contactLabel, margin);
         drawLine(line, style, margin + indent);
         cursor -= style.leading;
         firstLine = false;
@@ -128,13 +135,35 @@ export async function createResumePdf(resume, language = 'zh') {
   }
 
   ensureSpace(body.leading);
+  const firstPage = page;
+  const photo = isResumePhoto(resume.photo) ? await pdf.embedJpg(resume.photo) : null;
+  const portrait = photo?.scaleToFit(photoWidth, photoHeight);
+  const header = portrait ? {lineWidth:contentWidth - portrait.width - photoGutter} : undefined;
+  const photoBottom = portrait ? cursor - portrait.height : cursor;
+  if (portrait) page.drawImage(photo, {
+    ...portrait, x:pageWidth - margin - portrait.width, y:photoBottom
+  });
+
   const education = resume.education.filter(hasFields);
   const projects = resume.projects.filter(hasFields);
   const skills = [resume.skills,resume.languages,resume.certifications].filter(filled);
-  const connector = language === 'en' ? ': ' : '：';
-  paragraph(resume.name, name);
-  if (filled(resume.target)) paragraph(label('求职意向') + connector + resume.target, target);
-  paragraph(join([resume.phone,resume.email,resume.portfolio]), compact);
+  const contacts = resumeContactFields(resume).map(field => ({...field, label: textValue(label(field.label))}));
+  paragraph(resume.name, name, header);
+  if (contacts.length) {
+    if (filled(resume.name)) {
+      ensureSpace(contactValue.leading + 9);
+      if (cursor !== pageHeight - margin) {
+        page.drawLine({start:{x:margin,y:cursor},end:{x:margin+27,y:cursor},color:blue,thickness:.65});
+        cursor -= 9;
+      }
+    }
+    const labelWidth = Math.max(...contacts.map(field => measure(field.label, contactLabel))) + 14;
+    for (const field of contacts) {
+      paragraph(field.value, field.key === 'target' ? contactLabel : contactValue,
+        {...header, fieldLabel: field.label, labelWidth});
+    }
+  }
+  if (portrait && page === firstPage) cursor = Math.min(cursor, photoBottom);
 
   if (education.length) {
     section('教育背景');
@@ -143,7 +172,7 @@ export async function createResumePdf(resume, language = 'zh') {
       if (index && cursor < pageHeight - margin) cursor -= 4;
       educationHeader(row.school,row.dates);
       paragraph(join([row.degree,row.major]));
-      for (const detail of (row.details || '').split(/\r?\n/)) paragraph(detail, body, true);
+      for (const detail of (row.details || '').split(/\r?\n/)) paragraph(detail, body, {bullet:true});
     }
   }
   if (projects.length) {
@@ -152,12 +181,12 @@ export async function createResumePdf(resume, language = 'zh') {
       ensureSpace(entry.leading + body.leading + (index ? 4 : 0));
       if (index && cursor < pageHeight - margin) cursor -= 4;
       paragraph(row.title, entry);
-      for (const item of [row.goal,row.contribution,row.result]) paragraph(item, body, true);
+      for (const item of [row.goal,row.contribution,row.result]) paragraph(item, body, {bullet:true});
     }
   }
   if (skills.length) {
     section('技能');
-    for (const skill of skills) paragraph(skill, body, true);
+    for (const skill of skills) paragraph(skill, body, {bullet:true});
   }
   if (filled(resume.summary)) {
     section('个人简介');

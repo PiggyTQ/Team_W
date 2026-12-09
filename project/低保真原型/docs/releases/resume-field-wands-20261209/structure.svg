@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 405" role="img" aria-labelledby="title">
+  <title id="title">简历编辑魔法棒与技能栏局部线框</title>
+  <defs>
+    <g id="field">
+      <rect width="632" height="42" rx="7" fill="#fafafa" stroke="#aaa"/>
+      <rect x="644" width="42" height="42" rx="8" fill="#f1f1f1" stroke="#aaa"/>
+      <path d="m655 26 13-13 4 4-13 13zm10-10 4 4m5-10v6m-3-3h6" fill="none" stroke="#555" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="738" height="403" rx="12" fill="#fff" stroke="#bcbcbc"/>
+  <g font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#333">
+    <text x="26" y="26">项目目标或问题</text><use href="#field" x="26" y="35"/>
+    <text x="26" y="99">本人贡献、方法或工具</text><use href="#field" x="26" y="108"/>
+    <text x="26" y="172">成果</text><use href="#field" x="26" y="181"/>
+    <text x="26" y="252" font-weight="700">个人简介</text><use href="#field" x="26" y="261"/>
+    <text x="26" y="337" font-weight="700">技能</text>
+    <text x="26" y="363">专业技能</text><text x="372" y="363">证书或资格</text>
+    <path d="M26 374h318m28 0h318" stroke="#aaa"/>
+  </g>
+</svg>

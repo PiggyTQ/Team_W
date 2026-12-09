@@ -109,6 +109,38 @@ try{
   assert.equal(await stage(p).count(),0);
   await desktop.context.close();
 
+  const opsGoal={...scenarioState('PT05'),goal:'ops'};
+  const remembered=await pageAt('/learning',{fixture:opsGoal});
+  const r=remembered.page;
+  const direction=pane(r,'centre').locator('#growth-career');
+  const sidebar=r.locator('#workspace-sidebar');
+  await direction.waitFor();
+  assert.equal(await direction.inputValue(),'ops');
+  await direction.selectOption('frontend');
+  await r.waitForURL(url=>url.searchParams.get('career')==='frontend');
+  await sidebar.getByRole('link',{name:'职业报告',exact:true}).click();
+  await r.waitForURL(url=>url.pathname==='/reports');
+  await sidebar.getByRole('link',{name:'学习实践',exact:true}).click();
+  await r.waitForURL(url=>url.pathname==='/learning'&&!url.search);
+  assert.equal(await direction.inputValue(),'frontend');
+  await tabs(r).nth(1).click();await waitIdle(r);
+  await tabs(r).first().click();await waitIdle(r);
+  assert.equal(await direction.inputValue(),'frontend');
+  await r.reload();
+  assert.equal(await direction.inputValue(),'frontend');
+  await r.goto(origin+'/learning?career=data&level=2');
+  assert.equal(await direction.inputValue(),'data');
+  await r.goto(origin+'/learning');
+  assert.equal(await direction.inputValue(),'frontend');
+  await direction.selectOption('all');
+  await r.waitForURL(url=>url.searchParams.get('career')==='all');
+  await r.goto(origin+'/learning');
+  assert.equal(await direction.inputValue(),'all');
+  const goal=await r.evaluate(key=>JSON.parse(localStorage.getItem(key)).goal,KEY);
+  assert.equal(goal,'ops');
+  results.push({case:'project direction survives sidebar return, tabs and reload; explicit links and all directions work'});
+  await remembered.context.close();
+
   const mobile=await pageAt('/learning?tab='+encodeURIComponent('我的资源')+'&source=upload&career=frontend',{width:390,language:'en'});
   await pane(mobile.page,'resources').locator('select').waitFor({state:'attached'});
   assert.equal(await pane(mobile.page,'resources').locator('select').inputValue(),'frontend');
@@ -171,7 +203,7 @@ try{
   }
 
   assert.deepEqual(errors,[]);
-  console.log('PASS learning slide, filters, keyboard, old links, reduced motion and optional account upload.');
+  console.log('PASS learning slide, remembered project direction, keyboard, old links, reduced motion and optional account upload.');
 }finally{
   if(output)await writeFile(join(output,'browser-results.json'),JSON.stringify({results,pageErrors:errors},null,2)+'\n');
   await browser.close();

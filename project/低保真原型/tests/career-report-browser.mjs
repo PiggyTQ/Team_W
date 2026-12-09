@@ -128,7 +128,10 @@ try{
  });
  await check('1920宽屏长文字与岗位简历入口',{width:1920,long:true},async page=>{
   await chapter(page,'background').waitFor();await assertDesktop(page);await capture(page,'1920-综合报告长项目名称');
-  await page.locator('main .tabs').getByRole('link',{name:'岗位简历',exact:true}).click();await page.waitForURL(url=>url.searchParams.get('tab')==='岗位简历');assert.match(await page.locator('main h1').innerText(),/简历/);
+  await page.locator('main .tabs').getByRole('link',{name:'岗位简历',exact:true}).click();
+  await page.waitForURL(url=>url.pathname==='/reports/resume'&&url.searchParams.get('edit')==='1');
+  await page.getByRole('heading',{name:'我的简历',exact:true}).waitFor();
+  await page.locator('.my-resume-form').waitFor();
  });
  await check('英文综合结果桌面展示',{language:'en'},async page=>{
   await chapter(page,'background').waitFor();await assertDesktop(page);await capture(page,'1440-英文综合报告');

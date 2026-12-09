@@ -63,6 +63,17 @@ function readDraft(key, attempt) {
   }
 }
 
+function QuizStepGlyph({name}) {
+  return <svg className="iq-step-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <g fill="currentColor" opacity="0.2">
+      <ellipse cx="15.5" cy="14.5" rx="6.2" ry="6.5"/>
+      <circle cx="17" cy="12" r="5.5" opacity="0.72"/>
+    </g>
+    <use href={`/icons/roundline/${name}.svg#outline`} fill="none" stroke="currentColor"
+      strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>;
+}
+
 function QuizProgress({step, maxPage, showStep, blocked, choose, t}) {
   return <nav aria-label={t('progress')}>
     <ol className="iq-progress">
@@ -71,7 +82,9 @@ function QuizProgress({step, maxPage, showStep, blocked, choose, t}) {
         return <li key={item.label} data-current={step === index} data-complete={complete}
           data-locked={index > maxPage} data-reached={index <= maxPage}>
           <button type="button" className="iq-step" disabled={blocked} onClick={() => choose(index)} aria-current={step === index ? 'step' : undefined}>
-            <span className="iq-step-icon"><InterestIcon name={complete && step !== index ? 'check' : item.icon}/></span>
+            <span className="iq-step-icon">
+              {complete && step !== index ? <InterestIcon name="check"/> : <QuizStepGlyph name={item.icon}/>}
+            </span>
             <span className="iq-step-label">{t(item.label)}</span>
           </button>
         </li>;

@@ -1,3 +1,4 @@
+import {isResumePhoto} from './resume-photo-model.js';
 import {KEY, fresh} from './model.js';
 import {normalizeDiscussion} from './discussion-contract.js';
 import {normalizeSkillStudy} from './skill-tree-model.js';
@@ -50,7 +51,7 @@ function checkedRecord(value,defaults={},types={}){
   });
   return result;
 }
-function claim(value){return checkedRecord(value,{title:'',text:'',contribution:'',skill:'未知',aid:'未说明',status:'待确认',version:1},{careerLinks:normalizeCareerLinks});}
+function claim(value){return checkedRecord(value,{title:'',text:'',contribution:'',skill:'未知',aid:'未说明',status:'待确认',version:1},{careerLinks:normalizeCareerLinks,guidedParts:parts=>fields(parts,{context:'',action:'',outcome:''})});}
 function attempt(value){return checkedRecord(value,{text:'',contribution:'',aid:'未说明',result:'待检查',feedback:'',version:1});}
 function task(value){return checkedRecord(value,{title:'',purpose:'',note:'',draft:'',contribution:'',aid:'未说明',standard:'',check:'未检查',claimStatus:'未形成候选',completed:false,selfcheck:false,version:1,attempts:[],dependsOn:[]},{hours:numeric,completed:bool,selfcheck:bool,attempts:value=>records(value,attempt),dependsOn:strings,atlas:nullable(atlas)});}
 function conversation(value){return checkedRecord(value,{title:'',mode:'职业咨询',messages:[]},{discussion:normalizeDiscussion,messages:value=>records(value,item=>checkedRecord(item,{}, {scope:strings}),false)});}
@@ -58,8 +59,9 @@ function report(value){return checkedRecord(value,{title:'',body:'',claimIds:[]}
 const templateFields='name target phone email portfolio skills languages certifications summary';
 const templateRows={education:'school dates degree major details',projects:'title goal contribution result'};
 function templateLanguage(value){if(value!=='en'&&value!=='zh')invalid();return value;}
+function templatePhoto(value){if(value!==''&&!isResumePhoto(value))invalid();return value;}
 function templateSnapshot(value){
-  const result=fields(value,{},textTypes(templateFields));
+  const result=fields(value,{}, {...textTypes(templateFields),photo:templatePhoto});
   for(const key of templateFields.split(' '))string(result[key]);
   for(const [section,keys] of Object.entries(templateRows)){
     result[section]=records(result[section],row=>{
@@ -71,7 +73,7 @@ function templateSnapshot(value){
 }
 function templateEdits(value){
   const result=fields(value,{},{
-    fields:values=>mapping(values,item=>fields(item,{}, {value:string,refs:strings}))
+    photo:templatePhoto,fields:values=>mapping(values,item=>fields(item,{}, {value:string,refs:strings}))
   });
   for(const [section,keys] of Object.entries(templateRows))if(own(result,section)){
     result[section]=records(result[section],row=>fields(row,{}, {

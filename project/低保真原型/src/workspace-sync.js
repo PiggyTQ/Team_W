@@ -30,6 +30,15 @@ export function createWorkspaceSync({request,onSnapshot,onStatus=()=>{},delay=60
     if(failed)return;
     notify('pending');if(timer)cancel(timer);if(!externalRun)timer=schedule(()=>flush().catch(()=>{}),delay);
   }
+  function discardFailedPatch(revert) {
+    if(!failed?.body||failed.external||inFlight||!latest)return;
+    const remaining=revert(JSON.parse(latest),JSON.parse(failed.body));
+    if(!remaining)return;
+    // Cancel replay of that failed snapshot. Preserve a conflict until the
+    // user reloads, and stage any unrelated changes from the current snapshot.
+    if(!failed.conflict)failed=null;
+    enqueue(remaining);
+  }
   async function flush() {
     if(timer)cancel(timer);timer=null;
     if(externalRun){await externalRun;return flush();}
@@ -101,5 +110,5 @@ export function createWorkspaceSync({request,onSnapshot,onStatus=()=>{},delay=60
   const current=()=>({owner,revision,dirty:dirty(),status,state:latest?JSON.parse(latest):null});
   const disconnect=()=>connect(null);
   const destroy=()=>{stop();owner=null;ready=false;};
-  return {connect,enqueue,flush,applyExternal,retry,reload,refresh,current,disconnect,destroy};
+  return {connect,enqueue,discardFailedPatch,flush,applyExternal,retry,reload,refresh,current,disconnect,destroy};
 }

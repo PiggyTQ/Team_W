@@ -59,6 +59,28 @@ async function finish(page){
   assert.equal(await active(page).count(),1);
 }
 
+async function sampleMode(page,direction){
+  const moving=page.locator(`.report-mode-stage[data-report-slide=${direction}]`);
+  await moving.waitFor();
+  return moving.evaluate(el=>{
+    const slides=el.getAnimations({subtree:true}).filter(animation=>animation.id==='report-mode-slide');
+    slides.forEach(animation=>{animation.pause();animation.currentTime=115;});
+    const left=el.getBoundingClientRect().left;
+    const panes=[...el.children].map(pane=>({
+      x:pane.getBoundingClientRect().left-left,inert:pane.inert,mode:pane.dataset.reportMode,
+    }));
+    return {duration:slides[0]?.effect.getTiming().duration,panes};
+  });
+}
+
+async function finishMode(page){
+  await page.locator('.report-mode-stage').evaluate(el=>{
+    el.getAnimations({subtree:true}).filter(animation=>animation.id==='report-mode-slide').forEach(animation=>animation.finish());
+  });
+  await page.locator('.report-mode-stage[data-report-slide]').waitFor({state:'detached'});
+  assert.equal(await page.locator('[data-report-mode]').count(),1);
+}
+
 async function capture(page,name){
   if(output)await page.screenshot({path:join(output,'actual',name+'.png')});
 }
@@ -118,16 +140,33 @@ try{
   assert.equal(await active(p).getByText('建议依据来自站内技能记录与已保存的兴趣结果，适合用来选择下一项职业体验。',{exact:true}).count(),0);
   assert.equal(await stage(p).getAttribute('data-report-tab-slide'),null);
   assert.equal(await active(p).getAttribute('data-report-section'),'recommendations');
-  const workspaceModes=p.locator('.output-workspace > .tabs > a');
-  await workspaceModes.nth(1).evaluate(button=>button.click());
-  const outer=p.locator('.report-mode-stage[data-report-slide=left]');
-  await outer.waitFor();
-  assert.equal(await outer.evaluate(el=>el.getAnimations({subtree:true}).filter(animation=>animation.id==='report-mode-slide').length),2);
-  await p.locator('.report-mode-stage[data-report-slide]').waitFor({state:'detached'});
+  const workspaceModes=p.locator('[data-report-resume-header]');
+  const reportLink=workspaceModes.getByRole('link',{name:'职业报告',exact:true});
+  const resumeLink=workspaceModes.getByRole('link',{name:'岗位简历',exact:true});
+  const switchBox=await workspaceModes.locator('.tabs').boundingBox();
+  await resumeLink.evaluate(link=>link.click());
+  const reportToResume=await sampleMode(p,'left');
+  assert.equal(reportToResume.duration,320);
+  assert.deepEqual(reportToResume.panes.map(({mode,inert})=>[mode,inert]),[['report',true],['resume',false]]);
+  assert.ok(reportToResume.panes[0].x<0&&reportToResume.panes[1].x>0);
+  assert.deepEqual(await workspaceModes.locator('.tabs').boundingBox(),switchBox);
+  await capture(p,'report-to-resume-desktop-zh');
+  await finishMode(p);
+  await p.locator('.my-resume-form').waitFor();
+  assert.equal(new URL(p.url()).pathname,'/reports/resume');
+  assert.equal(new URL(p.url()).searchParams.get('edit'),'1');
+  assert.equal(await resumeLink.getAttribute('aria-current'),'page');
   await p.goBack();
+  const resumeToReport=await sampleMode(p,'right');
+  assert.deepEqual(resumeToReport.panes.map(({mode,inert})=>[mode,inert]),[['report',false],['resume',true]]);
+  assert.ok(resumeToReport.panes[0].x<0&&resumeToReport.panes[1].x>0);
+  assert.deepEqual(await workspaceModes.locator('.tabs').boundingBox(),switchBox);
+  await capture(p,'resume-to-report-desktop-zh');
+  await finishMode(p);
   await requirements.waitFor();
-  await p.locator('.report-mode-stage[data-report-slide]').waitFor({state:'detached'});
-  results.push({case:'old details deep link, outer slide and browser Back'});
+  assert.equal(await reportLink.getAttribute('aria-current'),'page');
+  assert.equal(await p.locator('.my-resume-form').count(),0);
+  results.push({case:'old details deep link, direct resume editing and browser Back',reportToResume,resumeToReport});
   await desktop.context.close();
 
   const mobile=await setup({width:390,language:'en',path:'/reports#interests'});
@@ -141,10 +180,14 @@ try{
   assert.equal(await active(n).getAttribute('data-report-section'),ids[0]);
   assert.equal(await stage(n).getAttribute('data-report-tab-slide'),null);
   assert.equal(await stage(n).evaluate(el=>el.getAnimations({subtree:true}).filter(animation=>animation.id==='report-tab-slide').length),0);
+  await n.locator('[data-report-resume-header] a[href="/reports/resume?edit=1"]').click();
+  await n.locator('.my-resume-form').waitFor();
+  assert.equal(await n.locator('.report-mode-stage').getAttribute('data-report-slide'),null);
+  assert.equal(await n.locator('[data-report-mode]').count(),1);
   results.push({case:'390 px English and reduced-motion interruption',narrow,geometry:narrowGeometry});
   await mobile.context.close();
   assert.deepEqual(errors,[]);
-  console.log('PASS report tab slide, persistent panels, outer mode slide, old links and reduced motion.');
+  console.log('PASS report module and page slides, persistent panels, direct resume entry, old links and reduced motion.');
 } finally {
   if(output)await writeFile(join(output,'browser-results.json'),JSON.stringify({results,pageErrors:errors},null,2)+'\n');
   await browser.close();

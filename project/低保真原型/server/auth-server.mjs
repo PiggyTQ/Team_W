@@ -11,6 +11,7 @@ import {createKnowledgeStore} from './knowledge-store.mjs';
 import {createPublicTranslations} from './public-translations.mjs';
 import {agentFromEnvironment} from './agent/service.mjs';
 import {createWorkStyleSummaries} from './agent/work-style-summary.mjs';
+import {RESUME_REWRITE_VERSION} from './agent/resume-rewrite.mjs';
 import {createAgentWorkflow} from './agent/workflow.mjs';
 import {createDiscussionWorkflow} from './agent/discussion-workflow.mjs';
 import {CHAT_AGENT_BODY_BYTES} from '../src/chat-attachments-contract.js';
@@ -123,7 +124,7 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
     const send=(status,body)=>{res.statusCode=status;res.end(body===undefined?undefined:JSON.stringify(body));};
     try {
       const path=new URL(req.url,'http://localhost').pathname;
-      if(req.method==='GET'&&['/api/health','/api/ready'].includes(path)){send(200,{...business.ready(),resumeReviewVersion:RESUME_REVIEW_VERSION});return;}
+      if(req.method==='GET'&&['/api/health','/api/ready'].includes(path)){send(200,{...business.ready(),resumeReviewVersion:RESUME_REVIEW_VERSION,resumeRewriteVersion:RESUME_REWRITE_VERSION});return;}
       if(!path.startsWith('/api/'))throw failure('NOT_FOUND',404);
       if(production&&!(trustProxy&&req.headers['x-forwarded-proto']==='https'))throw failure('INSECURE_TRANSPORT',403);
       if(req.headers.origin&&req.headers.origin!==origin)throw failure('CSRF_REJECTED',403);
@@ -235,12 +236,16 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
           const action=path.split('/').at(-1),data=await readJSON(req,8192);
           send(200,workflow[action](user.id,data));return;
         }
-        if(req.method==='POST'&&path==='/api/agent/respond'){
+        if(req.method==='POST'&&['/api/agent/respond','/api/resume/rewrite'].includes(path)){
+          const rewrite=path==='/api/resume/rewrite';
+          const action=rewrite?'rewriteResume':'respond';
+          if(rewrite&&typeof agent[action]!=='function')throw failure('AI_NOT_CONFIGURED',503);
           limitAgentProvider(user.id);
-          const data=await readJSON(req,CHAT_AGENT_BODY_BYTES),controller=new AbortController();
+          const data=await readJSON(req,rewrite?32768:CHAT_AGENT_BODY_BYTES),controller=new AbortController();
           const cancel=()=>{if(!res.writableEnded)controller.abort();};
           res.on('close',cancel);
-          try{send(200,await agent.respond(user.id,data,{signal:controller.signal,stillAuthorized:()=>session(req)?.id===user.id}));}
+          if(res.destroyed)cancel();
+          try{send(200,await agent[action](user.id,data,{signal:controller.signal,stillAuthorized:()=>session(req)?.id===user.id}));}
           finally{res.removeListener('close',cancel);}
           return;
         }

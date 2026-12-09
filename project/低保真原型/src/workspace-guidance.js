@@ -1,4 +1,4 @@
-import {myResumePath,resumePreviewPath} from './route-model.js';
+import {myResumePath,resumeEditorPath,resumePreviewPath} from './route-model.js';
 import {confirmed} from './model.js';
 import {practiceDestination,taskRoute} from './flow-navigation.js';
 
@@ -25,13 +25,13 @@ export function workspaceGuide(s,path,tab='',search=''){
  const make=(stage,purpose,input,output,note,to,label)=>({stage,purpose,input,output,note,to,label});
  if(path==='/app')return make(null,'处理当前重点，接着已有记录继续','查看待确认材料、当前任务和每周可用时间；没有记录时可先整理经历或预览小实践。','本人确认材料、实际行动记录与可回看的阶段版本。','首页只汇总已保存记录；进入页面不会自动确认材料、创建任务或改变目标。','/assessment','查看已有材料');
  if(path==='/careers'){
-  if(tab==='我的机会')return make(0,'跟进你关注的岗位','本人收藏的岗位与实际发生的申请、面试记录。','岗位笔记、准备任务和本人记录的申请进展。','收藏或导出简历不会自动变成已投递。','/reports?tab=岗位简历','整理岗位简历');
+  if(tab==='我的机会')return make(0,'跟进你关注的岗位','本人收藏的岗位与实际发生的申请、面试记录。','岗位笔记、准备任务和本人记录的申请进展。','收藏或导出简历不会自动变成已投递。',resumeEditorPath,'整理岗位简历');
   if(tab==='企业与岗位'||tab==='薪酬参考')return make(0,'先核对岗位要求与资料来源','岗位信息、来源和适用范围；不确定的信息保留未知。','值得继续研究的岗位，以及需要准备的材料。','岗位研究资料供参考。实际招聘和薪酬以发布方为准。','/careers?tab=我的机会','查看我的机会');
   return make(0,'看懂工作，再比较方向','无需简历；先选感兴趣的职业，了解任务和典型产物。','职业候选、选择理由和待验证的问题。','比较或收藏不会更改主目标，确认目标需要另行操作。','/careers?tab=比较','选择方向进行比较');
  }
  if(path==='/assessment'){
   if(tab==='综合评估')return make(1,'从评估结果中选择想进一步了解的职业','本人确认的经历、已选兴趣和技能自评。','结合评估依据的职业建议与探索入口。','查看建议不会改变已有职业目标。','/careers','继续探索职业');
-  if(tab==='当前简历')return make(1,'按目标整理当前简历','已有 PDF 简历，或可选用的本人确认材料。','按目标分别保存的原稿与简历版本。','上传只提取原文，候选段落需逐项确认。设为当前不会自动投递。','/reports?tab=岗位简历','打开简历编辑台');
+  if(tab==='当前简历')return make(1,'按目标整理当前简历','已有 PDF 简历，或可选用的本人确认材料。','按目标分别保存的原稿与简历版本。','上传只提取原文，候选段落需逐项确认。设为当前不会自动投递。',resumeEditorPath,'打开简历编辑台');
   if(tab==='原文确认')return make(1,'逐项核对经历原文与本人贡献','已手填或导入的候选材料，以及本人贡献说明。','本人确认的材料及可复用范围。',pending?'仍有材料待核对。未确认内容暂不参与评估，进入下一页也不会代为确认。':'没有材料也可以先了解规则；确认声明与实际核验分别记录。','/assessment?tab=四维与差距','查看职业评估');
   if(tab==='四维与差距')return make(1,'分清已有依据和需要验证的内容','选择对照职业；可复用本人确认材料，缺项保留未知。','带有材料引用的模拟对照，以及下一步要回答的问题。',s.analysisStale?'已有依据发生变化，请先复查。本页跳转不会更新分析或覆盖旧报告。':'对照职业与主目标分开；查看结果不会改变你的目标。','/plan','带着问题安排计划');
   if(tab==='成果档案')return make(1,'回看自己的材料与成果','本人记录的经历、产物和贡献；可返回原文修订。','可供评估、报告与简历选择的材料。','候选、本人确认和实际核验是不同状态。','/assessment?tab=原文确认','回到原文确认');

@@ -1,0 +1,88 @@
+{
+  "title": {"zh": "联调报名接口 v2", "en": "Integrate registration contract v2"},
+  "brief": {
+    "zh": "从前端接手活动报名接口。v2 接收 email 与报名去重键 key。修订旧字段，验证响应丢失后的安全重试，再把复现证据交给后端和测试。",
+    "en": "Take over the registration client. API v2 expects email and a deduplication key. Replace the retired field, verify retries after a lost response, and hand reproduction evidence to backend and testing."
+  },
+  "steps": [
+    {
+      "zh": "以实施角色记录两条验收条件。一个报名意图只生成一条记录；换邮箱后建立新的报名意图。用起始页面观察请求正文和 422。",
+      "en": "Record two acceptance conditions as the implementation lead. One registration intent yields one record. A different email starts a new intent. Inspect the starter request body and its 422."
+    },
+    {
+      "zh": "从后端接受 v2 契约。发送 email 与 key，对照 201 的成功路径；不要在同一请求中继续附送旧 mail 字段。",
+      "en": "Adopt backend contract v2. Send email and key and follow the 201 success path. Remove the retired mail field from that request."
+    },
+    {
+      "zh": "模拟服务保存后响应丢失。将 key 绑定到当前报名意图，同一邮箱重试沿用原 key。换邮箱后使用新 key。保持错误提示可读，提交失败仍能重试。",
+      "en": "Simulate a reply lost after the service saves. Bind the key to the current intent and reuse it on retry for the same email. Allocate a new key for a different email. Keep errors readable and retries available."
+    },
+    {
+      "zh": "给测试留一条联合交接。写明错误的请求字段、修复后的请求和响应、重试前后的 key、记录数，以及用原包回环服务复验的步骤。",
+      "en": "Leave an integration handoff for testing. Include the original field mismatch, corrected request and response, keys and record counts across retry, and steps to retest with the package's loopback service."
+    }
+  ],
+  "cases": [
+    {
+      "id": "contract-v2",
+      "title": {"zh": "前端使用 v2 字段并得到首条记录", "en": "The client uses v2 and registers once"},
+      "actions": [
+        {"type": "fill", "selector": "#email", "value": "learner@example.test"},
+        {"type": "click", "selector": "#submit"},
+        {"type": "assert", "selector": "#submit", "disabled": true},
+        {"type": "assert", "selector": "#sent-field", "text": "email"},
+        {"type": "wait", "ms": 400},
+        {"type": "assert", "selector": "#form-status", "attribute": "data-state", "equals": "registered"},
+        {"type": "assert", "selector": "#response-code", "text": "201"},
+        {"type": "assert", "selector": "#records", "text": "1"}
+      ]
+    },
+    {
+      "id": "same-intent-retry",
+      "title": {"zh": "响应丢失时沿用同一去重键", "en": "Reuse the key after a lost reply"},
+      "actions": [
+        {"type": "fill", "selector": "#email", "value": "retry@example.test"},
+        {"type": "select", "selector": "#mode", "value": "lost-response"},
+        {"type": "click", "selector": "#submit"},
+        {"type": "wait", "ms": 400},
+        {"type": "assert", "selector": "#response-code", "text": "TIMEOUT"},
+        {"type": "assert", "selector": "#request-key", "text": "registration-1"},
+        {"type": "assert", "selector": "#records", "text": "1"},
+        {"type": "assert", "selector": "#email", "value": "retry@example.test"},
+        {"type": "click", "selector": "#submit"},
+        {"type": "wait", "ms": 400},
+        {"type": "assert", "selector": "#form-status", "attribute": "data-state", "equals": "registered"},
+        {"type": "assert", "selector": "#request-key", "text": "registration-1"},
+        {"type": "assert", "selector": "#records", "text": "1"},
+        {"type": "assert", "selector": "#attempts", "text": "2"}
+      ]
+    },
+    {
+      "id": "new-intent",
+      "title": {"zh": "新的报名意图使用独立的键", "en": "A new registration intent gets its own key"},
+      "actions": [
+        {"type": "fill", "selector": "#email", "value": "first@example.test"},
+        {"type": "click", "selector": "#submit"},
+        {"type": "wait", "ms": 400},
+        {"type": "assert", "selector": "#records", "text": "1"},
+        {"type": "fill", "selector": "#email", "value": "second@example.test"},
+        {"type": "click", "selector": "#submit"},
+        {"type": "wait", "ms": 400},
+        {"type": "assert", "selector": "#request-key", "text": "registration-2"},
+        {"type": "assert", "selector": "#response-code", "text": "201"},
+        {"type": "assert", "selector": "#records", "text": "2"}
+      ]
+    },
+    {
+      "id": "invalid-email",
+      "title": {"zh": "本地拦截无效邮箱，服务记录为零", "en": "Reject invalid email before sending a request"},
+      "actions": [
+        {"type": "fill", "selector": "#email", "value": "invalid-email"},
+        {"type": "click", "selector": "#submit"},
+        {"type": "assert", "selector": "#email", "attribute": "aria-invalid", "equals": "true", "focusRequested": true},
+        {"type": "assert", "selector": "#attempts", "text": "0"},
+        {"type": "assert", "selector": "#records", "text": "0"}
+      ]
+    }
+  ]
+}

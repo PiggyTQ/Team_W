@@ -3,7 +3,7 @@ import {uid} from './model';
 import {resumeUnavailable} from './completion-model';
 import {createResumeVersion,resumeReadiness,savedResumeTitle} from './output-workspace-model';
 import {resumeStudioDraft,reviseResumeStudio} from './report-studio-model';
-import {myResumePath,resumeEditorPath} from './route-model';
+import {resumeClaimSourcePath,resumeEditorPath} from './route-model';
 import {useLanguage} from './i18n/render';
 import {buildMyResumeDocument} from './my-resume-model';
 import {MyResumePaper} from './MyResumeDocument';
@@ -37,11 +37,10 @@ export default function ResumePreviewPage({s,update,link,open,go,tell,initialCla
    tell('简历版本已保存，可预览打印；没有自动投递。');
   }catch(failure){setError(failure.message);}
  };
- const sourcePath=id=>resumeEditorPath+'&resumeSection=projects&resumeClaim='+encodeURIComponent(id);
  const previewFact=(claim)=><section className="output-resume-experience" data-claim-id={claim.id} key={claim.id}>
   <header>
    <h4 translate="no">{claim.title}</h4>
-   {link(sourcePath(claim.id),<>依据 [{facts.indexOf(claim)+1}]<span className="sr-only" translate="no"> · {claim.title}</span></>,'resume-citation')}
+   {link(resumeClaimSourcePath(claim.id),<>依据 [{facts.indexOf(claim)+1}]<span className="sr-only" translate="no"> · {claim.title}</span></>,'resume-citation')}
   </header>
   <p translate="no">{claim.text}</p>
   {claim.contribution&&<p>本人贡献：<span translate="no">{claim.contribution}</span></p>}
@@ -49,14 +48,14 @@ export default function ResumePreviewPage({s,update,link,open,go,tell,initialCla
  const confirmedExpressions=expressions.filter(row=>row.confirmed);
  const revise=version=>{
   update(previous=>reviseResumeStudio(previous,version));
-  go(version.templateSnapshot?myResumePath:resumeEditorPath);
+  go(resumeEditorPath);
  };
  return <div className="output-workspace">
   <section className="output-resume resume-three-sections resume-preview-page" aria-labelledby="resume-preview-title">
    <header className="resume-preview-page-heading">
     <h1 id="resume-preview-title" ref={heading} tabIndex={-1}>{templateMode?'简历版本管理':'成稿预览'}</h1>
     <div className="resume-preview-page-actions">
-     {link(templateMode?myResumePath:resumeEditorPath,'返回简历编辑','button')}
+     {link(resumeEditorPath,'返回简历编辑','button')}
      <button type="button" className="primary" disabled={saved} onClick={save}>{saved?'简历版本已保存':'保存简历版本'}</button>
     </div>
    </header>
@@ -71,15 +70,15 @@ export default function ResumePreviewPage({s,update,link,open,go,tell,initialCla
     {confirmedExpressions.length>0&&<section className="output-confirmed-wording">
      <h4>岗位相关表达 · 本人确认</h4>
      {confirmedExpressions.map(row=><div key={row.key}>
-      <p translate="no">{row.wording}</p>{link(sourcePath(row.claimIds[0]),'查看关联依据')}
+      <p translate="no">{row.wording}</p>{link(resumeClaimSourcePath(row.claimIds[0]),'查看关联依据')}
      </div>)}
     </section>}
     {!facts.length&&!education.length&&<div className="output-paper-empty">
      <h4>暂无选入内容</h4>
      <p>从已确认的学历背景或项目经历中选择要写进简历的内容。</p>
      <div className="resume-paper-links">
-      {link(resumeEditorPath+'&resumeSection=education','选择学历背景','button')}
-      {link(resumeEditorPath+'&resumeSection=projects','选择项目经历','button')}
+      {link(resumeEditorPath+'&resumeSection=education','学历背景','button')}
+      {link(resumeEditorPath+'&resumeSection=projects','项目经历','button')}
      </div>
     </div>}
    </article>}

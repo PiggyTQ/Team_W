@@ -1,3 +1,4 @@
+import {resumeEditorPath} from './route-model.js';
 import ProductIcon from './ProductIcon';
 import React,{useState} from 'react';
 import {confirmed,learning} from './model';
@@ -112,6 +113,6 @@ export function DashboardRecords({s,link,open,Icon}){
    {latest?<div className="workbench-saved-report"><span className="workbench-record-icon"><Icon name="file" size={22}/></span><div><p>{latest.title}</p><span>保存版本 v{latest.version}</span></div>{link('/reports/'+encodeURIComponent(latest.id),'打开保存版本')}</div>:<div className="workbench-inline-empty"><p>让选择与行动，留下阶段记录。</p><span>整理选择理由与行动记录，保留阶段版本。</span>{link('/reports','查看报告结构 →')}</div>}
    {reading&&<div className="home-reading-resume"><Icon name="book" size={20}/><div><span>继续上次阅读</span><p>{learning.find(item=>item.id===reading)?.title}</p></div><button onClick={()=>open('reading',{template:reading,chapter:s.reading[reading]?.chapter||0})}>继续阅读</button></div>}
   </section>
-  <section className="workbench-panel" data-record="resumes"><header className="workbench-panel-heading"><h2 className="workbench-panel-title">岗位简历</h2><Icon name="file" size={20}/></header><div className="dashboard-resume-preview" aria-hidden="true"><span/><span/><span/></div><div className="workbench-inline-empty"><p>{s.resumes.length?`${s.resumes.length} 个已保存版本`:'尚未保存简历'}</p>{link('/reports?tab=岗位简历','进入简历工作台 →')}</div></section>
+  <section className="workbench-panel" data-record="resumes"><header className="workbench-panel-heading"><h2 className="workbench-panel-title">岗位简历</h2><Icon name="file" size={20}/></header><div className="dashboard-resume-preview" aria-hidden="true"><span/><span/><span/></div><div className="workbench-inline-empty"><p>{s.resumes.length?`${s.resumes.length} 个已保存版本`:'尚未保存简历'}</p>{link(resumeEditorPath,'进入简历工作台 →')}</div></section>
  </div>;
 }

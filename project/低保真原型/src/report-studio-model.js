@@ -25,11 +25,12 @@ export function targetResumeStudio(s,target){
 }
 export function reviseResumeStudio(s,resume){
  const next=targetResumeStudio(s,resume.target||''),facts=confirmed(s),education=educationFacts(s);
+ const templateEdits=resume.templateSnapshot?.photo?{...resume.templateEdits,photo:resume.templateSnapshot.photo}:resume.templateEdits;
  const name=resume.nameOverride??(resume.name===resume.profileSnapshot?.name?'':resume.name||'');
  return {...next,resumeStudioDraft:{...next.resumeStudioDraft,name,sourceResumeId:resume.id,
    claimIds:resume.claimIds.filter(id=>facts.some(fact=>fact.id===id)),
    educationIds:(resume.educationFacts||[]).filter(record=>education.some(fact=>fact.id===record.id)).map(record=>record.id),
-   templateEdits:resume.templateEdits,templateLanguage:resume.templateLanguage,
+   templateEdits,templateLanguage:resume.templateLanguage,
    placements:resume.placements||{},includeProfile:!!resume.profileSnapshot,tailoring:{}}};
 }
 export function selectResumeFact(d,id,selected){

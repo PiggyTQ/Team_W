@@ -77,19 +77,45 @@ function BackgroundCard({s, link}) {
   </section>;
 }
 
+function SkillRecordGroup({mastered, skills}) {
+  const heading = useId();
+
+  return <section className="career-report-skill-group" data-mastered={mastered} aria-labelledby={heading}>
+    <header>
+      <h5 id={heading}>
+        <ProductIcon name={mastered ? 'check' : 'puzzle'} size={17} accent={false}/>
+        <span>{mastered ? '已掌握拼图' : '未掌握拼图'}</span>
+      </h5>
+      <strong className="career-report-module-count">{skills.length}</strong>
+    </header>
+    {skills.length ? <ul className="career-report-skill-tiles" role="list">
+      {skills.map(({id, name, level}) => <li key={id}>
+        <span className="career-report-skill-name">{displayPublicText(name)}</span>
+        <span className="career-report-skill-level">{displayPublicText(level)}</span>
+      </li>)}
+    </ul> : <p>{mastered ? '暂无已掌握技能。' : '此方向的技能均已掌握。'}</p>}
+  </section>;
+}
+
 function SkillsCard({s, passedSkills, link}) {
   const heading = useId();
   const language = useLanguage();
-  const {masteredCount, unmasteredCount, recordedCount} = capabilityPuzzleState(assessmentCareerFor(s).id, s.preferences);
+  const career = assessmentCareerFor(s);
+  const {skills, recordedCount} = capabilityPuzzleState(career.id, s.preferences);
+  const mastered = skills.filter(skill => skill.selfRating === true);
+  const unmastered = skills.filter(skill => skill.selfRating !== true);
 
   return <section className="career-report-module-card" data-tone="blue" aria-labelledby={heading}>
     <CardHeading id={heading} icon="puzzle" title="技能记录"
       action={link(assessmentSectionLink('analysis'), '查看能力评估', 'career-report-module-link')}/>
-    <h4>能力拼图记录</h4>
-    <dl className="career-report-module-facts" data-layout="counts">
-      <div><dt>已掌握拼图</dt><dd>{masteredCount}</dd></div>
-      <div><dt>未掌握拼图</dt><dd>{unmasteredCount}</dd></div>
-    </dl>
+    <div className="career-report-skill-heading">
+      <h4>能力拼图记录</h4>
+      <span>{displayPublicText(career.name)}</span>
+    </div>
+    <div className="career-report-skill-groups">
+      <SkillRecordGroup mastered skills={mastered}/>
+      <SkillRecordGroup mastered={false} skills={unmastered}/>
+    </div>
     {!!passedSkills.length && <>
       <h4><span>已通过的技能检验</span>{' '}<span className="career-report-module-count">{passedSkills.length}</span></h4>
       <ul className="career-report-module-list">{passedSkills.slice(0, 3).map(skill => <li key={skill.id}>
@@ -105,7 +131,7 @@ function SkillsCard({s, passedSkills, link}) {
 }
 
 export function CareerReportAbilityPanel({s, evidence, link}) {
-  return <div className="career-report-module-grid">
+  return <div className="career-report-module-grid" data-layout="ability">
     <SkillsCard s={s} passedSkills={evidence?.passedSkills || []} link={link}/>
     <BackgroundCard s={s} link={link}/>
   </div>;

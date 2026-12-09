@@ -1,6 +1,6 @@
 import {addClaim, fresh} from './model.js';
 import {educationFacts, saveEducation} from './completion-model.js';
-import {experienceTypes} from './experience-writing-model.js';
+import {composeGuidedExperience,experienceTypes} from './experience-writing-model.js';
 import {saveResumeProfile} from './resume-content-model.js';
 import {resumeSegments, sameResumeSource, storeResumeImport} from './resume-import-model.js';
 
@@ -19,7 +19,7 @@ const roleLine = /^(?:团队成员|项目成员|实验室成员|负责人|项目
 const trailingRole = new RegExp('\\s+'+roleLine.source.slice(1),'i');
 const explicitTitle = /^(?:项目名称|公司名称|机构名称|project name|company)\s*[:：]\s*/i;
 const numberedDetail = /^(?:负责|参与|独立|协助|使用|通过|完成|搭建|实现|设计了|开发了|组织了|优化了|撰写|基于|(?:built|wrote|led|used|developed|created|implemented)\b)/i;
-const competitionTitle = /(?:竞赛|大赛|比赛|联赛|挑战赛|设计赛|创新赛|创意赛|\bcontest|\bcompetition|\bhackathon)$/i;
+export const competitionTitle = /(?:竞赛|大赛|比赛|联赛|挑战赛|设计赛|创新赛|创意赛|\bcontest|\bcompetition|\bhackathon)$/i;
 const degreePatterns = [/博士|\bph\.?d\.?\b|doctorate/i, /硕士|\bmaster\b/i, /本科|学士|\bbachelor\b/i, /专科|\bassociate\b/i];
 const bulletMarker = /^\s*[•●◉▪·*-]\s+|^\s*[•●◉▪·]\s*/;
 const awardName = /奖|荣誉|\b(?:award|honou?r|scholarship|prize|medal|place)\b/i;
@@ -99,7 +99,7 @@ function readEducation(text) {
     courses:joinWrappedLines(courseLines)};
 }
 
-function joinWrappedLines(lines) {
+export function joinWrappedLines(lines) {
   return lines.reduce((text,line)=>{
     const joinsChinese=/[\p{Script=Han}、，。；：！？（【《]$/u.test(text)&&/^[\p{Script=Han}、，。；：！？）】》]/u.test(line);
     return text+(!text||joinsChinese?'':' ')+line;
@@ -209,6 +209,10 @@ function candidateFrom(draft) {
   const candidate = {title:bounded(draft?.title,160), text:bounded(draft?.text,120000), type:draft?.type,
     contribution:bounded(draft?.contribution,120000), skill:bounded(draft?.skill) || '未知', aid:bounded(draft?.aid) || '未说明'};
   if (!candidate.title || !candidate.text || !experienceTypes.includes(candidate.type)) throw Error('请填写经历标题、正文并选择经历类型。');
+  if (draft.guidedParts) {
+    const parts = Object.fromEntries(['context','action','outcome'].map(key=>[key,bounded(draft.guidedParts[key],120000)]));
+    if (parts.action && composeGuidedExperience(parts) === candidate.text) candidate.guidedParts = parts;
+  }
   return candidate;
 }
 

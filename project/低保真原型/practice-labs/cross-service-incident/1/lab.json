@@ -1,0 +1,281 @@
+{
+  "title": {
+    "zh": "服务发布与故障联合演练",
+    "en": "Service release and incident handoff"
+  },
+  "brief": {
+    "zh": "你负责前端发布验证。用本地合成探针对照灰度与回退结果，保留人工复现记录，并把可执行的失败线索交给接手同事。",
+    "en": "You own the front-end release check. Compare canary and rollback signals, preserve your reproduction notes, and hand over an actionable failure report."
+  },
+  "steps": [
+    {
+      "zh": "先复现灰度探针暂时不可用。重试要保留版本和复现备注。",
+      "en": "Reproduce the transient canary probe failure. Retry without losing the chosen version or reproduction notes."
+    },
+    {
+      "zh": "核算错误率并核对报名成功。回退后的错误率低于 1% 但报名失败时，继续处理。",
+      "en": "Compare the request error rate and registration outcome. A post-rollback error rate below 1% is insufficient when registration still fails."
+    },
+    {
+      "zh": "发现新增报名后关闭演练中的回退操作。允许切换版本时，保留草稿并清掉旧结果，等待本版本复验。",
+      "en": "Block the rollback control when new registrations exist. When switching versions is allowed, retain the draft, invalidate old results and verify the selected version."
+    },
+    {
+      "zh": "记录交接，包含当前版本、请求量和失败数、报名状态、后续负责方及本人复现说明。",
+      "en": "Record the version, requests and failures, registration result, next owner and your reproduction notes in the handoff."
+    }
+  ],
+  "cases": [
+    {
+      "id": "stable-baseline",
+      "title": {
+        "zh": "稳定版本的技术和报名两项均通过",
+        "en": "Stable release passes both technical and registration checks"
+      },
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#probe"
+        },
+        {
+          "type": "wait",
+          "ms": 160
+        },
+        {
+          "type": "assert",
+          "selector": "#rate",
+          "text": "0.50%"
+        },
+        {
+          "type": "assert",
+          "selector": "#registration",
+          "text": "Passed"
+        },
+        {
+          "type": "assert",
+          "selector": "#status",
+          "attribute": "data-state",
+          "equals": "pass"
+        },
+        {
+          "type": "assert",
+          "selector": "#rollback",
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "id": "canary-retry",
+      "title": {
+        "zh": "灰度读取失败，重试同版本并保留备注",
+        "en": "Retry the canary transport fault without switching version or losing notes"
+      },
+      "actions": [
+        {
+          "type": "select",
+          "selector": "#version",
+          "value": "v2"
+        },
+        {
+          "type": "fill",
+          "selector": "#draft",
+          "value": "保留报名复现备注"
+        },
+        {
+          "type": "click",
+          "selector": "#probe"
+        },
+        {
+          "type": "assert",
+          "selector": "#metrics",
+          "attribute": "aria-busy",
+          "equals": "true"
+        },
+        {
+          "type": "wait",
+          "ms": 220
+        },
+        {
+          "type": "assert",
+          "selector": "#fault:not([hidden])",
+          "count": 1
+        },
+        {
+          "type": "assert",
+          "selector": "#record",
+          "disabled": true
+        },
+        {
+          "type": "click",
+          "selector": "#retry"
+        },
+        {
+          "type": "wait",
+          "ms": 230
+        },
+        {
+          "type": "assert",
+          "selector": "#version",
+          "value": "v2"
+        },
+        {
+          "type": "assert",
+          "selector": "#rate",
+          "text": "8.00%"
+        },
+        {
+          "type": "assert",
+          "selector": "#registration",
+          "text": "Failed"
+        },
+        {
+          "type": "assert",
+          "selector": "#draft",
+          "value": "保留报名复现备注"
+        },
+        {
+          "type": "assert",
+          "selector": "#status",
+          "attribute": "data-state",
+          "equals": "hold"
+        }
+      ]
+    },
+    {
+      "id": "failed-business-after-rollback",
+      "title": {
+        "zh": "回退后错误率降到阈值内，报名失败仍需交接",
+        "en": "Healthy error rate after rollback still requires handoff when registration fails"
+      },
+      "actions": [
+        {
+          "type": "select",
+          "selector": "#version",
+          "value": "rollback"
+        },
+        {
+          "type": "fill",
+          "selector": "#draft",
+          "value": "两次报名写入，仍复现失败"
+        },
+        {
+          "type": "click",
+          "selector": "#probe"
+        },
+        {
+          "type": "wait",
+          "ms": 165
+        },
+        {
+          "type": "assert",
+          "selector": "#rate",
+          "text": "0.43%"
+        },
+        {
+          "type": "assert",
+          "selector": "#new-count",
+          "text": "2"
+        },
+        {
+          "type": "assert",
+          "selector": "#status",
+          "attribute": "data-state",
+          "equals": "hold"
+        },
+        {
+          "type": "assert",
+          "selector": "#rollback",
+          "disabled": true
+        },
+        {
+          "type": "click",
+          "selector": "#record"
+        },
+        {
+          "type": "assert",
+          "selector": "#handoff",
+          "value": "Version=rollback; requests=700; errors=3\nRegistration=failed; new records=2\nNext: 交后端复核报名 / Backend to verify registration\n两次报名写入，仍复现失败"
+        }
+      ]
+    },
+    {
+      "id": "rollback-recheck",
+      "title": {
+        "zh": "切回稳定版本后保留草稿并要求重新核对",
+        "en": "Switch to stable, keep the draft and require a fresh probe"
+      },
+      "actions": [
+        {
+          "type": "select",
+          "selector": "#version",
+          "value": "v2"
+        },
+        {
+          "type": "fill",
+          "selector": "#draft",
+          "value": "请核对同一条报名"
+        },
+        {
+          "type": "click",
+          "selector": "#probe"
+        },
+        {
+          "type": "wait",
+          "ms": 205
+        },
+        {
+          "type": "click",
+          "selector": "#retry"
+        },
+        {
+          "type": "wait",
+          "ms": 205
+        },
+        {
+          "type": "click",
+          "selector": "#rollback"
+        },
+        {
+          "type": "assert",
+          "selector": "#draft",
+          "value": "请核对同一条报名"
+        },
+        {
+          "type": "assert",
+          "selector": "#version",
+          "value": "v1"
+        },
+        {
+          "type": "assert",
+          "selector": "#status",
+          "attribute": "data-state",
+          "equals": "idle"
+        },
+        {
+          "type": "assert",
+          "selector": "#rate",
+          "text": "—"
+        },
+        {
+          "type": "assert",
+          "selector": "#record",
+          "disabled": true
+        },
+        {
+          "type": "click",
+          "selector": "#probe"
+        },
+        {
+          "type": "wait",
+          "ms": 150
+        },
+        {
+          "type": "assert",
+          "selector": "#status",
+          "attribute": "data-state",
+          "equals": "pass"
+        }
+      ]
+    }
+  ]
+}

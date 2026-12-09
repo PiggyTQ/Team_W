@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>报名接口交接</title>
+  <style>
+    :root { color-scheme: light; font: 1rem/1.5 system-ui, sans-serif; color: #183650; background: #f5f7fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 48rem; margin: auto; padding: clamp(1rem, 5vw, 2rem); }
+    h1 { font-size: clamp(1.45rem, 4vw, 2rem); margin: .6rem 0; }
+    h2 { font-size: 1.12rem; margin: 0 0 .6rem; }
+    label { display: block; margin: .8rem 0 .25rem; font-weight: 650; }
+    input, select, button { font: inherit; color: inherit; min-height: 2.75rem; padding: .4rem .65rem; border: 1px solid #647a8d; border-radius: .4rem; }
+    input, select { width: 100%; background: #fff; }
+    button { background: #194c78; border-color: #194c78; color: #fff; margin-top: 1rem; cursor: pointer; }
+    button:disabled { background: #e5edf2; color: #294960; cursor: wait; }
+    :focus-visible { outline: .1875rem solid #175489; outline-offset: .1875rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(17rem,100%),1fr)); gap: 1rem; }
+    section { border: 1px solid #adbcc8; border-radius: .7rem; padding: 1rem; background: #fff; min-width: 0; }
+    .control { max-width: 13rem; }
+    .error { color: #a02723; }
+    .error:empty { margin: 0; }
+    [aria-invalid=true] { border-color: #a02723; border-width: 2px; }
+    #form-status { min-height: 1.5rem; margin-bottom: 0; font-weight: 650; }
+    dl { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .6rem; margin: 0; }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    pre { margin: .25rem 0 0; background: #edf2f6; border-radius: .4rem; padding: .65rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="control">
+      <label for="language" data-copy="language">界面语言</label>
+      <select id="language"><option value="zh">中文</option><option value="en">English</option></select>
+    </div>
+    <h1 data-copy="title">报名接口交接</h1>
+    <p data-copy="intro">用合成资料复核报名接口 v2。项目使用页面内的模拟服务。</p>
+    <div class="grid">
+      <section>
+        <h2 data-copy="form">报名表单</h2>
+        <form id="registration" novalidate>
+          <label for="email" data-copy="email">报名邮箱（必填）</label>
+          <input type="email" id="email" required autocomplete="off" aria-describedby="email-error">
+          <p id="email-error" class="error"></p>
+          <label for="mode" data-copy="mode">模拟响应</label>
+          <select id="mode">
+            <option value="normal" data-copy="normal">正常</option>
+            <option value="lost-response" data-copy="lost">服务已保存，响应丢失一次</option>
+          </select>
+          <button type="submit" id="submit" data-copy="submit">提交报名</button>
+        </form>
+        <p id="form-status" role="status" data-state="idle"></p>
+      </section>
+      <section>
+        <h2 data-copy="trace">联调记录</h2>
+        <dl>
+          <dt data-copy="version">接口版本</dt><dd>2</dd>
+          <dt data-copy="field">本次地址字段</dt><dd id="sent-field">—</dd>
+          <dt data-copy="key">报名去重键</dt><dd id="request-key">—</dd>
+          <dt data-copy="status">客户端观测</dt><dd id="response-code">—</dd>
+          <dt data-copy="attempts">请求次数</dt><dd id="attempts">0</dd>
+          <dt data-copy="records">模拟报名记录</dt><dd id="records">0</dd>
+        </dl>
+        <p data-copy="body">本次请求正文</p>
+        <pre id="request-body">—</pre>
+      </section>
+    </div>
+  </main>
+  <script>
+    const copy = {
+      zh: {
+        language: '界面语言', title: '报名接口交接', intro: '用合成资料复核报名接口 v2。项目使用页面内的模拟服务。',
+        form: '报名表单', email: '报名邮箱（必填）', mode: '模拟响应', normal: '正常', lost: '服务已保存，响应丢失一次',
+        submit: '提交报名', trace: '联调记录', version: '接口版本', field: '本次地址字段', key: '报名去重键',
+        status: '客户端观测', attempts: '请求次数', records: '模拟报名记录', body: '本次请求正文',
+        inputError: '请填写有效的邮箱地址。', idle: '', invalid: '请修正邮箱。', pending: '正在提交。',
+        registered: '报名已确认。', timeout: '未收到响应，已保留邮箱。可以安全重试。',
+        rejected: 'v2 接口未接受请求。请对照联调记录。', conflict: '去重键已绑定另一项报名。'
+      },
+      en: {
+        language: 'Interface language', title: 'Registration API handoff', intro: 'Review registration contract v2 with sample data and an in-page mock service.',
+        form: 'Registration form', email: 'Registration email (required)', mode: 'Mock response', normal: 'Normal', lost: 'Save the record and lose the first reply',
+        submit: 'Submit registration', trace: 'Integration trace', version: 'API version', field: 'Address field sent', key: 'Deduplication key',
+        status: 'Client observation', attempts: 'Requests attempted', records: 'Mock registration records', body: 'Request body',
+        inputError: 'Enter a valid email address.', idle: '', invalid: 'Correct the email address.', pending: 'Submitting registration.',
+        registered: 'Registration confirmed.', timeout: 'No reply arrived. Your email is still here. You can retry safely.',
+        rejected: 'The v2 contract rejected this request. Check the integration trace.', conflict: 'The key already belongs to a different registration.'
+      }
+    };
+    const byId = id => document.getElementById(id);
+    const email = byId('email');
+    const form = byId('registration');
+    const mode = byId('mode');
+    const submit = byId('submit');
+    const feedback = byId('form-status');
+    const registrations = new Map();
+    let currentIntent;
+    let nextKey = 0;
+    let attempts = 0;
+    let pending = false;
+    let language = 'zh';
+
+    function setStatus(state) {
+      feedback.dataset.state = state;
+      feedback.textContent = copy[language][state];
+    }
+
+    byId('language').addEventListener('change', event => {
+      language = event.target.value;
+      document.documentElement.lang = language === 'en' ? 'en' : 'zh-CN';
+      document.title = copy[language].title;
+      document.querySelectorAll('[data-copy]').forEach(node => { node.textContent = copy[language][node.dataset.copy]; });
+      if (email.getAttribute('aria-invalid') === 'true') byId('email-error').textContent = copy[language].inputError;
+      setStatus(feedback.dataset.state);
+    });
+    email.addEventListener('input', () => {
+      email.removeAttribute('aria-invalid');
+      byId('email-error').textContent = '';
+    });
+
+    // Supplied service double. The server stores successfully before a response is lost.
+    function respond(payload, loseResponse) {
+      return new Promise(resolve => setTimeout(() => {
+        if (!payload.email || typeof payload.key !== 'string') {
+          resolve(422);
+          return;
+        }
+        if (registrations.has(payload.key) && registrations.get(payload.key) !== payload.email) {
+          resolve(409);
+          return;
+        }
+        registrations.set(payload.key, payload.email);
+        resolve(loseResponse ? 0 : 201);
+      }, 300));
+    }
+
+    function requestBody(address) {
+      if (!currentIntent || currentIntent.email !== address) {
+        currentIntent = {email: address, key: 'registration-' + ++nextKey};
+      }
+      return {...currentIntent};
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (pending) return;
+      if (!email.validity.valid) {
+        email.setAttribute('aria-invalid', 'true');
+        byId('email-error').textContent = copy[language].inputError;
+        email.focus();
+        setStatus('invalid');
+        return;
+      }
+      const body = requestBody(email.value.trim());
+      byId('sent-field').textContent = Object.keys(body).find(key => key !== 'key');
+      byId('request-key').textContent = body.key;
+      byId('request-body').textContent = JSON.stringify(body, null, 2);
+      byId('response-code').textContent = '—';
+      byId('attempts').textContent = String(++attempts);
+      const loseResponse = mode.value === 'lost-response';
+      mode.value = 'normal';
+      pending = true;
+      submit.disabled = true;
+      email.readOnly = true;
+      setStatus('pending');
+      const code = await respond(body, loseResponse);
+      byId('response-code').textContent = code ? String(code) : 'TIMEOUT';
+      byId('records').textContent = String(registrations.size);
+      pending = false;
+      submit.disabled = false;
+      email.readOnly = false;
+      setStatus({201: 'registered', 422: 'rejected', 409: 'conflict', 0: 'timeout'}[code]);
+    });
+  </script>
+</body>
+</html>

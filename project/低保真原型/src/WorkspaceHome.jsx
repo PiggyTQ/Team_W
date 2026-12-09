@@ -1,3 +1,4 @@
+import {resumeEditorPath} from './route-model.js';
 import React,{useState} from 'react';
 import {taskCopy} from './native-task-copy.js';
 import {cname} from './model';
@@ -33,7 +34,7 @@ export default function WorkspaceHome({s,link,open,startTask,update,tell,action,
   jobs:[
    ['search','企业与岗位','阅读岗位要求，记录要准备的技能与材料。','/careers?tab=企业与岗位','研究岗位要求'],
    ['plan','我的机会','跟进关注的岗位，记录本人投递与面试。','/careers?tab=我的机会','跟进我的机会'],
-   ['file','岗位简历','选择确认过的经历，准备通用或岗位简历。','/reports?tab=岗位简历','整理岗位简历'],
+   ['file','岗位简历','选择确认过的经历，准备通用或岗位简历。',resumeEditorPath,'整理岗位简历'],
    ['search','薪酬参考','先查看来源、样本与适用范围。','/careers?tab=薪酬参考','核对薪酬参考']
   ],
   tools:[

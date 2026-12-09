@@ -19,6 +19,11 @@ test('changed evidence is called out before planning or exporting a new report',
  const s=scenarioState('PT07');assert.match(workspaceGuide(s,'/assessment','四维与差距').note,/已有依据发生变化/);
  assert.equal(workspaceGuide(s,'/reports').to,'/assessment?tab=四维与差距');
 });
+test('job and current resume guidance links open the shared resume editor',()=>{
+ const s=scenarioState('PT05');
+ assert.equal(workspaceGuide(s,'/careers','我的机会').to,'/reports/resume?edit=1');
+ assert.equal(workspaceGuide(s,'/assessment','当前简历').to,'/reports/resume?edit=1');
+});
 test('resume prefers in-progress work, ignores completed and stopped tasks, preserves task identity',()=>{
  const s=scenarioState('PT04'),t=s.tasks[0];s.tasks=[{...t,id:'paused',status:'延期'},{...t,id:'new',status:'待开始'},{...t,id:'done',completed:true},t];
  assert.equal(activeWorkspaceTask(s),t);assert.equal(workspaceGuide(s,'/learning').to,'/work/task-demo');

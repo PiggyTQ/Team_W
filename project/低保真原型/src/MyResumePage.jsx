@@ -1,8 +1,8 @@
 import React,{useRef,useState} from 'react';
-import MyResumeDocument,{MyResumeForm} from './MyResumeDocument';
+import MyResumeDocument from './MyResumeDocument';
 import {buildMyResumeDocument,hasMyResumeContent,saveMyResumeEdits} from './my-resume-model';
 import {changeResumeStudioDraft,resumeStudioDraft} from './report-studio-model';
-import {myResumePath,resumePreviewPath} from './route-model';
+import {resumePreviewPath} from './route-model';
 import {useLanguage} from './i18n/render';
 import english from './i18n/my-resume-en.json';
 
@@ -21,7 +21,7 @@ function useResumeTemplate(s,persist){
  return {document,onSave,templateLanguage};
 }
 
-function ResumePdfDownload({resume,language,download}){
+function ResumePdfDownload({resume,language,download,preparingPhoto}){
  const siteLanguage=useLanguage();
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
@@ -32,7 +32,7 @@ function ResumePdfDownload({resume,language,download}){
   error==='failed'?'简历 PDF 生成失败，请重试。':'';
 
  async function downloadPdf(){
-  if(running.current)return;
+  if(running.current||preparingPhoto)return;
   if(!hasContent){
    setError('empty');
    return;
@@ -53,33 +53,21 @@ function ResumePdfDownload({resume,language,download}){
   }
  }
 
- return <div className="resume-download-panel">
-  <button className="primary resume-pdf-download" type="button" disabled={busy} onClick={downloadPdf} translate="no">
+ return <>
+  <button className="primary resume-pdf-download" type="button" disabled={busy||preparingPhoto} onClick={downloadPdf} translate="no">
    {label(busy?'正在生成 PDF…':'下载我的简历')}
   </button>
   {errorMessage&&<p className="resume-download-error" role="alert" translate="no">{label(errorMessage)}</p>}
- </div>;
+ </>;
 }
 
-export function ResumeDraftForm({s,link,persist,download,initialSection,children}){
- const template=useResumeTemplate(s,persist);
- return <div className="my-resume-page resume-tab-form">
-  <div className="resume-tab-form-actions">
-   {link(myResumePath,'查看简历','my-resume-link')}
-   {link(resumeImportPath,'导入简历资料','button resume-template-import')}
-  </div>
-  <MyResumeForm {...template} initialSection={initialSection}
-   renderAfterForm={(resume,language)=><ResumePdfDownload resume={resume} language={language} download={download}/>}/>
-  {children}
- </div>;
-}
-
-export default function MyResumePage({s,update,link,persist}){
+export default function MyResumePage({s,update,link,persist,download,headingRef,editing,onEdit,onCloseEditor,initialSection}){
  const template=useResumeTemplate(s,persist);
  const changeLanguage=next=>update(previous=>changeResumeStudioDraft(previous,{templateLanguage:next}));
- return <div className="output-workspace">
-  <MyResumeDocument {...template} onLanguageChange={changeLanguage}
+ return <MyResumeDocument {...template} headingRef={headingRef} editing={editing} onEdit={onEdit} onCloseEditor={onCloseEditor}
+   initialSection={initialSection} onLanguageChange={changeLanguage}
+   renderDownload={(resume,language,preparingPhoto)=>
+    <ResumePdfDownload resume={resume} language={language} download={download} preparingPhoto={preparingPhoto}/>}
    versionLink={link(resumePreviewPath+'?template=1','简历版本管理','button resume-versions-link')}
-   importLink={link(resumeImportPath,'导入简历资料','button')}/>
- </div>;
+   importLink={link(resumeImportPath,'导入简历资料','button resume-template-import')}/>;
 }

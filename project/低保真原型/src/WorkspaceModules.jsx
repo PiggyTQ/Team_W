@@ -1,3 +1,4 @@
+import {resumeEditorPath} from './route-model.js';
 import React from 'react';
 import {taskCopy} from './native-task-copy.js';
 import {careers,learning} from './model';
@@ -65,7 +66,7 @@ export default function WorkspaceModules({s,link,showDetail}){
    <header className="complete-board-heading"><div><h2 id="home-output-heading">成果与求职</h2><p>把准备与行动，整理成可以继续使用的材料。</p></div><button type="button" data-workspace-detail="records" aria-haspopup="dialog" onClick={()=>showDetail('records')}>材料与产出 <span aria-hidden="true">→</span></button></header>
    <div className="home-output-lanes">
     <section><span className="output-lane-art tone-reports"><HomeCapabilityIcon name="reports" size={42}/></span><div><h3>职业报告</h3><p>{latest?<><span>已保存 {s.reports.length} 个版本</span><span className="output-record-title" translate="no">{latest.title}</span></>:'记录方向选择、行动成果与实践复盘。'}</p>{link(latest?'/reports/'+encodeURIComponent(latest.id):'/reports',latest?'打开保存版本 →':'查看报告结构 →')}</div></section>
-    <section><span className="output-lane-art tone-learning"><HomeCapabilityIcon name="preparation" size={42}/></span><div><h3>岗位简历</h3><p>{s.resumes.length?<>{s.resumes.length} 个已保存版本，按目标组织岗位表达。</>:'选择确认过的经历，制作通用或岗位简历。'}</p>{link('/reports?tab=岗位简历','进入简历工作台 →')}</div></section>
+    <section><span className="output-lane-art tone-learning"><HomeCapabilityIcon name="preparation" size={42}/></span><div><h3>岗位简历</h3><p>{s.resumes.length?<>{s.resumes.length} 个已保存版本，按目标组织岗位表达。</>:'选择确认过的经历，制作通用或岗位简历。'}</p>{link(resumeEditorPath,'进入简历工作台 →')}</div></section>
     <section><span className="output-lane-art tone-preparation"><HomeCapabilityIcon name="opportunities" size={42}/></span><div><h3>我的机会</h3><p>{s.jobs.length?<>{s.jobs.length} 份本人研究卡，准备与实际求职事件分别保留。</>:'研究岗位要求，跟进准备与本人求职进展。'}</p>{link('/careers?tab=我的机会','查看我的机会 →')}</div></section>
    </div>
   </section>

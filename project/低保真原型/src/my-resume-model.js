@@ -1,6 +1,11 @@
+import {isResumePhoto} from './resume-photo-model.js';
 import {confirmed} from './model.js';
-import {educationFacts} from './completion-model.js';
-import {confirmedResumeProfile, resumeFactSection, resumeSkills} from './resume-content-model.js';
+import {capabilityMastery} from './capability-puzzle-model.js';
+import {educationBackgroundNotes, educationEntryValue, educationFacts} from './completion-model.js';
+import {composeGuidedExperience} from './experience-writing-model.js';
+import {confirmedResumeProfile, resumeFactSection} from './resume-content-model.js';
+import {splitResumeProjectText} from './resume-project-fields.js';
+import english from './i18n/site-complete-en.json' with {type: 'json'};
 
 const textFields = ['name', 'target', 'phone', 'email', 'portfolio', 'skills', 'languages', 'certifications', 'summary'];
 const rowFields = {
@@ -9,53 +14,50 @@ const rowFields = {
 };
 const languageHeading = /^(?:语言(?:能力|技能|水平|及熟练程度)?|外语(?:能力|水平)?|languages?(?: (?:skills|proficiency))?)$/i;
 const roleHeading = /^(?:求职意向|目标岗位|应聘岗位|target role|target position|desired position)$/i;
+const projectSections = new Set(['projects', 'work', 'campus']);
+const masteryRefPrefix = 'mastery:';
 const joinLines = parts => [...new Set(parts.filter(Boolean))].join('\n');
 const sourceRef = (kind, row) => JSON.stringify([kind, row.id || '', row.withdrawnThrough || 0]);
 const strings = (value, keys) => Object.fromEntries(keys.map(key => [key, typeof value?.[key] === 'string' ? value[key] : '']));
+const hasText = value => typeof value === 'string' && value.trim() !== '';
+const schoolKey = value => (value || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+const publicLabel = (value, language) => language === 'en' ? english[value] || value : value;
 
 export function hasMyResumeContent(resume) {
-  const hasText = value => typeof value === 'string' && value.trim() !== '';
   return textFields.some(field => hasText(resume[field])) || Object.entries(rowFields).some(([group, keys]) =>
     resume[group].some(row => keys.some(key => hasText(row[key]))));
 }
 
 function projectEntry(fact) {
-  const text = (fact.text || '').split(/\r?\n/);
-  const first = text[0].replace(/^(?:项目名称|project name)\s*[:：]\s*/i, '').trim();
-  if (first === fact.title?.trim()) text.shift();
-  const parts = {goal: [], contribution: [], result: []};
-  const labels = [
-    ['goal', /^(?:项目目标|目标|问题|背景|project goal|goal|problem|objective)\s*[:：]\s*/i],
-    ['contribution', /^(?:本人贡献|本人负责|职责|方法|my contribution|contributions?|responsibilities|methods?)\s*[:：]\s*/i],
-    ['result', /^(?:项目成果|交付成果|成果|结果|进展|deliverables?|results?|outcomes?)\s*[:：]\s*/i]
-  ];
-  let field = 'goal';
-  for (const line of text) {
-    const clean = line.trim().replace(/^[•●▪*-]\s*/, '');
-    const label = labels.find(([, pattern]) => pattern.test(clean));
-    if (label) field = label[0];
-    parts[field].push(label ? clean.replace(label[1], '') : line);
+  const guided = fact.guidedParts;
+  if (guided?.action && composeGuidedExperience(guided) === fact.text?.trim()) {
+    return {id: fact.id, title: fact.title || '', goal: guided.context || '',
+      contribution: joinLines([guided.action, fact.contribution]), result: joinLines([guided.outcome, fact.artifactLocation])};
   }
+  const parts = splitResumeProjectText(fact.text || '', fact.title || '', fact.origin === 'PDF 本机提取', fact.type === '竞赛项目');
   return {
-    id: fact.id, title: fact.title || '', goal: parts.goal.join('\n').trim(),
-    contribution: joinLines([parts.contribution.join('\n').trim(), fact.contribution]),
-    result: joinLines([parts.result.join('\n').trim(), fact.artifactLocation])
+    id: fact.id, title: parts.title, goal: parts.goal.join('\n'),
+    contribution: joinLines([...parts.contribution, fact.contribution]),
+    result: joinLines([...parts.result, fact.artifactLocation])
   };
 }
 
 function templateSources(s, draft, language) {
-  const selected = new Map(confirmed(s).map(row => [row.id, row]));
-  const facts = draft.claimIds.map(id => selected.get(id)).filter(Boolean);
+  const confirmedFacts = new Map(confirmed(s).map(row => [row.id, row]));
+  const facts = draft.claimIds.map(id => confirmedFacts.get(id)).filter(Boolean);
   const profile = draft.includeProfile ? confirmedResumeProfile(s) : null;
   const job = s.jobs.find(item => item.id === draft.target);
   const en = language === 'en';
+  const mastered = Object.entries(capabilityMastery(s.preferences)).filter(([, value]) => value === true).map(([id]) => id);
   const document = {
     ...strings(profile, ['phone', 'email']),
     portfolio: [profile?.portfolio, profile?.wechat && (en ? 'WeChat: ' : '微信：') + profile.wechat].filter(Boolean).join(' | '),
     name: draft.name.trim() || profile?.name || '', target: job?.title || profile?.targetRole || '',
-    skills: '', languages: '', certifications: '', summary: '', education: [], projects: []
+    skills: joinLines(mastered.map(id => publicLabel(id, language))),
+    languages: '', certifications: '', summary: '', education: [], projects: []
   };
   const refs = Object.fromEntries(textFields.map(key => [key, []]));
+  refs.skills = mastered.map(id => masteryRefPrefix + id);
   if (profile) {
     for (const key of ['name', 'phone', 'email', 'portfolio']) {
       if (document[key] && !(key === 'name' && draft.name.trim())) refs[key].push(sourceRef('profile', profile));
@@ -65,7 +67,6 @@ function templateSources(s, draft, language) {
   refs.target.push(JSON.stringify(['target', job?.id || '']));
   const rows = {education: new Map(), projects: new Map()};
   for (const entry of educationFacts(s)) {
-    if (!draft.educationIds.includes(entry.id)) continue;
     const end = entry.ongoing ? (en ? 'Present' : '至今') : entry.end;
     const degree = en ? ({'本科':"Bachelor’s", '硕士':"Master’s", '博士':'Doctorate', '专科':'Associate degree', '其他':'Other'}[entry.degree] || entry.degree) : entry.degree;
     document.education.push({
@@ -75,37 +76,61 @@ function templateSources(s, draft, language) {
     });
     rows.education.set(entry.id, sourceRef('education', entry));
   }
+  const schools = new Set((s.education || []).map(entry => schoolKey(entry.school)));
+  const background = s.educationBackground || {};
+  for (const {id, summary} of educationBackgroundNotes(background)) {
+    const school = Object.hasOwn(background, id) ? summary : '';
+    if (school && schools.has(schoolKey(school))) continue;
+    const noteId = 'education-note-' + id;
+    const details = school ? '' : educationEntryValue(background, id, label => publicLabel(label, language));
+    document.education.push({id: noteId, school, dates: '', degree: '', major: '', details});
+    rows.education.set(noteId, sourceRef('education-note', {id}));
+    if (school) schools.add(schoolKey(school));
+  }
 
+  // Historical selections still order older projects. Newly confirmed projects follow them.
+  const previouslySelected = new Set(draft.claimIds);
+  for (const fact of [...facts, ...[...confirmedFacts.values()].filter(row => !previouslySelected.has(row.id))]) {
+    if (!projectSections.has(resumeFactSection(fact))) continue;
+    document.projects.push(projectEntry(fact));
+    rows.projects.set(fact.id, sourceRef('claim', fact));
+  }
   const addText = (field, value, id) => {
     if (!value) return;
     document[field] = joinLines([document[field], value]);
-    refs[field].push(sourceRef('claim', selected.get(id)));
+    refs[field].push(sourceRef('claim', confirmedFacts.get(id)));
   };
-  for (const skill of resumeSkills(facts)) {
-    document.skills = joinLines([document.skills, skill.name]);
-    refs.skills.push(...skill.claimIds.map(id => sourceRef('claim', selected.get(id))));
-  }
   for (const fact of facts) {
-    const section = resumeFactSection(fact, draft.placements);
-    if (section === 'skills') addText(languageHeading.test(fact.title?.trim()) ? 'languages' : 'skills', fact.text || fact.title, fact.id);
-    else if (section === 'honors') addText('certifications', fact.text || fact.title, fact.id);
+    const section = resumeFactSection(fact);
+    if (section === 'skills' && languageHeading.test(fact.title?.trim())) addText('languages', fact.text || fact.title, fact.id);
+    else if (/证书|资质/.test(fact.type) && !/荣誉|奖项/.test(fact.type)) addText('certifications', fact.text || fact.title, fact.id);
     else if (section === 'summary' && roleHeading.test(fact.title?.trim())) {
       if (!job && !document.target) addText('target', fact.text, fact.id);
     } else if (section === 'summary') addText('summary', fact.text || fact.title, fact.id);
-    else {
-      document.projects.push(projectEntry(fact));
-      rows.projects.set(fact.id, sourceRef('claim', fact));
-    }
   }
   return {document, refs, rows};
+}
+
+function applySkillsEdit(edit, currentRefs, language) {
+  const skillIdFromRef = ref => ref.slice(masteryRefPrefix.length);
+  const removed = edit.refs.filter(ref => !currentRefs.includes(ref)).map(skillIdFromRef);
+  const added = currentRefs.filter(ref => !edit.refs.includes(ref)).map(skillIdFromRef);
+  if (!removed.length && !added.length) return edit.value;
+  const staleLabels = new Set(removed.flatMap(id => [id, publicLabel(id, 'en')]));
+  const editedLines = edit.value.split(/\r?\n/).filter(line => !staleLabels.has(line.trim()));
+  return joinLines([...editedLines, ...added.map(id => publicLabel(id, language))]);
 }
 
 export function buildMyResumeDocument(s, draft, language = 'zh') {
   const {document, refs, rows} = templateSources(s, draft, language);
   const edits = draft.templateEdits || {};
+  document.photo = isResumePhoto(edits.photo) ? edits.photo : '';
   for (const key of textFields) {
     const edit = edits.fields?.[key];
-    if (typeof edit?.value === 'string' && Array.isArray(edit.refs) && edit.refs.every(ref => refs[key].includes(ref))) {
+    if (typeof edit?.value !== 'string' || !Array.isArray(edit.refs)) continue;
+    if (key === 'skills' && edit.refs.every(ref => ref.startsWith(masteryRefPrefix))) {
+      document.skills = applySkillsEdit(edit, refs.skills, language);
+    } else if (edit.refs.every(ref => refs[key].includes(ref))) {
       document[key] = edit.value;
     }
   }
@@ -126,8 +151,25 @@ export function buildMyResumeDocument(s, draft, language = 'zh') {
   return document;
 }
 
+export function myResumeSnapshotSources(s, draft, document, language) {
+  const {refs} = templateSources(s, draft, language);
+  const visibleIds = group => new Set(document[group].filter(row => rowFields[group].some(key => hasText(row[key]))).map(row => row.id));
+  const claimIds = visibleIds('projects');
+  for (const key of ['target', 'languages', 'certifications', 'summary']) {
+    if (!hasText(document[key])) continue;
+    for (const ref of refs[key]) {
+      const [kind, id] = JSON.parse(ref);
+      if (kind === 'claim') claimIds.add(id);
+    }
+  }
+  const educationIds = visibleIds('education');
+  const facts = new Map(confirmed(s).map(row => [row.id,row]));
+  return {facts: [...claimIds].map(id => facts.get(id)).filter(Boolean),
+    education: educationFacts(s).filter(row => educationIds.has(row.id))};
+}
+
 // Store only the fields the user changed. Source-backed rows disappear when
-// their source is deselected or withdrawn, even if their wording was edited.
+// their source is withdrawn, even if their wording was edited.
 export function saveMyResumeEdits(s, draft, before, after, language = 'zh') {
   const base = templateSources(s, draft, language);
   const current = buildMyResumeDocument(s, draft, language);
@@ -140,6 +182,11 @@ export function saveMyResumeEdits(s, draft, before, after, language = 'zh') {
     else fields[key] = {value: after[key], refs: [...new Set(base.refs[key])]};
   }
   const edits = {fields};
+  const photo = Object.hasOwn(after, 'photo') ? after.photo : before.photo || '';
+  if (photo !== '') {
+    if (!isResumePhoto(photo)) throw Error('简历照片无效，请重新选择图片。');
+    edits.photo = photo;
+  }
   for (const [group, keys] of Object.entries(rowFields)) {
     const changes = new Map((previous[group] || []).map(edit => [edit.id, edit]));
     const originals = new Map(base.document[group].map(row => [row.id, row]));

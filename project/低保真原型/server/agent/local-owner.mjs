@@ -19,5 +19,6 @@ export function localOwnerAgent(business,{env,ownerFile,factory=agentFromEnviron
     return agent||disabled;
   }
   return {capabilities:id=>get(id).capabilities(id),respond:(id,...args)=>get(id).respond(id,...args),
-    summarizeWorkStyle:(id,...args)=>get(id).summarizeWorkStyle(id,...args),close:()=>agent?.close()};
+    summarizeWorkStyle:(id,...args)=>get(id).summarizeWorkStyle(id,...args),
+    rewriteResume:(id,...args)=>get(id).rewriteResume(id,...args),close:()=>agent?.close()};
 }

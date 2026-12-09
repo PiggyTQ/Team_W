@@ -11,6 +11,8 @@ const hasResumeMaterials=s=>confirmed(s).length>0||educationFacts(s).length>0||s
  ['education','projects'].some(section=>s.resumeStudioDraft?.templateEdits?.[section]?.some(row=>row.values&&!row.removed));
 const importsResume=c=>c.path==='/assessment'&&c.tab==='资料经历'&&new URLSearchParams(c.search).get('material')==='import';
 const resumeImportRoute='/assessment?tab=资料经历&material=import';
+const editingResume=c=>c.path===myResumePath&&new URLSearchParams(c.search).get('edit')==='1';
+const viewingResume=c=>c.path===myResumePath&&!editingResume(c);
 export function operationFlow(path,tab='',search=''){
  if(path==='/app')return 'home';if(path==='/careers')return ['我的机会','企业与岗位'].includes(tab)?'jobs':'explore';if(path==='/assessment')return 'materials';if(path==='/learning')return 'learning';if(path==='/plan')return new URLSearchParams(search).has('practice')?'external':tab==='复盘'?'review':'plan';if(path.startsWith('/work/'))return 'work';if(path.startsWith('/reports'))return path===myResumePath||path===resumePreviewPath||tab==='岗位简历'?'resume':'report';if(path==='/assistant')return tab==='自然语言检索'?'search':'assistant';return {'/career-map':'map','/assistant':'assistant','/settings':'settings'}[path]||null;
 }
@@ -56,8 +58,8 @@ export function operationSteps(flow,c,variant=''){
  case 'resume':{
   const versionRoute=c.path===resumePreviewPath&&!new URLSearchParams(c.search).has('template')?resumePreviewPath:resumePreviewPath+'?template=1';
   return [
-  step('resume.sources','先补充可选入简历的材料','导入并核对要回填的简历资料，也可以在表单中直接填写。',T('a[href^="/assessment?"][href*="material=import"]'),importsResume,{route:resumeEditorPath,handoff:'materials',returnFlow:'resume',satisfied:c=>c.path===myResumePath||c.path===resumePreviewPath||c.path==='/reports'&&c.tab==='岗位简历'&&hasResumeMaterials(c.s)}),
-  step('resume.document','查看简历','在这里查看和编辑中英文简历。需要 PDF 时，请在岗位简历页点击「下载我的简历」。',T('.my-resume-link'),c=>c.path===myResumePath,{route:resumeEditorPath,satisfied:c=>c.path===myResumePath||c.path===resumePreviewPath}),
+  step('resume.sources','先补充可选入简历的材料','导入并核对要回填的简历资料，也可以在表单中直接填写。',T('a[href^="/assessment?"][href*="material=import"]'),importsResume,{route:resumeEditorPath,handoff:'materials',returnFlow:'resume',satisfied:c=>viewingResume(c)||c.path===resumePreviewPath||editingResume(c)&&hasResumeMaterials(c.s)}),
+  step('resume.document','保存修改并查看简历','保存当前修改后会打开简历成稿。需要 PDF 时，可以在编辑页点击「下载我的简历」。',T('.resume-save-and-view'),viewingResume,{route:resumeEditorPath,satisfied:c=>viewingResume(c)||c.path===resumePreviewPath}),
   step('resume.versions','简历版本管理','核对编辑后的内容，保存简历版本。',T('.resume-versions-link'),c=>c.path===resumePreviewPath,{route:myResumePath,satisfied:c=>c.path===resumePreviewPath}),
   step('resume.save','本人核对后保存一个版本','核对成稿里的资料和表述，确认后保存。需要调整时，可返回简历编辑。',T('.resume-preview-page-actions button.primary'),(c,b)=>c.s.resumes.length>b.resumes,{route:versionRoute}),
   step('resume.history','展开已保存的简历版本','在成稿页下方展开版本记录。',T('.resume-history > summary'),()=>false,{domDone:'.resume-history[open] .resume-history-content',route:versionRoute}),
@@ -76,7 +78,7 @@ export function operationSteps(flow,c,variant=''){
   {route:'/career-map',satisfied:c=>new URLSearchParams(c.search).get('step')==='check'})];
  case 'assistant':return [step('assistant.send','输入并发送问题','输入想讨论的问题，发送后可以在同一对话继续追问。',T('button[type="submit"]',null,'.assistant-main'),(c,b)=>tourSnapshot(c.s).messages>b.messages,{route:'/assistant'})];
  case 'search':return [step('search.parse','先把需求整理成筛选草稿','在需求框说明职业、地点或形式，再点这里生成可修改的模拟筛选条件。',B('生成模拟筛选草稿'),c=>!!c.s.searchFilters?.parsed,{route:'/assistant?tab=自然语言检索'}),step('search.confirm','核对筛选条件，再确认检索','核对解析出的条件，未知可以保留；由你确认后再检索，不会自动保存或开启通知。',B('确认筛选并检索（模拟）'),c=>!!c.s.searchFilters?.searched,{route:'/assistant?tab=自然语言检索'}),step('search.save','保存条件，便于以后继续','如需重复使用，点这里保存已核对的条件；保存不会开启通知，也不代表发现真实在招岗位。',B('保存搜索条件，不开通知'),(c,b)=>c.s.presets.length>b.presets,{route:'/assistant?tab=自然语言检索',clickSuccess:true})];
- case 'jobs':return [step('jobs.add','先保存一份岗位原文','点这里填写你允许保存的岗位信息、来源和原文，未知字段可以留空。',B(['手动添加岗位','添加岗位研究卡']),c=>c.modal==='job',{route:'/careers?tab=我的机会'}),step('jobs.save','核对来源与范围后保存','核对原文及本人处理范围，再点此按钮保存私人研究卡；保存不等于投递。',B('保存本人研究卡','dialog[open]'),(c,b)=>c.s.jobs.length>b.jobs,{modal:'job',route:'/careers?tab=我的机会'}),step('jobs.resume','为这份岗位编排简历','点这里把当前岗位带到简历，再自行选择有依据的教育、经历和表达。',B('制作岗位简历'),c=>c.path==='/reports'&&c.tab==='岗位简历',{route:'/careers?tab=我的机会',handoff:'route'})];
+ case 'jobs':return [step('jobs.add','先保存一份岗位原文','点这里填写你允许保存的岗位信息、来源和原文，未知字段可以留空。',B(['手动添加岗位','添加岗位研究卡']),c=>c.modal==='job',{route:'/careers?tab=我的机会'}),step('jobs.save','核对来源与范围后保存','核对原文及本人处理范围，再点此按钮保存私人研究卡；保存不等于投递。',B('保存本人研究卡','dialog[open]'),(c,b)=>c.s.jobs.length>b.jobs,{modal:'job',route:'/careers?tab=我的机会'}),step('jobs.resume','为这份岗位编排简历','点这里把当前岗位带到简历，再自行选择有依据的教育、经历和表达。',B('制作岗位简历'),editingResume,{route:'/careers?tab=我的机会',handoff:'route'})];
  case 'review':return [step('review.save','记录实际反馈后保存','先复盘任务，填写结果、困难与改进措施，再点这里保存。尚未填写反馈可以留空。',B('保存复盘'),(c,b)=>c.s.reviews.length>b.reviews,{route:'/plan?tab=复盘'})];
  case 'settings':return [step('settings.save','修改偏好后明确保存','按需填写兴趣与约束，再点“保存偏好”。偏好不会自动改写已有计划或事实。',B('保存偏好'),()=>false,{route:'/settings',clickSuccess:true}),step('settings.scope','查看资料授权','展开「资料授权」，查看或修改可使用的资料范围。',T('summary',['资料授权'],'#settings-authorization'),()=>false,{route:'/settings?section=authorization',clickSuccess:true})];
  default:return [];
@@ -92,7 +94,7 @@ export function initialOperationStep(flow,c,steps){
   if(pending(c.s).length)return 3;
   return confirmed(c.s).length?5:0;
  }
- if(flow==='resume')return c.path===resumePreviewPath?3:c.path===myResumePath?2:hasResumeMaterials(c.s)?1:0;
+ if(flow==='resume')return c.path===resumePreviewPath?3:viewingResume(c)?2:hasResumeMaterials(c.s)?1:0;
  if(flow==='work')return c.tab==='完成回执'?5:c.tab==='贡献与表达'?4:c.tab==='尝试与反馈'?1:0;
  if(flow==='map'){const params=new URLSearchParams(c.search);return params.get('step')==='practice'?2:params.has('skill')?1:0;}
  return 0;

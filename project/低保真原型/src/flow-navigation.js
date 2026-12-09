@@ -1,3 +1,4 @@
+import {myResumePath,resumeEditorPath} from './route-model.js';
 import {growthProject} from './practice-registry.js';
 import { confirmed } from './model.js';
 import {guidedTask,projectRoute} from './practice-project-model.js';
@@ -28,14 +29,14 @@ export function flowNavigation(s, path, tab = '', search = '') {
   const pending = s.claims.filter(c => ['待确认', '疑似重复', '矛盾'].includes(c.status)).length;
   const item = (back, next, hint, help = null) => ({ back, next, hint, help });
   if (path === '/app') return item(entry('/', '返回网站首页'), entry('/careers', '下一步：了解职业方向'), '');
-  if (path === '/careers' && tab === '我的机会') return item(entry('/careers', '上一步：职业探索'), entry('/reports?tab=岗位简历', '下一步：整理岗位简历'), '');
+  if (path === '/careers' && tab === '我的机会') return item(entry('/careers', '上一步：职业探索'), entry(resumeEditorPath, '下一步：整理岗位简历'), '');
   if (path === '/careers' || path === '/career-map') return item(
     entry(path === '/career-map' ? '/careers' : '/app', path === '/career-map' ? '上一步：职业探索' : '上一步：工作区'),
     entry(s.claims.length ? assessment : '/assessment?tab=资料经历', '下一步：整理我的经历'),
     s.claims.length ? `已有 ${s.claims.length} 项记录，可复用并逐项确认。` : '想好一个感兴趣的方向即可继续；没有简历也能手填经历。');
   if (path === '/assessment') {
     if (tab === '资料经历' || params.has('resumeType')) return null;
-    if (tab === '当前简历') return item(entry('/assessment?tab=成果档案', '返回我的画像'), entry('/reports?tab=岗位简历', '前往简历编辑台'), '按目标选择当前简历。');
+    if (tab === '当前简历') return item(entry('/assessment?tab=成果档案', '返回我的画像'), entry(resumeEditorPath, '前往简历编辑台'), '按目标选择当前简历。');
     if (tab === '综合评估') return item(entry(gap+'#assessment-analysis', '返回能力评估'), entry('/careers', '继续探索职业'));
     if ((!tab&&!params.has('resumeType'))||tab==='准备总览') return item(entry('/careers','返回职业探索'),entry(pending?assessment+'#assessment-review':!recorded?'/assessment?tab=资料经历':'/plan',pending?'处理待核对材料 →':!recorded?'记录已有经历 →':'安排下一项行动 →'));
     if (tab === '原文确认') return item(entry('/assessment?tab=资料经历', '上一步：资料与经历'), entry(gap, '下一步：查看差距与未知'), '', !recorded ? entry('/assessment?tab=资料经历', '补充经历') : null);
@@ -71,8 +72,8 @@ export function flowNavigation(s, path, tab = '', search = '') {
     if (tab === '完成回执' || task.completed) return item(entry(at('贡献与表达'), '上一步：贡献与表达'), entry(`/plan?tab=复盘&task=${encodeURIComponent(task.id)}`, '下一步：整理行动复盘'), task.completed ? '继续记录反馈和下一步调整。' : '任务尚未完成，请先核对回执。', entry(assessment, '核对新增经历'));
     return item(entry(tab === '笔记与阅读' ? base : '/plan', tab === '笔记与阅读' ? '上一步：任务目标' : '上一步：目标计划'), entry(at('尝试与反馈'), '下一步：填写尝试产物'), '按任务标准记录产物、本人贡献和限制；笔记与草稿可返回继续。');
   }
+  if (path === myResumePath && params.get('edit') === '1') return item(entry('/careers?tab=我的机会', '上一步：本人求职进展'), entry('/careers?tab=我的机会', '下一步：回岗位记录进展'), '', entry(assessment, '补充确认经历'));
   if (path.startsWith('/reports/')) return item(entry('/reports', '上一步：报告列表'), entry('/app', '下一步：回工作区继续'), '');
-  if (path === '/reports' && tab === '岗位简历') return item(entry('/careers?tab=我的机会', '上一步：本人求职进展'), entry('/careers?tab=我的机会', '下一步：回岗位记录进展'), '', entry(assessment, '补充确认经历'));
   if (path === '/reports') return item(entry(practice, '上一步：返回实践'), entry('/app', '下一步：回工作区继续'));
   if (path === '/assistant') {
     const back = typeof s.aiReturn === 'string' && /^\/(app|assessment|careers|career-map|plan|learning|work|reports)([/?]|$)/.test(s.aiReturn) ? s.aiReturn : '/app';

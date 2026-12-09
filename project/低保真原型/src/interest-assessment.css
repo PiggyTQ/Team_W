@@ -48,7 +48,8 @@
 .iq-brand > span + span { padding-inline-start: 14px; border-inline-start: 1px solid var(--iq-line); font-weight: 650; white-space: nowrap; }
 .iq-exit { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--iq-muted); font-size: 13px; text-decoration: none; font-weight: 600; }
 .iq-exit:hover { color: var(--iq-ink); }
-.iq-icon { display: inline-block; width: 1.15em; height: 1.15em; flex: none; background: currentColor; mask: var(--iq-icon) center / contain no-repeat; }
+.iq-icon, .iq-step-glyph { display: inline-block; width: 1.15em; height: 1.15em; flex: none; }
+.iq-icon { background: currentColor; mask: var(--iq-icon) center / contain no-repeat; }
 
 .iq-layout { flex: 1; display: grid; grid-template-columns: 166px minmax(0, 1fr); gap: clamp(24px, 2.65vw, 46px); align-items: start; padding-block: var(--iq-layout-top) 40px; }
 .iq-sidebar { position: sticky; top: 24px; display: flex; flex-direction: column; min-width: 0; }

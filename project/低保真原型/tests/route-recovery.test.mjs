@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeWorkspaceRoute,jobPreparationSource} from '../src/route-model.js';
+import {normalizeWorkspaceRoute,jobPreparationSource,resumeClaimSourcePath,myResumePath,resumeEditorPath,resumePreviewPath} from '../src/route-model.js';
 import {careerMatches,workspaceSearchResults} from '../src/workspace-search-model.js';
 import {careers} from '../src/model.js';
 
@@ -15,6 +15,29 @@ test('日程别名进入实际日程，失效页签恢复默认且保持对象',
 });
 test('规范化幂等，已知页签和未参与的地址不被重定向',()=>{
  for(const route of ['/plan?tab=执行&view=calendar','/career-map?tab=职业关系&career=ops&node=branch:ops','/reports/report-demo','/auth?intent=%2Fcareers','/careers?tab=比较']){const r=normalizeWorkspaceRoute(route);assert.equal(r.invalidTab,false);assert.deepEqual(normalizeWorkspaceRoute(r.to),r);}
+});
+test('旧岗位简历进入现行表单，引用链接定位原确认资料并保留返回位置',()=>{
+ for(const tab of ['岗位简历','简历']){
+  assert.equal(normalizeWorkspaceRoute('/reports?tab='+tab).to,resumeEditorPath);
+  assert.equal(new URL(normalizeWorkspaceRoute('/reports?tab='+tab+'&resumeSection=education').to,'http://test').searchParams.get('resumeSection'),'education');
+  const value=new URL('/reports','http://test');
+  value.search=new URLSearchParams({tab,resumeSection:'projects',resumeClaim:'记录 / A&B',return:'/assessment?tab=资料经历',edit:'0'}).toString();
+  value.hash='source';
+  const route=normalizeWorkspaceRoute(value.pathname+value.search+value.hash);
+  const url=new URL(route.to,'http://test');
+  assert.equal(route.invalidTab,false);
+  assert.equal(url.pathname,'/assessment');
+  assert.equal(url.searchParams.get('tab'),'资料经历');
+  assert.equal(url.searchParams.get('sourceClaim'),'记录 / A&B');
+  for(const key of ['edit','resumeSection','resumeClaim'])assert.equal(url.searchParams.has(key),false);
+  assert.equal(url.searchParams.get('return'),'/assessment?tab=资料经历');
+  assert.equal(url.hash,'#source');
+  assert.deepEqual(normalizeWorkspaceRoute(route.to),route);
+ }
+ assert.equal(normalizeWorkspaceRoute(resumeEditorPath+'&resumeClaim=a%26b').to,resumeClaimSourcePath('a&b'));
+ for(const route of [myResumePath,resumeEditorPath,resumePreviewPath+'?template=1',resumePreviewPath+'?resumeClaim=a%26b','/reports/report-1']){
+  assert.deepEqual(normalizeWorkspaceRoute(route),{to:route,invalidTab:false});
+ }
 });
 test('撤下目标编辑页后仍可从旧链接进入排期和新增计划',()=>{
  for(const period of ['week','month','year']){

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 300" role="img" aria-labelledby="title">
+  <title id="title">简历文字润色对比局部线框</title>
+  <rect x="1" y="1" width="738" height="298" rx="12" fill="#fff" stroke="#bcbcbc"/>
+  <g font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#333">
+    <text x="24" y="27">本人贡献、方法或工具</text>
+    <rect x="24" y="40" width="640" height="64" rx="8" fill="#fafafa" stroke="#aaa"/>
+    <text x="38" y="68">等待确认时，输入框显示原文。</text>
+    <rect x="674" y="40" width="42" height="42" rx="8" fill="#f1f1f1" stroke="#aaa"/>
+    <path d="m685 66 13-13 4 4-13 13zm10-10 4 4m5-10v6m-3-3h6" fill="none" stroke="#555" stroke-width="1.4"/>
+    <rect x="24" y="117" width="692" height="160" rx="10" fill="#f7f7f7" stroke="#aaa"/>
+    <text x="38" y="145" font-size="17" font-weight="700">润色对比</text>
+    <text x="528" y="145" text-decoration="line-through">删除文字</text>
+    <text x="614" y="145" text-decoration="underline">新增文字</text>
+    <rect x="38" y="157" width="664" height="48" fill="#fff" stroke="#ccc" rx="7"/>
+    <text x="52" y="185">保留的词句</text>
+    <text x="139" y="185" text-decoration="line-through">删除的词句</text>
+    <text x="229" y="185" text-decoration="underline">新增的词句</text>
+    <rect x="462" y="219" width="112" height="41" rx="8" fill="#fff" stroke="#999"/>
+    <rect x="586" y="219" width="116" height="41" rx="8" fill="#e7e7e7" stroke="#777"/>
+    <text x="478" y="245">× 保留原文</text>
+    <text x="603" y="245">✓ 应用润色</text>
+  </g>
+</svg>

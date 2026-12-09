@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createServer} from 'vite';
 import {createAuthServer} from '../server/auth-server.mjs';
 import {localOwnerAgent} from '../server/agent/local-owner.mjs';
+import {RESUME_REWRITE_VERSION} from '../server/agent/resume-rewrite.mjs';
 import {RESUME_REVIEW_VERSION} from '../src/material-review-model.js';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -32,7 +33,7 @@ async function reusePreview() {
   const response=await fetch(previewUrl,{method:'HEAD',redirect:'error',signal:AbortSignal.timeout(1000)}).catch(()=>null);
   if(!response?.ok||response.headers.get(previewHeader)!==previewId)return false;
   const health=await fetch(origin+'/api/ready',{signal:AbortSignal.timeout(2000)}).then(res=>res.ok?res.json():null).catch(()=>null);
-  if(health?.resumeReviewVersion!==RESUME_REVIEW_VERSION){
+  if(health?.resumeReviewVersion!==RESUME_REVIEW_VERSION||health.resumeRewriteVersion!==RESUME_REWRITE_VERSION){
     console.error('当前预览仍在使用旧版账户服务或后端未就绪。请关闭旧预览的启动窗口，再双击启动。');
     process.exitCode=1;
     return true;

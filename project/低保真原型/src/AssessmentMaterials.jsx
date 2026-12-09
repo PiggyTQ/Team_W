@@ -71,7 +71,20 @@ export default function AssessmentMaterials({s,search,link,update,save,renderExp
   const material=query.get('material'), resumeType=query.get('resumeType'), section=query.get('resumeSection');
   const requested=['import','manual'].includes(material)?material:(section==='projects'||resumeType)?'manual':'';
   const [view,setView]=useState(()=>requested||(s.resumeImportDraft?.text?'import':s.claimDraft.title||s.claimDraft.text?'manual':''));
+  const sourceClaim=query.get('sourceClaim');
+  const sourceAvailable=Boolean(sourceClaim&&s.claims.some(row=>row.id===sourceClaim&&row.status==='已确认'));
   const [refs,setRefs]=useState(null),[expanded,setExpanded]=useState(null);
+  const sourceButton=useRef(null),sourceNotice=useRef(null);
+  useEffect(()=>{
+    if(!sourceClaim)return;
+    setExpanded(sourceAvailable?'record-'+sourceClaim:null);
+    const frame=requestAnimationFrame(()=>{
+      const target=sourceAvailable?sourceButton.current:sourceNotice.current;
+      target?.scrollIntoView({block:'center'});
+      target?.focus({preventScroll:true});
+    });
+    return()=>cancelAnimationFrame(frame);
+  },[sourceClaim,sourceAvailable]);
   const receipt=useRef(null);
   useEffect(()=>{if(requested)setView(requested);},[requested]);
   useEffect(()=>{if(refs)receipt.current?.focus();},[refs]);
@@ -90,7 +103,7 @@ export default function AssessmentMaterials({s,search,link,update,save,renderExp
   const claimPreview=(row,region)=>{
     const id=region+'-'+row.id, open=expanded===id;
     return <div key={row.id} className="material-saved-row">
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={()=>setExpanded(open?null:id)}>
+      <button type="button" ref={region==='record'&&sourceAvailable&&sourceClaim===row.id?sourceButton:undefined} aria-expanded={open} aria-controls={id} onClick={()=>setExpanded(open?null:id)}>
         <span translate="no">{row.title}</span><small>{row.status}</small>
       </button>
       <DisclosureContent id={id} open={open}>{renderExperience(row)}</DisclosureContent>
@@ -136,6 +149,7 @@ export default function AssessmentMaterials({s,search,link,update,save,renderExp
       <EducationEditor s={s} update={update} link={link}/></ResumeSourceGroup>
     <section className="material-existing" aria-labelledby="material-existing-title">
       <header><h2 id="material-existing-title">已录入经历</h2>{link(reviewPath,'在背景评估中查看 →')}</header>
+      {sourceClaim&&!sourceAvailable&&<p ref={sourceNotice} role="status" tabIndex={-1}>这段简历依据已不可用。</p>}
       {s.claims.length?s.claims.map(row=>claimPreview(row,'record')):<p>这里会显示已录入的经历和核对状态。</p>}
     </section>
   </div>;
