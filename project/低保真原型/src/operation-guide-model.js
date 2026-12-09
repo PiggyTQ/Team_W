@@ -6,11 +6,20 @@ export const OPERATION_GUIDE_KEY='career-prototype-operation-guide-v1';
 export const operationLabels={home:'工作区操作',explore:'职业探索与比较',materials:'整理与确认材料',plan:'安排一次行动',learning:'选择学习实践',work:'提交与检查成果',external:'记录实际行动',report:'职业综合报告',resume:'编排岗位简历',map:'使用职业技能地图',assistant:'开始一次讨论',jobs:'保存岗位研究',settings:'管理个人偏好',review:'保存实践复盘',evidence:'整理成果材料',search:'检索与保存条件'};
 const T=(selector,text,scope)=>({selector,text,scope}),B=(text,scope)=>T('button',Array.isArray(text)?text:[text],scope),L=(text,scope)=>T('a',Array.isArray(text)?text:[text],scope);
 const pending=s=>s.claims.filter(c=>!['已确认','已撤回','已拒绝','已关联重复'].includes(c.status));
-const hasResumeMaterials=s=>confirmed(s).length>0||educationFacts(s).length>0;
+const hasResumeMaterials=s=>confirmed(s).length>0||educationFacts(s).length>0||s.resumeProfile?.status==='已确认'||
+ Object.keys(s.resumeStudioDraft?.templateEdits?.fields||{}).length>0||
+ ['education','projects'].some(section=>s.resumeStudioDraft?.templateEdits?.[section]?.some(row=>row.values&&!row.removed));
+const importsResume=c=>c.path==='/assessment'&&c.tab==='资料经历'&&new URLSearchParams(c.search).get('material')==='import';
+const resumeImportRoute='/assessment?tab=资料经历&material=import';
 export function operationFlow(path,tab='',search=''){
  if(path==='/app')return 'home';if(path==='/careers')return ['我的机会','企业与岗位'].includes(tab)?'jobs':'explore';if(path==='/assessment')return 'materials';if(path==='/learning')return 'learning';if(path==='/plan')return new URLSearchParams(search).has('practice')?'external':tab==='复盘'?'review':'plan';if(path.startsWith('/work/'))return 'work';if(path.startsWith('/reports'))return path===myResumePath||path===resumePreviewPath||tab==='岗位简历'?'resume':'report';if(path==='/assistant')return tab==='自然语言检索'?'search':'assistant';return {'/career-map':'map','/assistant':'assistant','/settings':'settings'}[path]||null;
 }
 export const tourSnapshot=s=>({version:s.version,profile:s.profileVersion,plan:s.planVersion,claims:s.claims.length,confirmed:confirmed(s).length,tasks:s.tasks.length,reports:s.reports.length,resumes:s.resumes.length,jobs:s.jobs.length,reviews:s.reviews.length,analyses:s.analysisHistory?.length||0,hasAnalysis:!!s.analysis,attempts:s.tasks.reduce((n,t)=>n+t.attempts.length,0),checked:s.tasks.reduce((n,t)=>n+t.attempts.filter(a=>a.result==='自检记录').length,0),completed:s.tasks.filter(t=>t.completed).length,messages:s.conversations.reduce((n,c)=>n+c.messages.length,0),compare:s.compare.length,presets:s.presets.length,decision:s.decision.version||0});
+export function operationVariant(flow,c){
+ if(flow==='materials'&&importsResume(c))return 'import';
+ if(flow==='plan'&&c.s.tasks.some(t=>!t.completed&&!['取消','跳过','延期'].includes(t.status)))return 'continue';
+ return 'create';
+}
 const step=(id,title,copy,target,done,extra={})=>({id,title,copy,target,done,...extra});
 export function operationSteps(flow,c,variant=''){
  const {s}=c;
@@ -24,7 +33,10 @@ export function operationSteps(flow,c,variant=''){
  step('explore.compare','职业比较','打开已选职业的比较页。',L(['比较','打开比较','打开已选比较']),c=>c.path==='/careers'&&c.tab==='比较',{route:'/careers?tab=比较',satisfied:c=>c.tab==='比较'}),
  step('explore.second','选择职业','选择 2–3 个职业。',T('.career-compare-picker input:not(:checked):not(:disabled)'),c=>c.s.compare.length>=2,{route:'/careers?tab=比较',satisfied:c=>c.s.compare.length>=2}),
  step('explore.save','比较笔记','记录理由和待验证问题。',B('保存笔记','.career-decision-notes'),c=>c.s.decision.saved,{route:'/careers?tab=比较',clickSuccess:true})];
- case 'materials':return [step('materials.entry','先进入经历录入','打开资料与经历，选择导入或手动添加。',L('资料与经历','.tabs'),c=>c.path==='/assessment'&&c.tab==='资料经历',{route:'/assessment',satisfied:c=>c.path==='/assessment'&&c.tab==='资料经历'}),
+ case 'materials':return variant==='import'?[
+ step('materials.import','导入 PDF 或粘贴简历原文','选择 PDF 后提取文字，或展开下方的原文输入区，粘贴后整理成核对表。',T('.material-source input[type=file]'),()=>false,{route:resumeImportRoute,satisfied:c=>importsResume(c)&&!!c.s.resumeImportDraft?.review}),
+ step('materials.import-confirm','核对要回填的简历资料','核对并勾选要写入的资料，确认保存后可在简历中继续编辑。',B('确认并保存到档案','.material-save'),()=>false,{route:resumeImportRoute,domDone:'.material-receipt a[href="'+myResumePath+'"]'})
+ ]:[step('materials.entry','先进入经历录入','打开资料与经历，选择导入或手动添加。',L('资料与经历','.tabs'),c=>c.path==='/assessment'&&c.tab==='资料经历',{route:'/assessment',satisfied:c=>c.path==='/assessment'&&c.tab==='资料经历'}),
  step('materials.manual','打开手动填写','可以记录课程项目、作品或实践中的一件事。',B('手动添加'),()=>false,{route:'/assessment?tab=资料经历',pressed:true,satisfied:c=>new URLSearchParams(c.search).get('material')==='manual'}),
  step('materials.save','核对并保存经历','填好标题和具体行动，核对后即可在本页保存。',B('确认并保存经历'),(c,b)=>c.s.claims.length>b.claims&&c.s.profileVersion>b.profile,{route:'/assessment?tab=资料经历&material=manual'}),
  step('materials.review','打开这一项，核对原文','在项目经历中打开待核对的档案袋，再点“修正 / 确认此项”核对原文和本人贡献。',T('.folder-trigger[data-reviewable="true"], .folder-document [data-folder-review]'),c=>c.modal==='claim',{route:'/assessment?tab=原文确认'}),
@@ -44,8 +56,8 @@ export function operationSteps(flow,c,variant=''){
  case 'resume':{
   const versionRoute=c.path===resumePreviewPath&&!new URLSearchParams(c.search).has('template')?resumePreviewPath:resumePreviewPath+'?template=1';
   return [
-  step('resume.sources','先补充可选入简历的材料','点这个板块入口去填写资料。保存候选并由本人确认后，再回简历编排。',T('[data-resume-section="projects"] .resume-source-tools a[href^="/assessment"]'),c=>c.path==='/assessment',{route:resumeEditorPath,handoff:'materials',returnFlow:'resume',satisfied:c=>c.path===myResumePath||c.path===resumePreviewPath||c.path==='/reports'&&c.tab==='岗位简历'&&hasResumeMaterials(c.s)}),
-  step('resume.document','我的简历','打开模板，查看和编辑简历。',T('.my-resume-link'),c=>c.path===myResumePath,{route:resumeEditorPath,satisfied:c=>c.path===myResumePath||c.path===resumePreviewPath}),
+  step('resume.sources','先补充可选入简历的材料','导入并核对要回填的简历资料，也可以在表单中直接填写。',T('a[href^="/assessment?"][href*="material=import"]'),importsResume,{route:resumeEditorPath,handoff:'materials',returnFlow:'resume',satisfied:c=>c.path===myResumePath||c.path===resumePreviewPath||c.path==='/reports'&&c.tab==='岗位简历'&&hasResumeMaterials(c.s)}),
+  step('resume.document','查看简历','在这里查看和编辑中英文简历。需要 PDF 时，请在岗位简历页点击「下载我的简历」。',T('.my-resume-link'),c=>c.path===myResumePath,{route:resumeEditorPath,satisfied:c=>c.path===myResumePath||c.path===resumePreviewPath}),
   step('resume.versions','简历版本管理','核对编辑后的内容，保存简历版本。',T('.resume-versions-link'),c=>c.path===resumePreviewPath,{route:myResumePath,satisfied:c=>c.path===resumePreviewPath}),
   step('resume.save','本人核对后保存一个版本','核对成稿里的资料和表述，确认后保存。需要调整时，可返回简历编辑。',T('.resume-preview-page-actions button.primary'),(c,b)=>c.s.resumes.length>b.resumes,{route:versionRoute}),
   step('resume.history','展开已保存的简历版本','在成稿页下方展开版本记录。',T('.resume-history > summary'),()=>false,{domDone:'.resume-history[open] .resume-history-content',route:versionRoute}),
@@ -75,6 +87,7 @@ export function initialOperationStep(flow,c,steps){
  if(flow==='explore'&&c.tab==='比较')return c.s.compare.length>=2?5:4;
  if(flow==='materials'){
   if(c.tab==='四维与差距')return 6;
+  if(importsResume(c)&&(!steps||steps[0]?.id==='materials.import'))return c.s.resumeImportDraft?.review?1:0;
   if(c.tab==='资料经历')return new URLSearchParams(c.search).get('material')==='manual'?2:1;
   if(pending(c.s).length)return 3;
   return confirmed(c.s).length?5:0;

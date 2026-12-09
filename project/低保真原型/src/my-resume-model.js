@@ -13,6 +13,12 @@ const joinLines = parts => [...new Set(parts.filter(Boolean))].join('\n');
 const sourceRef = (kind, row) => JSON.stringify([kind, row.id || '', row.withdrawnThrough || 0]);
 const strings = (value, keys) => Object.fromEntries(keys.map(key => [key, typeof value?.[key] === 'string' ? value[key] : '']));
 
+export function hasMyResumeContent(resume) {
+  const hasText = value => typeof value === 'string' && value.trim() !== '';
+  return textFields.some(field => hasText(resume[field])) || Object.entries(rowFields).some(([group, keys]) =>
+    resume[group].some(row => keys.some(key => hasText(row[key]))));
+}
+
 function projectEntry(fact) {
   const text = (fact.text || '').split(/\r?\n/);
   const first = text[0].replace(/^(?:项目名称|project name)\s*[:：]\s*/i, '').trim();

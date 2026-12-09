@@ -1060,7 +1060,7 @@ function App() {
     const resumeClaim=urlObj.searchParams.get('resumeClaim');
     if(myResume)return <MyResumePage key={authUser?.id||'demo'} s={s} update={update} link={link} persist={persistMyResume}/>;
     if(resumePreview)return <ResumePreviewPage templateMode={urlObj.searchParams.get('template')==='1'} s={s} update={update} link={link} open={open} go={go} tell={tell} initialClaim={resumeClaim}/>;
-    return <ReportWorkspace s={reportState} tab={tab} id={id} accountId={authUser?.id} link={link} open={open} update={update} go={go} tell={tell} createReport={createReport} reportSnapshot={reportSnapshot} defaultBody={defaultBody} tabs={tabs} resumeSection={urlObj.searchParams.get('resumeSection')} resumeClaim={resumeClaim} />;
+    return <ReportWorkspace s={reportState} tab={tab} id={id} accountId={authUser?.id} link={link} open={open} update={update} go={go} tell={tell} createReport={createReport} reportSnapshot={reportSnapshot} defaultBody={defaultBody} tabs={tabs} resumeSection={urlObj.searchParams.get('resumeSection')} resumeClaim={resumeClaim} persistResume={persistMyResume} download={download} />;
   }
   function download(name, text, type = "text/plain;charset=utf-8") {
     const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type }));

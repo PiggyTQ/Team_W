@@ -158,10 +158,17 @@
   & .resume-history-actions {display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: 8px;}
 }
 
-#main.workspace .output-workspace .resume-generation {
-  display: flex;
-  justify-content: center;
-  margin-block-start: clamp(14px,2cqi,22px);
+.resume-material-options {
+  margin-block-start: 16px;
+}
+
+.resume-material-options > summary {
+  cursor: pointer;
+  color: #103d67;
+}
+
+.resume-material-options-actions {
+  margin-block: 12px;
 }
 
 @container workspace (max-width: 490px) {

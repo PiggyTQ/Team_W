@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {scenarioState} from '../src/model.js';import {operationFlow,operationSteps,initialOperationStep,tourSnapshot,readOperationGuide,saveOperationGuide,finishOperationGuide,operationLabels,operationBubblePosition,OPERATION_GUIDE_KEY} from '../src/operation-guide-model.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {scenarioState} from '../src/model.js';import {operationFlow,operationSteps,operationVariant,initialOperationStep,tourSnapshot,readOperationGuide,saveOperationGuide,finishOperationGuide,operationLabels,operationBubblePosition,OPERATION_GUIDE_KEY} from '../src/operation-guide-model.js';
 const context=(path='/careers',tab='',scene='PT01')=>({s:scenarioState(scene),path,tab,search:tab?'?tab='+encodeURIComponent(tab):'',modal:null});
 test('今日任务和指定学习任务的引导使用原任务入口，不提示另建任务',()=>{const c=context('/plan','执行','PT05'),plan=operationSteps('plan',c);assert.equal(plan.length,1);assert.equal(plan[0].target.scope,'.daily-execution');assert.deepEqual(plan[0].target.text,['去完成']);c.path='/learning';c.search='?task=task-demo&unit=quality';const learning=operationSteps('learning',c);assert.equal(learning.length,1);assert.equal(learning[0].target.selector,'.learning-task-focus .actions .primary');assert.equal(learning[0].route,'/learning?task=task-demo&unit=quality');assert.equal(learning[0].done({...c,path:'/work/task-demo'}),true);});
 
@@ -28,12 +28,15 @@ test('each workflow has unique actionable steps, readable button guidance and no
 test('existing confirmed materials, comparison candidates and education choose a usable start',()=>{let c=context('/assessment','','PT05');assert.equal(initialOperationStep('materials',c),5);c=context('/assessment','原文确认','PT03');assert.equal(initialOperationStep('materials',c),3);c=context('/careers','比较');c.s.compare=['data','ai'];assert.equal(initialOperationStep('explore',c),5);c=context('/reports','岗位简历');assert.equal(initialOperationStep('resume',c),0);c.s.education=[{status:'已确认'}];assert.equal(initialOperationStep('resume',c),1);});
 test('creating a task, confirming materials and saving outputs wait for actual success',()=>{const c=context('/assessment','','PT01'),b=tourSnapshot(c.s);const confirm=operationSteps('materials',c)[4];assert.equal(confirm.done({...c,modal:'claim'},b),false);c.s.profileVersion++;assert.equal(confirm.done({...c,modal:'claim'},b),false);assert.equal(confirm.done({...c,modal:null},b),true);const r=operationSteps('resume',c).find(step=>step.id==='resume.save');assert.equal(r.done(c,b),false);c.s.resumes.push({id:'saved'});assert.equal(r.done(c,b),true);});
 
-test('resume guide opens the editable document, then the targeted version workflow',()=>{
+test('resume guide offers viewing separately from PDF download and keeps the version workflow',()=>{
  const c=context('/reports','岗位简历','PT05'),doc={...c,path:'/reports/resume',tab:'',search:''};
  const versions={...doc,path:'/reports/resume/preview'},steps=operationSteps('resume',c);
  assert.equal(operationFlow(doc.path),'resume');
  assert.equal(operationFlow(versions.path),'resume');
  assert.equal(steps[initialOperationStep('resume',c)].target.selector,'.my-resume-link');
+ assert.equal(steps[1].title,'查看简历');
+ assert.match(steps[1].copy,/下载我的简历/);
+ assert.equal(steps[1].done(c),false);
  assert.equal(steps[initialOperationStep('resume',doc)].target.selector,'.resume-versions-link');
  assert.equal(steps[initialOperationStep('resume',versions)].id,'resume.save');
  assert.equal(steps[1].done(doc),true);
@@ -44,6 +47,23 @@ test('resume guide opens the editable document, then the targeted version workfl
  assert.equal(steps[5].done({...versions,modal:'resumeExport'}),true);
  assert.equal(steps[6].done(versions),true);
  assert.equal(readOperationGuide({getItem:()=>JSON.stringify({active:{flow:'resume',index:3,resumeGuideVersion:2}})}).active.index,0);
+ assert.equal(readOperationGuide({getItem:()=>JSON.stringify({active:{flow:'resume',index:3,resumeGuideVersion:3}})}).active.index,3);
+});
+test('resume guide sends import to PDF or pasted text review and recognizes a filled draft',()=>{
+ const resume=context('/reports','岗位简历');
+ const destination=context('/assessment','资料经历');
+ destination.search+='&material=import';
+ const source=operationSteps('resume',resume)[0];
+ assert.match(source.target.selector,/material=import/);
+ assert.equal(source.done(destination),true);
+ assert.equal(source.done({...destination,search:destination.search.replace('import','manual')}),false);
+ const steps=operationSteps('materials',destination,operationVariant('materials',destination));
+ assert.deepEqual(steps.map(({id})=>id),['materials.import','materials.import-confirm']);
+ assert.equal(initialOperationStep('materials',destination,steps),0);
+ destination.s.resumeImportDraft={review:{}};
+ assert.equal(initialOperationStep('materials',destination,steps),1);
+ resume.s.resumeStudioDraft={templateEdits:{fields:{name:{value:'测试姓名',refs:[]}}}};
+ assert.equal(initialOperationStep('resume',resume),1);
 });
 test('task submit and selfcheck advance independently, editing a draft does not count as submission',()=>{const c=context('/work/task-demo','尝试与反馈','PT04'),b=tourSnapshot(c.s),steps=operationSteps('work',c);c.s.tasks[0].draft='draft';assert.equal(steps[1].done(c,b),false);c.s.tasks[0].attempts.push({result:'未检查'});assert.equal(steps[1].done(c,b),true);assert.equal(steps[2].done(c,b),false);c.s.tasks[0].attempts[0].result='自检记录';assert.equal(steps[2].done(c,b),true);});
 test('guide checkpoint persists separately, includes no copied user content, and supports skipping',()=>{const m=new Map(),storage={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)},c=context(),value={active:{flow:'explore',index:2,baseline:tourSnapshot(c.s),paused:false},seen:[],enabled:true};saveOperationGuide(storage,value);assert.deepEqual(readOperationGuide(storage),value);assert.ok(m.has(OPERATION_GUIDE_KEY));assert.equal(JSON.stringify(tourSnapshot(c.s)).includes('contribution'),false);const done=finishOperationGuide(value,'explore');assert.equal(done.active,null);assert.deepEqual(done.seen,['explore']);assert.deepEqual(finishOperationGuide(done,'explore').seen,['explore']);});

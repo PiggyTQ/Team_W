@@ -18,7 +18,8 @@ import {activeWorkspaceTask,pendingMaterials} from './workspace-guidance';
 import PlanStructureDisclosure from './PlanStructureDisclosure';
 import ReportStoryStudio,{ReportVersionTrail} from './ReportStoryStudio';
 import ThematicReport from './ThematicReport';
-import ResumeDocumentStudio from './ResumeDocumentStudio';
+import {ResumeMaterialOptions} from './ResumeWorkbench';
+import {ResumeDraftForm} from './MyResumePage';
 import {changeResumeStudioDraft,resumeStudioDraft,targetResumeStudio} from './report-studio-model';
 import './report-studio.css';
 import LandingTail,{PublicNavigation} from './LandingTail';
@@ -39,7 +40,7 @@ import { ReportReferences } from "./AlignmentDialogs";
 import {reportRows,reportReferencesUnavailable} from './alignment-model';
 import {careerMatches} from './workspace-search-model';
 import {displayText} from './i18n/render';
-import {jobPreparationSource,myResumePath} from './route-model';
+import {jobPreparationSource} from './route-model';
 import {PlanBoard} from "./TaskEditing";
 import {reportIsStale} from "./alignment-model";
 import { OpportunitySummary, isArchivedJob } from './JobDiscovery';
@@ -133,7 +134,7 @@ function WorkStatus({ task, link, s }) {
   ];
   return <nav className="work-status milestone-trail" aria-label="任务过程与独立状态">{steps.map(step=>React.cloneElement(link(step.to,<><span className="milestone-symbol">{step.done?<ControlIcon name="check" size={15}/>:<i/>}</span><span className="milestone-copy"><span>{step.label}</span><small>{step.text}</small></span><ControlIcon name="arrow" size={14}/></>),{key:step.label,'data-recorded':step.done}))}</nav>;
 }
-function ReportWorkspace({ s, tab, id, accountId, link, open, update, go, tell, createReport, reportSnapshot, defaultBody, tabs, resumeSection, resumeClaim }) {
+function ReportWorkspace({ s, tab, id, accountId, link, open, update, go, tell, createReport, reportSnapshot, defaultBody, tabs, resumeSection, resumeClaim, persistResume, download }) {
   const [editing, setEditing] = useState(false);
   const r = s.reports.find((r2) => r2.id === id);
   const draft=resumeStudioDraft(s);
@@ -141,11 +142,10 @@ function ReportWorkspace({ s, tab, id, accountId, link, open, update, go, tell, 
   if(id && !r) return <section className="unavailable-object"><h1>找不到这份报告</h1><p>报告已移除或链接失效，请从列表重新选择；不会显示另一份报告代替。</p><div className="actions">{link("/reports","回报告列表","button")}{link("/app","回工作区")}</div></section>;
   if(r?.format==='career-report-v1'&&s.reportSources?.status==='loading')return <p role="status" data-page-reveal-pending="">正在汇总项目与目标记录…</p>;
   const withdrawn = !!r&&reportReferencesUnavailable(s,r);
-  const resume = <div className="resume-layout resume-document-layout"><ResumeDocumentStudio s={s} draft={draft}
-    change={changeDraft} link={link} initialSection={resumeSection} initialClaim={resumeClaim}/>
-  <div className="workspace-section resume-generation">
-    {link(myResumePath,'我的简历','button primary my-resume-link')}
-  </div></div>;
+  const resume = <ResumeDraftForm key={accountId||'demo'} s={s} link={link} persist={persistResume} download={download}
+    initialSection={resumeClaim?undefined:resumeSection}>
+    <ResumeMaterialOptions s={s} draft={draft} change={changeDraft} link={link} initialClaim={resumeClaim}/>
+  </ResumeDraftForm>;
   const report = r ? <><div className="report-toolbar">{link("/reports", "\u2190 \u8FD4\u56DE\u62A5\u544A\u76EE\u5F55")}<span>v{r.version} · 本人资料 v{r.profileVersion} · 计划 v{r.planVersion}</span><div><a className="button" href="#report-versions">版本对照</a><button disabled={withdrawn} onClick={() => setEditing(!editing)}>{editing ? "\u9605\u8BFB\u5DF2\u4FDD\u5B58\u5FEB\u7167" : "\u7F16\u8F91\u62A5\u544A\u6B63\u6587"}</button><button onClick={() => open("export", { reportId: r.id, selection: [...r.sections], private: false })}>选择片段导出</button></div></div>{reportIsStale(s,r) && <div className="notice">依据有变化。旧快照保留，更新会建立新草稿，不自动覆盖人工改写。</div>}{r.retainedOldReferences && <div className="notice">本版保留了部分原文和旧依据，请逐段核对。</div>}{withdrawn && <div className="notice">引用已撤回或删除，受影响内容停止导出；请先使用有效依据更新。</div>}<ReportSnapshotBrief report={r} blocked={withdrawn}/><div className="report-reading-layout"><aside className="report-outline"><h2>报告目录</h2>{(withdrawn?[]:reportRows(r.body)).map((row,i)=><a key={row.id} href={"#report-section-"+i} onClick={editing?e=>{e.preventDefault();setEditing(false);requestAnimationFrame(()=>document.getElementById("report-section-"+i)?.scrollIntoView({block:"start"}));}:undefined}>{row.title}</a>)}<hr /><span className="caption">保存快照</span>{s.reports.filter((x) => x.title === r.title).map((x) => <p key={x.id}>{link(`/reports/${x.id}`, `\u7248\u672C ${x.version}${x.id === r.id ? " \xB7 \u5F53\u524D" : ""}`)}</p>)}</aside><section className="report-paper"><header><span>职业探索与阶段准备</span><h2>{r.title}</h2><p>个人资料 v{r.profileVersion} · 计划 v{r.planVersion}</p></header>{withdrawn ? <p>引用已不可访问，请先更新报告依据。</p> : editing ? <><label className="field"><span>章节正文 / 人工编辑草稿（自动保留）</span><textarea aria-label="章节正文 / 人工编辑草稿（自动保留）" className="reportbody" value={s.reportDrafts?.[r.id] ?? r.body} onChange={(e) => update({ reportDrafts: { ...s.reportDrafts, [r.id]: e.target.value } })} /></label><button className="primary" onClick={() => {
     if(reportReferencesUnavailable(s,r)){setEditing(false);tell('报告引用已不可访问，请使用有效依据建立新草稿。');return;}
     const n = reportSnapshot(r.title, s.reportDrafts?.[r.id] ?? r.body, r);
@@ -154,7 +154,7 @@ function ReportWorkspace({ s, tab, id, accountId, link, open, update, go, tell, 
     setEditing(false);
     tell("\u5DF2\u4FDD\u5B58\u65B0\u5FEB\u7167\uFF0C\u65E7\u7248\u672C\u672A\u8986\u76D6\u3002");
   }}>人工编辑另存新版本</button></> : withdrawn ? <p>引用已不可访问，请先更新报告依据。</p> : <ThematicReport body={r.body} all/>}</section><aside className="report-reference"><h2>这份内容从哪里来？</h2><p>确认材料</p><ReportReferences s={s} r={r} />{!r.claimIds.length && <p className="muted">尚无确认材料，报告保留缺项。</p>}<div className="next-links">{link("/assessment", "\u56DE\u4E8B\u5B9E\u6E90\u4FEE\u6539 \u2192")}{link("/plan", "\u56DE\u8BA1\u5212\u4FEE\u6539 \u2192")}</div><button onClick={() => open("reportMerge", { reportId: r.id, old: withdrawn ? "" : s.reportDrafts?.[r.id] ?? r.body, new: defaultBody(r), choice: "\u4FDD\u7559\u4EBA\u5DE5\u6BB5\u843D" })}>按新依据建立草稿 / 对比冲突</button><p className="caption">人工内容与新依据冲突时逐项选择；撤回引用不能通过手写绕过。</p></aside></div><ReportVersionTrail key={r.id} s={s} report={r} link={link}/></> : <ReportDecisionDesk s={s} link={link} accountId={accountId} active={tab !== "岗位简历"}/>;
-  return <div className="output-workspace"><PageHead title={tab === "岗位简历" ? "岗位求职简历" : "职业综合报告"} description={tab === "岗位简历" ? "围绕目标选经历，核对表达后保存与导出。" : "综合个人评估、目标计划与学习实践，形成岗位建议和项目补充方案。"} />{tabs(["\u804C\u4E1A\u62A5\u544A", "\u5C97\u4F4D\u7B80\u5386"])}
+  return <div className="output-workspace"><PageHead title={tab === "岗位简历" ? "岗位求职简历" : "职业综合报告"} description={tab === "岗位简历" ? undefined : "综合个人评估、目标计划与学习实践，形成岗位建议和项目补充方案。"} />{tabs(["\u804C\u4E1A\u62A5\u544A", "\u5C97\u4F4D\u7B80\u5386"])}
     <ReportModeSlide mode={tab === "岗位简历" ? "resume" : "report"} {...{report,resume}}/>
   </div>;
 }

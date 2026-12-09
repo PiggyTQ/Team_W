@@ -10,6 +10,26 @@ import {ResumeEducationFields,ResumePersonalFields,ResumeProjectFields} from './
 import useLazyDisclosure from './useLazyDisclosure';
 import './resume-workbench.css';
 
+export function ResumeMaterialOptions({s,draft,change,link,initialClaim}){
+ const disclosure=useLazyDisclosure(Boolean(initialClaim));
+ const details=useRef(null);
+ const hasClaim=Boolean(initialClaim)&&draft.claimIds.includes(initialClaim);
+ useEffect(()=>{
+  if(initialClaim&&details.current)details.current.open=true;
+ },[initialClaim]);
+ return <details ref={details} className="resume-material-options" open={disclosure.open} onToggle={disclosure.onToggle}>
+  <summary>简历资料与岗位匹配</summary>
+  {disclosure.present&&<>
+   <div className="resume-material-options-actions">
+    {link(resumePreviewPath,'查看岗位定向稿')}
+   </div>
+   {initialClaim&&!hasClaim&&<p className="notice" role="status">这段简历依据已不可用。</p>}
+   <ResumeWorkbench s={s} draft={draft} change={change} link={link}
+    initialSection={initialClaim?'projects':undefined} initialClaim={hasClaim?initialClaim:undefined}/>
+  </>}
+ </details>;
+}
+
 function ResumeEditorSection({section,title,action,children}){
  const headingId=useId();
  return <section className="resume-editor-section" data-resume-section={section} tabIndex={-1} aria-labelledby={headingId}>
