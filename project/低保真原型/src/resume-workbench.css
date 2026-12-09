@@ -1,3 +1,7 @@
+#main.workspace .output-workspace .output-resume.resume-edit-page {
+  background: transparent;
+}
+
 #root #main.workspace .output-workspace .resume-workspace-shell.resume-edit-page > .output-resume-editor {
   display: grid;
   grid-template-columns: minmax(0,1fr);
