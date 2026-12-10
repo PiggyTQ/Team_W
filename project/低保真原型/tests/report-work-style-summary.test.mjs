@@ -74,6 +74,8 @@ async function fixture(t, {respond = modelResult, allowedUserIds = null} = {}) {
         method: 'POST', body: {email, password, agree: true, termsVersion: AUTH_POLICY.termsVersion},
       });
       assert.equal(result.status, 201, JSON.stringify(result.data));
+      const login = await request('/api/auth/login', {method: 'POST', body: {email, password}});
+      assert.equal(login.status, 200, JSON.stringify(login.data));
     }
     const workspace = async () => (await request('/api/workspace')).data;
     async function save(updatePreferences) {

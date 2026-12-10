@@ -21,7 +21,13 @@ test('real HTTP closure: confirmation → assessment → course task → attempt
     for(const cookie of response.headers.getSetCookie()){const [k,v]=cookie.split(';')[0].split('=');jar.set(k,v);}const body=await response.json();if(body.csrfToken)csrf=body.csrfToken;return {status:response.status,body};
   };}
   const a=client(),b=client(),password='Synthetic command integration 2026!';let owner;
-  for(const [request,email]of [[a,'commands-a@example.invalid'],[b,'commands-b@example.invalid']]){await request('/api/auth/session');const registered=await request('/api/auth/register',{data:{email,password,agree:true,termsVersion:AUTH_POLICY.termsVersion}});assert.equal(registered.status,201);if(request===a)owner=registered.body.user.id;}
+  for(const [request,email]of [[a,'commands-a@example.invalid'],[b,'commands-b@example.invalid']]){
+    await request('/api/auth/session');
+    assert.equal((await request('/api/auth/register',{data:{email,password,agree:true,termsVersion:AUTH_POLICY.termsVersion}})).status,201);
+    const loggedIn=await request('/api/auth/login',{data:{email,password}});
+    assert.equal(loggedIn.status,200);
+    if(request===a)owner=loggedIn.body.user.id;
+  }
   const saved=async()=>(await a('/api/workspace')).body;
   const initialContext=await a('/api/agent/personal-context');assert.equal(initialContext.status,200);assert.equal(initialContext.body.automaticModelCalls,false);
   assert.equal((await b('/api/agent/context-events')).body.items.length,0);

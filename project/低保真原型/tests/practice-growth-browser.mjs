@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {randomUUID,createHash} from 'node:crypto';
 import {chromium} from '@playwright/test';
 import {localBusinessHarness} from './helpers/local-business-harness.mjs';
-import {AUTH_POLICY} from '../src/auth-contract.js';
+import {registerAndSignIn} from './helpers/auth-browser-fixture.mjs';
 import {createLocalServer} from '../server/practice-growth/local-service.mjs';
 import {runScenario} from '../server/practice-growth/scenarios.mjs';
 import {DatabaseSync} from 'node:sqlite';
@@ -19,7 +19,7 @@ try{
  await context.addInitScript(()=>{if(window.top!==window)return;localStorage.setItem('career-prototype-operation-guide-v1',JSON.stringify({active:null,seen:[],enabled:false,neverPrompt:true}));});
  page=await context.newPage();page.setDefaultTimeout(20000);page.on('pageerror',error=>report.errors.push(error.message));
  const raw=async(route,{data,method=data?'POST':'GET'}={})=>{const session=await(await context.request.get(harness.base+'/api/auth/session')).json();const response=await context.request.fetch(harness.base+route,{method,headers:{Origin:harness.base,...(session.user?{'X-Account-Id':session.user.id}:{}),...(data?{'X-CSRF-Token':session.csrfToken}: {})},...(data?{data:route==='/api/workspace'?{...data,actorId:session.user.id}:data}: {})});return {status:response.status(),body:await response.json()};};
- const registered=await raw('/api/auth/register',{data:{email:'growth-'+randomUUID()+'@example.invalid',password:'Synthetic growth browser secret!',agree:true,termsVersion:AUTH_POLICY.termsVersion}});assert.equal(registered.status,201);
+ await registerAndSignIn(context.request,harness.base,{email:'growth-'+randomUUID()+'@example.invalid',password:'Synthetic growth browser secret!'});
  let saved=await raw('/api/workspace');saved.body.state.budget=168;saved.body.state.onboard=true;
  assert.equal((await raw('/api/workspace',{method:'PUT',data:{state:saved.body.state,baseVersion:saved.body.revision,mutationId:randomUUID()}})).status,200);
  const stable=()=>page.locator('.server-save-status[data-status="saved"]').waitFor();

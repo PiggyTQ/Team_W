@@ -352,10 +352,10 @@ export async function createAuthServer({database=process.env.AUTH_DATABASE||'./s
       const releaseHash=await hashing.acquire();
       try {
         if(mode==='register') {
-          const password=await passwordHash(data.password),user={id:randomUUID(),email};
-          try {db.prepare('INSERT INTO users VALUES(?,?,?,?,?,?)').run(user.id,email,password,now(),AUTH_POLICY.termsVersion,now());}
+          const password=await passwordHash(data.password);
+          try {db.prepare('INSERT INTO users VALUES(?,?,?,?,?,?)').run(randomUUID(),email,password,now(),AUTH_POLICY.termsVersion,now());}
           catch(error){if(error.code==='ERR_SQLITE_ERROR'&&String(error.message).includes('UNIQUE'))throw failure('ACCOUNT_UNAVAILABLE',409);throw error;}
-          send(201,issue(req,res,user));
+          send(201,{email});
         } else {
           const user=db.prepare('SELECT id,email,password_hash FROM users WHERE email=?').get(email);
           const matches=await passwordMatches(data.password,user?.password_hash||dummy);

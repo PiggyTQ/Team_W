@@ -87,6 +87,7 @@ try {
   await api('/api/catalog/skill-trees/data',{status:401});
   await api('/api/auth/register',{method:'POST',status:201,data:{email,password,agree:true,termsVersion:AUTH_POLICY.termsVersion}});
   registered = true;
+  await api('/api/auth/login',{method:'POST',data:{email,password}});
   const initial = await api('/api/workspace');
   await api('/api/workspace',{method:'PUT',data:{actorId:owner,baseVersion:initial.revision,mutationId:randomUUID(),
     state:{...initial.state,onboard:true,budget:5,goal:'data',mapNodeStatus:{'data:foundation':'已学习'}}}});

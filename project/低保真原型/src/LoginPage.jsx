@@ -17,6 +17,7 @@ const copy = {
   zh: {
     login:'登录 chee', signup:'创建 chee 账户', recovery:'找回密码', back:'返回首页', backToLogin:'返回登录',
     loginIntro:'继续探索职业方向，保存你的实践记录。', taskIntro:'登录后，继续刚才的操作。', signupIntro:'兴趣和经历可以在进入后慢慢补充。',
+    registeredIntro:'注册成功，请输入刚才设置的密码登录。',
     loading:'正在打开账户页面…',
     newAccount:'还没有账户？', existingAccount:'已有账户？',
     navigation:'首页导航', publicLinks:['如何使用','了解 IT 职业','项目案例','使用疑问'],
@@ -37,6 +38,7 @@ const copy = {
   en: {
     login:'Sign in to chee', signup:'Create a chee account', recovery:'Reset your password', back:'Back to home', backToLogin:'Back to sign in',
     loginIntro:'Explore careers and keep a record of your practice.', taskIntro:'Sign in to pick up where you left off.', signupIntro:'You can add interests and experience after you join.',
+    registeredIntro:'Account created. Sign in with the password you just set.',
     loading:'Opening the account page…',
     newAccount:'New to chee?', existingAccount:'Already have an account?',
     navigation:'Home navigation', publicLinks:['How it works','Explore IT careers','Project case study','Using the site'],
@@ -56,7 +58,7 @@ const copy = {
   }
 };
 
-export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCancel,onFailure,onPasswordFailure,onAuthFeedbackClear,onRestore,error,authFeedback,languageSwitch,returningToTask,live=false,busy=false,fieldErrors={}}) {
+export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCancel,onFailure,onPasswordFailure,onAuthFeedbackClear,onRestore,error,authFeedback,languageSwitch,returningToTask,registrationComplete,live=false,busy=false,fieldErrors={}}) {
   const language=useLanguage(), c=copy[language], register=mode==='注册', recovery=mode==='找回';
   const [showPassword,setShowPassword]=useState(false), [focus,setFocus]=useState(''), [recoverySent,setRecoverySent]=useState(false);
   const [greeting,setGreeting]=useState(false);
@@ -67,7 +69,7 @@ export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCa
   const [showLoadingHint,setShowLoadingHint]=useState(false);
   const companionLoading=companionLoadState==='loading';
   const opening=companionLoading||!biteFinished;
-  const heading=useRef(null), greetTimer=useRef(null), reactionTimer=useRef(null);
+  const heading=useRef(null), password=useRef(null), greetTimer=useRef(null), reactionTimer=useRef(null);
   const openingStartedAt=useRef(performance.now());
 
   function clearCompanionAction() {
@@ -78,8 +80,11 @@ export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCa
   }
 
   useEffect(()=>{
-    if (!opening) heading.current?.focus({preventScroll:true});
-  },[mode,opening]);
+    if (opening) return;
+    if (registrationComplete) password.current?.focus();
+    else heading.current?.focus({preventScroll:true});
+  },[mode,opening,registrationComplete]);
+  useEffect(()=>{setShowPassword(false);},[mode]);
   useEffect(()=>{
     // Fetch during the bite, then initialize WebGL once its animation completes.
     preload(loginCheeseModelUrl,{as:'fetch',crossOrigin:'anonymous'});
@@ -98,7 +103,6 @@ export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCa
     setActivity('idle');
     setSceneActivity('');
     setFocus('');
-    setShowPassword(false);
     setRecoverySent(false);
     onModeChange(next);
   }
@@ -150,9 +154,9 @@ export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCa
   const actionText=greeting?c.welcome:activity==='think'?c.thinking:activity==='rest'?c.resting:'';
   const fallbackText=focus==='email'?c.reading:reacting?c.recoil:actionText;
   const caption=error?c.error:hiding?c.privacy:sceneIsActive?(sceneText[sceneActivity]||actionText):fallbackText;
-  const passwordDescription=[fieldErrors.password&&'auth-password-error',error&&'auth-error',live&&register&&'auth-password-policy'].filter(Boolean).join(' ');
+  const passwordDescription=[fieldErrors.password&&'auth-password-error',error&&'auth-error',live&&register&&'auth-password-policy',registrationComplete&&'auth-intro'].filter(Boolean).join(' ');
   const submitText=recovery?(live?c.reset:c.demoReset):register?c.create:c.signIn;
-  const intro=recovery?c.recoverIntro:register?c.signupIntro:returningToTask?c.taskIntro:c.loginIntro;
+  const intro=recovery?c.recoverIntro:register?c.signupIntro:registrationComplete?c.registeredIntro:returningToTask?c.taskIntro:c.loginIntro;
 
   return <><div className="auth-page auth-nook-page auth-entry" data-i18n="off" inert={opening} data-opening={opening} data-secret={hiding} data-focus={focus} data-mode={recovery?'recovery':register?'register':'login'}>
     <header className="auth-masthead">
@@ -171,7 +175,7 @@ export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCa
       <section className="auth-form-region" aria-labelledby="auth-heading">
         <div className="auth-form-content">
           <h1 id="auth-heading" tabIndex={-1} ref={heading}>{recovery?c.recovery:register?c.signup:c.login}</h1>
-          <p className="auth-intro">{intro}</p>
+          <p className="auth-intro" id="auth-intro" aria-live="polite">{intro}</p>
           <form className="auth-form" noValidate={live} aria-busy={busy} onSubmit={handleSubmit}
             onFocus={handleFocus} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocus('');}}>
             <div className="auth-field">
@@ -191,7 +195,7 @@ export default function LoginPage({mode,onModeChange,form,setField,onSubmit,onCa
                 <label className="auth-password-label" htmlFor="auth-password">{c.password}</label>
                 <div className="auth-password auth-input">
                   <ProductIcon className="auth-input-icon" name="lock" accent={false} size={24}/>
-                  <input key={mode} id="auth-password" aria-label={live?c.password:c.demoPassword} name="password"
+                  <input key={mode} ref={password} id="auth-password" aria-label={live?c.password:c.demoPassword} name="password"
                     type={showPassword?'text':'password'} autoComplete={register?'new-password':'current-password'}
                     autoCapitalize="none" spellCheck={false} readOnly={busy} required minLength={live?undefined:4}
                     placeholder={live?undefined:c.demoPasswordHint} onChange={onAuthFeedbackClear}

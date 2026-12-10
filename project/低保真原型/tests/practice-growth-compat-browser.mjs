@@ -6,7 +6,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {chromium} from '@playwright/test';
 import {localBusinessHarness} from './helpers/local-business-harness.mjs';
 import {importCoursePack} from '../server/course-library.mjs';
-import {AUTH_POLICY} from '../src/auth-contract.js';
+import {registerAndSignIn} from './helpers/auth-browser-fixture.mjs';
 const harness=await localBusinessHarness();
 const seed=new DatabaseSync(harness.database);importCoursePack(seed,path.resolve('course-packs/practice-20261113'));seed.close();
 const browser=await chromium.launch({channel:'msedge',headless:true,args:['--no-proxy-server']});
@@ -20,7 +20,7 @@ const command=async(type,payload)=>{const current=(await raw('/api/workspace')).
 const stable=()=>page.locator('.server-save-status[data-status="saved"]').waitFor();
 const screenshot=async name=>{await page.screenshot({path:path.join(out,name+'.png'),fullPage:false});report.screenshots.push(name);};
 try{
- assert.equal((await raw('/api/auth/register',{data:{email:'growth-compat-'+randomUUID()+'@example.invalid',password:'Synthetic compatibility secret!',agree:true,termsVersion:AUTH_POLICY.termsVersion}})).status,201);
+ await registerAndSignIn(context.request,harness.base,{email:'growth-compat-'+randomUUID()+'@example.invalid',password:'Synthetic compatibility secret!'});
  let state=(await raw('/api/workspace')).body.state;state.budget=168;state.onboard=true;await save(state);
  for(const id of ['quality','ai-eval','log','restore']){
   const course=(await raw('/api/catalog/courses/'+id)).body.course;assert.equal(course.content_version,2);const p=course.project;

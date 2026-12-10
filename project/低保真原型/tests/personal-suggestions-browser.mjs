@@ -4,6 +4,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {localBusinessHarness} from './helpers/local-business-harness.mjs';
+import {signInAfterRegistration} from './helpers/auth-browser-fixture.mjs';
 const production=process.env.PLATFORM_TEST_PRODUCTION==='1';
 const out=path.resolve('checks/backend-completeness-20261030'+(production?'/production':''));await mkdir(out,{recursive:true});
 const report={localOnly:!production,production,syntheticOnly:true,realProviderCalls:0,checks:[],pageErrors:[],passed:false};let harness,browser,page,registered=false,reads=0,modelCalls=0;
@@ -14,7 +15,8 @@ try{
  await context.addInitScript(()=>localStorage.setItem('career-prototype-operation-guide-v1',JSON.stringify({active:null,seen:[],enabled:false,neverPrompt:true})));
  await context.route('**/*',route=>{const url=new URL(route.request().url());return ['http:','https:'].includes(url.protocol)&&url.origin!==harness.base?route.abort():route.continue();});
  page=await context.newPage();page.on('response',r=>{if(r.url().endsWith('/api/auth/register')&&r.status()===201)registered=true;});page.on('pageerror',e=>report.pageErrors.push(e.message));page.on('request',req=>{if(req.url().endsWith('/api/agent/suggestions'))reads++;if(req.url().endsWith('/api/agent/respond'))modelCalls++;});
- page.setDefaultTimeout(20000);await page.goto(harness.base+'/auth');await page.getByRole('button',{name:'注册',exact:true}).click();await page.locator('#auth-email').fill(email);await page.locator('#auth-password').fill(password);await page.locator('[name=agree]').check();await page.locator('.auth-submit:not(:disabled)').click();await page.waitForURL(harness.base+'/app');await saved();
+ page.setDefaultTimeout(20000);await page.goto(harness.base+'/auth');await page.locator('.auth-switch button').click();await page.locator('#auth-email').fill(email);await page.locator('#auth-password').fill(password);await page.locator('[name=agree]').check();await page.locator('.auth-submit:not(:disabled)').click();
+ await signInAfterRegistration(page,password);await page.waitForURL(harness.base+'/app');await saved();
  const panel=page.locator('.personal-suggestions'),rows=panel.locator(':scope > .personal-suggestion-list > li');
  const assertPushpins=async(links,expected)=>{
   const counts=await links.evaluateAll(elements=>elements.map(link=>

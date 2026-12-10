@@ -5,7 +5,7 @@ import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from '@playwright/test';
-import {AUTH_POLICY} from '../src/auth-contract.js';
+import {registerAndSignIn} from './helpers/auth-browser-fixture.mjs';
 import {practiceRegistry} from '../src/practice-registry.js';
 import labs from '../practice-labs/manifest.json' with {type:'json'};
 import {localBusinessHarness} from './helpers/local-business-harness.mjs';
@@ -98,9 +98,8 @@ async function verifyOffline(project, archive, expected) {
 }
 
 try {
-  await request('/api/auth/register','POST',{
-    termsVersion:AUTH_POLICY.termsVersion,email:'frontend-labs-'+randomUUID()+'@example.invalid',
-    password:'Synthetic frontend lab password 2026!',agree:true});
+  await registerAndSignIn(context.request,harness.base,{
+    email:'frontend-labs-'+randomUUID()+'@example.invalid',password:'Synthetic frontend lab password 2026!'});
   const initial = await request('/api/workspace');
   await request('/api/workspace','PUT',{state:{...initial.state,onboard:true,budget:168,goal:'frontend'},
     baseVersion:initial.revision,mutationId:randomUUID()});

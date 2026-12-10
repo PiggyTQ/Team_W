@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {createServer} from 'vite';
 import {chromium} from '@playwright/test';
 import {localBusinessHarness} from './helpers/local-business-harness.mjs';
-import {AUTH_POLICY} from '../src/auth-contract.js';
+import {registerAndSignIn} from './helpers/auth-browser-fixture.mjs';
 import {fresh,KEY} from '../src/model.js';
 import {ensureAssistantConversation,chooseComparison,taskInputDiscussion} from '../src/assistant-task-model.js';
 import {careerComparison} from '../src/career-comparison.js';
@@ -44,7 +44,7 @@ async function runMode(mode){
    assert.ok(response.ok(),route+' '+await response.text());return response.json();
   };
   if(mode==='server'){
-   await raw('/api/auth/register',{email:'ai-compare-'+randomUUID()+'@example.invalid',password:'Synthetic comparison verification secret!',agree:true,termsVersion:AUTH_POLICY.termsVersion});
+   await registerAndSignIn(context.request,base,{email:'ai-compare-'+randomUUID()+'@example.invalid',password:'Synthetic comparison verification secret!'});
    const saved=await raw('/api/workspace');await raw('/api/workspace',{state:seed,baseVersion:saved.revision,mutationId:randomUUID()},'PUT');
    assert.equal((await raw('/api/system/capabilities')).ai,false);
   }

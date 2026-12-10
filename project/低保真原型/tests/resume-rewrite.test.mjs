@@ -34,10 +34,13 @@ function client(base) {
   }
   async function register(email) {
     await request('/api/auth/session');
+    const password = 'Resume rewrite fixture 2026!';
     const result = await request('/api/auth/register', {body: {
-      email,password: 'Resume rewrite fixture 2026!',agree: true,termsVersion: AUTH_POLICY.termsVersion,
+      email,password,agree: true,termsVersion: AUTH_POLICY.termsVersion,
     }});
     assert.equal(result.status,201,JSON.stringify(result.data));
+    const login = await request('/api/auth/login', {body: {email,password}});
+    assert.equal(login.status,200,JSON.stringify(login.data));
   }
   return {request,register,rewrite: (body,headers) => request(route,{body,headers})};
 }

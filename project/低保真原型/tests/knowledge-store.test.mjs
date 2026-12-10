@@ -41,7 +41,12 @@ test('catalog/services require session, CSRF and revision, and derive only the l
   const base='http://127.0.0.1:'+server.address().port;
   function client(){let csrf='';const cookies=new Map();return {async request(path,data,headers={}){const response=await fetch(base+path,{method:data?'POST':'GET',headers:{Origin:origin,Cookie:[...cookies].map(([k,v])=>k+'='+v).join('; '),...(data?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{}),...headers},...(data?{body:JSON.stringify(data)}:{})});for(const c of response.headers.getSetCookie()){const [k,v]=c.split(';')[0].split('=');cookies.set(k,v);}const body=await response.json();if(body.csrfToken)csrf=body.csrfToken;return {status:response.status,body};}};}
   const a=client(),b=client();assert.equal((await a.request('/api/catalog/summary')).status,401);
-  for(const [c,email]of [[a,'catalog-a@example.com'],[b,'catalog-b@example.com']]){await c.request('/api/auth/session');assert.equal((await c.request('/api/auth/register',{email,password:'Catalog test secret phrase!',agree:true,termsVersion:AUTH_POLICY.termsVersion})).status,201);}
+  const password='Catalog test secret phrase!';
+  for(const [c,email]of [[a,'catalog-a@example.com'],[b,'catalog-b@example.com']]){
+    await c.request('/api/auth/session');
+    assert.equal((await c.request('/api/auth/register',{email,password,agree:true,termsVersion:AUTH_POLICY.termsVersion})).status,201);
+    assert.equal((await c.request('/api/auth/login',{email,password})).status,200);
+  }
   assert.equal((await a.request('/api/catalog/summary')).body.counts.jobs,3515);
   assert.equal((await a.request('/api/services/assessment',{baseVersion:0},{'X-CSRF-Token':'wrong'})).status,403);
   assert.equal((await a.request('/api/services/assessment',{baseVersion:999})).status,409);

@@ -8,7 +8,7 @@ import {createServer} from 'vite';
 import {createAuthServer} from '../server/auth-server.mjs';
 import {createAgentService} from '../server/agent/service.mjs';
 import {learningLibraryRoute} from '../shared/learning-library.mjs';
-import {AUTH_POLICY} from '../src/auth-contract.js';
+import {registerAndSignIn} from './helpers/auth-browser-fixture.mjs';
 
 const port = Number(process.env.LEARNING_LIBRARY_BROWSER_PORT || 5199);
 const origin = `http://127.0.0.1:${port}`;
@@ -27,14 +27,10 @@ try {
   const context = await browser.newContext({viewport:{width:1440,height:960},reducedMotion:'reduce'});
   const stopGuide = {enabled:false,neverPrompt:true,active:null,seen:[]};
   await context.addInitScript(value=>localStorage.setItem('career-prototype-operation-guide-v1',JSON.stringify(value)),stopGuide);
-  const initial = await context.request.get(`${origin}/api/auth/session`);
-  const headers = {Origin:origin,'X-CSRF-Token':(await initial.json()).csrfToken};
-  const registered = await context.request.post(`${origin}/api/auth/register`,{headers,data:{
-    email:'learning-library-browser@example.test',password:'Synthetic library account passphrase!',agree:true,termsVersion:AUTH_POLICY.termsVersion,
-  }});
-  assert.equal(registered.status(),201);
-  const account = await registered.json();
-  headers['X-CSRF-Token'] = account.csrfToken;
+  const account = await registerAndSignIn(context.request,origin,{
+    email:'learning-library-browser@example.test',password:'Synthetic library account passphrase!',
+  });
+  const headers = {Origin:origin,'X-CSRF-Token':account.csrfToken};
   const workspace = await (await context.request.get(`${origin}/api/workspace`)).json();
   const saved = await context.request.put(`${origin}/api/workspace`,{headers,data:{
     actorId:account.user.id,state:{...workspace.state,onboard:true,budget:3,goal:'frontend'},baseVersion:workspace.revision,mutationId:randomUUID(),

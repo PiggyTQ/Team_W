@@ -8,7 +8,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {createServer} from 'vite';
 import {createAuthServer} from '../server/auth-server.mjs';
 import {createAgentService} from '../server/agent/service.mjs';
-import {AUTH_POLICY} from '../src/auth-contract.js';
+import {registerAndSignIn} from './helpers/auth-browser-fixture.mjs';
 import {planWeekStart} from '../src/plan-budget.js';
 
 const port = Number(process.env.LEARNING_PLAN_BROWSER_PORT || 5204);
@@ -42,20 +42,17 @@ async function account(name) {
     if (['/api/agent/respond','/api/agent/analyse'].includes(url.pathname)) report.modelRequests.push(url.pathname);
     return route.continue();
   });
-  const session = await context.request.get(`${origin}/api/auth/session`);
-  const headers = {Origin:origin,'X-CSRF-Token':(await session.json()).csrfToken};
-  const credentials = {email:`learning-plan-${name}@example.test`,password:'Synthetic learning plan account passphrase!',agree:true,termsVersion:AUTH_POLICY.termsVersion};
-  const register = await context.request.post(`${origin}/api/auth/register`,{headers,data:credentials});
-  assert.equal(register.status(),201);
-  const registered = await register.json();
-  headers['X-CSRF-Token'] = registered.csrfToken;
+  const account = await registerAndSignIn(context.request,origin,{
+    email:`learning-plan-${name}@example.test`,password:'Synthetic learning plan account passphrase!',
+  });
+  const headers = {Origin:origin,'X-CSRF-Token':account.csrfToken};
   const saved = await snapshot(context);
-  const seed = await context.request.put(`${origin}/api/workspace`,{headers,data:{actorId:registered.user.id,
+  const seed = await context.request.put(`${origin}/api/workspace`,{headers,data:{actorId:account.user.id,
     state:{...saved.state,onboard:true,budget:3,goal:'frontend',planTimeZone:timeZone},baseVersion:saved.revision,mutationId:randomUUID()}});
   assert.equal(seed.status(),200,await seed.text());
   const caps = await (await context.request.get(`${origin}/api/system/capabilities`)).json();
   assert.equal(caps.ai,false);
-  return {context,headers,id:registered.user.id};
+  return {context,headers,id:account.user.id};
 }
 
 async function open(context) {

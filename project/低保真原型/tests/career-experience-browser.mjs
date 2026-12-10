@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {chromium} from '@playwright/test';
 import {localBusinessHarness} from './helpers/local-business-harness.mjs';
-import {AUTH_POLICY} from '../src/auth-contract.js';
+import {registerAndSignIn} from './helpers/auth-browser-fixture.mjs';
 import {careerContentIds} from '../src/career-exploration-model.js';
 import {getCareerReadingGuide} from '../src/career-reading-guide.js';
 const harness=await localBusinessHarness(),browser=await chromium.launch({channel:'msedge',headless:true,args:['--no-proxy-server']}),context=await browser.newContext({viewport:{width:1366,height:900},reducedMotion:'reduce'}),page=await context.newPage();
@@ -20,7 +20,7 @@ const shot=async name=>{await page.screenshot({path:path.join(shots,name+'.png')
 const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No document overflow');
 const language=async en=>{await page.getByRole('button',{name:en?'Use English':'使用中文',exact:true}).first().click();};
 try{
- await raw('/api/auth/register',{email:'career-experience-'+randomUUID()+'@example.invalid',password:'Synthetic career experience secret!',agree:true,termsVersion:AUTH_POLICY.termsVersion});
+ await registerAndSignIn(context.request,harness.base,{email:'career-experience-'+randomUUID()+'@example.invalid',password:'Synthetic career experience secret!'});
  let saved=await raw('/api/workspace');saved.state.onboard=true;saved.state.budget=8;saved.state.goal='frontend';await raw('/api/workspace',{state:saved.state,baseVersion:saved.revision,mutationId:randomUUID()},'PUT');
  if(!process.argv.includes('--jobs-only')){
  for(const en of [false,true]){

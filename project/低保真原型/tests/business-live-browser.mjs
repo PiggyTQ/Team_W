@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {randomBytes} from 'node:crypto';
 import {chromium} from '@playwright/test';
+import {signInAfterRegistration} from './helpers/auth-browser-fixture.mjs';
 
 const base=process.env.AUTH_TEST_URL||'https://47.250.133.180',out=path.resolve('checks/业务建库与持久保存_20261027');await fs.mkdir(out,{recursive:true});
 const secrets=path.resolve('.deploy-auth/business-qa-credentials.json');
@@ -22,9 +23,9 @@ async function screen(name,p=page){await p.screenshot({path:path.join(out,name+'
 async function login(p,identity){await p.goto(base+'/auth');await p.locator('.auth-submit:not(:disabled)').waitFor();await p.locator('#auth-email').fill(identity.email);await p.locator('#auth-password').fill(identity.password);await p.locator('.auth-submit').click();await p.waitForURL(base+'/app');await saved(p);}
 async function register(p,identity){
   if(identity.registered){await login(p,identity);const session=(await api(p,'/api/auth/me')).body;report.accounts.push({id:session.user.id,email:identity.email});const snapshot=(await api(p,'/api/workspace')).body;await api(p,'/api/auth/clear-workspace',{data:{currentPassword:identity.password,baseVersion:snapshot.revision,confirmation:'CLEAR_WORKSPACE'}});await p.reload();await saved(p);return;}
-  await p.goto(base+'/auth');await p.locator('.auth-submit:not(:disabled)').waitFor();await p.getByRole('button',{name:'注册',exact:true}).click();await p.locator('#auth-email').fill(identity.email);await p.locator('#auth-password').fill(identity.password);await p.locator('[name=agree]').check();
+  await p.goto(base+'/auth');await p.locator('.auth-submit:not(:disabled)').waitFor();await p.locator('.auth-switch button').click();await p.locator('#auth-email').fill(identity.email);await p.locator('#auth-password').fill(identity.password);await p.locator('[name=agree]').check();
   const response=p.waitForResponse(r=>r.url().endsWith('/api/auth/register')&&r.request().method()==='POST');await p.locator('.auth-submit').click();const result=await response;
-  if(result.status()===409){await login(p,identity);}else{assert.equal(result.status(),201);await p.waitForURL(base+'/app');await saved(p);}
+  if(result.status()===409){await login(p,identity);}else{assert.equal(result.status(),201);await signInAfterRegistration(p,identity.password);await p.waitForURL(base+'/app');await saved(p);}
   const session=(await api(p,'/api/auth/me')).body;report.accounts.push({id:session.user.id,email:identity.email});
   identity.registered=true;await fs.writeFile(secrets,JSON.stringify(identities));
 }

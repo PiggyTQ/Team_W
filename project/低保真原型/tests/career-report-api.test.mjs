@@ -16,7 +16,12 @@ test('career report HTTP preview and compose share account sources, bounded goal
   const response=await fetch(base+path,{method,headers:{Origin:origin,Cookie:[...jar].map(([key,value])=>key+'='+value).join('; '),...(owner?{'X-Account-Id':owner}:{}),...(data?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{} )},...(data?{body:JSON.stringify(data)}:{})});
   for(const cookie of response.headers.getSetCookie()){const [key,value]=cookie.split(';')[0].split('=');jar.set(key,value);}const body=await response.json();if(body.csrfToken)csrf=body.csrfToken;if(body.user)owner=body.user.id;return {status:response.status,body};
  }};}
- const alice=client(),bob=client();for(const [actor,email] of [[alice,'composite-alice@example.com'],[bob,'composite-bob@example.com']]){await actor.request('/api/auth/session');assert.equal((await actor.request('/api/auth/register',{data:{email,password:'Composite testing password 2026!',agree:true,termsVersion:AUTH_POLICY.termsVersion}})).status,201);}
+ const alice=client(),bob=client(),password='Composite testing password 2026!';
+ for(const [actor,email] of [[alice,'composite-alice@example.com'],[bob,'composite-bob@example.com']]){
+  await actor.request('/api/auth/session');
+  assert.equal((await actor.request('/api/auth/register',{data:{email,password,agree:true,termsVersion:AUTH_POLICY.termsVersion}})).status,201);
+  assert.equal((await actor.request('/api/auth/login',{data:{email,password}})).status,200);
+ }
  const saved=async()=>(await alice.request('/api/workspace')).body;
  async function put(patch){const current=await saved();const response=await alice.request('/api/workspace',{method:'PUT',data:{actorId:alice.owner,baseVersion:current.revision,mutationId:randomUUID(),state:{...current.state,...patch}}});assert.equal(response.status,200,JSON.stringify(response.body));return response.body;}
  await put({goal:'frontend',preferences:{...(await saved()).state.preferences,interestType:'INTJ',capabilityMastery:{HTML:true}},claims:[{id:'claim-html',version:1,title:'本人 HTML 项目',text:'实际页面与交互实现',contribution:'本人编写页面',skill:'HTML',status:'已确认'}],education:[{id:'edu',version:1,school:'已确认学校',status:'已确认'}]});

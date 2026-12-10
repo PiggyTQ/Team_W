@@ -2,7 +2,7 @@ import {mkdir, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {chromium, expect} from '@playwright/test';
-import {AUTH_POLICY} from '../src/auth-contract.js';
+import {registerAndSignIn} from './helpers/auth-browser-fixture.mjs';
 import {createAgentService} from '../server/agent/service.mjs';
 import {importCoursePack} from '../server/course-library.mjs';
 import {localBusinessHarness} from './helpers/local-business-harness.mjs';
@@ -37,12 +37,9 @@ try {
   page.setDefaultTimeout(12000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  const session = await (await context.request.get(harness.base+'/api/auth/session')).json();
-  const registration = await context.request.post(harness.base+'/api/auth/register',{
-    headers:{Origin:harness.base,'X-CSRF-Token':session.csrfToken},
-    data:{email:'learning-tutor@example.invalid',password:'Tutor local check 2026!',agree:true,termsVersion:AUTH_POLICY.termsVersion},
+  await registerAndSignIn(context.request,harness.base,{
+    email:'learning-tutor@example.invalid',password:'Tutor local check 2026!',
   });
-  expect(registration.status()).toBe(201);
 
   const cases = [
     ['catalogue','/learning?career=data','project-list','catalog','multi-source-analysis'],

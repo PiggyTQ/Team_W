@@ -18,7 +18,9 @@ try{
   process.env.AI_ENABLED='0';const {createAuthServer}=await import('./stage/server/auth-server.mjs');
   server=await createAuthServer({database:new URL('./smoke/auth.sqlite',work).pathname,knowledgeDatabase:'/srv/career-growth/source/server/data/knowledge.sqlite',origin,production:true,trustProxy:true});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base=`http://127.0.0.1:${server.address().port}`;
  }else base='http://127.0.0.1:3001';
- await request('/api/auth/session');let result=await request('/api/auth/register',{email,password,agree:true,termsVersion:'2026-10-27'});assert.equal(result.status,201);account=result.body.user;check('synthetic account registration with session and CSRF');
+ await request('/api/auth/session');let result=await request('/api/auth/register',{email,password,agree:true,termsVersion:'2026-10-27'});assert.equal(result.status,201);
+ assert.equal((await request('/api/auth/me')).status,401);
+ result=await request('/api/auth/login',{email,password});assert.equal(result.status,200);account=result.body.user;check('synthetic account registration followed by password sign-in');
  await request('/api/auth/logout',{});account=null;result=await request('/api/auth/login',{email,password});assert.equal(result.status,200);account=result.body.user;check('password sign-in after logout');
  const caps=(await request('/api/system/capabilities')).body;assert.equal(caps.ai,false);assert.equal(caps.agent.enabled,false);if(phase==='production')assert.equal(caps.publishedCourses,4);check('AI disabled and existing catalog capabilities retained');
  const status=await request('/api/agent/knowledge-status');assert.equal(status.body.reviewedChunks,46);assert.match(status.body.knowledgeDigest,/^[a-f0-9]{64}$/);check('46 approved authored sources reachable without model');

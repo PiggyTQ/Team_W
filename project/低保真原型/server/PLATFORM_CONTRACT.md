@@ -18,6 +18,8 @@
 | GET `/api/agent/suggestions` | 当前会话、账户绑定 | `adviceKey / contextRevision / suggestions`；`providerCalled:false`、`automaticModelCalls:false` |
 | POST `/api/agent/suggestions/feedback` | 当前会话、CSRF；`{adviceKey,suggestionId,status}` | status 为 read/dismissed/not_relevant；旧基线 409，不应用到新建议 |
 | GET `/api/system/capabilities` | 当前会话 | 保留原字段，增加 `adminRoles`；`emailRecovery/emailVerification` 根据实际邮件配置返回；AI 开关独立 |
+| POST `/api/auth/register` | 同源、CSRF；`{email,password,agree,termsVersion}` | 201 `{email}`，返回规范化后的账号邮箱，注册本身仅创建账户 |
+| POST `/api/auth/login` | 同源、CSRF；`{email,password}` | 密码校验通过后建立会话，返回 200 `{user,csrfToken}` |
 | POST `/api/auth/recover` | 同源、CSRF；`{email}` | 邮件未配置返回 503 RECOVERY_UNAVAILABLE；配置后统一返回 202 `{accepted:true}`，不表示已送达或存在该账户 |
 | POST `/api/auth/request-verification` | 当前会话、CSRF | 202 `{accepted:true}`；未配置 503，不伪造发送 |
 | POST `/api/auth/verify-email` | 同源、CSRF；`{token}` | 200 `{completed:true}`；令牌只能使用一次，有效期 15 分钟 |

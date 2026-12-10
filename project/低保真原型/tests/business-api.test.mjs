@@ -18,7 +18,11 @@ test('authenticated business API persists per owner; account actions reauthentic
   const anonymous=agent(),alice=agent(),bob=agent(),aliceOther=agent();
   assert.equal((await anonymous.request('/api/workspace')).status,401);
   const password='A unique test password 2026!';
-  for(const [client,email] of [[alice,'alice@example.com'],[bob,'bob@example.com']]){await client.request('/api/auth/session');assert.equal((await client.request('/api/auth/register',{data:{email,password,agree:true,termsVersion:AUTH_POLICY.termsVersion}})).status,201);}
+  for(const [client,email] of [[alice,'alice@example.com'],[bob,'bob@example.com']]){
+    await client.request('/api/auth/session');
+    assert.equal((await client.request('/api/auth/register',{data:{email,password,agree:true,termsVersion:AUTH_POLICY.termsVersion}})).status,201);
+    assert.equal((await client.request('/api/auth/login',{data:{email,password}})).status,200);
+  }
   const catalog=(await alice.request('/api/catalog/courses')).body;assert.equal(catalog.courses.length,4);assert.equal(catalog.courses.flatMap(c=>c.chapters).length,16);assert.equal(catalog.courses.flatMap(c=>c.videos).length,4);
   const original=fresh();original.preferences.interest='Alice only';original.claims=[{id:'private-claim',title:'私有经历',text:'私有原文',contribution:'本人整理',status:'待确认'}];original.tasks=[{...makeTask(original,{title:'手动实践',template:'external',purpose:'了解工作',hours:1}),id:'private-task'}];
   const actorId=(await alice.request('/api/auth/me')).body.user.id;

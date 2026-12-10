@@ -65,7 +65,9 @@ async function passLeaf(leaf) {
 
 try {
   await api('/api/auth/session');
-  await api('/api/auth/register',{method:'POST',data:{email:'tree-animation-'+randomUUID()+'@example.invalid',password:'Only a local synthetic test '+randomUUID()+'!',agree:true,termsVersion:AUTH_POLICY.termsVersion}});
+  const credentials={email:'tree-animation-'+randomUUID()+'@example.invalid',password:'Only a local synthetic test '+randomUUID()+'!'};
+  await api('/api/auth/register',{method:'POST',data:{...credentials,agree:true,termsVersion:AUTH_POLICY.termsVersion}});
+  await api('/api/auth/login',{method:'POST',data:credentials});
   const initial=await api('/api/workspace');
   await api('/api/workspace',{method:'PUT',data:{actorId:owner,baseVersion:initial.revision,mutationId:randomUUID(),state:{...initial.state,onboard:true,goal:'data'}}});
   await page.goto(harness.base+'/career-map');

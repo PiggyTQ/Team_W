@@ -3,7 +3,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from '@playwright/test';
 import {KEY,scenarioState} from '../src/model.js';
-import {AUTH_POLICY} from '../src/auth-contract.js';
+import {registerAndSignIn} from './helpers/auth-browser-fixture.mjs';
 import {localBusinessHarness} from './helpers/local-business-harness.mjs';
 
 const origin=process.env.CAREER_PREVIEW_ORIGIN||'http://127.0.0.1:5291';
@@ -161,12 +161,8 @@ try{
     let release;
     try{
       const {context,page}=await pageAt('/auth',{base:harness.base,fixture:null});
-      const status=await page.evaluate(async termsVersion=>{
-        const session=await(await fetch('/api/auth/session')).json();
-        return(await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':session.csrfToken},
-          body:JSON.stringify({termsVersion,email:'learning-slide@example.invalid',password:'Temporary Learning Slide 2026!',agree:true})})).status;
-      },AUTH_POLICY.termsVersion);
-      assert.equal(status,201);
+      await registerAndSignIn(context.request,harness.base,{
+        email:'learning-slide@example.invalid',password:'Temporary Learning Slide 2026!'});
       await page.goto(harness.base+'/learning?tab='+encodeURIComponent('我的资源'));
       await pane(page,'resources').locator('button[aria-controls=resource-project-upload]').click();
       const form=page.locator('#resource-project-upload');

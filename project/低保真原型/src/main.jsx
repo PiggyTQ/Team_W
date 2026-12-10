@@ -32,7 +32,7 @@ import {
 import AccountSecurityPanel from './AccountSecurityPanel';
 import {KnowledgeIndex} from './CatalogData';
 import {SERVER_AUTH,apiRequest,authRequest,credentialsFromForm} from './auth-client';
-import {authMessage,validateCredentials,safeAuthTarget} from './auth-contract';
+import {authMessage,normalizeEmail,validateCredentials,safeAuthTarget} from './auth-contract';
 import SettingsPreferences from './SettingsPreferences';
 import AccountWorkspace,{AccountAvatar} from './AccountWorkspace';
 import AssessmentHub from './AssessmentHub';
@@ -366,6 +366,7 @@ function App() {
 
   useEffect(()=>{const handoff=event=>{const {question,...discussion}=event.detail;liveAgent.cancel();update(prev=>startDiscussion(prev,discussion,question));};window.addEventListener('avemly-discussion-handoff',handoff);return()=>window.removeEventListener('avemly-discussion-handoff',handoff);},[authUser?.id]);
   const authController=useRef(null),authSubject=useRef(null);
+  const pendingDemoRegistration=useRef(null);
   const authFeedbackRevision=useRef(0);
   // The auth adapter reports its semantic result here; the companion
   // receives an event id and kind, never the submitted email or password.
@@ -398,6 +399,10 @@ function App() {
     return()=>{cancelled=true;clearInterval(interval);document.removeEventListener('visibilitychange',focus);window.removeEventListener('account-session-changed',check);document.removeEventListener('pointerdown',touch);document.removeEventListener('keydown',touch);authController.current?.abort();};
   },[]);
   const clearAuthFeedback=()=>{setAuthFeedback(null);setError('');setAuthFields({});};
+  const completeRegistration=email=>{
+    setForm(previous=>({...previous,email,agree:false,registered:true}));
+    setAuthMode('登录');
+  };
   const submitServerAuth=async event=>{
     event.preventDefault();if(authController.current||!authReady)return;
     const formElement=event.currentTarget,mode=authMode==='注册'?'register':authMode==='找回'?'recover':'login';
@@ -410,6 +415,7 @@ function App() {
       const result=await authRequest(mode,{data,signal:controller.signal});
       if(controller.signal.aborted)return;
       if(mode==='recover'){setAuthMode('登录');tell(language==='en'?'Request accepted. If this address has an account, check your inbox.':'请求已受理。如果该邮箱有关联账户，请稍后查收邮件。');return;}
+      if(mode==='register'){completeRegistration(result.email);return;}
       const target=safeAuthTarget(form.intent||urlObj.searchParams.get('intent')||sessionStorage.getItem('intent')||'/app');
       authSubject.current=result.user.id;setAuthUser(result.user);livePageRecords.clear();
       setS({...fresh(),logged:true});setForm({});setModal(null);setAiSide(false);
@@ -1489,14 +1495,30 @@ function App() {
     const intent=form.intent||urlObj.searchParams.get('intent')||sessionStorage.getItem('intent')||'/app';
     return <LoginPage mode={authMode} live={SERVER_AUTH} busy={authBusy||!authReady} fieldErrors={authFields}
       returningToTask={safeAuthTarget(intent)!=='/app'}
-      onModeChange={value=>{setAuthMode(value);clearAuthFeedback();setForm(previous=>({...previous,agree:false}));}}
+      registrationComplete={authMode==='登录'&&form.registered}
+      onModeChange={value=>{setAuthMode(value);clearAuthFeedback();setForm(previous=>({...previous,agree:false,registered:false}));}}
       form={form} setField={(key,value)=>setForm(previous=>({...previous,[key]:value}))}
       error={error} authFeedback={authFeedback} languageSwitch={<LanguageSwitch/>}
       onSubmit={SERVER_AUTH?submitServerAuth:event=>{
         event.preventDefault();
         clearAuthFeedback();
         if(authMode==='找回'){tell('模拟找回请求已受理，没有发送邮件。');return;}
-        if(authMode==='注册'&&!form.agree){setError('请阅读并主动确认原型使用说明。');return;}
+        const registering=authMode==='注册';
+        const data=credentialsFromForm(event.currentTarget,registering?'register':'login');
+        const email=normalizeEmail(data.email);
+        if(registering){
+          if(!form.agree){setError('请阅读并主动确认原型使用说明。');return;}
+          // The offline demo keeps the made-up credentials only for this sign-in handoff.
+          pendingDemoRegistration.current={email,password:data.password};
+          completeRegistration(email);
+          return;
+        }
+        const pending=pendingDemoRegistration.current;
+        if(pending&&(pending.email!==email||pending.password!==data.password)){
+          reportAuthFailure({code:'INVALID_CREDENTIALS',message:authMessage('INVALID_CREDENTIALS',language)});
+          return;
+        }
+        pendingDemoRegistration.current=null;
         const target=form.intent||safeAuthTarget(intent);
         sessionStorage.setItem('intent',target);
         const guideSession=beginOperationGuideSession(localStorage);

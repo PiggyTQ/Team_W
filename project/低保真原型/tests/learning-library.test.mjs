@@ -86,7 +86,9 @@ test('a logged-in account can search published learning materials with the AI pr
   const search = '/api/learning-library?' + new URLSearchParams({career:'frontend',q:'网格布局'});
   assert.equal((await request(search)).status, 401);
   await request('/api/auth/session');
-  assert.equal((await request('/api/auth/register',{email:'learning@example.test',password:'Learning library account test 1!',agree:true,termsVersion:AUTH_POLICY.termsVersion})).status, 201);
+  const credentials = {email:'learning@example.test',password:'Learning library account test 1!'};
+  assert.equal((await request('/api/auth/register',{...credentials,agree:true,termsVersion:AUTH_POLICY.termsVersion})).status, 201);
+  assert.equal((await request('/api/auth/login',credentials)).status, 200);
   assert.equal((await request('/api/system/capabilities')).data.ai, false);
   const result = await request(search);
   assert.equal(result.status, 200);

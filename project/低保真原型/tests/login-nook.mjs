@@ -253,9 +253,9 @@ try{
     await page.locator('.auth-modes button').first().click();
     assert.equal(await page.locator('#auth-email').inputValue(),'modes@example.com');
   });
-  await check('注册必须本人勾选说明、成功后恢复入口',async()=>{
+  await check('注册须勾选说明，成功后用同一密码登录',async()=>{
     const {page}=await fresh();
-    await page.locator('.auth-modes button').nth(1).click();
+    await page.locator('.auth-switch button').click();
     await page.locator('#auth-email').fill('signup@example.com');
     await page.locator('#auth-password').fill('signup-demo-pass');
     await page.locator('.auth-submit').click();
@@ -265,7 +265,17 @@ try{
     await screenshot(page,'after-register-validation');
     await page.locator('.auth-agree input').check();
     await page.locator('.auth-submit').click();
-    await page.locator('.auth-dialog').waitFor({state:'detached'});
+    await page.locator('.auth-page[data-mode="login"]').waitFor();
+    assert.equal(await page.locator('#auth-email').inputValue(),'signup@example.com');
+    assert.equal(await page.locator('#auth-password').inputValue(),'');
+    assert.equal((await stateOf(page)).logged,false);
+    await page.locator('#auth-password').fill('different-demo-pass');
+    await page.locator('.auth-submit').click();
+    await page.locator('.auth-error[role="alert"]').waitFor();
+    assert.equal((await stateOf(page)).logged,false);
+    await page.locator('#auth-password').fill('signup-demo-pass');
+    await page.locator('.auth-submit').click();
+    await page.waitForURL(base+'/app');
     assert.equal(new URL(page.url()).pathname,'/app');
     assert.equal((await stateOf(page)).logged,true);
   });
