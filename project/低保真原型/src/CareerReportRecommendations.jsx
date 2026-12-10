@@ -14,12 +14,13 @@ const statusText={
 };
 const basisText={combined:'能力与兴趣都有依据','ability-only':'基于能力记录','interest-only':'基于兴趣探索'};
 
-function CareerCandidate({candidate,language,link,inspect}){
+function CareerCandidate({candidate,language,taskTitle,link,inspect}){
  const {role,basis,evidence,sources,preference}=candidate;
  const t=copy[language];
  const kinds=[[t.passed,evidence.passed],[t.practiced,evidence.practiced],[t.documented,evidence.documented],
   ['关联项目',evidence.projects],['个人确认经历',evidence.relatedClaims]].filter(([,count])=>count>0);
  const project=sources.projects[0],claim=sources.relatedClaims.find(item=>item.title);
+ const projectTitle=project&&(project.source==='upload'?project.title:taskTitle(project.id,project.title));
  return <article className="career-report-candidate" data-report-recommendation={role.id} data-recommendation-basis={basis}>
   <header>
    <ProductIcon name={role.id} size={28}/>
@@ -30,7 +31,7 @@ function CareerCandidate({candidate,language,link,inspect}){
     <ul className="career-report-candidate-counts">{kinds.map(([label,count])=><li key={label}>{label} <strong>{count}</strong></li>)}</ul>
     {(sources.leaves.length>0||project||claim)&&<ul className="career-report-candidate-sources">
      {sources.leaves.map(leaf=><li key={leaf.id}>{link(leaf.status==='passed'?leaf.checkTo:leaf.to,leaf.title[language==='en'?1:0])}</li>)}
-     {project&&<li>{link(project.to,<bdi translate="no">{project.title}</bdi>)}</li>}
+     {project&&<li>{link(project.to,<bdi translate="no">{projectTitle}</bdi>)}</li>}
      {claim&&<li>{link('/assessment?tab=原文确认',<bdi translate="no">{claim.title}</bdi>)}</li>}
     </ul>}
     </>:'该方向暂缺能力依据。'}</dd></div>
@@ -46,7 +47,7 @@ function CareerCandidate({candidate,language,link,inspect}){
  </article>;
 }
 
-export default function CareerReportRecommendations({s,insights,evidence,link,choose,inspect}){
+export default function CareerReportRecommendations({s,insights,evidence,taskTitle,link,choose,inspect}){
  const language=useLanguage();
  const {status,candidates}=careerReportRecommendations(s,insights,evidence);
  return <div data-recommendation-status={status}>
@@ -54,7 +55,7 @@ export default function CareerReportRecommendations({s,insights,evidence,link,ch
   {candidates.length>0?<>
    <p className="career-report-recommendation-intro">{statusText[status]}</p>
    <div className="career-report-candidates">
-    {candidates.map(candidate=><CareerCandidate key={candidate.role.id} {...{candidate,language,link,inspect}}/>)}
+    {candidates.map(candidate=><CareerCandidate key={candidate.role.id} {...{candidate,language,taskTitle,link,inspect}}/>)}
    </div>
   </>:<div className="career-report-module-empty">
    <p>{statusText[status]}</p>

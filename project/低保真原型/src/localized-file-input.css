@@ -1,0 +1,54 @@
+.localized-file-input,
+#main.workspace .field > .localized-file-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  margin-block-end: 0;
+  padding: 6px 9px;
+  border: 1px solid #c8cbc8;
+  border-radius: 9px;
+  background: #fff;
+  color: #173b56;
+  font-size: 0.9rem;
+}
+
+.localized-file-input > input[type="file"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-width: none;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.localized-file-input:has(> input:focus-visible) {
+  outline: 2px solid #236392;
+  outline-offset: 2px;
+}
+
+.localized-file-button {
+  flex: none;
+  padding: 3px 8px;
+  border: 1px solid #b7c9d5;
+  border-radius: 5px;
+  background: #f0f6fa;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.localized-file-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.localized-file-input:has(> input:disabled) { opacity: 0.65; }
+.localized-file-input > input:disabled { cursor: default; }

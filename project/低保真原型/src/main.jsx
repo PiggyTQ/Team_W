@@ -1,4 +1,5 @@
 import {growthProject} from './practice-registry';
+import LocalizedDateInput from './LocalizedDateInput';
 import {clearTrialRecovery} from './career-trial-model';
 import {clearDemoSkillBank} from './skill-bank-api';
 import CareerMaterialLinks from './CareerMaterialLinks';
@@ -67,7 +68,7 @@ import './action-cycle.css';
 import React, { useCallback, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {matchesTaskTitle,taskCopy} from './native-task-copy.js';
-import {useLanguage,protectUserContent,getFormattingLocale,OriginalText,displayText} from './i18n/render';
+import {useLanguage,protectUserContent,getFormattingLocale,OriginalText,displayText,displayPublicText} from './i18n/render';
 import LanguageSwitch from './i18n/LanguageSwitch';
 import {GuidedStart,ComparePicker} from './GuidedStart';
 import CurrentResumes from './CurrentResumes';
@@ -600,7 +601,7 @@ function App() {
   const precheck = (d = {}) => {
     const saved=d.atlas&&atlasSavedDraft(s,d);
     if(saved)d={...saved,...(d.unavailable!==undefined?{unavailable:d.unavailable}:{})};
-    const draft = { title: "\u77ED\u9A8C\u8BC1\u884C\u52A8", template: "external", kind: "\u672C\u4EBA\u8BB0\u5F55\u7684\u5916\u90E8\u884C\u52A8", purpose: s.decision.question || "", hours: 1, association: "\u72EC\u7ACB\u63A2\u7D22", career: s.goal, product: "\u5B9E\u9645\u884C\u52A8\u3001\u7ED3\u679C\u3001\u53CD\u9988\u4E0E\u9650\u5236", source: url, ...d };
+    const draft = { title: displayPublicText('短验证行动'), template: "external", kind: "\u672C\u4EBA\u8BB0\u5F55\u7684\u5916\u90E8\u884C\u52A8", purpose: s.decision.question || "", hours: 1, association: "\u72EC\u7ACB\u63A2\u7D22", career: s.goal, product: displayPublicText('实际行动、结果、反馈与限制'), source: url, ...d };
     if(SERVER_AUTH&&learning.some(l=>l.id===draft.template)){const course=workspace.catalog?.courses.find(c=>c.id===draft.template);if(!course||(course.status!=='published'&&!course.canStart)){tell('课程目录未就绪，请先读取或重试课程目录。');return;}draft.courseVersion=draft.courseVersion||course.content_version;if(d.hours===undefined)draft.hours=learning.find(l=>l.id===draft.template)?.hours||1;}
     saveTaskDraft(draft);
     open("precheck", draft);
@@ -1298,7 +1299,7 @@ function App() {
         }
         body = <><h3>{taskCopy(t,'title')}</h3><p>{t.id} · {t.mode} · {t.status} · {t.association} · {t.hours} 小时</p><p>目的：{taskCopy(t,'purpose')}；交付物：{taskCopy(t,'standard')}；补充说明：{t.deliveryNote||"暂无"}；检查方法：本人记录 / 自检，未实际核验；退出条件：可停止不计完成。</p><Field label="状态"><select value={t.status} onChange={(e) => {
           open('taskEdit',{taskId:t.id,desiredStatus:e.target.value,restore:stoppedTask(t)});
-        }}>{["\u5F85\u5F00\u59CB", "\u8FDB\u884C\u4E2D", "\u53D7\u963B", "\u5EF6\u671F", "\u5B8C\u6210", "\u8DF3\u8FC7", "\u53D6\u6D88"].filter((v) => t.mode === "S1" || v !== "\u5B8C\u6210" || t.completed).map((v) => <option key={v}>{v}</option>)}</select></Field><Field label="日期（未知可留空）"><input type="date" value={t.due} readOnly={SERVER_AUTH} onChange={SERVER_AUTH?undefined:e=>setTask(t.id,{due:e.target.value})} /></Field><Field label="行动结果 / 受阻原因（自动保留）"><textarea value={t.note} onChange={(e) => setTask(t.id, { note: e.target.value })} /></Field><div className="actions"><B onClick={()=>open("taskEdit",{taskId:t.id})}>编辑任务安排</B><B onClick={() => {
+        }}>{["\u5F85\u5F00\u59CB", "\u8FDB\u884C\u4E2D", "\u53D7\u963B", "\u5EF6\u671F", "\u5B8C\u6210", "\u8DF3\u8FC7", "\u53D6\u6D88"].filter((v) => t.mode === "S1" || v !== "\u5B8C\u6210" || t.completed).map((v) => <option key={v}>{v}</option>)}</select></Field><Field label="日期（未知可留空）"><LocalizedDateInput value={t.due} readOnly={SERVER_AUTH} onValueChange={SERVER_AUTH?undefined:due=>setTask(t.id,{due})} /></Field><Field label="行动结果 / 受阻原因（自动保留）"><textarea value={t.note} onChange={(e) => setTask(t.id, { note: e.target.value })} /></Field><div className="actions"><B onClick={()=>open("taskEdit",{taskId:t.id})}>编辑任务安排</B><B onClick={() => {
           if (t.status === "\u5B8C\u6210" && !t.note.trim()) {
             fail("\u8BB0\u5F55\u5B8C\u6210\u524D\u8BF7\u8BF4\u660E\u5B9E\u9645\u884C\u52A8\u548C\u7ED3\u679C\u3002");
             setTask(t.id, { status: "\u8FDB\u884C\u4E2D" });

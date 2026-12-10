@@ -1,4 +1,5 @@
 import React,{useId,useState} from 'react';
+import LocalizedDateInput from './LocalizedDateInput';
 import ProductIcon from './ProductIcon';
 import DisclosureContent from './DisclosureContent';
 import {displayPublicText} from './i18n/render';
@@ -22,7 +23,7 @@ export default function PlanGoalScheduleItem({goal,records,store,expanded,hidden
   {!expanded&&<div className="plan-detail-actions"><button type="button" className="plan-detail-button" aria-expanded={false} aria-controls={panelId} onClick={toggle}>安排目标日期与时间</button></div>}
   <DisclosureContent id={panelId} open={expanded&&!!draft} ref={formRef} className="plan-task-editor-host">{draft&&<DetailEditor title="安排目标日期与时间" subtitle={goal.title} label="目标排期编辑" onSubmit={save} error={error&&<div className="plan-detail-error" role="alert">{error}{error.includes('已变化')&&<button type="button" className="plan-detail-button" onClick={()=>setDraft({...draft,version:goal.version})}>保留输入，采用当前版本</button>}</div>} actions={<><button type="submit" className="plan-detail-button is-primary">确认目标排期</button><button type="button" className="plan-detail-button" data-disclosure-trigger="" onClick={onToggle}>返回清单</button></>}>
    <p className="plan-detail-note">截止日期：{goal.due}。计划日期用于安排目标，截止日期保持不变。</p>
-   <div className="plan-editor-three-fields"><DetailField label="目标计划日期"><input aria-label="目标计划日期" type="date" value={draft.date} onChange={e=>setDraft({...draft,date:e.target.value})} required/></DetailField><DetailField label="目标计划时间（可选）"><input aria-label="目标计划时间" type="time" value={draft.time} onChange={e=>setDraft({...draft,time:e.target.value})}/></DetailField></div>
+   <div className="plan-editor-three-fields"><DetailField label="目标计划日期"><LocalizedDateInput aria-label="目标计划日期" value={draft.date} onValueChange={date=>setDraft({...draft,date})} required/></DetailField><DetailField label="目标计划时间（可选）"><LocalizedDateInput aria-label="目标计划时间" type="time" value={draft.time} onValueChange={time=>setDraft({...draft,time})}/></DetailField></div>
    <p className="plan-detail-note" translate="no">{goal.notes||displayPublicText('可按目标选择合适的执行日期，时间可稍后补充。')}</p>
   </DetailEditor>}</DisclosureContent>
  </li>;

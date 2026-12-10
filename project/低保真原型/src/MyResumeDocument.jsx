@@ -474,7 +474,9 @@ export default function MyResumeDocument({document: resume, onSave, templateLang
           {['zh', 'en'].map(value => <button type="button" key={value}
             aria-label={value === 'zh' ? '中文模板' : '英文模板'}
             aria-pressed={language === value} onClick={() => onLanguageChange(value)}>
-            <span translate="no" lang={value === 'zh' ? 'zh-CN' : 'en'}>{value === 'zh' ? '中文' : 'English'}</span>
+            <span translate="no" lang={value === 'zh' && siteLanguage === 'zh' ? 'zh-CN' : 'en'}>
+              {value === 'en' ? 'English' : siteLanguage === 'en' ? 'Chinese' : '中文'}
+            </span>
           </button>)}
         </div>
         <span className="my-resume-status" role="status">{saved ? '修改已保存' : ''}</span>

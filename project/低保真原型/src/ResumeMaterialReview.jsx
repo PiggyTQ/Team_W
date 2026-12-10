@@ -1,5 +1,7 @@
 import React,{useEffect,useId,useMemo,useRef,useState} from 'react';
 import DisclosureContent from './DisclosureContent';
+import LocalizedFileInput from './LocalizedFileInput';
+import LocalizedDateInput from './LocalizedDateInput';
 import {displayText} from './i18n/render';
 import {experienceTypes} from './experience-writing-model';
 import {contactFields,educationDegrees,educationDetailFields,educationFields,prepareResumeReview,reflowPdfExperience,RESUME_REVIEW_VERSION} from './material-review-model';
@@ -70,7 +72,7 @@ export default function ResumeMaterialReview({draft,s,patch,commit,file,busy,sta
   };
   return <div className="material-import">
     <DisclosureContent id={sourceId} className="material-source" open={!review||showText||stale}>
-      <label className="field"><span>选择 PDF 简历（10 MB 以内）</span><input type="file" accept=".pdf,application/pdf" disabled={locked}
+      <label className="field"><span id={sourceId+'-file-label'}>选择 PDF 简历（10 MB 以内）</span><LocalizedFileInput aria-labelledby={sourceId+'-file-label'} fileName={file?.name || ''} accept=".pdf,application/pdf" disabled={locked}
         onChange={event=>{
           const value=event.target.files[0]||null;
           setFile(value);setError('');clearStatus();
@@ -116,8 +118,10 @@ export default function ResumeMaterialReview({draft,s,patch,commit,file,busy,sta
           <div className="material-fields">{Object.entries(educationFields).map(([key,label])=><label className="field" key={key}><span>{label}</span>
             {key==='degree'?<select value={row.degree||''} onChange={event=>editRow('education',row.key,{degree:event.target.value})}>
               <option value="">未提供</option>{educationDegrees.map(degree=><option value={degree} key={degree}>{degree}</option>)}
-            </select>:<input id={key==='school'?'material-entry-'+row.key:undefined} type={['start','end'].includes(key)?'month':'text'}
-              disabled={key==='end'&&row.ongoing} maxLength={500} value={row[key]||''} onChange={event=>editRow('education',row.key,{[key]:event.target.value})}/>}
+            </select> : ['start','end'].includes(key) ? <LocalizedDateInput type="month" disabled={key==='end'&&row.ongoing}
+              value={row[key]||''} onValueChange={value=>editRow('education',row.key,{[key]:value})}/>
+              : <input id={key==='school'?'material-entry-'+row.key:undefined} maxLength={500}
+                value={row[key]||''} onChange={event=>editRow('education',row.key,{[key]:event.target.value})}/>}
           </label>)}</div>
           <label className="check"><input type="checkbox" checked={!!row.ongoing} onChange={event=>editRow('education',row.key,{ongoing:event.target.checked})}/>目前在读</label>
           <details><summary>课程、绩点和排名</summary><div className="material-fields">

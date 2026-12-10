@@ -125,7 +125,7 @@ export default function ReportDecisionDesk({s,link,accountId,active:reportActive
      </>}
      {id==='interests'&&<CareerReportInterestPanel {...{s,link,accountId}} active={reportActive&&active===id}/>}
      {id==='recommendations'&&<>
-      {sources.status==='ready'&&<CareerReportRecommendations {...{s,insights,evidence,link,choose,inspect}}/>}
+      {sources.status==='ready'&&<CareerReportRecommendations {...{s,insights,evidence,taskTitle,link,choose,inspect}}/>}
       <details id="requirements" className="career-report-module-detail" ref={requirements}>
        <summary>职业要求与核对依据</summary><div><ReportRequirements {...common}/></div>
       </details>

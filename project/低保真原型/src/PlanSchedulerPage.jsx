@@ -1,11 +1,12 @@
 import React,{useEffect,useRef,useState} from 'react';
+import LocalizedDateInput from './LocalizedDateInput';
 import ControlIcon from './ControlIcon';
 import ProductIcon from './ProductIcon';
 import {CareerKnowledge} from './CatalogData';
 import {StageStorageNote} from './PlanDetailShared';
 import {activePlanTask,blankGoal,deletePeriodGoal,editableGoal,goalPeriods,operateStageTask,periodRange,planGoalStatus,planTaskStatus,savePeriodGoal,schedulePeriodGoal,taskEditDraft} from './plan-stage-model';
 import {authMessage} from './auth-contract';
-import {displayPublicText,getFormattingLocale} from './i18n/render';
+import {displayPublicText} from './i18n/render';
 import {matchesTaskTitle,taskCopy} from './native-task-copy.js';
 import './plan-scheduler.css';
 
@@ -29,7 +30,7 @@ function PlanEditor({editor,today,busy,error,onChange,onSave,onCancel}){
     <label><span>优先级</span><select name="priority" value={draft.priority} onChange={change} disabled={busy}>
      {['高','中','低'].map(priority=><option key={priority} value={priority}>{priority}</option>)}
     </select></label>
-    <label><span>截止日期</span><input name="due" type="date" lang={getFormattingLocale()} min={range.start} max={range.end} value={draft.due} onChange={change} required disabled={busy}/></label>
+    <label><span>截止日期</span><LocalizedDateInput name="due" min={range.start} max={range.end} value={draft.due} onValueChange={due=>onChange({due})} required disabled={busy}/></label>
     {draft.id&&<label><span>完成进度（%）</span><input name="progress" type="number" min="0" max="100" value={draft.progress} onChange={change} required disabled={busy}/></label>}
     <label className="scheduler-editor-wide"><span>计划说明（选填）</span><textarea name="notes" value={draft.notes} onChange={change} maxLength={4000} rows={3} disabled={busy}/></label>
     {period==='year'&&<label className="scheduler-editor-wide"><span>关键里程碑（每行一项）</span><textarea name="milestoneText" value={draft.milestoneText} onChange={change} maxLength={4000} rows={3} disabled={busy}/></label>}
@@ -48,6 +49,7 @@ export default function PlanSchedulerPage({s,records,store,storageStatus,update,
  const requested=goalId?'goal:'+goalId:taskId?'task:'+taskId:'',find=key=>items.find(item=>itemKey(item)===key),initial=find(requested)||items.find(item=>item.active&&!item.date)||items.find(item=>item.active);
  const period=periodLabel(requestedPeriod)?requestedPeriod:'week';
  const [selected,setSelected]=useState(itemKey(initial)),[filter,setFilter]=useState(initial?.date?'scheduled':'pending'),[query,setQuery]=useState(''),[message,setMessage]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[savedDate,setSavedDate]=useState('');
+ const [scheduleReset,setScheduleReset]=useState(0);
  const [editor,setEditor]=useState(null),[planNotice,setPlanNotice]=useState(''),[pendingDelete,setPendingDelete]=useState(null);
  const detail=useRef(null),listPanel=useRef(null),addButton=useRef(null),editButton=useRef(null),deleteButton=useRef(null),internalSelection=useRef(null);
  const newEditor=()=>{
@@ -209,9 +211,9 @@ export default function PlanSchedulerPage({s,records,store,storageStatus,update,
        </>}
        <form className="scheduler-form scheduler-date-form" aria-label="计划排期表单" onSubmit={saveSchedule}>
         <header className="scheduler-form-heading"><ProductIcon name="calendar" size={20} accent={false}/><h3>执行安排</h3></header>
-        <div className="scheduler-fields"><label><span>执行日期</span><input aria-label="执行日期" type="date" lang={getFormattingLocale()} value={draft.date} onChange={event=>setDraft({date:event.target.value})} required disabled={busy}/></label><label><span>执行时间（可选）</span><input aria-label="执行时间" type="time" lang={getFormattingLocale()} value={draft.time} onChange={event=>setDraft({time:event.target.value})} disabled={busy}/></label></div>
+        <div className="scheduler-fields"><label><span>执行日期</span><LocalizedDateInput key={itemKey(item)+':date:'+scheduleReset} aria-label="执行日期" value={draft.date} onValueChange={date=>setDraft({date})} required disabled={busy}/></label><label><span>执行时间（可选）</span><LocalizedDateInput key={itemKey(item)+':time:'+scheduleReset} aria-label="执行时间" type="time" value={draft.time} onValueChange={time=>setDraft({time})} disabled={busy}/></label></div>
         {error&&<div className="scheduler-error" role="alert">{error}{!pendingDelete&&/版本|已变化/.test(error)&&<button type="button" onClick={()=>setDraft(base)}>保留输入，采用当前版本</button>}</div>}
-        <div className="scheduler-form-actions"><button type="button" disabled={busy} onClick={()=>{store(prev=>({...prev,drafts:{...prev.drafts,[draftKey]:null}}));clearMessages();}}>重置输入</button><button type="submit" className="scheduler-primary" disabled={busy}>{busy?'正在保存…':'确认排期'}</button></div>
+        <div className="scheduler-form-actions"><button type="button" disabled={busy} onClick={()=>{store(prev=>({...prev,drafts:{...prev.drafts,[draftKey]:null}}));setScheduleReset(count=>count+1);clearMessages();}}>重置输入</button><button type="submit" className="scheduler-primary" disabled={busy}>{busy?'正在保存…':'确认排期'}</button></div>
        </form>
        {message&&<div className="scheduler-success" role="status"><p>{message}</p><nav>{statusView?link('/plan?goalView='+statusView,statusLinkLabels[statusView]):link('/plan','返回目标与行动计划')}{link('/plan?calendarDate='+encodeURIComponent(savedDate)+'#weekly-actions','查看日历 →')}</nav></div>}
       </>}

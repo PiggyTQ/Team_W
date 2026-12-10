@@ -1,4 +1,5 @@
 import React, {useEffect, useId, useRef, useState} from 'react';
+import LocalizedDateInput from './LocalizedDateInput';
 import {apiRequest} from './auth-client';
 import {authMessage} from './auth-contract';
 import {planWeekStart} from './plan-budget';
@@ -35,7 +36,7 @@ function ReviewDialog({day, editing, busy, error, approvalCount, fallbackFocus, 
     <header><h2 id={titleId} tabIndex={-1}>{tx(`确认 ${dateLabel(day.date,language)}的学习安排`,`Review study on ${dateLabel(day.date,language)}`)}</h2>
       <button className="learning-plan-dismiss" type="button" disabled={busy} onClick={onClose} aria-label={tx('关闭核对弹窗','Close review dialog')}>×</button></header>
     {editing?<form onSubmit={event=>{event.preventDefault();onRefresh({date,minutes:minutes.map(Number)});}}>
-      <label>{tx('执行日期','Study date')}<input required type="date" value={date} onChange={event=>setDate(event.target.value)}/></label>
+      <label>{tx('执行日期','Study date')}<LocalizedDateInput required value={date} onValueChange={setDate}/></label>
       {day.rows.map((row,index)=><label key={row.id||index}>{row.title} · {tx('预计分钟','Estimated minutes')}<input required type="number" min={5} max={600} step={1} value={minutes[index]} onChange={event=>setMinutes(current=>current.map((item,i)=>i===index?event.target.value:item))}/></label>)}
       <div className="learning-plan-dialog-actions"><button className="primary" disabled={busy} type="submit">{tx('预览修改','Preview changes')}</button><button disabled={busy} type="button" onClick={onEdit}>{tx('返回核对','Back to review')}</button></div>
     </form>:<>
