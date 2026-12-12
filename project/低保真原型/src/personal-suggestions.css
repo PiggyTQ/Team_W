@@ -1,8 +1,245 @@
-.personal-suggestions{margin-block:24px;min-width:0;color:var(--ink,#172443)}
-.personal-suggestions header{display:flex;gap:16px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
-.personal-suggestions h2{font-size:22px;margin:0}.personal-suggestions header>span{font-size:14px}
-.personal-suggestions ul{list-style:none;padding:0;margin:0}.personal-suggestions li{display:flex;gap:20px;justify-content:space-between;padding-block:18px;border-top:1px solid var(--line,#d9dfe7);overflow-wrap:anywhere}
-.personal-suggestions li>div:first-child{min-width:0;max-width:70ch}.personal-suggestions li p{margin-top:0}
-.personal-suggestions details{margin-top:10px}.personal-suggestions small{display:block}
-.personal-suggestion-feedback{display:flex;align-items:start;gap:8px;flex-wrap:wrap}.personal-suggestions button{white-space:normal}
-@media(max-width:650px){.personal-suggestions li{flex-direction:column;gap:12px}}
+.personal-suggestions {
+  container: action-suggestions / inline-size;
+}
+
+html body #root#root#root#root #main.workbench-home .personal-suggestions.home-complete-board {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(118deg, #fffefd 18%, #fcfdfe 58%, #eaf3fc);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(circle at calc(100% - 72px) -54px,
+        transparent 0 110px, #d2e3f3 111px 112px, transparent 113px 139px,
+        #dce9f6 140px 141px, transparent 142px),
+      radial-gradient(ellipse at 100% 110%, #fbefd88c, transparent 54%);
+    pointer-events: none;
+  }
+
+  & .personal-suggestion-refresh {
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--complete-line);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--complete-ink);
+  }
+
+  & .personal-suggestion-refresh:hover:not(:disabled) {
+    border-color: #9dbfde;
+    background: #eff6fc;
+  }
+
+  & .personal-suggestion-action {
+    color: #264d75;
+    text-decoration: none;
+    transition: var(--plan-wave-border-transition, border-color 180ms ease);
+  }
+
+  & a.personal-suggestion-action:focus-visible {
+    border-color: #e2c77a;
+    color: #67511b;
+    outline: 2px solid #0756a5;
+    outline-offset: 4px;
+  }
+
+  & .personal-suggestion-controls > button {
+    max-width: 100%;
+    min-height: 44px;
+    gap: 5px;
+    padding: 4px 7px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--complete-ink);
+    box-shadow: none;
+    white-space: normal;
+  }
+
+  & .personal-suggestion-controls > button:hover:not(:disabled),
+  & .personal-suggestion-controls > button[aria-expanded="true"] {
+    background: #eaf3fd;
+    color: #174e80;
+  }
+}
+
+.personal-suggestions > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.personal-suggestions > header > h2 {
+  margin: 0;
+}
+
+.personal-suggestion-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.personal-suggestion-list > li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.personal-suggestion-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+}
+
+.personal-suggestion-action {
+  --plan-wave-bleed: max(24px, 7cqi);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 12px;
+  overflow: hidden;
+  border: 1px solid #c9dceb;
+  border-radius: 6px;
+  background: #e8f1fa;
+  font-weight: 600;
+}
+
+.personal-suggestion-action > .plan-wave-cover {
+  z-index: -1;
+}
+
+.personal-suggestion-copy {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.personal-suggestion-copy > .product-icon {
+  margin-block-start: 3px;
+  rotate: 25deg;
+}
+
+.personal-suggestion-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  min-width: 0;
+}
+
+.personal-suggestion-text > span {
+  min-width: 0;
+}
+
+.personal-suggestion-benefit {
+  color: #535b65;
+  font-size: .9em;
+  font-weight: 400;
+}
+
+.personal-suggestion-action .plan-card-pattern {
+  inset-inline-start: auto;
+  width: min(100%, 280px);
+}
+
+.personal-suggestion-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  min-width: 0;
+}
+
+.personal-suggestion-controls > [aria-expanded="true"] .product-icon,
+.personal-suggestion-more[open] > summary .product-icon {
+  rotate: 180deg;
+}
+
+.personal-suggestion-basis {
+  margin: 6px 0 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--complete-line);
+  border-radius: 10px;
+  background: #fffaf2;
+}
+
+.personal-suggestion-basis > p {
+  margin: 0;
+}
+
+.personal-suggestion-basis > small {
+  display: block;
+  margin-top: 4px;
+}
+
+.personal-suggestion-more {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+}
+
+.personal-suggestion-more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: #355d84;
+}
+
+.personal-suggestion-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+@container action-suggestions (max-width: 560px) {
+  .personal-suggestion-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .personal-suggestion-controls {
+    margin-inline-start: 5px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html body #root#root#root#root #main.workbench-home .personal-suggestions a.personal-suggestion-action:hover {
+    border-color: #e2c77a;
+    color: #67511b;
+    text-decoration: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .personal-suggestions[data-status="loading"] .personal-suggestion-refresh .product-icon {
+    animation: suggestion-refresh 950ms linear infinite;
+  }
+}
+
+@keyframes suggestion-refresh {
+  to { transform: rotate(1turn); }
+}
+
+@media (forced-colors: active) {
+  .personal-suggestions::before {
+    display: none;
+  }
+}

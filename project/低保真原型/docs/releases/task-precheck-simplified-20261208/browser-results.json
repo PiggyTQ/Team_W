@@ -1,0 +1,33 @@
+{
+  "results": {
+    "account": {
+      "footer": {
+        "left": 0,
+        "right": 0,
+        "cancelY": 819.453125,
+        "confirmY": 819.453125,
+        "availableBelow": 29,
+        "overflow": false
+      },
+      "budgetRejected": true,
+      "fractionalHoursPreserved": true,
+      "createdTaskId": "d37e29ac-a7c5-4988-90ee-ae3bff98f30c"
+    },
+    "demo": {
+      "footer": {
+        "left": 0,
+        "right": 0,
+        "cancelY": 775,
+        "confirmY": 775,
+        "availableBelow": 31,
+        "overflow": false
+      },
+      "reusedExisting": true,
+      "cancelRestoresFocusAndDraft": true,
+      "keyboardConfirm": true,
+      "keyboardCancel": true,
+      "explicitNewTask": true
+    }
+  },
+  "errors": []
+}

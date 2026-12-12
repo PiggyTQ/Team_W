@@ -1,0 +1,360 @@
+#root #main .assessment-hub .hub-profile:has(.interest-summary):focus {outline: none;}
+
+#root #main.workspace .interest-summary {
+  --interest-summary-ink: #10366a;
+  --interest-summary-muted: #4a627e;
+  --interest-summary-line: #dde7f2;
+  min-width: 0;
+  color: var(--interest-summary-ink);
+}
+
+#root #main.workspace .interest-summary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(16px, 2cqw, 25px);
+  align-items: end;
+}
+
+.interest-summary-primary {min-width: 0;}
+
+#root #main.workspace .interest-summary-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: clamp(12px, 1.4cqw, 18px);
+}
+
+#root #main.workspace .interest-summary-header h2 {margin: 0; font-weight: 760;}
+.interest-summary-rays {width: 27px; height: 27px; margin-top: -8px; flex: none;}
+
+#root #main.workspace .interest-summary-overview {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 36%);
+  align-items: end;
+  gap: 5px;
+  min-width: 0;
+  min-height: clamp(263px, 25cqw, 335px);
+  padding: clamp(16px, 1.85cqw, 24px);
+  border: 1px solid var(--interest-theme-border);
+  border-radius: 19px;
+}
+
+.interest-summary-overview-copy {
+  align-self: stretch;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+#root #main.workspace .interest-summary-caption {
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #dceafa;
+  color: var(--interest-summary-ink) !important;
+  font-weight: 670;
+  line-height: 1.5;
+}
+
+#root #main.workspace .interest-summary-type {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 13px;
+  margin: 8px 0 10px;
+}
+
+#root #main.workspace .interest-summary-type strong {
+  line-height: 1;
+  letter-spacing: -.025em;
+  color: var(--interest-summary-ink);
+  font-weight: 800;
+}
+
+.interest-summary-type > span {
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: var(--interest-theme-badge);
+  color: var(--interest-summary-ink);
+  font-weight: 720;
+  line-height: 1.45;
+}
+
+#root #main.workspace .interest-summary-description {
+  max-width: 44ch;
+  margin: 4px 0 clamp(15px, 2.25cqw, 29px);
+  color: var(--interest-summary-muted) !important;
+  line-height: 1.63;
+}
+
+.interest-summary-overview h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: auto 0 8px;
+}
+
+.interest-summary-overview h3::before {
+  content: '';
+  width: 4px;
+  height: .9em;
+  border-radius: 3px;
+  background: #ffc526;
+  flex: none;
+}
+
+.interest-summary-artwork {
+  position: relative;
+  inset-inline-end: min(.75cqw, 11px);
+  display: block;
+  width: 100%;
+  max-width: 253px;
+  height: auto;
+  align-self: end;
+  justify-self: center;
+  object-fit: contain;
+}
+
+#root #main.workspace .interest-summary :is(.interest-summary-directions, .interest-summary-score-list, .interest-summary-answers) {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#root #main.workspace .interest-summary-directions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+#root #main.workspace .interest-summary-directions li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  border: 1px solid var(--interest-summary-line);
+  border-radius: 11px;
+  background: #fffefa;
+  color: var(--interest-summary-ink);
+  font-weight: 620;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.interest-summary-directions .product-icon {flex: none;}
+
+#root #main.workspace .interest-summary-scores {
+  min-width: 0;
+  padding: clamp(14px, 1.6cqw, 20px);
+  border: 1px solid #f1e7d4;
+  border-radius: 19px;
+  background: #fffefa;
+}
+
+.interest-summary-scores-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.interest-summary-scores-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.interest-summary-scores-icon {width: 23px; height: 23px; flex: none;}
+
+html body #root#root#root#root #main .interest-summary .interest-summary-retake {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 5px 13px;
+  border: 1px solid #dce9f7;
+  border-radius: 14px;
+  background: #eaf3fc;
+  box-shadow: none;
+  color: var(--interest-summary-ink);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+html body #root#root#root#root #main .interest-summary .interest-summary-retake:hover {
+  background: #dfedfb;
+  border-color: #c7def4;
+}
+
+#root #main.workspace .interest-summary-score-list {display: grid; gap: 8px;}
+
+.interest-summary-score-list > li {
+  display: grid;
+  grid-template-columns: var(--interest-score-label-width, clamp(100px, 24%, 136px)) minmax(0, 1fr) 4.3ch;
+  align-items: center;
+  gap: clamp(6px, .9cqw, 13px);
+  min-width: 0;
+}
+
+html:lang(en) .interest-summary-score-list {--interest-score-label-width: clamp(124px, 33%, 160px);}
+
+.interest-summary-score-list [data-score-type=R] {--score-bar: #efa600; --score-code: #8b5a00; --score-tag: #fff4d8;}
+.interest-summary-score-list [data-score-type=I] {--score-bar: #2696e8; --score-code: #1565a5; --score-tag: #edf5fd;}
+.interest-summary-score-list [data-score-type=A] {--score-bar: #a542b0; --score-code: #83428e; --score-tag: #faeff9;}
+.interest-summary-score-list [data-score-type=S] {--score-bar: #12a57b; --score-code: #166e56; --score-tag: #edf8f1;}
+.interest-summary-score-list [data-score-type=E] {--score-bar: #e8b017; --score-code: #82610c; --score-tag: #fff6da;}
+.interest-summary-score-list [data-score-type=C] {--score-bar: #5377ab; --score-code: #385987; --score-tag: #edf2fa;}
+
+.interest-summary-score-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 5px 7px;
+  border-radius: 12px;
+  background: var(--score-tag);
+  color: var(--interest-summary-ink);
+  font-weight: 640;
+  line-height: 1.35;
+}
+
+.interest-summary-score-label b {color: var(--score-code);}
+.interest-summary-score-icon {width: 22px; height: 22px; flex: none;}
+
+.interest-summary-score-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #edf1f7;
+}
+
+.interest-summary-score-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--score-bar);
+}
+
+.interest-summary-score-value {
+  justify-self: end;
+  color: var(--interest-summary-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#root #main.workspace .interest-summary-details {
+  margin: clamp(14px, 1.8cqw, 25px) 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 15px;
+  background: #eef5fd;
+  box-shadow: none;
+}
+
+#root #main.workspace .interest-summary-details summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  overflow: hidden;
+  padding: 9px 15px;
+  border-radius: 15px;
+  list-style: none;
+  color: var(--interest-summary-ink);
+  font-weight: 690;
+  cursor: pointer;
+}
+
+.interest-summary-details summary::-webkit-details-marker {display: none;}
+.interest-summary-details summary:hover {background: #e6f0fc;}
+.interest-summary-details summary:focus-visible {outline: 2px solid #416f9d; outline-offset: 2px;}
+.interest-summary-details summary > :is(span,.interest-summary-details-chevron) {position: relative; z-index: 1;}
+.interest-summary-details[open] .interest-summary-details-chevron {transform: rotate(90deg);}
+
+@media (prefers-reduced-motion: no-preference) {
+  .interest-summary-details-chevron {transition: transform 220ms ease-out;}
+}
+
+.interest-summary-disclosure-art {
+  position: absolute;
+  right: 6%;
+  bottom: 0;
+  width: min(22%, 230px);
+  height: auto;
+  pointer-events: none;
+}
+
+@layer type-system {
+  #root .interest-summary .interest-summary-header h2 {font-size: clamp(1.5rem, 2.35cqw, 2.05rem) !important;}
+  #root .interest-summary .interest-summary-type strong {font-size: clamp(2.15rem, 4.25cqw, 3.5rem) !important;}
+  #root .interest-summary .interest-summary-type > span {font-size: clamp(.9rem, 1.35cqw, 1.22rem) !important;}
+  #root .interest-summary .interest-summary-scores-header h3 {font-size: clamp(1rem, 1.65cqw, 1.35rem) !important;}
+  #root .interest-summary .interest-summary-overview h3 {font-size: clamp(1rem, 1.5cqw, 1.21rem) !important;}
+  #root .interest-summary :is(.interest-summary-caption, .interest-summary-retake, li) {font-size: var(--ui-type-secondary) !important;}
+}
+
+@container workspace (max-width: 810px) {
+  #root #main.workspace .interest-summary-grid {grid-template-columns: minmax(0, 1fr);}
+}
+
+@container workspace (max-width: 420px) {
+  #root #main.workspace .interest-summary-overview {grid-template-columns: minmax(0, 1fr) minmax(85px, 32%);}
+  .interest-summary-artwork {inset-inline-end: 0;}
+  .interest-summary-scene {width: 44%; opacity: .76;}
+  .interest-summary-disclosure-art {display: none;}
+}
+
+#root #main.workspace .interest-summary-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+  gap: 18px 30px;
+  padding: 10px 15px 15px;
+}
+
+#root #main.workspace .interest-summary-answers li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding-block: 6px;
+  color: var(--interest-summary-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+#root #main.workspace .interest-summary-answers li + li { border-top: 1px solid var(--interest-summary-line); }
+
+#root #main.workspace li.interest-summary-style {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+
+#root #main.workspace .interest-summary-style > span:nth-child(3) { text-align: right; }
+
+#root #main.workspace .interest-summary-style > span[data-selected="true"] {
+  color: var(--interest-summary-ink);
+  font-weight: 650;
+}
+
+#root #main.workspace .interest-summary-style-scale { display: flex; gap: 4px; }
+
+#root #main.workspace .interest-summary-style-scale i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #dbe5ee;
+}
+
+#root #main.workspace .interest-summary-style-scale i[data-selected="true"] { background: #315f8b; }
+
+#root #main.workspace .interest-summary-skill strong { white-space: nowrap; }

@@ -30,7 +30,8 @@ try{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port;
  }else base=origin;
  await request('/api/auth/session');const {AUTH_POLICY}=await import('./stage/src/auth-contract.js');
- const registered=await request('/api/auth/register',{email,password,agree:true,termsVersion:AUTH_POLICY.termsVersion});assert.equal(registered.status,201,JSON.stringify(registered.body));account=registered.body.user;check('synthetic account registration and authenticated storage');
+ const registered=await request('/api/auth/register',{email,password,agree:true,termsVersion:AUTH_POLICY.termsVersion});assert.equal(registered.status,201,JSON.stringify(registered.body));
+ const loggedIn=await request('/api/auth/login',{email,password});assert.equal(loggedIn.status,200,JSON.stringify(loggedIn.body));account=loggedIn.body.user;check('synthetic account registration followed by password sign-in');
  const caps=(await request('/api/system/capabilities')).body;assert.equal(caps.ai,false);assert.equal(caps.businessCommands.length,13);assert.equal(caps.publishedCourses,4);check('AI off, 13 commands advertised and four courses preserved');
  const firstContext=(await request('/api/agent/personal-context')).body;
  assert.equal(firstContext.automaticModelCalls,false);assert.ok(firstContext.adviceKey);

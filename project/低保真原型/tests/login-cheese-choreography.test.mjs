@@ -11,6 +11,60 @@ function run(controller, seconds, hz = 60, options) {
 }
 const near = (a, b, epsilon = 1e-8) => assert.ok(Math.abs(a - b) <= epsilon, `${a} ≠ ${b}`);
 
+const studio = () => createCheeseChoreography({}, {random: () => .5, eyeTracking: true, loginStudio: true});
+
+test('login studio follows the pointer with eyes and body, then centers before reaching for the book', () => {
+  const c = studio();
+  c.look(1, .5);
+  const looking = run(c, .7);
+  assert.ok(looking.gazeX > .85);
+  assert.ok(looking.turnY > .09 && looking.turnY < .116);
+  assert.ok(looking.tiltX < -.015);
+  c.update({focus: 'email'});
+  const transition = c.step(1 / 60);
+  assert.ok(transition.turnY > .09 && transition.turnY < looking.turnY);
+  assert.equal(transition.bookProgress, 0);
+  let pickup;
+  for (let i = 0; i < 70; i++) {
+    const pose = c.step(1 / 60);
+    if (pose.bookProgress > 0) {pickup = pose; break;}
+  }
+  assert.ok(pickup && Math.abs(pickup.turnY) < .024 && Math.abs(pickup.tiltX) < .024);
+  assert.ok(run(c, 3).bookOpen > .99);
+});
+
+test('login studio covers eyes promptly and eases the side turn before lifting its hands', () => {
+  const c = studio();
+  c.look(-1, 0);
+  run(c, .75);
+  c.update({focus: 'password', secret: true});
+  const returning = run(c, .12);
+  assert.ok(returning.turnY < -.05 && returning.eyesClosed > .97);
+  assert.equal(returning.cover, 0);
+  const covered = run(c, 2.3);
+  near(covered.turnY, 0, .001);
+  assert.ok(covered.cover > .99);
+  assert.equal(covered.bookProgress, 0);
+});
+
+test('login studio waits two seconds after activity, dances once, and pauses dance in reduced motion', () => {
+  const c = studio();
+  run(c, 1);
+  c.noteActivity();
+  near(run(c, 1.9).dance, 0);
+  const dancing = run(c, .65);
+  assert.ok(dancing.dance > .35);
+  c.noteActivity();
+  assert.ok(run(c, .1).dance > .05, 'motion settles from the current pose');
+  near(run(c, .85).dance, 0, .001);
+  assert.ok(run(c, 1.8).dance > .35);
+  near(run(c, 4.4).dance, 0, .001);
+  c.noteActivity();
+  const staticPose = run(c, 4.5, 60, {reducedMotion: true});
+  near(staticPose.dance, 0);
+  near(staticPose.turnY, 0);
+});
+
 test('initial greeting is followed by idle thought and small alternating dance steps', () => {
   const c = make();
   let p = run(c, .7);
@@ -218,7 +272,50 @@ test('a credential result peeks with one eye once, then returns to the privacy p
   p = run(c, .8); assert.ok(p.errorPeek > .8, 'a later failed attempt gets its own feedback');
   const before = c.snapshot(); c.update({secret: true, authFeedback: null});
   near(c.step(0).errorPeek, before.errorPeek);
-  p = run(c, 1); assert.ok(p.errorPeek < .001 && p.eyesClosedRight > .999);
+  p = run(c, .3); assert.ok(p.errorPeek > .8, 'clearing the form message does not stop the gesture');
+  p = run(c, 1.7); assert.ok(p.errorPeek < .001 && p.eyesClosedRight > .999);
+});
+
+test('login studio finishes each queued shake with one hand down despite edits and companion interactions', () => {
+  const c = studio();
+  c.update({focus: 'password', secret: true});
+  run(c, 1);
+  c.update({authFeedback: {type: 'invalid-credentials', id: 1}, error: true});
+  const poses = [];
+  for (let i = 0; i < 390; i++) {
+    if (i === 12) c.update({authFeedback: null, error: false, focus: 'email', secret: false});
+    if (i === 19) c.update({activity: 'rest', greeting: true, reaction: 1});
+    if (i === 28) c.update({authFeedback: {type: 'invalid-credentials', id: 2}, error: true});
+    if (i === 32) c.update({authFeedback: {type: 'invalid-credentials', id: 2}});
+    if (i === 39) c.update({authFeedback: null, error: false, activity: 'idle', greeting: false, reaction: 2});
+    c.look(Math.sin(i), .8);
+    c.noteActivity();
+    poses.push(c.step(1 / 60));
+  }
+  const peeks = [];
+  for (const [index, pose] of poses.entries()) {
+    if (pose.errorPeek > .92 && (index === 0 || poses[index - 1].errorPeek <= .92)) peeks.push([]);
+    if (pose.errorPeek > .92) peeks.at(-1).push(pose);
+  }
+  assert.equal(peeks.length, 2);
+  for (const peek of peeks) {
+    assert.ok(peek.every(pose=>pose.cover > .985 && pose.eyesClosed > .999 && pose.eyesClosedRight < .05));
+    assert.ok(peek.some(pose=>pose.turnY > .045) && peek.some(pose=>pose.turnY < -.045));
+  }
+  const between = poses.findIndex(pose=>pose.authErrorPhase === 'recover');
+  const nextPeek = poses.findIndex((pose,index)=>index > between && pose.authErrorPhase === 'peek');
+  assert.ok(poses.slice(between,nextPeek).some(pose=>pose.errorPeek < .008 && pose.eyesClosedRight > .999));
+  assert.equal(poses.at(-1).motionState, 'reading');
+});
+
+test('a coarse pointer suppresses ambient movement without silencing a credential result', () => {
+  const c = studio(), options = {staticAmbient:true};
+  assert.equal(c.step(0,options).needsFrame, false);
+  c.update({authFeedback: {type: 'invalid-credentials', id: 1}});
+  const poses = Array.from({length:300},()=>c.step(1/60,options));
+  assert.ok(poses.some(pose=>pose.errorPeek > .92 && Math.abs(pose.turnY) > .045));
+  assert.equal(poses.at(-1).authErrorPhase, 'none');
+  assert.equal(poses.at(-1).needsFrame, false);
 });
 
 test('ordinary service errors never peek and reduced motion keeps static privacy', () => {
@@ -228,4 +325,29 @@ test('ordinary service errors never peek and reduced motion keeps static privacy
   const quiet = reduced.step(0, {reducedMotion: true});
   assert.equal(quiet.errorPeek, 0); assert.equal(quiet.turnY, 0); assert.equal(quiet.eyesClosedRight, 1);
   assert.equal(quiet.needsFrame, false);
+});
+test('account gaze stays within the eye travel and yields to privacy, reading and reduced motion', () => {
+  const controller = createCheeseChoreography({}, {eyeTracking: true, random: () => .5});
+  controller.look(3, -4);
+  let pose = run(controller, .75);
+  near(pose.gazeX, .6, .001);
+  near(pose.gazeY, -.8, .001);
+  near(pose.turnY, run(make(), .75).turnY, .001);
+
+  controller.look(0, 0);
+  pose = run(controller, .75);
+  near(Math.hypot(pose.gazeX, pose.gazeY), 0, .001);
+  for (const state of [{secret: true}, {focus: 'email'}, {activity: 'rest'}]) {
+    controller.look(1, 1);
+    assert.ok(run(controller, .75).gazeX > .6);
+    controller.update(state);
+    pose = controller.step(1 / 60);
+    assert.equal(pose.gazeX, 0);
+    assert.equal(pose.gazeY, 0);
+    controller.update({secret: false, focus: '', activity: 'idle'});
+  }
+  controller.look(1, 1);
+  pose = controller.step(0, {reducedMotion: true});
+  assert.equal(pose.gazeX, 0);
+  assert.equal(pose.gazeY, 0);
 });

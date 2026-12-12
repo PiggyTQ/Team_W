@@ -1,0 +1,21 @@
+{
+  "projectId": "analysis-change-handoff",
+  "version": 1,
+  "deliveryVersion": 2,
+  "materialManifestSha256": "a13b2af5098244f093451cb3eb133d50246dbffc8f6266a16fc296f51d2ac18e",
+  "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+  "scope": "Frozen material and runnable local learning files.",
+  "replaces": {
+    "deliveryVersion": 1,
+    "sha256": "c7e652f1c2cdb4a7d42da6ea2ae06a141d7dee5ed639d98563cb8597cb776f9a"
+  },
+  "sha256": "03cf5e031a1adcc05fef48df820e969b4dab1858b8f241cfa09619621e8e3051",
+  "bytes": 43227,
+  "files": 33,
+  "allExtractedMaterialHashesVerified": true,
+  "actualExtractedReference": {
+    "exit": 0,
+    "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"analysis-change-handoff\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:06.232Z\"}\n"
+  },
+  "originalMaterialVersionUnchanged": true
+}

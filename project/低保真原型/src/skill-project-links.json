@@ -1,0 +1,1153 @@
+{
+  "data:sql-joins": [
+    {
+      "id": "multi-source-analysis",
+      "version": 1,
+      "title": [
+        "多来源业务分析",
+        "Multi-source business analysis"
+      ],
+      "outputs": [
+        "SQL/工作簿及关联说明；图表、分析简报与局限",
+        "SQL; order-level reconciliation and a short analysis brief"
+      ],
+      "files": [
+        "result.json",
+        "query.sql"
+      ],
+      "level": 2,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-metric-service",
+      "version": 1,
+      "title": [
+        "指标与数据服务交付",
+        "Metric service collaboration"
+      ],
+      "outputs": [
+        "数据契约与可复算模型/接口；报告、差异和发布交接",
+        "Data model; fixed metric response; reconciliation and feedback revision"
+      ],
+      "files": [
+        "result.json",
+        "query.sql",
+        "handoff.json",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "data:decision-brief": [
+    {
+      "id": "analysis-change-handoff",
+      "version": 1,
+      "title": [
+        "数据变化下的分析交付",
+        "Analysis delivery under change"
+      ],
+      "outputs": [
+        "版本化查询与报告；变更影响、复算证据和使用说明",
+        "Version-aware SQL; a difference report and consumer instructions"
+      ],
+      "files": [
+        "result.json",
+        "query.sql"
+      ],
+      "level": 3,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "ai:split-leakage": [
+    {
+      "id": "baseline-evaluation",
+      "version": 1,
+      "title": [
+        "基线与独立评估",
+        "Baseline and independent evaluation"
+      ],
+      "outputs": [
+        "切分清单与程序；逐行预测、指标复算与误差切片",
+        "Split IDs; executable baseline; predictions and error slices"
+      ],
+      "files": [
+        "result.json",
+        "solution.mjs"
+      ],
+      "level": 2,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "ai:retrieval-grounding": [
+    {
+      "id": "grounded-assistant-delivery",
+      "version": 1,
+      "title": [
+        "受限知识助手交付",
+        "Bounded knowledge assistant delivery"
+      ],
+      "outputs": [
+        "资料/评估契约与实现或离线重现；引用/拒答/错误报告和维护交接",
+        "Answer and citation records; refusal tests and a maintenance handoff"
+      ],
+      "files": [
+        "result.json",
+        "solution.mjs"
+      ],
+      "level": 3,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-knowledge-assistant",
+      "version": 1,
+      "title": [
+        "受限知识助手联合交付",
+        "Knowledge assistant collaboration"
+      ],
+      "outputs": [
+        "资料与服务契约；评测、修订与运行交接",
+        "Document/service contract; answer checks and a revised security handoff"
+      ],
+      "files": [
+        "result.json",
+        "handoff.json",
+        "solution.mjs",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "security:authorization": [
+    {
+      "id": "app-authorization-retest",
+      "version": 2,
+      "title": [
+        "应用权限整改复验",
+        "Application authorization retest"
+      ],
+      "outputs": [
+        "权限核对表 · 差异与复核说明",
+        "Permission review table · Discrepancy and review notes"
+      ],
+      "files": [
+        "result.json",
+        "notes.md"
+      ],
+      "level": 2,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-knowledge-assistant",
+      "version": 1,
+      "title": [
+        "受限知识助手联合交付",
+        "Knowledge assistant collaboration"
+      ],
+      "outputs": [
+        "资料与服务契约；评测、修订与运行交接",
+        "Document/service contract; answer checks and a revised security handoff"
+      ],
+      "files": [
+        "result.json",
+        "handoff.json",
+        "solution.mjs",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-security-remediation",
+      "version": 2,
+      "title": [
+        "应用安全整改闭环",
+        "Security remediation collaboration"
+      ],
+      "outputs": [
+        "权限核对表 · 差异与复核说明 · 三步交接记录",
+        "Permission review table · Discrepancy and review notes · Three handoff records"
+      ],
+      "files": [
+        "result.json",
+        "notes.md",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json",
+        "handoff.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "security:incident-handoff": [
+    {
+      "id": "detection-response-handoff",
+      "version": 1,
+      "title": [
+        "检测与响应交接",
+        "Detection and response handoff"
+      ],
+      "outputs": [
+        "查询、事件链与命中清单；误漏报、建议处置和复盘交接",
+        "Executable event query; hit IDs; false positives and an escalation handoff"
+      ],
+      "files": [
+        "result.json",
+        "solution.mjs"
+      ],
+      "level": 3,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "ops:four-signals": [
+    {
+      "id": "alert-rule-regression",
+      "version": 1,
+      "title": [
+        "告警规则与反例",
+        "Alert rules and counterexamples"
+      ],
+      "outputs": [
+        "规则YAML与测试fixtures；实际检查报告和局限",
+        "Executable JSON rule; time-series fixtures and trigger records"
+      ],
+      "files": [
+        "result.json",
+        "rules.json"
+      ],
+      "level": 2,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "ops:canary-gate": [
+    {
+      "id": "reliability-release-drill",
+      "version": 1,
+      "title": [
+        "服务上线与可靠性演练",
+        "Reliability release drill"
+      ],
+      "outputs": [
+        "发布/恢复记录；证据定位、验证结果和复盘行动",
+        "Probe results; a release/rollback log and recovery decision"
+      ],
+      "files": [
+        "result.json",
+        "rules.json"
+      ],
+      "level": 3,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "frontend:form-errors": [
+    {
+      "id": "accessible-form",
+      "version": 1,
+      "title": [
+        "可访问表单与状态恢复",
+        "Accessible form and state recovery"
+      ],
+      "outputs": [
+        "页面源码与状态说明；浏览器检查和修改记录",
+        "Runnable HTML; state tests and a revision note"
+      ],
+      "files": [
+        "result.json",
+        "index.html"
+      ],
+      "level": 1,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-registration-service",
+      "version": 1,
+      "title": [
+        "活动报名服务联合交付",
+        "Registration service collaboration"
+      ],
+      "outputs": [
+        "需求到验收的追溯；服务/界面/测试与修改包",
+        "Contract; runnable UI/service; acceptance trace and revised role handoffs"
+      ],
+      "files": [
+        "result.json",
+        "index.html",
+        "handoff.json",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json",
+        "stage-4.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "frontend:async-ui": [
+    {
+      "id": "data-workbench",
+      "version": 1,
+      "title": [
+        "数据工作台与接口异常",
+        "Data workbench and API faults"
+      ],
+      "outputs": [
+        "可运行工作台与组件说明；接口状态与回归用例",
+        "Runnable record interface; response-order tests and state notes"
+      ],
+      "files": [
+        "result.json",
+        "index.html"
+      ],
+      "level": 2,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "frontend:release-checks": [
+    {
+      "id": "frontend-release-delivery",
+      "version": 1,
+      "title": [
+        "业务界面完整交付",
+        "Frontend release delivery"
+      ],
+      "outputs": [
+        "可运行多页面应用；验收记录、使用/运行与变更说明",
+        "Runnable routes; a compatibility check and release instructions"
+      ],
+      "files": [
+        "result.json",
+        "index.html"
+      ],
+      "level": 3,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-service-incident",
+      "version": 1,
+      "title": [
+        "服务发布与故障联合演练",
+        "Service incident collaboration"
+      ],
+      "outputs": [
+        "发布/恢复操作包；业务复验、因果证据和复盘",
+        "Release evidence; business probes and revised recovery handoffs"
+      ],
+      "files": [
+        "result.json",
+        "rules.json",
+        "handoff.json",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "backend:api-contract": [
+    {
+      "id": "contract-api",
+      "version": 1,
+      "title": [
+        "校验与权限明确的API",
+        "Validated and authorized API"
+      ],
+      "outputs": [
+        "服务实现和接口说明；数据约束与测试结果",
+        "Loopback HTTP service; response matrix and error contract"
+      ],
+      "files": [
+        "result.json",
+        "solution.mjs"
+      ],
+      "level": 1,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-registration-service",
+      "version": 1,
+      "title": [
+        "活动报名服务联合交付",
+        "Registration service collaboration"
+      ],
+      "outputs": [
+        "需求到验收的追溯；服务/界面/测试与修改包",
+        "Contract; runnable UI/service; acceptance trace and revised role handoffs"
+      ],
+      "files": [
+        "result.json",
+        "index.html",
+        "handoff.json",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json",
+        "stage-4.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-metric-service",
+      "version": 1,
+      "title": [
+        "指标与数据服务交付",
+        "Metric service collaboration"
+      ],
+      "outputs": [
+        "数据契约与可复算模型/接口；报告、差异和发布交接",
+        "Data model; fixed metric response; reconciliation and feedback revision"
+      ],
+      "files": [
+        "result.json",
+        "query.sql",
+        "handoff.json",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-knowledge-assistant",
+      "version": 1,
+      "title": [
+        "受限知识助手联合交付",
+        "Knowledge assistant collaboration"
+      ],
+      "outputs": [
+        "资料与服务契约；评测、修订与运行交接",
+        "Document/service contract; answer checks and a revised security handoff"
+      ],
+      "files": [
+        "result.json",
+        "handoff.json",
+        "solution.mjs",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-security-remediation",
+      "version": 2,
+      "title": [
+        "应用安全整改闭环",
+        "Security remediation collaboration"
+      ],
+      "outputs": [
+        "权限核对表 · 差异与复核说明 · 三步交接记录",
+        "Permission review table · Discrepancy and review notes · Three handoff records"
+      ],
+      "files": [
+        "result.json",
+        "notes.md",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json",
+        "handoff.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "backend:atomicity": [
+    {
+      "id": "retry-concurrency",
+      "version": 1,
+      "title": [
+        "重复请求与并发一致性",
+        "Retry and concurrent consistency"
+      ],
+      "outputs": [
+        "一致性实现与测试；副作用、事务和恢复说明",
+        "Executable booking service; concurrent request tests and an invariant report"
+      ],
+      "files": [
+        "result.json",
+        "solution.mjs"
+      ],
+      "level": 2,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "backend:integration-tests": [
+    {
+      "id": "service-evolution-delivery",
+      "version": 1,
+      "title": [
+        "可演进服务与迁移交接",
+        "Service evolution and migration"
+      ],
+      "outputs": [
+        "版本化服务和迁移方案；回归、诊断与接手运行说明",
+        "Versioned response adapter; old/new contract tests and migration notes"
+      ],
+      "files": [
+        "result.json",
+        "solution.mjs"
+      ],
+      "level": 3,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-service-incident",
+      "version": 1,
+      "title": [
+        "服务发布与故障联合演练",
+        "Service incident collaboration"
+      ],
+      "outputs": [
+        "发布/恢复操作包；业务复验、因果证据和复盘",
+        "Release evidence; business probes and revised recovery handoffs"
+      ],
+      "files": [
+        "result.json",
+        "rules.json",
+        "handoff.json",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "engineering:dataset-grain": [
+    {
+      "id": "relational-model",
+      "version": 1,
+      "title": [
+        "原始表到可复算数据模型",
+        "Reproducible relational model"
+      ],
+      "outputs": [
+        "转换SQL、结果CSV和模型字典；质量检查报告",
+        "Schema; SQL customer totals and integrity exceptions"
+      ],
+      "files": [
+        "result.json",
+        "query.sql"
+      ],
+      "level": 1,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-metric-service",
+      "version": 1,
+      "title": [
+        "指标与数据服务交付",
+        "Metric service collaboration"
+      ],
+      "outputs": [
+        "数据契约与可复算模型/接口；报告、差异和发布交接",
+        "Data model; fixed metric response; reconciliation and feedback revision"
+      ],
+      "files": [
+        "result.json",
+        "query.sql",
+        "handoff.json",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "engineering:idempotent-batch": [
+    {
+      "id": "partition-replay",
+      "version": 1,
+      "title": [
+        "固定分区重跑与发布",
+        "Partition replay and publishing"
+      ],
+      "outputs": [
+        "处理和发布实现；内容对照、质量阻断与恢复记录",
+        "Idempotent batch transform; reconciliation and quarantine records"
+      ],
+      "files": [
+        "result.json",
+        "query.sql"
+      ],
+      "level": 2,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "engineering:lineage": [
+    {
+      "id": "data-contract-evolution",
+      "version": 1,
+      "title": [
+        "数据契约演进与下游交付",
+        "Data contract evolution"
+      ],
+      "outputs": [
+        "模型/契约与变更实现；血缘、回填核对及维护交接",
+        "Compatibility transform; lineage and publish/block evidence"
+      ],
+      "files": [
+        "result.json",
+        "query.sql"
+      ],
+      "level": 3,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-knowledge-assistant",
+      "version": 1,
+      "title": [
+        "受限知识助手联合交付",
+        "Knowledge assistant collaboration"
+      ],
+      "outputs": [
+        "资料与服务契约；评测、修订与运行交接",
+        "Document/service contract; answer checks and a revised security handoff"
+      ],
+      "files": [
+        "result.json",
+        "handoff.json",
+        "solution.mjs",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-migration-launch",
+      "version": 1,
+      "title": [
+        "业务系统迁移上线交接",
+        "Migration launch collaboration"
+      ],
+      "outputs": [
+        "映射/数据/权限核对包；切换决定、培训与支持说明",
+        "Migration reconciliation; cutover decision and support revision"
+      ],
+      "files": [
+        "result.json",
+        "handoff.json",
+        "solution.mjs",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "testing:defect-reproduction": [
+    {
+      "id": "defect-evidence",
+      "version": 1,
+      "title": [
+        "需求到可复现缺陷",
+        "Reproducible defect evidence"
+      ],
+      "outputs": [
+        "用例与执行记录；缺陷报告及未测风险",
+        "Minimal reproduction; versioned defect and retest records"
+      ],
+      "files": [
+        "result.json",
+        "solution.mjs"
+      ],
+      "level": 1,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "testing:retest-regression": [
+    {
+      "id": "api-ui-regression",
+      "version": 1,
+      "title": [
+        "接口与界面回归",
+        "API and UI regression"
+      ],
+      "outputs": [
+        "API/UI测试与数据；失败诊断、确认与回归报告",
+        "Executable regression cases and linked failures"
+      ],
+      "files": [
+        "result.json",
+        "solution.mjs"
+      ],
+      "level": 2,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-registration-service",
+      "version": 1,
+      "title": [
+        "活动报名服务联合交付",
+        "Registration service collaboration"
+      ],
+      "outputs": [
+        "需求到验收的追溯；服务/界面/测试与修改包",
+        "Contract; runnable UI/service; acceptance trace and revised role handoffs"
+      ],
+      "files": [
+        "result.json",
+        "index.html",
+        "handoff.json",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json",
+        "stage-4.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-metric-service",
+      "version": 1,
+      "title": [
+        "指标与数据服务交付",
+        "Metric service collaboration"
+      ],
+      "outputs": [
+        "数据契约与可复算模型/接口；报告、差异和发布交接",
+        "Data model; fixed metric response; reconciliation and feedback revision"
+      ],
+      "files": [
+        "result.json",
+        "query.sql",
+        "handoff.json",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-knowledge-assistant",
+      "version": 1,
+      "title": [
+        "受限知识助手联合交付",
+        "Knowledge assistant collaboration"
+      ],
+      "outputs": [
+        "资料与服务契约；评测、修订与运行交接",
+        "Document/service contract; answer checks and a revised security handoff"
+      ],
+      "files": [
+        "result.json",
+        "handoff.json",
+        "solution.mjs",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-security-remediation",
+      "version": 2,
+      "title": [
+        "应用安全整改闭环",
+        "Security remediation collaboration"
+      ],
+      "outputs": [
+        "权限核对表 · 差异与复核说明 · 三步交接记录",
+        "Permission review table · Discrepancy and review notes · Three handoff records"
+      ],
+      "files": [
+        "result.json",
+        "notes.md",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json",
+        "handoff.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "testing:risk-priority": [
+    {
+      "id": "release-risk-review",
+      "version": 1,
+      "title": [
+        "发布风险与验证交接",
+        "Release risk review"
+      ],
+      "outputs": [
+        "风险/范围及测试计划；执行、缺陷、回归和剩余风险包",
+        "Risk-prioritized test report and a bounded release recommendation"
+      ],
+      "files": [
+        "result.json",
+        "solution.mjs"
+      ],
+      "level": 3,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-service-incident",
+      "version": 1,
+      "title": [
+        "服务发布与故障联合演练",
+        "Service incident collaboration"
+      ],
+      "outputs": [
+        "发布/恢复操作包；业务复验、因果证据和复盘",
+        "Release evidence; business probes and revised recovery handoffs"
+      ],
+      "files": [
+        "result.json",
+        "rules.json",
+        "handoff.json",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-migration-launch",
+      "version": 1,
+      "title": [
+        "业务系统迁移上线交接",
+        "Migration launch collaboration"
+      ],
+      "outputs": [
+        "映射/数据/权限核对包；切换决定、培训与支持说明",
+        "Migration reconciliation; cutover decision and support revision"
+      ],
+      "files": [
+        "result.json",
+        "handoff.json",
+        "solution.mjs",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "software:unit-tests": [
+    {
+      "id": "rule-tool",
+      "version": 1,
+      "title": [
+        "规则或转换工具",
+        "Rule and conversion tool"
+      ],
+      "outputs": [
+        "代码、测试和使用说明",
+        "Executable function; boundary tests and rule notes"
+      ],
+      "files": [
+        "result.json",
+        "solution.mjs"
+      ],
+      "level": 1,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-registration-service",
+      "version": 1,
+      "title": [
+        "活动报名服务联合交付",
+        "Registration service collaboration"
+      ],
+      "outputs": [
+        "需求到验收的追溯；服务/界面/测试与修改包",
+        "Contract; runnable UI/service; acceptance trace and revised role handoffs"
+      ],
+      "files": [
+        "result.json",
+        "index.html",
+        "handoff.json",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json",
+        "stage-4.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "software:refactor": [
+    {
+      "id": "legacy-change",
+      "version": 1,
+      "title": [
+        "遗留代码变更与重构",
+        "Legacy change and refactoring"
+      ],
+      "outputs": [
+        "修改代码和保护性测试；变更/评审记录",
+        "Protected refactor; compatibility tests and review changes"
+      ],
+      "files": [
+        "result.json",
+        "solution.mjs"
+      ],
+      "level": 2,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "software:release-version": [
+    {
+      "id": "versioned-toolkit",
+      "version": 1,
+      "title": [
+        "可发布与可维护工具包",
+        "Versioned maintainable toolkit"
+      ],
+      "outputs": [
+        "代码、版本化包和验证；运行文档、变更记录和维护边界",
+        "Install-free CLI; runnable package and release/change instructions"
+      ],
+      "files": [
+        "result.json",
+        "solution.mjs"
+      ],
+      "level": 3,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "delivery:role-matrix": [
+    {
+      "id": "config-acceptance",
+      "version": 1,
+      "title": [
+        "需求到配置与验收",
+        "Configuration and acceptance"
+      ],
+      "outputs": [
+        "需求/差异与配置；UAT用例和问题清单",
+        "Permission configuration; UAT results and unresolved decisions"
+      ],
+      "files": [
+        "result.json",
+        "solution.mjs",
+        "config.json"
+      ],
+      "level": 1,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-registration-service",
+      "version": 1,
+      "title": [
+        "活动报名服务联合交付",
+        "Registration service collaboration"
+      ],
+      "outputs": [
+        "需求到验收的追溯；服务/界面/测试与修改包",
+        "Contract; runnable UI/service; acceptance trace and revised role handoffs"
+      ],
+      "files": [
+        "result.json",
+        "index.html",
+        "handoff.json",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json",
+        "stage-4.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "delivery:migration": [
+    {
+      "id": "migration-reconciliation",
+      "version": 1,
+      "title": [
+        "数据迁移与系统集成",
+        "Migration reconciliation"
+      ],
+      "outputs": [
+        "迁移/集成结果和复算；差异处置、UAT与停止条件",
+        "Mapping; transformed records; content differences and rollback constraints"
+      ],
+      "files": [
+        "result.json",
+        "solution.mjs"
+      ],
+      "level": 2,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-migration-launch",
+      "version": 1,
+      "title": [
+        "业务系统迁移上线交接",
+        "Migration launch collaboration"
+      ],
+      "outputs": [
+        "映射/数据/权限核对包；切换决定、培训与支持说明",
+        "Migration reconciliation; cutover decision and support revision"
+      ],
+      "files": [
+        "result.json",
+        "handoff.json",
+        "solution.mjs",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "delivery:handoff": [
+    {
+      "id": "rollout-support-handoff",
+      "version": 1,
+      "title": [
+        "上线培训与支持交接",
+        "Rollout and support handoff"
+      ],
+      "outputs": [
+        "切换与回退/停止方案；验收、培训指南和支持交接包",
+        "Cutover checklist; training scenarios and support handoff"
+      ],
+      "files": [
+        "result.json",
+        "solution.mjs"
+      ],
+      "level": 3,
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "ops:rollback-verify": [
+    {
+      "id": "cross-service-incident",
+      "version": 1,
+      "title": [
+        "服务发布与故障联合演练",
+        "Service incident collaboration"
+      ],
+      "outputs": [
+        "发布/恢复操作包；业务复验、因果证据和复盘",
+        "Release evidence; business probes and revised recovery handoffs"
+      ],
+      "files": [
+        "result.json",
+        "rules.json",
+        "handoff.json",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    },
+    {
+      "id": "cross-migration-launch",
+      "version": 1,
+      "title": [
+        "业务系统迁移上线交接",
+        "Migration launch collaboration"
+      ],
+      "outputs": [
+        "映射/数据/权限核对包；切换决定、培训与支持说明",
+        "Migration reconciliation; cutover decision and support revision"
+      ],
+      "files": [
+        "result.json",
+        "handoff.json",
+        "solution.mjs",
+        "stage-1.json",
+        "stage-2.json",
+        "stage-3.json"
+      ],
+      "level": "integrated",
+      "localTrial": true,
+      "basis": "declared-skill-link"
+    }
+  ],
+  "frontend:browser-tests": [
+    {
+      "id": "accessible-form",
+      "version": 1,
+      "title": [
+        "可访问表单与状态恢复",
+        "Accessible form and state recovery"
+      ],
+      "outputs": [
+        "在浏览器检查键盘、错误、等待与旧响应；服务器持久化需另测。",
+        "Check keyboard, error, waiting and late-response behavior in a browser; server persistence requires a separate check."
+      ],
+      "files": [
+        "index.html",
+        "notes.md",
+        "result.json"
+      ],
+      "level": 1,
+      "localTrial": true,
+      "basis": "reviewed-browser-subset"
+    }
+  ]
+}

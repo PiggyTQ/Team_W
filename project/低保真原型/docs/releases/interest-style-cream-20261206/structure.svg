@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1090 610" role="img" aria-label="奶油色工作风格页结构示意">
+  <defs><clipPath id="intro"><rect x="218" y="29" width="825" height="234" rx="16"/></clipPath></defs>
+  <rect width="1090" height="610" fill="#fbf5e9"/>
+  <path d="M0 572q95-53 175-10t207 26v22H0m811-24q180-7 279-67v91H811" fill="#e1edfb"/>
+  <path d="M1 597q129-90 241-34v47H1" fill="#fdeac0"/>
+  <circle cx="1070" cy="-30" r="97" fill="#ffe5a3"/><circle cx="1044" cy="22" r="11" fill="#f6cd6a"/>
+  <rect x="218" y="29" width="825" height="538" rx="18" fill="#fff9ef" stroke="#eddfc6"/>
+  <g clip-path="url(#intro)">
+    <rect x="218" y="29" width="825" height="234" fill="#fff7e9"/>
+    <path d="M218 209q100 40 253 13t358-13v54H218" fill="#ffebbc"/>
+    <image href="../../../public/illustrations/interest-work-style-cream.webp" x="680" y="33" width="348" height="230"/>
+    <image href="../../../public/illustrations/interest-work-style-chee.webp" x="737" y="138" width="231" height="115"/>
+  </g>
+  <g fill="#3e2915" font-family="Microsoft YaHei,sans-serif">
+    <text x="40" y="69" font-size="17" font-weight="700">测评进度</text>
+    <path d="M58 123v378" stroke="#94b4d9" stroke-width="6"/>
+    <g fill="#f4f9ff" stroke="#4c84bf" stroke-width="2"><circle cx="58" cy="123" r="14"/><circle cx="58" cy="217" r="14"/><circle cx="58" cy="311" r="14"/><circle cx="58" cy="406" r="14"/><circle cx="58" cy="501" r="14"/></g>
+    <text x="85" y="128" font-size="15">活动偏好</text><text x="85" y="222" font-size="15">工作风格</text><text x="85" y="316" font-size="15">任务选择</text><text x="85" y="411" font-size="15">技能自评</text><text x="85" y="506" font-size="15">场景探索</text>
+    <text x="255" y="81" font-size="15" font-weight="700">chee　爱好评估 / 工作风格</text>
+    <text x="255" y="145" font-size="31" font-weight="700">哪种工作方式更像你？</text>
+    <path d="M474 155q34-8 75-8" stroke="#f9c747" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <text x="255" y="190" font-size="14">拖动芝识分子或点圆点。越靠外，越像你。</text>
+    <rect x="235" y="280" width="791" height="133" rx="14" fill="#f3f6e5" stroke="#e8ddbe"/>
+    <rect x="567" y="292" width="122" height="26" rx="13" fill="#e0efdc"/><text x="628" y="311" font-size="14" text-anchor="middle" fill="#205d50">怎么开始</text>
+    <text x="283" y="337" font-size="16" font-weight="700">先试做，边做边改</text><text x="973" y="337" text-anchor="end" font-size="16" font-weight="700">先理清步骤，再动手</text>
+    <path d="M283 362 973 386" stroke="#9db5c9" stroke-width="6" stroke-linecap="round"/><path d="M628 374 973 386" stroke="#4f9582" stroke-width="6"/>
+    <image href="../../../public/brand/chee-favicon.png" x="951" y="361" width="42" height="42"/>
+    <rect x="235" y="425" width="791" height="125" rx="14" fill="#eaf3fc" stroke="#c9d9ee"/>
+    <rect x="567" y="437" width="122" height="26" rx="13" fill="#d8e8fa"/><text x="628" y="456" font-size="14" text-anchor="middle" fill="#244f86">工作环境</text>
+    <text x="283" y="484" font-size="16" font-weight="700">安静地做事</text><text x="973" y="484" text-anchor="end" font-size="16" font-weight="700">边交流边做事</text>
+    <path d="M283 529 973 506" stroke="#96b2d4" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

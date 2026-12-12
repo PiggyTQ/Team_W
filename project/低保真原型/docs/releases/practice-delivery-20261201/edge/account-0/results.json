@@ -1,0 +1,99 @@
+{
+  "mode": "account",
+  "shard": 0,
+  "passed": true,
+  "projectCount": 6,
+  "projects": [
+    {
+      "id": "quality",
+      "overview": true,
+      "legacy": true,
+      "listStatus": "正式项目"
+    },
+    {
+      "id": "log",
+      "overview": true,
+      "legacy": true,
+      "listStatus": "正式项目"
+    },
+    {
+      "id": "accessible-form",
+      "overview": true,
+      "listStatus": "交付版",
+      "projectStatus": "交付版",
+      "accountStatus": "local_trial",
+      "packHash": "2a6b1795545fc4fdd2a839fe2b844d83028523aff07880b617e972f69a2da573",
+      "canStart": true,
+      "downloadHash": "2dd6bea09ac15084d513e1cbee88dd481c7cfb6116e3975a7ce7838511a2a462",
+      "draftReloaded": true,
+      "wrongBlocked": true,
+      "checkPassed": true,
+      "submitted": true,
+      "selfReview": true,
+      "archived": true,
+      "archiveReloaded": true
+    },
+    {
+      "id": "relational-model",
+      "overview": true,
+      "listStatus": "交付版",
+      "projectStatus": "交付版",
+      "accountStatus": "local_trial",
+      "packHash": "64eb0da93de764f020b73fef2bf7747444cda63b97b948fcf3576828d619f3e7",
+      "canStart": true,
+      "downloadHash": "e309b0a883d968337c66b19be00296172309bbf03ebdcefe628675fc803b9a95",
+      "draftReloaded": true,
+      "wrongBlocked": true,
+      "checkPassed": true,
+      "submitted": true,
+      "selfReview": true,
+      "archived": true,
+      "archiveReloaded": true
+    },
+    {
+      "id": "rule-tool",
+      "overview": true,
+      "listStatus": "交付版",
+      "projectStatus": "交付版",
+      "accountStatus": "local_trial",
+      "packHash": "a7c7cb01d7c3568df5bc0616bfd1853056c94c74763f4c14964a696c74560342",
+      "canStart": true,
+      "downloadHash": "3cb6d9472c3b520ec96e2916791bdd5e781465f3a4794023e321f92854e861b4",
+      "draftReloaded": true,
+      "wrongBlocked": true,
+      "checkPassed": true,
+      "submitted": true,
+      "selfReview": true,
+      "archived": true,
+      "archiveReloaded": true
+    },
+    {
+      "id": "cross-registration-service",
+      "overview": true,
+      "listStatus": "交付版",
+      "projectStatus": "交付版",
+      "accountStatus": "local_trial",
+      "packHash": "ad981c12d6d7c34616c2516e15c804b4e5c2fa9d29b1d6b7fc654119415d65f3",
+      "canStart": true,
+      "downloadHash": "abd3c426133ee828757aa5f2c91aba30cfed453317f3e3a2c63f2f8b839823a1",
+      "draftReloaded": true,
+      "wrongBlocked": true,
+      "checkPassed": true,
+      "submitted": true,
+      "selfReview": true,
+      "archived": true,
+      "archiveReloaded": true
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "screenshots": [
+    "library-zh-1366.png",
+    "cross-registration-service-archived.png"
+  ],
+  "catalog": {
+    "rows": 36,
+    "families": 11
+  },
+  "retiredAssets404": true
+}

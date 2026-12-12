@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="954" viewBox="0 0 1200 954" role="img" aria-labelledby="title description">
+  <title id="title">职业报告三模块 · 2026-12-08 实施前线框</title>
+  <desc id="description">上方为三个页签分别选中时的桌面布局，下方为窄屏综合职业推荐及布局说明。</desc>
+  <defs>
+    <g id="frame">
+      <rect width="366" height="441" rx="14" fill="#fff" stroke="#bcbcbc"/>
+      <rect x="15" y="58" width="336" height="35" rx="7" fill="#eee"/>
+      <path d="M15 113H351" stroke="#dedede"/>
+      <text x="15" y="38" font-size="21" font-weight="700">职业报告</text>
+    </g>
+    <g id="tabs" font-size="12" text-anchor="middle">
+      <text x="71" y="80">能力背景</text>
+      <text x="183" y="80">兴趣爱好</text>
+      <text x="295" y="80">综合职业推荐</text>
+    </g>
+    <g id="detail-row">
+      <rect width="336" height="30" rx="6" fill="#f8f8f8" stroke="#ccc"/>
+      <path d="M316 13l4 4 4-4" fill="none" stroke="#444" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <rect width="1200" height="954" fill="#f1f1f1"/>
+  <g font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" fill="#242424" font-size="13">
+    <text x="30" y="46" font-size="28" font-weight="700">职业报告 · 三模块</text>
+    <text x="30" y="72" fill="#666">2026-12-08 · U10 · 实施前灰阶线框</text>
+    <g transform="translate(30 108)">
+      <use href="#frame"/>
+      <rect x="19" y="62" width="104" height="27" rx="5" fill="#fff" stroke="#919191"/>
+      <use href="#tabs"/>
+      <text x="15" y="143" font-size="17" font-weight="700">能力背景</text>
+      <text x="15" y="164" fill="#666">查看能力记录与本人已确认的背景资料</text>
+      <rect x="15" y="182" width="163" height="154" rx="9" fill="#f5f5f5" stroke="#c5c5c5"/>
+      <rect x="188" y="182" width="163" height="154" rx="9" fill="#f8f8f8" stroke="#c5c5c5"/>
+      <text x="28" y="208" font-weight="700">技能记录</text>
+      <text x="201" y="208" font-weight="700">教育与经历</text>
+      <text x="28" y="240">能力拼图与技能检验</text>
+      <text x="201" y="240">教育背景</text>
+      <text x="201" y="262">已确认经历</text>
+      <text x="28" y="312">查看能力评估 →</text>
+      <text x="201" y="312">查看背景评估 →</text>
+      <use href="#detail-row" x="15" y="351"/>
+      <text x="28" y="371">实践成果与成长记录</text>
+    </g>
+    <g transform="translate(417 108)">
+      <use href="#frame"/>
+      <rect x="131" y="62" width="104" height="27" rx="5" fill="#fff" stroke="#919191"/>
+      <use href="#tabs"/>
+      <text x="15" y="143" font-size="17" font-weight="700">兴趣爱好</text>
+      <text x="15" y="164" fill="#666">查看已保存的职业兴趣结果</text>
+      <rect x="15" y="182" width="163" height="209" rx="9" fill="#f5f5f5" stroke="#c5c5c5"/>
+      <rect x="188" y="182" width="163" height="209" rx="9" fill="#f8f8f8" stroke="#c5c5c5"/>
+      <text x="28" y="208" font-weight="700">兴趣画像</text>
+      <text x="28" y="240">已保存的兴趣类型</text>
+      <text x="28" y="262">工作偏好与探索记录</text>
+      <text x="28" y="369">打开爱好评估 →</text>
+      <text x="201" y="208" font-weight="700">六类兴趣得分</text>
+      <g fill="none" stroke="#adadad" stroke-dasharray="2 2">
+        <path d="M201 229h136m-136 22h136m-136 22h136m-136 22h136m-136 22h136m-136 22h136"/>
+      </g>
+      <text x="201" y="369" font-size="11" fill="#666">以已保存数据绘制</text>
+      <use href="#detail-row" x="15" y="400"/>
+      <text x="28" y="420">查看工作方式和技能自评</text>
+    </g>
+    <g transform="translate(804 108)">
+      <use href="#frame"/>
+      <rect x="243" y="62" width="104" height="27" rx="5" fill="#fff" stroke="#919191"/>
+      <use href="#tabs"/>
+      <text x="15" y="143" font-size="17" font-weight="700">综合职业推荐</text>
+      <text x="15" y="164" fill="#666">比较职业方向及每个方向的推荐依据</text>
+      <rect x="15" y="182" width="163" height="154" rx="9" fill="#f5f5f5" stroke="#c5c5c5"/>
+      <rect x="188" y="182" width="163" height="154" rx="9" fill="#f8f8f8" stroke="#c5c5c5"/>
+      <text x="28" y="208" font-weight="700">职业方向</text>
+      <text x="201" y="208" font-weight="700">职业方向</text>
+      <text x="28" y="240">能力依据</text>
+      <text x="28" y="262">兴趣依据</text>
+      <text x="201" y="240">能力依据</text>
+      <text x="201" y="262">兴趣依据</text>
+      <text x="28" y="312">查看职业 →</text>
+      <text x="201" y="312">查看职业 →</text>
+      <use href="#detail-row" x="15" y="351"/>
+      <use href="#detail-row" x="15" y="391"/>
+      <text x="28" y="371">职业要求与核对依据</text>
+      <text x="28" y="411">能力补足与下一步</text>
+    </g>
+    <g transform="translate(30 582)">
+      <rect width="350" height="337" rx="14" fill="#fff" stroke="#bcbcbc"/>
+      <text x="15" y="37" font-size="21" font-weight="700">职业报告</text>
+      <rect x="15" y="53" width="320" height="49" rx="8" fill="#eee"/>
+      <rect x="229" y="57" width="102" height="41" rx="5" fill="#fff" stroke="#919191"/>
+      <g font-size="11" text-anchor="middle">
+        <text x="69" y="81">能力背景</text>
+        <text x="175" y="81">兴趣爱好</text>
+        <text x="280" y="81">综合职业推荐</text>
+      </g>
+      <text x="15" y="132" font-size="16" font-weight="700">综合职业推荐</text>
+      <rect x="15" y="148" width="320" height="77" rx="9" fill="#f5f5f5" stroke="#c5c5c5"/>
+      <rect x="15" y="239" width="320" height="77" rx="9" fill="#f8f8f8" stroke="#c5c5c5"/>
+      <text x="29" y="176" font-weight="700">职业方向</text>
+      <text x="29" y="201">能力、兴趣依据及方向入口</text>
+      <text x="29" y="267" font-weight="700">职业方向</text>
+      <text x="29" y="292">能力、兴趣依据及方向入口</text>
+    </g>
+    <g transform="translate(417 582)">
+      <rect width="753" height="151" rx="14" fill="#fff" stroke="#bcbcbc"/>
+      <text x="21" y="43" font-size="17" font-weight="700">窄屏布局与缺项状态</text>
+      <text x="21" y="75">三项页签保留在同一排，英文长标签可折行。卡片按阅读顺序堆叠。</text>
+      <text x="21" y="103">缺少能力或兴趣记录时显示相应补充入口，页面只使用已有依据呈现结果。</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,90 @@
+{
+  "results": [
+    {
+      "case": "zh desktop direction, stable menu, rapid reversal, filter history and keyboard",
+      "forward": {
+        "width": 1102,
+        "duration": 320,
+        "panes": [
+          {
+            "name": "centre",
+            "x": -855.4530639648438,
+            "inert": true
+          },
+          {
+            "name": "resources",
+            "x": 246.546875,
+            "inert": false
+          }
+        ]
+      },
+      "reverse": {
+        "width": 1102,
+        "duration": 320,
+        "panes": [
+          {
+            "name": "centre",
+            "x": -246.54690551757812,
+            "inert": false
+          },
+          {
+            "name": "resources",
+            "x": 855.453125,
+            "inert": true
+          }
+        ]
+      },
+      "reversal": {
+        "width": 1102,
+        "duration": 320,
+        "panes": [
+          {
+            "name": "centre",
+            "x": -855.4530639648438,
+            "inert": false
+          },
+          {
+            "name": "resources",
+            "x": 246.546875,
+            "inert": true
+          }
+        ]
+      },
+      "geometry": {
+        "viewport": 1440,
+        "document": 1440,
+        "main": 1150,
+        "content": 1150
+      }
+    },
+    {
+      "case": "en 390px direct source route, clipping and reduced-motion interruption",
+      "narrow": {
+        "width": 354,
+        "duration": 320,
+        "panes": [
+          {
+            "name": "centre",
+            "x": -79.19927978515625,
+            "inert": false
+          },
+          {
+            "name": "resources",
+            "x": 274.80072021484375,
+            "inert": true
+          }
+        ]
+      },
+      "geometry": {
+        "viewport": 390,
+        "document": 390,
+        "main": 390,
+        "content": 390
+      }
+    },
+    {
+      "case": "isolated account, upload completes after switch and is visible on return"
+    }
+  ],
+  "pageErrors": []
+}

@@ -1,0 +1,72 @@
+.plan-wave-card .plan-wave-cover {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% + var(--plan-wave-bleed, 24px));
+  background: #f6df91;
+  color: #67511b;
+  -webkit-mask: url('/illustrations/plan-wave-mask.svg') no-repeat 0 0 / 100% 100%;
+  mask: url('/illustrations/plan-wave-mask.svg') no-repeat 0 0 / 100% 100%;
+  transform: translateX(-100%);
+  transition: transform 600ms cubic-bezier(.45, 0, .25, 1);
+  pointer-events: none;
+}
+
+/* The cover and its content move by equal and opposite distances. */
+.plan-wave-card .plan-wave-content {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: calc(100% - var(--plan-wave-bleed, 24px));
+  height: 100%;
+  line-height: 1.5;
+  text-align: center;
+  transform: translateX(calc(100% + var(--plan-wave-bleed, 24px)));
+  transition: transform 600ms cubic-bezier(.45, 0, .25, 1);
+}
+
+.plan-wave-card .plan-wave-content > .product-icon {
+  color: inherit;
+}
+
+.plan-wave-card .plan-card-pattern {
+  --plan-pattern-fill: #dae7f6;
+  --plan-pattern-line: #c0d5eb;
+  --plan-pattern-dot: #b1cce5;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.plan-wave-card .plan-card-pattern-yellow {
+  --plan-pattern-fill: #f9e9b2;
+  --plan-pattern-line: #dfc26e;
+  --plan-pattern-dot: #d7b55c;
+}
+
+.plan-wave-card:where(:not(.plan-status-card)):focus-visible :is(.plan-wave-cover, .plan-wave-content) {
+  transform: translateX(0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .plan-wave-card:where(:not(.plan-status-card)):hover :is(.plan-wave-cover, .plan-wave-content) {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-wave-card {
+    --plan-wave-border-transition: none;
+  }
+
+  .plan-wave-card :is(.plan-wave-cover, .plan-wave-content) {
+    transition: none;
+  }
+}

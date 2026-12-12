@@ -1,0 +1,17 @@
+{
+  "projectId": "app-authorization-retest",
+  "version": 2,
+  "deliveryVersion": 2,
+  "materialManifestSha256": "dddacf5465e7a3d4ac1b987ce03fbc1addb089b07716fe7d4a62584c878e373e",
+  "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+  "scope": "Frozen material and runnable local learning files.",
+  "sha256": "71337775b50858092bf378a611a9709614ada23d21b9a797ea32882db016a923",
+  "bytes": 16994,
+  "files": 20,
+  "allExtractedMaterialHashesVerified": true,
+  "actualExtractedReference": {
+    "exit": 0,
+    "stdout": "{\"passed\":true,\"records\":6,\"review\":\"needs-review\"}\n"
+  },
+  "originalMaterialVersionUnchanged": true
+}

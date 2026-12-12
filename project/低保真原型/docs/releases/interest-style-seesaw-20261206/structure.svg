@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 425" role="img" aria-label="工作风格跷跷板实施前布局">
+  <defs>
+    <g id="track"><path d="M-315 0h630" stroke="#c6d0d9" stroke-width="7" stroke-linecap="round"/>
+      <g stroke="#8295a8" fill="#fffefa" stroke-width="2"><circle cx="-315" r="5"/><circle cx="-157.5" r="5"/><circle r="5"/><circle cx="157.5" r="5"/><circle cx="315" r="5"/></g></g>
+    <g id="chee"><image href="../../../public/brand/chee-favicon.png" x="-12" y="-12" width="24" height="24"/></g>
+    <path id="pivot" d="M0 1l-12 18h24z" fill="#c6d0d9"/>
+  </defs>
+  <rect width="810" height="425" rx="16" fill="#f9f8f3"/>
+  <g font-family="Microsoft YaHei,sans-serif" fill="#14263e">
+    <text x="34" y="43" font-size="25" font-weight="700">哪种工作方式更像你？</text>
+    <text x="34" y="67" font-size="14" fill="#52667a">拖动芝识分子或点圆点。越靠外，越像你。两边差不多就选中间。</text>
+    <rect x="34" y="86" width="742" height="143" rx="13" fill="#fffefa" stroke="#dde3ea"/>
+    <text x="405" y="111" font-size="13" fill="#52667a" text-anchor="middle">怎么开始</text>
+    <text x="90" y="139" font-size="15" fill="#315b9c" font-weight="700">先试做，边做边改</text>
+    <text x="720" y="139" font-size="15" font-weight="700" text-anchor="end">先理清步骤，再动手</text>
+    <use href="#pivot" x="405" y="172"/>
+    <g transform="translate(405 172) rotate(-2)">
+      <use href="#track"/><path d="M-157.5 0H0" stroke="#658fc0" stroke-width="7" stroke-linecap="round"/>
+      <g transform="translate(-157.5)"><circle r="17" fill="#edf5ff" stroke="#315b9c" stroke-width="2"/><use href="#chee"/></g>
+    </g>
+    <text x="247.5" y="214" font-size="12" fill="#315b9c" text-anchor="middle">有点像我</text>
+    <rect x="34" y="244" width="742" height="143" rx="13" fill="#fffefa" stroke="#dde3ea"/>
+    <text x="405" y="269" font-size="13" fill="#52667a" text-anchor="middle">工作环境</text>
+    <text x="90" y="297" font-size="15" font-weight="700">安静地做事</text>
+    <text x="720" y="297" font-size="15" font-weight="700" text-anchor="end">边交流边做事</text>
+    <use href="#pivot" x="405" y="330"/><use href="#track" x="405" y="330"/>
+    <g transform="translate(405 330)"><circle r="17" fill="#fffefa" stroke="#8395a6" stroke-width="2" stroke-dasharray="4 3"/><use href="#chee"/></g>
+    <text x="405" y="373" font-size="12" fill="#52667a" text-anchor="middle">未作答</text>
+  </g>
+</svg>

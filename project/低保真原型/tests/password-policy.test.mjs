@@ -24,6 +24,7 @@ test('HTTP registration and password changes enforce the shared policy; eight-ch
   await request('session');
   for(const password of ['Abc123!','abcdefgh','12345678','abcde   '])assert.equal((await request('register',data(password))).status,400);
   assert.equal((await request('register',data('Abcd1234'))).status,201);
+  assert.equal((await request('login',data('Abcd1234'))).status,200);
   assert.equal((await request('change-password',{currentPassword:'Abcd1234',newPassword:'abcdefgh'})).status,400);
   assert.equal((await request('change-password',{currentPassword:'Abcd1234',newPassword:'abcd1234'})).status,200);
   await request('logout',{});

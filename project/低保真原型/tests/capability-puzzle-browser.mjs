@@ -58,17 +58,15 @@ try {
     const {capabilityMastery, ...preferences} = after.preferences; assert.deepEqual(preferences, before.preferences);
   });
 
-  await check('confirmed-records-stay-unmarked-and-existing-actions-remain', {}, async page => {
+  await check('confirmed-records-stay-unmarked-and-support-modules-are-removed', {}, async page => {
     const before = await read(page);
     assert.ok(before.claims.some(claim => claim.status === '已确认' && claim.skill === 'SQL'));
     assert.equal(await page.locator('.capability-piece[data-mastered="true"]').count(), 0);
-    await page.locator('.hub-capability-gaps > summary').click();
-    assert.ok(await page.locator('.hub-capability-gaps a').count() > 0);
-    await page.getByRole('button', {name: '查看职业要求与产物', exact: true}).click();
-    await page.locator('.information-drawer').waitFor();
-    await page.getByRole('button', {name: '关闭详情', exact: true}).click();
+    const assessment = page.locator('#assessment-analysis');
+    assert.equal(await assessment.locator('.capability-puzzle-note, .capability-support-row, .hub-material-snapshot, .hub-snapshot-state').count(), 0);
+    assert.equal(await assessment.getByRole('link', {name: '开始能力测评', exact: true}).count(), 1);
     assert.deepEqual(await read(page), before);
-    assert.deepEqual(await page.locator('.assessment-hub > .hub-section').evaluateAll(elements => elements.map(el => el.id)), ['assessment-review', 'assessment-profile', 'assessment-analysis', 'assessment-resumes']);
+    assert.deepEqual(await page.locator('.assessment-hub > .hub-section').evaluateAll(elements => elements.map(el => el.id)), ['assessment-review', 'assessment-profile', 'assessment-analysis', 'assessment-recommendations']);
   });
 
   await check('career-switch-keeps-shared-skill-and-snapshot', {saved: true}, async page => {

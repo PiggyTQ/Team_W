@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 366" role="img" aria-labelledby="title description">
+  <title id="title">学习中心两页签横滑线框</title>
+  <desc id="description">右上方的资源页签保持原位。选择我的资源时正文向左移动，切回资源中心时正文向右移动。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="m1 1 7 4-7 4" fill="none" stroke="#444" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <clipPath id="body"><rect width="380" height="110" rx="10"/></clipPath>
+  </defs>
+  <rect width="880" height="366" fill="#f6f6f6"/>
+  <g font-family="'Microsoft YaHei', sans-serif" fill="#242424">
+    <text x="32" y="47" font-size="25" font-weight="700">学习中心页签切换</text>
+    <text x="32" y="73" font-size="15" fill="#555">正文区域局部交互 · 实施前线框</text>
+    <rect x="32" y="92" width="816" height="54" rx="10" fill="#fff" stroke="#c8c8c8"/>
+    <text x="56" y="126" font-size="18" font-weight="600">学习与实践中心</text>
+    <rect x="590" y="101" width="234" height="36" rx="12" fill="#f2f2f2" stroke="#d3d3d3"/>
+    <path d="M707 101v36" stroke="#d3d3d3"/>
+    <g text-anchor="middle" font-size="16" font-weight="600">
+      <text x="649" y="125">资源中心</text>
+      <text x="765" y="125">我的资源</text>
+    </g>
+    <text x="32" y="168" font-size="14" fill="#555">页签留在右上方 · 选中态即时更新</text>
+    <g transform="translate(32 201)">
+      <text y="0" font-size="16" font-weight="600">点「我的资源」</text>
+      <path d="M353 16H28" fill="none" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+      <g transform="translate(0 29)">
+        <g clip-path="url(#body)">
+          <rect width="380" height="110" fill="#fff"/>
+          <rect x="-196" y="7" width="380" height="96" rx="8" fill="#ededed" stroke="#bcbcbc"/>
+          <rect x="194" y="7" width="380" height="96" rx="8" fill="#fafafa" stroke="#888"/>
+          <text x="22" y="61" font-size="15" fill="#555">资源中心</text>
+          <text x="219" y="61" font-size="15">我的资源</text>
+        </g>
+        <rect width="380" height="110" rx="10" fill="none" stroke="#888"/>
+      </g>
+    </g>
+    <g transform="translate(468 201)">
+      <text y="0" font-size="16" font-weight="600">点「资源中心」</text>
+      <path d="M28 16h325" fill="none" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+      <g transform="translate(0 29)">
+        <g clip-path="url(#body)">
+          <rect width="380" height="110" fill="#fff"/>
+          <rect x="-196" y="7" width="380" height="96" rx="8" fill="#fafafa" stroke="#888"/>
+          <rect x="194" y="7" width="380" height="96" rx="8" fill="#ededed" stroke="#bcbcbc"/>
+          <text x="22" y="61" font-size="15">资源中心</text>
+          <text x="219" y="61" font-size="15" fill="#555">我的资源</text>
+        </g>
+        <rect width="380" height="110" rx="10" fill="none" stroke="#888"/>
+      </g>
+    </g>
+    <text x="32" y="357" font-size="13" fill="#555">仅正文区域滑动 · 320 毫秒 · 减少动态效果时即时切换</text>
+  </g>
+</svg>

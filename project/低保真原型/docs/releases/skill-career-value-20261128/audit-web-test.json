@@ -1,0 +1,842 @@
+{
+  "date": "2026-11-28",
+  "scope": "61 web/software/testing/delivery skills; current resolved practice materials inspected",
+  "summary": {
+    "skills": 61,
+    "retain": 46,
+    "strengthen": 15,
+    "removeUnrelatedTopics": 0
+  },
+  "meaning": "Editorial task-alignment review, not learner or employment-outcome validation",
+  "rows": [
+    {
+      "key": "frontend:semantic-html",
+      "title": "语义化 HTML",
+      "decision": "retain",
+      "roleTask": "利用原生表单元素让邮件输入、帮助和提交动作可识别。",
+      "evidence": "一段带标签和帮助说明的 HTML 表单，附保存与取消行为。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/frontend-developer/",
+        "https://developer.mozilla.org/en-US/curriculum/core/semantic-html/",
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button"
+      ]
+    },
+    {
+      "key": "frontend:responsive-css",
+      "title": "响应式 CSS 布局",
+      "decision": "strengthen",
+      "roleTask": "让卡片随容器重排，并验证窄屏和超长文案时仍可阅读。",
+      "evidence": "一段响应式布局 CSS，附宽窄容器与长词的溢出检查。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "目标/先修或随堂检查与工作动作错配；已校准并强化实际产物",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/frontend-developer/",
+        "https://developer.mozilla.org/en-US/curriculum/core/css-layout/",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/min-width"
+      ]
+    },
+    {
+      "key": "frontend:dom-events",
+      "title": "事件委托与表单提交",
+      "decision": "strengthen",
+      "roleTask": "用事件委托让动态列表正确识别删除按钮，处理按钮内图标的点击。",
+      "evidence": "一段删除事件处理代码，附按钮、图标与无关区域点击的预期。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "目标/先修或随堂检查与工作动作错配；已校准并强化实际产物",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/frontend-developer/",
+        "https://developer.mozilla.org/en-US/docs/Web/API/Event/currentTarget",
+        "https://developer.mozilla.org/en-US/curriculum/core/javascript-fundamentals/"
+      ]
+    },
+    {
+      "key": "frontend:keyboard",
+      "title": "键盘与焦点",
+      "decision": "retain",
+      "roleTask": "用键盘完成编辑对话框的打开、导航、关闭与焦点返回。",
+      "evidence": "一份对话框焦点顺序表，附初始焦点、Tab、Esc 和关闭后位置。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/frontend-developer/",
+        "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+        "https://www.w3.org/WAI/standards-guidelines/wcag/",
+        "https://www.w3.org/WAI/test-evaluate/preliminary/"
+      ]
+    },
+    {
+      "key": "frontend:form-errors",
+      "title": "表单错误与提示",
+      "decision": "retain",
+      "roleTask": "为邮箱输入与保存反馈设计清楚的消息、焦点和输入保留行为。",
+      "evidence": "一张四状态表，记录空值、格式错误、服务端拒绝和成功的反馈。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/frontend-developer/",
+        "https://www.w3.org/WAI/standards-guidelines/wcag/",
+        "https://www.w3.org/WAI/test-evaluate/preliminary/"
+      ]
+    },
+    {
+      "key": "frontend:async-ui",
+      "title": "请求与异步状态",
+      "decision": "retain",
+      "roleTask": "处理搜索请求乱序，确保迟到的旧结果不会覆盖用户最新操作。",
+      "evidence": "一份搜索状态处理代码或流程，附乱序、失败与重试的预期。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/frontend-developer/",
+        "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+      ]
+    },
+    {
+      "key": "frontend:state-ownership",
+      "title": "组件状态归属",
+      "decision": "retain",
+      "roleTask": "为两个列表的共同选中项确定唯一来源，推演删除后另一列表如何更新。",
+      "evidence": "一张状态归属与更新流图，附删除当前项的结果。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/frontend-developer/",
+        "https://react.dev/learn/sharing-state-between-components",
+        "https://react.dev/learn/choosing-the-state-structure"
+      ]
+    },
+    {
+      "key": "frontend:repro-build",
+      "title": "依赖锁定与构建",
+      "decision": "retain",
+      "roleTask": "验证干净环境能否安装并构建，识别依赖清单与锁文件不同步。",
+      "evidence": "一份可复现构建清单，记录锁文件、干净安装及预期失败。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/frontend-developer/",
+        "https://docs.npmjs.com/cli/v11/commands/npm-ci/",
+        "https://developer.mozilla.org/en-US/curriculum/"
+      ]
+    },
+    {
+      "key": "frontend:browser-tests",
+      "title": "端到端交互检查",
+      "decision": "strengthen",
+      "roleTask": "为异步保存写浏览器测试，按可见语义定位并等待成功状态。",
+      "evidence": "一条浏览器测试用例，附隔离数据和可见状态断言。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "目标/先修或随堂检查与工作动作错配；已校准并强化实际产物",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/frontend-developer/",
+        "https://playwright.dev/docs/best-practices",
+        "https://www.w3.org/WAI/test-evaluate/preliminary/"
+      ]
+    },
+    {
+      "key": "frontend:web-vitals",
+      "title": "加载与交互体验",
+      "decision": "retain",
+      "roleTask": "区分首屏加载慢、点击响应慢和页面跳动，选对 LCP、INP 或 CLS 来定位问题。",
+      "evidence": "一份页面性能排查记录，按设备对照数据并写下复测方案。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/frontend-developer/",
+        "https://web.dev/articles/vitals"
+      ]
+    },
+    {
+      "key": "frontend:browser-security",
+      "title": "浏览器内容安全",
+      "decision": "retain",
+      "roleTask": "把用户名称安全地作为文本呈现，并说明页面允许从哪里加载资源。",
+      "evidence": "一份文本呈现和资源策略检查表，标明允许来源及预期表现。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/frontend-developer/",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP",
+        "https://developer.mozilla.org/en-US/curriculum/"
+      ]
+    },
+    {
+      "key": "frontend:release-checks",
+      "title": "上线验收与回归",
+      "decision": "retain",
+      "roleTask": "为修改过的注册页准备上线验证，覆盖关键操作、输入方式和回退。",
+      "evidence": "一份注册发布检查表，附环境、正常与失败路径、未测范围和回退办法。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/frontend-developer/",
+        "https://playwright.dev/docs/best-practices",
+        "https://www.w3.org/WAI/test-evaluate/preliminary/",
+        "https://web.dev/articles/vitals"
+      ]
+    },
+    {
+      "key": "backend:http-semantics",
+      "title": "HTTP 与状态码",
+      "decision": "retain",
+      "roleTask": "为读取与创建订单选择 HTTP 响应，并说明重复请求的语义。",
+      "evidence": "订单接口响应表，含成功、输入错误、认证与授权结果。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://www.rfc-editor.org/rfc/rfc9110.html"
+      ]
+    },
+    {
+      "key": "backend:api-contract",
+      "title": "OpenAPI 与错误契约",
+      "decision": "retain",
+      "roleTask": "把订单查询的筛选、响应和错误写成前后端能共用的契约。",
+      "evidence": "一份 OpenAPI 片段，附成功、错误和未找到示例。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://spec.openapis.org/oas/latest.html",
+        "https://www.rfc-editor.org/rfc/rfc9110.html",
+        "https://spec.openapis.org/oas/v3.1.1.html"
+      ]
+    },
+    {
+      "key": "backend:service-structure",
+      "title": "订单服务分层",
+      "decision": "strengthen",
+      "roleTask": "把订单创建的参数校验、库存规则和持久化分配到合适的层。",
+      "evidence": "一张订单服务分层图，附库存不足时的测试和预期。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "目标/先修或随堂检查与工作动作错配；已校准并强化实际产物",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html",
+        "https://www.computer.org/education/bodies-of-knowledge/software-engineering"
+      ]
+    },
+    {
+      "key": "backend:state-rules",
+      "title": "业务状态与幂等",
+      "decision": "retain",
+      "roleTask": "为订单支付和取消画出合法转换，推演两种请求同时到达时的结果。",
+      "evidence": "订单状态表，含允许转换、并发冲突处理和重试预期。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+        "https://www.computer.org/education/bodies-of-knowledge/software-engineering"
+      ]
+    },
+    {
+      "key": "backend:schema-constraints",
+      "title": "关系模型与约束",
+      "decision": "strengthen",
+      "roleTask": "把唯一订单号、非负金额和明细归属转成数据库约束。",
+      "evidence": "一份表定义与边界用例，覆盖空值、负值、重复和孤儿明细。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "学习示范未同步已修guided条件；已统一给定、步骤与结果",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://www.postgresql.org/docs/current/ddl-constraints.html"
+      ]
+    },
+    {
+      "key": "backend:atomicity",
+      "title": "事务与并发更新",
+      "decision": "retain",
+      "roleTask": "给创建订单与扣库存划定事务边界，推演第二步失败时如何保持一致。",
+      "evidence": "一份事务设计，附失败回滚和重试后库存核对。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+      ]
+    },
+    {
+      "key": "backend:query-plan",
+      "title": "索引与查询计划",
+      "decision": "retain",
+      "roleTask": "比较唯一键查找与大范围筛选，结合访问方式和估计行数判断索引作用。",
+      "evidence": "一份 EXPLAIN 审查记录，附访问方式、选择性和待测假设。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://www.postgresql.org/docs/current/using-explain.html"
+      ]
+    },
+    {
+      "key": "backend:session-auth",
+      "title": "会话生命周期",
+      "decision": "retain",
+      "roleTask": "为退出、密码重置与权限变化规定会话撤销行为，考虑客户端有多个设备。",
+      "evidence": "一份会话撤销表，分别写出本机和其他设备的预期。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://owasp.org/www-project-application-security-verification-standard/",
+        "https://www.rfc-editor.org/rfc/rfc9110.html"
+      ]
+    },
+    {
+      "key": "backend:object-authorization",
+      "title": "对象访问控制",
+      "decision": "retain",
+      "roleTask": "为同编号工单明确租户、主体和动作约束，使每次访问都有授权判断。",
+      "evidence": "租户工单访问矩阵，列明查询、更新与拒绝预期。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      ]
+    },
+    {
+      "key": "backend:validation",
+      "title": "输入校验与安全查询",
+      "decision": "retain",
+      "roleTask": "在 API 边界拒绝无效分页与排序值，并给调用者明确返回结果。",
+      "evidence": "一份分页参数契约，附边界、错误类型和未知排序字段的用例。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+        "https://owasp.org/www-project-application-security-verification-standard/"
+      ]
+    },
+    {
+      "key": "backend:integration-tests",
+      "title": "集成与契约测试",
+      "decision": "strengthen",
+      "roleTask": "为订单创建选择真实测试库和可控支付替身，并覆盖关键状态变化。",
+      "evidence": "四条集成用例，覆盖成功、回滚、账号隔离和重试。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "学习示范未同步已修guided条件；已统一给定、步骤与结果",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://docs.spring.io/spring-boot/reference/testing/index.html",
+        "https://spec.openapis.org/oas/latest.html"
+      ]
+    },
+    {
+      "key": "backend:timeouts-retry",
+      "title": "超时与重试边界",
+      "decision": "retain",
+      "roleTask": "遇到付款结果未知时，先查操作状态再决定是否重试，并界定时间预算。",
+      "evidence": "一份重试策略，写明超时、退避、重复操作识别和终止条件。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+        "https://www.rfc-editor.org/rfc/rfc9110.html"
+      ]
+    },
+    {
+      "key": "backend:service-telemetry",
+      "title": "服务日志与链路追踪",
+      "decision": "strengthen",
+      "roleTask": "用关联 ID 将 API 和库存服务的调用串起来，在采集前过滤敏感值。",
+      "evidence": "一份请求观测方案，附日志字段、指标、追踪和脱敏规则。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "学习示范未同步已修guided条件；已统一给定、步骤与结果",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://opentelemetry.io/docs/concepts/signals/"
+      ]
+    },
+    {
+      "key": "software:problem-model",
+      "title": "问题与输入输出",
+      "decision": "retain",
+      "roleTask": "为导入工具定义输入、输出和错误处理，明确空行与重复编号的差别。",
+      "evidence": "一份导入契约，附字段约束和三个输入输出例子。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://www.computer.org/education/bodies-of-knowledge/software-engineering",
+        "https://csed.acm.org/knowledge-areas/"
+      ]
+    },
+    {
+      "key": "software:acceptance-slices",
+      "title": "验收条件与交付切片",
+      "decision": "retain",
+      "roleTask": "把清单工具拆成可以单独交付验证的小功能，先形成最小可用流程。",
+      "evidence": "一份功能切片顺序，附每片的用户结果和最低验收。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://www.computer.org/education/bodies-of-knowledge/software-engineering"
+      ]
+    },
+    {
+      "key": "software:design-boundaries",
+      "title": "模块职责与接口",
+      "decision": "retain",
+      "roleTask": "把 CSV、JSON 解析与共用业务规则分开，使改输入格式时影响可控。",
+      "evidence": "一张模块边界图，标明解析接口、业务输入与变更影响。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://www.computer.org/education/bodies-of-knowledge/software-engineering",
+        "https://csed.acm.org/knowledge-areas/"
+      ]
+    },
+    {
+      "key": "software:control-flow",
+      "title": "控制流与函数",
+      "decision": "retain",
+      "roleTask": "写出满减函数，处理有效金额、刚好达标与非法输入。",
+      "evidence": "一个满减函数及边界测试，列出门槛前后和负值的预期。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://docs.python.org/3/tutorial/controlflow.html"
+      ]
+    },
+    {
+      "key": "software:structures-cost",
+      "title": "数据结构与复杂度",
+      "decision": "retain",
+      "roleTask": "比较扫描与集合查重的时间、空间和保序取舍。",
+      "evidence": "一份查重方案对比，说明输入增长时的操作量与额外空间。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://docs.python.org/3/tutorial/datastructures.html",
+        "https://csed.acm.org/knowledge-areas/"
+      ]
+    },
+    {
+      "key": "software:errors",
+      "title": "错误处理与边界输入",
+      "decision": "retain",
+      "roleTask": "把单行非法金额和整个输入文件缺失分开处理，决定何时继续或停止。",
+      "evidence": "一份导入错误处理表，记录错误上下文、恢复和停止条件。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://docs.python.org/3/tutorial/errors.html",
+        "https://www.computer.org/education/bodies-of-knowledge/software-engineering",
+        "https://docs.python.org/3/tutorial/controlflow.html"
+      ]
+    },
+    {
+      "key": "software:unit-tests",
+      "title": "单元测试与边界",
+      "decision": "retain",
+      "roleTask": "为满减规则写有明确预期的单元测试，覆盖门槛和非法金额。",
+      "evidence": "一组满减单元测试，覆盖低于、等于、高于门槛与负值。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://docs.python.org/3/library/unittest.html",
+        "https://www.computer.org/education/bodies-of-knowledge/software-engineering"
+      ]
+    },
+    {
+      "key": "software:debugging",
+      "title": "复现与定位",
+      "decision": "strengthen",
+      "roleTask": "将空列表崩溃缩到最小复现，并通过对照缩小原因。",
+      "evidence": "一份调试记录，附最小输入、原因假设和回归测试。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "学习示范未同步已修guided条件；已统一给定、步骤与结果",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://www.computer.org/education/bodies-of-knowledge/software-engineering"
+      ]
+    },
+    {
+      "key": "software:refactor",
+      "title": "重构与兼容性",
+      "decision": "strengthen",
+      "roleTask": "先锁定两处折扣逻辑在端点的行为，再提取可以共用的部分。",
+      "evidence": "一份重构计划，附原有行为用例、提取步骤及回归复核。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "学习示范未同步已修guided条件；已统一给定、步骤与结果",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://www.computer.org/education/bodies-of-knowledge/software-engineering",
+        "https://semver.org/"
+      ]
+    },
+    {
+      "key": "software:git-branches",
+      "title": "Git 分支与合并",
+      "decision": "retain",
+      "roleTask": "合并两个分支的配置改动，说明怎样保留超时和重试两方意图。",
+      "evidence": "一份合并记录，附冲突片段、取舍理由和相关检查。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging",
+        "https://github.com/skills/introduction-to-github"
+      ]
+    },
+    {
+      "key": "software:code-review",
+      "title": "代码审查与反馈",
+      "decision": "retain",
+      "roleTask": "从一处边界运算符变更识别行为差异，并指出缺失的测试。",
+      "evidence": "两条可定位的代码审查意见，写明影响、例子和可验证修正。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://docs.github.com/en/pull-requests/reference/pull-request-reviews",
+        "https://www.computer.org/education/bodies-of-knowledge/software-engineering"
+      ]
+    },
+    {
+      "key": "software:release-version",
+      "title": "发布版本与交接",
+      "decision": "retain",
+      "roleTask": "根据公开 API 删除字段的影响判断发布版本，并交代使用方怎样迁移。",
+      "evidence": "一份发布记录，含版本、兼容变化、迁移和回退。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/",
+        "https://semver.org/",
+        "https://www.computer.org/education/bodies-of-knowledge/software-engineering"
+      ]
+    },
+    {
+      "key": "testing:acceptance",
+      "title": "可观察的验收条件",
+      "decision": "strengthen",
+      "roleTask": "把退款需求改写成可观察的前置条件、操作与通过或拒绝结果。",
+      "evidence": "一张验收用例表，逐项关联需求并包含拒绝例子。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "学习示范未同步已修guided条件；已统一给定、步骤与结果",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/test-engineer/",
+        "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"
+      ]
+    },
+    {
+      "key": "testing:risk-priority",
+      "title": "按风险安排测试时间",
+      "decision": "retain",
+      "roleTask": "用发生可能性和后果比较支付、登录与低影响界面问题。",
+      "evidence": "一份风险排序，说明先测哪些路径、为什么以及暂未覆盖什么。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/test-engineer/",
+        "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"
+      ]
+    },
+    {
+      "key": "testing:test-levels",
+      "title": "在合适边界验证风险",
+      "decision": "retain",
+      "roleTask": "把价格计算、支付契约和结算路径分给各自最合适的测试层。",
+      "evidence": "一份分层测试计划，附三个风险、依赖替身和预期。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/test-engineer/",
+        "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"
+      ]
+    },
+    {
+      "key": "testing:boundary",
+      "title": "范围端点与输入类型",
+      "decision": "retain",
+      "roleTask": "从整数数量规则选出最容易漏测的端点、界外值和错误类型。",
+      "evidence": "一份边界用例表，给出每个输入的通过或拒绝预期。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/test-engineer/",
+        "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"
+      ]
+    },
+    {
+      "key": "testing:decision-tables",
+      "title": "条件组合与业务动作",
+      "decision": "retain",
+      "roleTask": "把会员和金额条件展开成四种组合，找出刚好达标时应收多少运费。",
+      "evidence": "一张免运费决策表，含四种组合及阈值核验。",
+      "exerciseScope": "dedicated bounded exercise",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/test-engineer/",
+        "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"
+      ]
+    },
+    {
+      "key": "testing:state-transition",
+      "title": "状态、事件与禁止转换",
+      "decision": "retain",
+      "roleTask": "按订单状态与事件写出合法转换和应被拒绝的转换。",
+      "evidence": "一张订单状态转换用例表，列前态、事件、预期后态或拒绝。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/test-engineer/",
+        "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"
+      ]
+    },
+    {
+      "key": "testing:exploratory",
+      "title": "带着主题探索未知行为",
+      "decision": "retain",
+      "roleTask": "围绕跨标签页和断网恢复设计一次有主题与时间边界的探索。",
+      "evidence": "一份探索章程与观察表，含待查线索和下一轮问题。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/test-engineer/",
+        "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"
+      ]
+    },
+    {
+      "key": "testing:defect-reproduction",
+      "title": "可复现的缺陷报告",
+      "decision": "strengthen",
+      "roleTask": "把偶发重复下单整理成同事能核对的最小场景，并记录出现频率。",
+      "evidence": "一份缺陷单，附环境、最少步骤、预期、实际与证据。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "学习示范未同步已修guided条件；已统一给定、步骤与结果",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/test-engineer/",
+        "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"
+      ]
+    },
+    {
+      "key": "testing:retest-regression",
+      "title": "确认修复与检查回归",
+      "decision": "retain",
+      "roleTask": "区分退款上限原缺陷的重测与余额、权限等受影响路径的回归。",
+      "evidence": "一份重测与回归清单，记录各项预期和未测范围。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/test-engineer/",
+        "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"
+      ]
+    },
+    {
+      "key": "testing:test-data",
+      "title": "独立、可重置的测试数据",
+      "decision": "strengthen",
+      "roleTask": "给并行的购物车测试准备独立数据，确保用例可重复运行和清理。",
+      "evidence": "一份测试数据方案，附每例身份、初始化与清理策略。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "学习示范未同步已修guided条件；已统一给定、步骤与结果",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/test-engineer/",
+        "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"
+      ]
+    },
+    {
+      "key": "testing:stable-assertions",
+      "title": "用户可见行为与稳定断言",
+      "decision": "retain",
+      "roleTask": "用可访问名称定位异步保存动作，并等待用户可见的结果。",
+      "evidence": "一条稳定的操作与断言，附失败时应保留的证据。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/test-engineer/",
+        "https://playwright.dev/docs/best-practices",
+        "https://playwright.dev/docs/test-assertions"
+      ]
+    },
+    {
+      "key": "testing:ci-evidence",
+      "title": "把测试证据绑定到实际版本",
+      "decision": "strengthen",
+      "roleTask": "区分功能断言失败和网络中断需要保留的证据，制定重试与合并门禁。",
+      "evidence": "一份持续集成故障处理表，附版本、日志、重试与阻断规则。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "学习示范未同步已修guided条件；已统一给定、步骤与结果",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/test-engineer/",
+        "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"
+      ]
+    },
+    {
+      "key": "delivery:workflows",
+      "title": "现状流程与目标流程",
+      "decision": "retain",
+      "roleTask": "把邮件转单流程画出来，找出负责人缺失的交接并标出待确认假设。",
+      "evidence": "一张目标业务流程图，标明角色、交接、例外和待确认项。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/service-transition-manager/",
+        "https://www.gov.uk/service-manual/user-research/start-by-learning-user-needs",
+        "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/testing-strategy"
+      ]
+    },
+    {
+      "key": "delivery:scope-acceptance",
+      "title": "范围基线与变更验收",
+      "decision": "retain",
+      "roleTask": "为首期建单和转派写范围与验收，明确新增短信需求如何处理。",
+      "evidence": "一份范围与验收清单，附排除项、审批人和变更记录。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/service-transition-manager/",
+        "https://www.gov.uk/service-manual/user-research/start-by-learning-user-needs",
+        "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/testing-strategy"
+      ]
+    },
+    {
+      "key": "delivery:dependency-owners",
+      "title": "把外部依赖变成可核对的交付",
+      "decision": "retain",
+      "roleTask": "为上线依赖分配负责人、期限和完成证据，明确资源未就绪时怎样升级。",
+      "evidence": "一份上线依赖清单，覆盖账号、历史数据和第三方回调。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/service-transition-manager/",
+        "https://www.gov.uk/service-manual/user-research/start-by-learning-user-needs",
+        "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/testing-strategy"
+      ]
+    },
+    {
+      "key": "delivery:environments",
+      "title": "环境基线与误写保护",
+      "decision": "retain",
+      "roleTask": "核对演练环境的地址、租户、版本和开关，避免影响生产通知。",
+      "evidence": "一份环境核对表，附测试与生产隔离检查。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/service-transition-manager/",
+        "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live"
+      ]
+    },
+    {
+      "key": "delivery:role-matrix",
+      "title": "从岗位职责推导允许与拒绝",
+      "decision": "retain",
+      "roleTask": "从客服、主管和外包的职责推导工单权限，并为拒绝情况写预期。",
+      "evidence": "一张岗位权限矩阵，列出允许、拒绝和上线前验证。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/service-transition-manager/",
+        "https://www.gov.uk/service-manual/user-research/start-by-learning-user-needs",
+        "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/testing-strategy"
+      ]
+    },
+    {
+      "key": "delivery:migration",
+      "title": "字段语义与迁移对账",
+      "decision": "retain",
+      "roleTask": "用记录数和业务金额核对试迁结果，安排失败行修复后重跑。",
+      "evidence": "一份迁移对账与重跑单，附成功和失败记录数、金额与复核项。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/service-transition-manager/",
+        "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live"
+      ]
+    },
+    {
+      "key": "delivery:uat",
+      "title": "业务角色的任务验收",
+      "decision": "strengthen",
+      "roleTask": "让客服和主管按真实角色完成建单、转派与解决，并留下验收证据。",
+      "evidence": "一份业务验收脚本，附角色、预期、缺陷记录和签收条件。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "学习示范未同步已修guided条件；已统一给定、步骤与结果",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/service-transition-manager/",
+        "https://www.gov.uk/service-manual/user-research/start-by-learning-user-needs",
+        "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/testing-strategy"
+      ]
+    },
+    {
+      "key": "delivery:cutover",
+      "title": "有顺序与门槛的切换",
+      "decision": "strengthen",
+      "roleTask": "在切换窗口内排迁移、验证和回退，并找出最迟决策点。",
+      "evidence": "一份切换时间表，附负责人、判断点和回退预留。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "学习示范未同步已修guided条件；已统一给定、步骤与结果",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/service-transition-manager/",
+        "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live"
+      ]
+    },
+    {
+      "key": "delivery:go-no-go",
+      "title": "用门槛作上线决定",
+      "decision": "retain",
+      "roleTask": "用关键支付用例、剩余风险和回退证据做上线判断。",
+      "evidence": "一份上线决策单，写明门槛、证据、批准人和复查条件。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/service-transition-manager/",
+        "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/prepare-to-go-live"
+      ]
+    },
+    {
+      "key": "delivery:role-training",
+      "title": "从演示到独立完成任务",
+      "decision": "retain",
+      "roleTask": "以客服日常动作安排培训，让参加者能独立完成建单、补信息和升级。",
+      "evidence": "一份按角色的演练脚本，附可观察结果与问题记录表。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/service-transition-manager/",
+        "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/change-management-transition-handover"
+      ]
+    },
+    {
+      "key": "delivery:support-triage",
+      "title": "按业务影响进行支持分诊",
+      "decision": "retain",
+      "roleTask": "把“登录不了”转成可分派的支持问题，用影响范围判断升级优先级。",
+      "evidence": "一份支持分流记录，含环境、起始时间、影响、证据和待查问题。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/service-transition-manager/",
+        "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/change-management-transition-handover"
+      ]
+    },
+    {
+      "key": "delivery:handoff",
+      "title": "让接收方真正能够接手",
+      "decision": "retain",
+      "roleTask": "把已上线项目交给支持团队，查清手册、备份和未决事项的接手条件。",
+      "evidence": "一份交接清单，列访问申请、责任人、验收和下次更新时间。",
+      "exerciseScope": "case reasoning; runtime evidence requires execution",
+      "finding": "选题与工作任务有明确关系；保留微技能目标，需由综合实践补实际执行证据",
+      "sourceUrls": [
+        "https://understand-digital-data-roles-skills.service.gov.uk/role/service-transition-manager/",
+        "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/change-management-transition-handover"
+      ]
+    }
+  ]
+}

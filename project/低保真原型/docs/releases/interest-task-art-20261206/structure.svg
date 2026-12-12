@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-labelledby="title">
+  <title id="title">任务选择统一卡面</title>
+  <rect width="1000" height="560" rx="18" fill="#fcf8f2"/>
+  <path d="M0 555c107-41 165-43 258 5H0zM720 560c93-65 182-35 280-52v52z" fill="#e1eeff"/>
+  <rect x="25" y="27" width="117" height="483" rx="13" fill="#fffdfa"/>
+  <text x="50" y="57" font-family="sans-serif" font-size="17" fill="#152c45">测评进度</text>
+  <text x="193" y="54" font-family="sans-serif" font-size="30" font-weight="700" fill="#152c45">你更想接下哪项任务？</text>
+  <rect x="841" y="26" width="108" height="37" rx="19" fill="#e5effb"/>
+  <text x="895" y="50" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#214e82">第 4 / 15 题</text>
+  <rect x="193" y="113" width="361" height="311" rx="23" fill="#fff9ee" stroke="#f0dcc0"/>
+  <rect x="588" y="113" width="361" height="311" rx="23" fill="#f0f7ff" stroke="#d3e5f8"/>
+  <path d="M222 368h299M617 368h299" stroke="#a2b6cc"/>
+  <g font-family="sans-serif" fill="#152c45">
+    <text x="223" y="154" font-size="17">A · 动手实践</text>
+    <text x="618" y="154" font-size="17">B · 数据分析</text>
+    <text x="223" y="191" font-size="20" font-weight="700">组装并试骑一辆改装自行车</text>
+    <text x="618" y="191" font-size="20" font-weight="700">分析出行记录，找出拥堵成因</text>
+    <text x="380" y="327" font-size="17" text-anchor="middle">自行车场景插画</text>
+    <text x="772" y="327" font-size="17" text-anchor="middle">地图与图表场景插画</text>
+  </g>
+  <circle cx="571" cy="269" r="27" fill="#fff"/>
+  <text x="571" y="276" font-family="sans-serif" font-weight="700" font-size="20" text-anchor="middle" fill="#152c45">VS</text>
+  <text x="571" y="461" font-family="sans-serif" font-size="18" text-anchor="middle" fill="#214e82">←    4 / 15    →</text>
+</svg>

@@ -1,0 +1,207 @@
+{
+  "scope": "冻结账户版，真实本地 HTTP 登录与保存；全新临时账户、复制的知识库、本地合成提供方。未请求外部模型。",
+  "build": "C:/Temp/chee-sidebar-build-1796794691952/final/account",
+  "mode": "server",
+  "viewport": "1440 × 900",
+  "checks": [
+    "在侧栏标题和正文中核对当前职业及章节名称仅出现一次",
+    "注册、退出、重新登录，真实会话和 CSRF 生效",
+    "打开数据分析 · 职业详情，服务端资料目录返回当前职业及章节",
+    "就当前公开职业资料发送问题，测试提供方接收当前职业章节并返回答复",
+    "填写下一问后等待服务端保存，在工作台展开同一讨论，页面刷新后核对消息与草稿",
+    "输入和发送按钮首次展开即在首屏内，正文与面板水平相接，右侧独立滚动"
+  ],
+  "source": {
+    "ref": {
+      "kind": "career",
+      "id": "data",
+      "part": "detail-overview",
+      "stamp": "dc3defd1783157fd54d32c2d01122e71cddd7c911e46e53d08d62ed6ff121869"
+    },
+    "name": "数据分析 · 职业详情"
+  },
+  "providerCalls": 1,
+  "realModelCalls": 0,
+  "providerEvidence": [
+    {
+      "id": "discussion:dc3defd1783157fd54d32c2d01122e71cddd7c911e46e53d08d62ed6ff121869",
+      "sourceType": "approved_knowledge",
+      "sourceTitle": "数据分析 · 职业详情"
+    }
+  ],
+  "geometry": {
+    "desktop": {
+      "main": {
+        "x": 280,
+        "y": 73,
+        "w": 756.8125,
+        "h": 827,
+        "bottom": 900,
+        "right": 1036.8125,
+        "scrollWidth": 747,
+        "clientWidth": 747,
+        "clientHeight": 827,
+        "scrollHeight": 2030
+      },
+      "dock": {
+        "x": 1036.8125,
+        "y": 73,
+        "w": 403.1875,
+        "h": 827,
+        "bottom": 900,
+        "right": 1440,
+        "scrollWidth": 402,
+        "clientWidth": 402,
+        "clientHeight": 827,
+        "scrollHeight": 827
+      },
+      "log": {
+        "x": 1053.8125,
+        "y": 194.796875,
+        "w": 370.1875,
+        "h": 420.640625,
+        "bottom": 615.4375,
+        "right": 1424,
+        "scrollWidth": 370,
+        "clientWidth": 370,
+        "clientHeight": 420,
+        "scrollHeight": 420
+      },
+      "composer": {
+        "x": 1053.8125,
+        "y": 627.4375,
+        "w": 370.1875,
+        "h": 197.78125,
+        "bottom": 825.21875,
+        "right": 1424,
+        "scrollWidth": 368,
+        "clientWidth": 368,
+        "clientHeight": 196,
+        "scrollHeight": 196
+      },
+      "input": {
+        "x": 1066.8125,
+        "y": 672.828125,
+        "w": 344.1875,
+        "h": 84,
+        "bottom": 756.828125,
+        "right": 1411,
+        "scrollWidth": 344,
+        "clientWidth": 344,
+        "clientHeight": 84,
+        "scrollHeight": 84
+      },
+      "send": {
+        "x": 1369,
+        "y": 770.21875,
+        "w": 42,
+        "h": 42,
+        "bottom": 812.21875,
+        "right": 1411,
+        "scrollWidth": 42,
+        "clientWidth": 42,
+        "clientHeight": 42,
+        "scrollHeight": 42
+      },
+      "body": {
+        "x": 1037.8125,
+        "y": 182.796875,
+        "w": 402.1875,
+        "h": 717.203125,
+        "bottom": 900,
+        "right": 1440,
+        "scrollWidth": 402,
+        "clientWidth": 402,
+        "clientHeight": 717,
+        "scrollHeight": 717
+      }
+    },
+    "compactDesktop": {
+      "main": {
+        "x": 76,
+        "y": 129,
+        "w": 628,
+        "h": 639,
+        "bottom": 768,
+        "right": 704,
+        "scrollWidth": 618,
+        "clientWidth": 618,
+        "clientHeight": 639,
+        "scrollHeight": 2661
+      },
+      "dock": {
+        "x": 704,
+        "y": 129,
+        "w": 320,
+        "h": 639,
+        "bottom": 768,
+        "right": 1024,
+        "scrollWidth": 319,
+        "clientWidth": 319,
+        "clientHeight": 639,
+        "scrollHeight": 639
+      },
+      "log": {
+        "x": 721,
+        "y": 250.796875,
+        "w": 287,
+        "h": 190.640625,
+        "bottom": 441.4375,
+        "right": 1008,
+        "scrollWidth": 287,
+        "clientWidth": 287,
+        "clientHeight": 190,
+        "scrollHeight": 305
+      },
+      "composer": {
+        "x": 721,
+        "y": 453.4375,
+        "w": 287,
+        "h": 239.78125,
+        "bottom": 693.21875,
+        "right": 1008,
+        "scrollWidth": 285,
+        "clientWidth": 285,
+        "clientHeight": 238,
+        "scrollHeight": 238
+      },
+      "input": {
+        "x": 734,
+        "y": 498.828125,
+        "w": 261,
+        "h": 84,
+        "bottom": 582.828125,
+        "right": 995,
+        "scrollWidth": 261,
+        "clientWidth": 261,
+        "clientHeight": 84,
+        "scrollHeight": 84
+      },
+      "send": {
+        "x": 960.484375,
+        "y": 617.21875,
+        "w": 34.515625,
+        "h": 42,
+        "bottom": 659.21875,
+        "right": 995,
+        "scrollWidth": 35,
+        "clientWidth": 35,
+        "clientHeight": 42,
+        "scrollHeight": 42
+      },
+      "body": {
+        "x": 705,
+        "y": 238.796875,
+        "w": 319,
+        "h": 529.203125,
+        "bottom": 768,
+        "right": 1024,
+        "scrollWidth": 319,
+        "clientWidth": 319,
+        "clientHeight": 529,
+        "scrollHeight": 529
+      }
+    }
+  },
+  "errors": []
+}

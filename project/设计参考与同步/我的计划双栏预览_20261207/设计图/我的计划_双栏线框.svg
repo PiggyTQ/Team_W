@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="391" viewBox="0 0 980 391" role="img" aria-labelledby="title desc">
+  <title id="title">我的计划双栏预览线框</title>
+  <desc id="desc">左侧选择计划状态，右侧最多三条任务，超过三条时右下显示查看更多。窄屏将任务预览移至状态栏下方。</desc>
+  <style>
+    text{font:15px system-ui,sans-serif;fill:#26374b}
+    .title{font-size:21px;font-weight:700;fill:#082f68}
+    .label{font-weight:650}
+    .card{fill:#fff;stroke:#d7dde5}
+    .tab{fill:#eef3f8;stroke:#c9d8e5}
+    .active{fill:#dce8f5;stroke:#426b95;stroke-width:2}
+    .pane{fill:#f8fafc;stroke:#d7dde5}
+    .small{font-size:13px}
+  </style>
+  <rect width="980" height="391" fill="#f4f5f7"/>
+  <rect x="16" y="16" width="640" height="292" rx="16" class="card"/>
+  <text x="34" y="52" class="title">我的计划</text>
+  <rect x="34" y="68" width="290" height="42" rx="6" class="active"/>
+  <rect x="34" y="118" width="290" height="42" rx="6" class="tab"/>
+  <rect x="34" y="168" width="290" height="42" rx="6" class="tab"/>
+  <text x="48" y="95" class="label">✓ 待行动</text><text x="312" y="95" text-anchor="end">4 项</text>
+  <text x="48" y="145">进行中</text><text x="312" y="145" text-anchor="end">2 项</text>
+  <text x="48" y="195">已完成</text><text x="312" y="195" text-anchor="end">1 项</text>
+  <rect x="340" y="68" width="298" height="184" rx="10" class="pane"/>
+  <text x="354" y="95">整理岗位需求</text>
+  <path d="M354 107h270m-270 40h270" stroke="#d7dde5"/>
+  <text x="354" y="135">核对项目资料</text>
+  <text x="354" y="175">补全实践记录</text>
+  <text x="624" y="223" text-anchor="end" class="label">查看更多 →</text>
+  <rect x="34" y="244" width="104" height="40" rx="14" class="card"/>
+  <text x="86" y="269" text-anchor="middle" class="small">编辑计划</text>
+  <rect x="676" y="16" width="288" height="359" rx="16" class="card"/>
+  <text x="692" y="52" class="title">我的计划</text>
+  <rect x="692" y="68" width="256" height="40" rx="6" class="active"/>
+  <rect x="692" y="116" width="256" height="40" rx="6" class="tab"/>
+  <rect x="692" y="164" width="256" height="40" rx="6" class="tab"/>
+  <text x="706" y="93" class="label">✓ 待行动</text><text x="934" y="93" text-anchor="end">0 项</text>
+  <text x="706" y="141">进行中</text><text x="934" y="141" text-anchor="end">0 项</text>
+  <text x="706" y="189">已完成</text><text x="934" y="189" text-anchor="end">0 项</text>
+  <rect x="692" y="220" width="256" height="68" rx="10" class="pane"/>
+  <text x="706" y="260" class="small">当前没有待行动任务。</text>
+  <rect x="692" y="306" width="104" height="40" rx="14" class="card"/>
+  <text x="744" y="331" text-anchor="middle" class="small">编辑计划</text>
+</svg>

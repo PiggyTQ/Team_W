@@ -43,7 +43,7 @@ function ReportArt(){return <>
   <path d="M249 161H285V285H326M249 291H326M249 414H285V298H326" className="oa-rule"/>
   <rect x="355" y="84" width="332" height="422" rx="4" className="oa-sheet-back"/>
   <rect x="338" y="72" width="332" height="422" rx="4" className="oa-paper"/>
-  <path d="M368 124h270M368 411h270" className="oa-rule"/><text x="368" y="108" className="oa-small">探索记录 / 合成示例</text>
+  <path d="M368 124h270M368 411h270" className="oa-rule"/><text x="368" y="108" className="oa-small">探索记录 / 虚构案例</text>
   <text x="368" y="171" className="oa-report-title">我的数据分析</text><text x="368" y="209" className="oa-report-title">探索报告</text>
   <rect x="368" y="242" width="111" height="139" className="oa-soft"/><path d="M388 359V306M411 359V285M434 359V323M457 359V268" className="oa-chart"/>
   <path d="M503 254h116M503 276h135M503 298h95M503 337h135M503 359h112" className="oa-rule"/>

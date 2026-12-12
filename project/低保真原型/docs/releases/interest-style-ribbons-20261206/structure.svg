@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 480" role="img" aria-label="纯芝识分子和彩带跷跷板设计示意">
+  <defs>
+    <linearGradient id="page"><stop stop-color="#f3e6cd"/><stop offset=".7" stop-color="#e5edf6"/><stop offset="1" stop-color="#d8e9fb"/></linearGradient>
+    <linearGradient id="active"><stop stop-color="#a6c4e8"/><stop offset="1" stop-color="#33629c"/></linearGradient>
+    <pattern id="paper" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#7a94ad" opacity=".25"/></pattern>
+    <g id="mark"><image href="../../../public/brand/chee-favicon.png" x="-25" y="-25" width="50" height="50"/></g>
+    <g id="rail"><path d="M-308 0h616" stroke="#a6b8c7" stroke-width="8" stroke-linecap="round"/><g stroke="#61798e" fill="#fffaf0" stroke-width="2"><circle cx="-308" r="6"/><circle cx="-154" r="6"/><circle r="6"/><circle cx="154" r="6"/><circle cx="308" r="6"/></g></g>
+    <path id="pivot" d="M0 1l-12 22h24z" fill="#94aabf"/>
+  </defs>
+  <rect width="860" height="480" rx="18" fill="url(#page)"/><rect width="860" height="480" rx="18" fill="url(#paper)"/>
+  <g font-family="Microsoft YaHei,sans-serif" fill="#14263e">
+    <text x="46" y="56" font-size="32" font-weight="700">哪种工作方式更像你？</text>
+    <text x="46" y="85" font-size="16" fill="#34516d">拖动芝识分子或点圆点。越靠外，越像你。两边差不多就选中间。</text>
+    <rect x="46" y="110" width="768" height="157" rx="16" fill="#e9f3ff" stroke="#a8bed8"/>
+    <text x="430" y="140" font-size="17" font-weight="650" text-anchor="middle" fill="#315b94">怎么开始</text>
+    <text x="122" y="173" font-size="19" font-weight="700" fill="#214e82">先试做，边做边改</text>
+    <text x="738" y="173" font-size="19" font-weight="700" text-anchor="end">先理清步骤，再动手</text>
+    <use href="#pivot" x="430" y="201"/>
+    <g transform="translate(430 201) rotate(-2)">
+      <use href="#rail"/><path d="M-154 0H0" stroke="#4d7ab1" stroke-width="8"/>
+      <g transform="translate(-154 -8)" fill="none" stroke-linecap="round">
+        <path d="M10 0q29-17 52-7t38-7" stroke="#d4a239" stroke-width="4"/><path d="M13 6q29 14 49 1t34 4" stroke="#5b9db5" stroke-width="3"/>
+        <path d="M15-5q27-23 47-14" stroke="#d78984" stroke-width="3"/>
+        <use href="#mark"/>
+      </g>
+    </g>
+    <rect x="234" y="228" width="84" height="25" rx="8" fill="#d2e4fa"/><text x="276" y="246" font-size="15" text-anchor="middle" fill="#315b94">有点像我</text>
+    <rect x="46" y="280" width="768" height="157" rx="16" fill="#fbf1de" stroke="#d0c5ad"/>
+    <text x="430" y="310" font-size="17" font-weight="650" text-anchor="middle" fill="#526678">工作环境</text>
+    <text x="122" y="343" font-size="19" font-weight="700">安静地做事</text>
+    <text x="738" y="343" font-size="19" font-weight="700" text-anchor="end">边交流边做事</text>
+    <use href="#pivot" x="430" y="371"/><use href="#rail" x="430" y="371"/><use href="#mark" x="430" y="363"/>
+    <rect x="390" y="398" width="80" height="25" rx="8" fill="#f8f0df" stroke="#b8ac98" stroke-dasharray="3 3"/><text x="430" y="416" font-size="15" text-anchor="middle" fill="#4e6070">未作答</text>
+  </g>
+</svg>

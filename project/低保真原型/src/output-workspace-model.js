@@ -1,5 +1,6 @@
+import {hasMyResumeContent,myResumeSnapshotSources} from './my-resume-model.js';
 import {confirmed,careers,cname} from './model.js';
-import {educationFacts,jdRequirements} from './completion-model.js';
+import {educationFacts,jdRequirements,tailoringError} from './completion-model.js';
 import {confirmedResumeProfile} from './resume-content-model.js';
 import {resumeExpressionRows,resumeRelations} from './report-studio-model.js';
 import {hasProfileValue} from './profile-insights-model.js';
@@ -25,6 +26,9 @@ export function savedReportBrief(report){
  const rows=reportRows(report.body),read=title=>{const row=rows.find(r=>r.title===title);return row?row.text.slice(row.text.indexOf('：')+1):'此快照未记录这一项。';};
  return [{title:'方向与选择',text:read('目标与理由')},{title:'依据与待核对',text:read('材料与差距')},{title:'安排与行动',text:read('计划与预算')}];
 }
+export function savedResumeTitle(resume){
+ return resume.title?.replace(/((?:岗位|通用)简历)（示例）$/, '$1');
+}
 export function resumeReadiness(s,draft){
  const confirmedFacts=confirmed(s),facts=draft.claimIds.map(id=>confirmedFacts.find(c=>c.id===id)).filter(Boolean),education=educationFacts(s).filter(e=>draft.educationIds.includes(e.id)),profile=draft.includeProfile?confirmedResumeProfile(s):null;
  const job=s.jobs.find(j=>j.id===draft.target),relations=resumeRelations(s,draft),expressions=resumeExpressionRows(s,draft),requirements=jdRequirements(job);
@@ -38,4 +42,30 @@ export function resumeReadiness(s,draft){
     {id:'wording',title:'核对岗位表达',ready:!expressions.some(r=>!r.confirmed),text:expressions.some(r=>!r.confirmed)?'仍有岗位表达待本人核对。':'仅将本人确认的岗位表达放入成稿。',required:true},
     {id:'profile',title:'联系资料（可选）',ready:!!profile,text:profile?'采用本人确认的联系资料。':'可回资料页补充，暂不生成联系方式。',required:false}
    ]};
+}
+
+export function createResumeVersion(s,draft,{id,date,templateSnapshot,templateLanguage}){
+ const readiness=resumeReadiness(s,draft);
+ const {job,profile}=readiness;
+ const {facts,education}=templateSnapshot?myResumeSnapshotSources(s,draft,templateSnapshot,templateLanguage):readiness;
+ if(draft.target&&!job)throw Error('原岗位已不可用，请回编排页重新选择。');
+ if(templateSnapshot){
+  if(!hasMyResumeContent(templateSnapshot))throw Error('请先填写简历内容。');
+ }else{
+  if(facts.length!==draft.claimIds.length||education.length!==draft.educationIds.length)throw Error('部分经历已不可用，请重新选择。');
+  if(!facts.length&&!education.length)throw Error('请选择至少一项确认经历或教育记录；缺材料可返回事实源补充。');
+  const issue=tailoringError(job,facts,draft.tailoring);
+  if(issue)throw Error(issue);
+ }
+ // The frozen document owns the version photo. Revisions read it from there.
+ const templateEdits=draft.templateEdits&&{...draft.templateEdits};
+ if(templateEdits)delete templateEdits.photo;
+ const name=templateSnapshot?templateSnapshot.name.trim():draft.name.trim()||profile?.name||'';
+ const title=(name?name+' · ':'')+(draft.target?'岗位简历':'通用简历');
+ return {id,prior:draft.sourceResumeId||null,title,name,nameOverride:draft.name.trim(),target:draft.target,claimIds:facts.map(fact=>fact.id),
+   profileVersion:s.profileVersion,version:s.resumes.filter(resume=>resume.target===draft.target).length+1,
+   educationFacts:education.map(record=>({...record,history:undefined})),profileSnapshot:profile?{...profile,history:undefined}:null,
+   ...(templateSnapshot?{templateSnapshot,templateLanguage,templateEdits}:{}),
+   placements:{...draft.placements},tailoring:JSON.parse(JSON.stringify(draft.tailoring)),
+   jobSnapshot:job?{...job}:null,wording:'保留原文',facts:facts.map(fact=>({...fact})),date};
 }

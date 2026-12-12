@@ -1,5 +1,8 @@
-import {careers,usedHours} from './model.js';
-import {hasExternalConsent,scopeKey} from './agent-contract.js';
+import {discussionLocalKey} from './discussion-contract.js';
+import {careers} from './model.js';
+import {weeklyPlanBudget} from './plan-budget.js';
+import {hasDiscussionExternalConsent,hasExternalConsent,scopeKey} from './agent-contract.js';
+import {validChatAttachments} from './chat-attachments-contract.js';
 
 export const AGENT_MODE_MAP=Object.freeze({
   '职业咨询':'career_consultation','评估解释':'assessment_explanation','计划推演':'plan_simulation'
@@ -20,8 +23,8 @@ export function agentMode(value){
 
 function contextValue(value){
   if(!record(value)||typeof value.workspace!=='string'||!/^U(0[3-9]|1[01])$/.test(value.workspace)
-    ||!careers.some(c=>c.id===value.career))fail('AI_INVALID_REQUEST');
-  return {workspace:value.workspace,career:value.career};
+    ||!careers.some(c=>c.id===value.career)||value.surface!==undefined&&value.surface!=='sidebar')fail('AI_INVALID_REQUEST');
+  return {workspace:value.workspace,career:value.career,...(value.surface?{surface:value.surface}:{})};
 }
 
 function capture(current,requestedMode,context){
@@ -30,9 +33,9 @@ function capture(current,requestedMode,context){
   if(!record(state)||typeof state.conversationId!=='string'||!Array.isArray(state.conversations))fail('AI_CONTEXT_CHANGED');
   const conversation=state.conversations.find(c=>c.id===state.conversationId);
   if(!conversation||agentMode(conversation.mode||'职业咨询')!==requestedMode)fail('AI_CONTEXT_CHANGED');
-  if(current.context&&!same(contextValue(current.context),context))fail('AI_CONTEXT_CHANGED');
-  if(!hasExternalConsent(state))fail('AI_CONSENT_REQUIRED');
-  const selectedScope=[...(state.aiScope||[])],confirmedClaims=selectedScope.includes('本人确认片段'),currentPlan=selectedScope.includes('当前目标与计划');
+  if(current.context&&(current.context.workspace!==context.workspace||current.context.career!==context.career))fail('AI_CONTEXT_CHANGED');
+  if(!hasExternalConsent(state)||conversation.discussion&&!hasDiscussionExternalConsent(state,conversation.discussion))fail('AI_CONSENT_REQUIRED');
+  const selectedScope=conversation.discussion?[]:[...(state.aiScope||[])],confirmedClaims=selectedScope.includes('本人确认片段'),currentPlan=selectedScope.includes('当前目标与计划');
   const claimRefs=confirmedClaims?(state.aiClaimRefs||[]).map(ref=>({id:ref.id,version:ref.version})).sort((a,b)=>a.id.localeCompare(b.id)):[];
   if(confirmedClaims&&(!state.authorized||claimRefs.length<1||claimRefs.length>12||new Set(claimRefs.map(ref=>ref.id)).size!==claimRefs.length))fail('AI_SCOPE_REJECTED');
   const claims=claimRefs.map(ref=>{
@@ -42,15 +45,15 @@ function capture(current,requestedMode,context){
   });
   if(requestedMode==='assessment_explanation'&&!confirmedClaims||requestedMode==='plan_simulation'&&!currentPlan)fail('AI_SCOPE_REJECTED');
   const plan=currentPlan?{
-    goal:state.goal,planVersion:state.planVersion,budget:Number(state.budget),usedHours:usedHours(state),
-    tasks:state.tasks.slice(0,30).map(t=>({id:trimmed(t.id,120),title:trimmed(t.title,160),hours:Number(t.hours),status:trimmed(t.status,40),dependsOn:(t.dependsOn||[]).slice(0,30).map(id=>trimmed(id,120))}))
+    goal:state.goal,planVersion:state.planVersion,budget:weeklyPlanBudget(state),
+    tasks:state.tasks.slice(0,30).map(t=>({id:trimmed(t.id,120),title:trimmed(t.title,160),hours:Number(t.hours),date:trimmed(t.due,10),status:trimmed(t.status,40),dependsOn:(t.dependsOn||[]).slice(0,30).map(id=>trimmed(id,120))}))
   }:null;
   const sourceScopeKey=scopeKey(state);
   const sourceConsentId=state.aiExternalConsent.grantId;
-  const basis=JSON.stringify({ownerId:current.ownerId,conversationId:conversation.id,mode:requestedMode,context,sourceScopeKey,sourceConsentId,claims,plan});
+  const basis=JSON.stringify({ownerId:current.ownerId,conversationId:conversation.id,mode:requestedMode,context,sourceScopeKey,sourceConsentId,claims,plan,discussionKey:conversation.discussion?discussionLocalKey(state,conversation.discussion):null,discussion:conversation.discussion?{...conversation.discussion,question:undefined}:null});
   return {ownerId:current.ownerId,conversationId:conversation.id,mode:requestedMode,context,sourceScopeKey,sourceConsentId,basis,
     scope:{confirmedClaims,currentPlan,...(confirmedClaims?{claimRefs}: {})},
-    scopeLabels:selectedScope,claimRefs,sourcePlanVersion:currentPlan?state.planVersion:undefined};
+    scopeLabels:selectedScope,claimRefs,...(conversation.discussion?{sourceDiscussion:conversation.discussion,sourceDiscussionKey:discussionLocalKey(state,conversation.discussion)}:{}),sourcePlanVersion:currentPlan?state.planVersion:undefined};
 }
 
 function safeCopy(value,depth=0){
@@ -75,7 +78,7 @@ function validResponse(input,payload){
   const citations=new Set();
   for(const row of input.citations){
     if(!record(row)||typeof row.id!=='string'||!row.id||row.id.length>240||citations.has(row.id)
-      ||typeof row.text!=='string'||row.text.length>45000||!['approved_knowledge','user_confirmed_unverified','saved_plan_estimates'].includes(row.sourceType))fail('AI_INVALID_RESPONSE');
+      ||typeof row.text!=='string'||row.text.length>45000||!['approved_knowledge','user_confirmed_unverified','saved_plan_estimates','selected_discussion_record'].includes(row.sourceType))fail('AI_INVALID_RESPONSE');
     citations.add(row.id);
   }
   for(const row of input.statements){
@@ -83,7 +86,7 @@ function validResponse(input,payload){
       ||!Array.isArray(row.evidenceIds)||row.evidenceIds.length>8||row.evidenceIds.some(id=>typeof id!=='string'||!citations.has(id))
       ||row.kind==='fact'&&!row.evidenceIds.length)fail('AI_INVALID_RESPONSE');
   }
-  const picked=Object.fromEntries(['schemaVersion','readOnly','mode','baseVersion','knowledgeVersion','knowledgeDigest','promptVersion','statements','citations','limitations','scope','tools','meta']
+  const picked=Object.fromEntries(['schemaVersion','readOnly','mode','baseVersion','knowledgeVersion','knowledgeDigest','promptVersion','statements','citations','limitations','scope','tools','meta','discussionBasis','suggestionRefs']
     .filter(key=>Object.hasOwn(input,key)).map(key=>[key,input[key]]));
   const output=safeCopy(picked);
   if(JSON.stringify(output).length>262144)fail('AI_INVALID_RESPONSE');
@@ -114,12 +117,14 @@ export function createAgentSession({getCurrent,flush,request,onStatus=()=>{},onR
     if(!active||active.controller.signal.aborted)return !active;
     try{check(active);return true;}catch(error){stop(error.code||'AI_CONTEXT_CHANGED');return false;}
   }
-  async function send({message,mode,context}={}){
+  async function send({message,mode,context,attachments}={}){
     if(destroyed)fail('AI_CANCELLED');
     if(active)fail('AI_BUSY');
     let token,abortListener;
     try{
       if(typeof message!=='string'||!message.trim()||message.length>4000)fail('AI_INVALID_REQUEST');
+      if(attachments!==undefined&&!validChatAttachments(attachments))fail('AI_INVALID_REQUEST');
+      const files=attachments?.map(({name,text})=>({name,text}));
       const normalized=agentMode(mode),sourceContext=contextValue(context),snapshot=capture(getCurrent(),normalized,sourceContext);
       token={id:identifier('agent-request'),snapshot,controller:new AbortController(),abortCode:null};active=token;
       const aborted=new Promise((_,reject)=>{abortListener=()=>reject(Object.assign(new Error(token.abortCode||'AI_CANCELLED'),{code:token.abortCode||'AI_CANCELLED'}));token.controller.signal.addEventListener('abort',abortListener,{once:true});});
@@ -127,14 +132,14 @@ export function createAgentSession({getCurrent,flush,request,onStatus=()=>{},onR
       await Promise.race([Promise.resolve().then(()=>{check(token);return flush();}),aborted]);
       const {current,latest}=check(token);
       if(!Number.isInteger(current.workspaceRevision)||current.workspaceRevision<0)fail('AI_INVALID_REQUEST');
-      const payload={mode:normalized,message,baseVersion:current.workspaceRevision,scope:latest.scope,context:sourceContext,conversationId:latest.conversationId};
+      const payload={mode:normalized,message,baseVersion:current.workspaceRevision,scope:latest.scope,context:sourceContext,conversationId:latest.conversationId,...(files?{attachments:files}:{})};
       notify('requesting',token);
       const raw=await Promise.race([Promise.resolve().then(()=>{check(token);return request(payload,{signal:token.controller.signal});}),aborted]);
       check(token);
       const response=validResponse(raw,payload);
-      const common={provider:'deepseek',scope:[...snapshot.scopeLabels],claimRefs:snapshot.claimRefs.map(ref=>({...ref})),sourceScopeKey:snapshot.sourceScopeKey,sourceConsentId:snapshot.sourceConsentId,
+      const common={...(snapshot.sourceDiscussion?{sourceDiscussion:snapshot.sourceDiscussion,sourceDiscussionKey:snapshot.sourceDiscussionKey}:{}),...(response.discussionBasis?{discussionBasis:response.discussionBasis}:{}),provider:'deepseek',scope:[...snapshot.scopeLabels],claimRefs:snapshot.claimRefs.map(ref=>({...ref})),sourceScopeKey:snapshot.sourceScopeKey,sourceConsentId:snapshot.sourceConsentId,
         ...(snapshot.sourcePlanVersion!==undefined?{sourcePlanVersion:snapshot.sourcePlanVersion}:{}),sourceContext:{...sourceContext}};
-      const userMessage={id:identifier('msg'),role:'user',text:message,...common};
+      const userMessage={id:identifier('msg'),role:'user',text:message,...common,...(files?{attachmentNames:files.map(file=>file.name)}:{})};
       const assistantMessage={id:identifier('msg'),role:'assistant',text:response.statements.map(row=>row.text).join('\n\n'),...common,agentResponse:response};
       await onResult({userMessage,assistantMessage,response,ownerId:snapshot.ownerId,conversationId:snapshot.conversationId,requestId:token.id});
       notify('success',token);return response;

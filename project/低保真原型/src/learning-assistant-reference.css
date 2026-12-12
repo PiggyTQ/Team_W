@@ -2,12 +2,12 @@
 html body #root#root#root#root #main:has(:is(.surface-U08,.surface-U11)) {
  color:#123d6b;background:radial-gradient(ellipse at 85% 0%,#fff9e9aa,transparent 55%),#fcf9f2;
  --studio-ink:#073c73;--studio-copy:#71839f;--studio-soft:#fffefa;--studio-line:#e9e5dd;--studio-green:#075694;--studio-mint:#e8f3fb;
- & :is(h1,h2,h3,h4){color:#073c73;letter-spacing:-.025em;font-weight:650}
- & :is(p,small,.caption,.task-meta){color:#70829d}
- & :is(button,.button,select){color:#07518e;border-color:#e7dfd2;background-color:#fffefa}
- & :is(button,.button){box-shadow:none;transition:background-color .18s,border-color .18s,box-shadow .18s}
- & :is(button,.button):hover{border-color:#bad4eb;box-shadow:0 3px 12px #2b648310}
- & :is(a,button,summary,input,textarea,select):focus-visible{outline:3px solid #438cd0;outline-offset:3px}
+ & :is(h1,h2,h3,h4):not(:where(.chat-first *,.discussion-business-draft *)){color:#073c73;letter-spacing:-.025em;font-weight:650}
+ & :is(p,small,.caption,.task-meta):not(:where(.chat-first *,.discussion-business-draft *)){color:#70829d}
+ & :is(button,.button,select):not(:where(.chat-first *,.assistant-chat-actions *,.discussion-business-draft *)){color:#07518e;border-color:#e7dfd2;background-color:#fffefa}
+ & :is(button,.button):not(:where(.chat-first *,.discussion-business-draft *)){box-shadow:none;transition:background-color .18s,border-color .18s,box-shadow .18s}
+ & :is(button,.button):not(:where(.chat-first *,.discussion-business-draft *)):hover{border-color:#bad4eb;box-shadow:0 3px 12px #2b648310}
+ & :is(a,button,summary,input,textarea,select):not(:where(.chat-first *,.discussion-business-draft *)):focus-visible{outline:3px solid #438cd0;outline-offset:3px}
  & :is(button.primary,.button.primary):not(:disabled){background:linear-gradient(115deg,#ffd43a,#ffc20a)!important;border-color:#f3b610!important;color:#063d75!important;box-shadow:inset 0 1px 0 #ffeeb0,0 3px 6px #c9941312}
  & :is(button.primary,.button.primary):disabled{background:#ece8df!important;border-color:#e8e3d8!important;color:#8d8c88!important}
  & .screen-heading{margin-bottom:14px}
@@ -68,7 +68,7 @@ html body #root#root#root#root #main:has(:is(.surface-U08,.surface-U11)) {
  & .assistant-page-focused{position:relative;isolation:isolate}
  & .assistant-page-header{position:relative;z-index:1;min-height:52px;margin-bottom:14px}
  & .assistant-page-header h1{display:inline-block}
- & .assistant-page-header h1::after{content:'';display:inline-block;vertical-align:top;width:28px;height:27px;margin:0 0 0 8px;background:linear-gradient(110deg,transparent 40%,#ffcd3e 41% 60%,transparent 61%) 0 0/12px 20px no-repeat,linear-gradient(145deg,transparent 40%,#ffda6b 41% 60%,transparent 61%) 10px 7px/17px 20px no-repeat}
+ & .assistant-page-header:not(.assistant-chat-top .assistant-page-header) h1::after{content:'';display:inline-block;vertical-align:top;width:28px;height:27px;margin:0 0 0 8px;background:linear-gradient(110deg,transparent 40%,#ffcd3e 41% 60%,transparent 61%) 0 0/12px 20px no-repeat,linear-gradient(145deg,transparent 40%,#ffda6b 41% 60%,transparent 61%) 10px 7px/17px 20px no-repeat}
  & .assistant-page-header .button{border-radius:12px;padding:10px 15px;min-height:42px}
  & .assistant-top-art{position:absolute;width:285px;height:145px;left:49%;top:0;object-fit:contain;object-position:center bottom;pointer-events:none;z-index:-1}
  & .assistant-section-bar{position:relative;z-index:1;min-height:48px;padding-bottom:0;margin-bottom:22px;border:0}
@@ -131,23 +131,22 @@ html body:has(.surface-U08,.surface-U11) #root#root#root#root {
  & #workspace-sidebar{background:linear-gradient(145deg,#ffffffef,#fffcf5f2);border-color:#f0e9dc}
  & .sidebar-links a[aria-current=page]{background:linear-gradient(125deg,#008ad0,#004c9d 60%,#003b7d);color:white;box-shadow:inset 0 1px 2px #ffffff80,0 3px 8px #0865a51a}
  & .sidebar-links a[aria-current=page] *{color:inherit}
- & .sidebar-companion{background:linear-gradient(140deg,#fffefa,#fff8e7);border-color:#efe2c7}
 }
 @layer type-system {
  html body #root #main:has(:is(.surface-U08,.surface-U11)) {
-  & h1{font-size:32px!important;font-weight:750!important}
-  & .learning-card-intro h3{font-size:19px!important;font-weight:650!important}
-  & .course-order{font-size:12px!important}
-  & .learning-focus :is(.task-meta,.task-meta span){font-size:12px!important}
-  & .learning-focus .library-filters h2{font-size:20px!important;font-weight:650!important}
-  & .learning-focus .catalog-intent h2{font-size:22px!important;font-weight:650!important}
-  & .learning-focus .learning-reading-disclosure>summary{font-size:12px!important}
-  & .chat-toolbar h2{font-size:21px!important;font-weight:700!important}
-  & .empty-chat-intro h3{font-size:28px!important;font-weight:750!important}
-  & .empty-prompt-rail h3{font-size:21px!important;font-weight:700!important}
-  & .prompt-copy small{font-size:12px!important;font-weight:400!important}
+  & h1{font-size:var(--ui-type-page)!important;font-weight:750!important}
+  & .learning-card-intro h3{font-size:var(--ui-type-card)!important;font-weight:650!important}
+  & .course-order{font-size:var(--ui-type-note)!important}
+  & .learning-focus :is(.task-meta,.task-meta span){font-size:var(--ui-type-note)!important}
+  & .learning-focus .library-filters h2{font-size:var(--ui-type-card)!important;font-weight:650!important}
+  & .learning-focus .catalog-intent h2{font-size:var(--ui-type-section)!important;font-weight:650!important}
+  & .learning-focus .learning-reading-disclosure>summary{font-size:var(--ui-type-note)!important}
+  & .chat-toolbar h2{font-size:var(--ui-type-card)!important;font-weight:700!important}
+  & .empty-chat-intro h3{font-size:var(--ui-type-display)!important;font-weight:750!important}
+  & .empty-prompt-rail h3{font-size:var(--ui-type-card)!important;font-weight:700!important}
+  & .prompt-copy small{font-size:var(--ui-type-note)!important;font-weight:400!important}
  }
- @media(max-width:600px){html body #root #main:has(:is(.surface-U08,.surface-U11)) h1{font-size:26px!important}}
+ @media(max-width:600px){html body #root #main:has(:is(.surface-U08,.surface-U11)) h1{font-size:var(--ui-type-page)!important}}
 }
 @media(max-width:1350px){html body #root#root#root#root #main:has(:is(.surface-U08,.surface-U11)){
  & .learning-focus{grid-template-columns:190px minmax(0,1fr);gap:18px}

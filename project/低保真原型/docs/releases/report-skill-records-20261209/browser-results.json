@@ -1,0 +1,97 @@
+{
+  "results": [
+    {
+      "name": "desktop-zh-mixed",
+      "status": "pass",
+      "masteredCount": 4,
+      "unmasteredCount": 5,
+      "layout": {
+        "left": {
+          "width": 701.453125,
+          "x": 347,
+          "y": 435.1875,
+          "overflow": false
+        },
+        "right": {
+          "width": 584.53125,
+          "x": 1074.453125,
+          "y": 435.1875,
+          "overflow": false
+        },
+        "viewport": 1720,
+        "document": 1720,
+        "tileOverflow": false
+      }
+    },
+    {
+      "name": "desktop-en-all",
+      "status": "pass",
+      "masteredCount": 9,
+      "unmasteredCount": 0,
+      "layout": {
+        "left": {
+          "width": 475.75,
+          "x": 327.59375,
+          "y": 507.359375,
+          "overflow": false
+        },
+        "right": {
+          "width": 396.453125,
+          "x": 825.9375,
+          "y": 507.359375,
+          "overflow": false
+        },
+        "viewport": 1280,
+        "document": 1280,
+        "tileOverflow": false
+      }
+    },
+    {
+      "name": "mobile-en-mixed",
+      "status": "pass",
+      "masteredCount": 1,
+      "unmasteredCount": 8,
+      "layout": {
+        "left": {
+          "width": 324,
+          "x": 33,
+          "y": 675.75,
+          "overflow": false
+        },
+        "right": {
+          "width": 324,
+          "x": 33,
+          "y": 1402.265625,
+          "overflow": false
+        },
+        "viewport": 390,
+        "document": 390,
+        "tileOverflow": false
+      }
+    },
+    {
+      "name": "mobile-zh-none",
+      "status": "pass",
+      "masteredCount": 0,
+      "unmasteredCount": 9,
+      "layout": {
+        "left": {
+          "width": 254,
+          "x": 33,
+          "y": 650.15625,
+          "overflow": false
+        },
+        "right": {
+          "width": 254,
+          "x": 33,
+          "y": 1757.421875,
+          "overflow": false
+        },
+        "viewport": 320,
+        "document": 320,
+        "tileOverflow": false
+      }
+    }
+  ],
+  "pageErrors": []
+}

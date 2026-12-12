@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="550" viewBox="0 0 1020 550" role="img" aria-labelledby="title description">
+  <title id="title">工作区首页个人评估局部设计</title>
+  <desc id="description">桌面两列、手机一列。背景、爱好、能力、综合四张卡片按顺序链接至个人评估的对应区块。</desc>
+  <style>
+    text { font-family: "Microsoft YaHei", system-ui, sans-serif; fill: #123556; }
+    .note { fill: #52647b; font-size: 13px; }
+    .heading { font-size: 22px; font-weight: 700; }
+    .label { font-size: 15px; font-weight: 600; }
+    .link { fill: #254e77; font-size: 13px; font-weight: 600; }
+    .surface { fill: #fffefa; stroke: #ded7c9; }
+    .tile { fill: #f2f7fd; }
+    .icon { fill: none; stroke: #204c77; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .rule { stroke: #e7dfd1; }
+  </style>
+  <defs>
+    <path id="folder" d="M21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2M7 15h6"/>
+    <path id="heart" d="m20 13-8 8-9-9a5.2 5.2 0 0 1 7.4-7.4L12 6l1.6-1.4a5.2 5.2 0 0 1 8 5.8"/>
+    <path id="puzzle" d="M9 4H5a1 1 0 0 0-1 1v4h2a2 2 0 0 1 0 4H4v6a1 1 0 0 0 1 1h5v-2a2 2 0 0 1 4 0v2h5a1 1 0 0 0 1-1v-6h-2a2 2 0 0 1 0-4h2V5a1 1 0 0 0-1-1h-5a2.5 2.5 0 0 1-5 0Z"/>
+    <path id="clipboard" d="M8 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5M16 4h2a2 2 0 0 1 2 2v4M9 3h6v4H9V3ZM8 11h6M8 15h6"/>
+    <path id="arrow" d="M4 12h16m-6-6 6 6-6 6"/>
+    <path id="map" d="m9 7 6 3M8 17l7-4M6 9v5M19 6v3m0 6v3M7 6a2 2 0 1 0-4 0 2 2 0 0 0 4 0Zm0 12a2 2 0 1 0-4 0 2 2 0 0 0 4 0Zm14-6a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z"/>
+    <g id="background-card">
+      <rect class="tile" width="44" height="44" y="2" rx="12"/>
+      <use href="#folder" x="10" y="12" class="icon"/>
+      <text class="label" x="56" y="20">背景评估</text>
+      <text class="note" x="56" y="42">整理并确认个人经历</text>
+    </g>
+    <g id="interest-card">
+      <rect class="tile" width="44" height="44" y="2" rx="12"/>
+      <use href="#heart" x="10" y="12" class="icon"/>
+      <text class="label" x="56" y="20">爱好评估</text>
+      <text class="note" x="56" y="42">记录兴趣与工作偏好</text>
+    </g>
+    <g id="ability-card">
+      <rect class="tile" width="44" height="44" y="2" rx="12"/>
+      <use href="#puzzle" x="10" y="12" class="icon"/>
+      <text class="label" x="56" y="20">能力评估</text>
+      <text class="note" x="56" y="42">自评技能并查看差距</text>
+    </g>
+    <g id="summary-card">
+      <rect class="tile" width="44" height="44" y="2" rx="12"/>
+      <use href="#clipboard" x="10" y="12" class="icon"/>
+      <text class="label" x="56" y="20">综合评估</text>
+      <text class="note" x="56" y="42">查看评估进度与推荐</text>
+    </g>
+  </defs>
+  <rect width="1020" height="550" fill="#faf7ef"/>
+  <text class="note" x="24" y="31">实施前局部设计 · 桌面双列</text>
+  <text class="note" x="676" y="31">实施前局部设计 · 手机单列</text>
+  <rect class="surface" x="24" y="52" width="628" height="88" rx="16"/>
+  <text class="label" x="48" y="85">本周安排</text>
+  <text class="link" x="48" y="117">查看本周日程 →</text>
+  <text class="link" x="173" y="117">行动状态</text>
+  <rect class="surface" x="24" y="160" width="628" height="334" rx="18"/>
+  <text class="heading" x="48" y="199">个人评估</text>
+  <text class="link" x="628" y="197" text-anchor="end">准备概览 →</text>
+  <path class="rule" d="M48 226h276m24 0h280M48 315h276m24 0h280M48 404h580"/>
+  <use href="#background-card" x="48" y="245"/>
+  <use href="#interest-card" x="348" y="245"/>
+  <use href="#ability-card" x="48" y="334"/>
+  <use href="#summary-card" x="348" y="334"/>
+  <g class="icon" stroke-width="1.7">
+    <use href="#arrow" x="298" y="258"/>
+    <use href="#arrow" x="602" y="258"/>
+    <use href="#arrow" x="298" y="347"/>
+    <use href="#arrow" x="602" y="347"/>
+    <use href="#map" x="48" y="431"/>
+  </g>
+  <text class="note" x="82" y="447">看清职业联系与技能先后</text>
+  <text class="link" x="628" y="447" text-anchor="end">职业与技能地图 →</text>
+  <rect class="surface" x="676" y="52" width="320" height="442" rx="18"/>
+  <text class="heading" x="694" y="89">个人评估</text>
+  <text class="link" x="978" y="88" text-anchor="end">准备概览 →</text>
+  <path class="rule" d="M694 110h284m-284 78h284m-284 78h284m-284 78h284m-284 78h284"/>
+  <use href="#background-card" x="694" y="126"/>
+  <use href="#interest-card" x="694" y="204"/>
+  <use href="#ability-card" x="694" y="282"/>
+  <use href="#summary-card" x="694" y="360"/>
+  <g class="icon" stroke-width="1.7">
+    <use href="#arrow" x="952" y="139"/>
+    <use href="#arrow" x="952" y="217"/>
+    <use href="#arrow" x="952" y="295"/>
+    <use href="#arrow" x="952" y="373"/>
+    <use href="#map" x="694" y="446"/>
+  </g>
+  <text class="link" x="728" y="462">职业与技能地图 →</text>
+</svg>

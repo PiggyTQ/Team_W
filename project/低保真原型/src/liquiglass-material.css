@@ -22,7 +22,7 @@ html body #root#root#root :is(
  .plan-context,.schedule-budget,.calendar-area,.atlas-dock,.atlas-phase-strip,
  .output-report-nav,.opportunity-detail,.opportunity-list,
  .quality-surface,.research-query-layout,.completion-panel,.workspace-section,
- .sidebar-companion,.sidebar-goal
+ .sidebar-goal
 ) {
  --lg-material:glass;
  background-color:var(--lg-tint);
@@ -43,7 +43,7 @@ html body #root#root#root .publicmain :is(.os-stage,.archive-scene,.tail-closing
 /* Dense glass: form, report and reading surfaces do not expose distracting text. */
 html body #root#root#root :is(
  .workspace .panel,.output-report-document,.resume-paper,.resume-document,
- .report-paper,.report-document,.course-reader,.course-markdown,
+ .report-paper,.report-document,.course-markdown,
  .ai-chat-surface,.calendar-area,.plan-context,.schedule-budget,
  .hub-section,.completion-panel,.workspace-section,.opportunity-detail,
  .settings-focus-page,.guided-start,.career-profile-sheet,.os-finished

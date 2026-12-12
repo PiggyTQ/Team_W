@@ -1,3 +1,20 @@
+/* Open the account panel above the workspace without changing header layout. */
+@supports selector(:popover-open) {
+ .workspace-utilities .header-right[popover]:not(:popover-open) {display:none}
+ #root .workspace-utilities .header-right:popover-open {
+  position:fixed;
+  inset:auto;
+  margin:0;
+  box-sizing:border-box;
+  flex-wrap:nowrap;
+  overflow:auto;
+  overscroll-behavior:contain;
+ }
+}
+@supports not selector(:popover-open) {
+ #root>.app-header:has(.workspace-utilities[open]) {z-index:100}
+}
+
 /* Auxiliary actions sit with the content they explain, without full-width bands. */
 #root #main.workbench-home .workbench-heading-tools{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end;gap:4px 12px}
 #root #main.workbench-home .workbench-heading-tools time{color:#626c60}

@@ -1,0 +1,185 @@
+html body #root#root#root#root #main .assessment-hub .hub-profile[data-interest-intro=true] {
+  padding: 0;
+  border-color: #f6e7c5;
+  background: #fffdf6;
+  container: interest-entry / inline-size;
+}
+
+#root #main .assessment-hub .hub-profile[data-interest-intro=true]:focus {outline: none;}
+
+#root #main .interest-entry {
+  --interest-ink: #092d61;
+  --interest-copy: #3e5875;
+  --ui-type-section: clamp(1.55rem, 2.92cqi, 2.6rem);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 32%);
+  gap: clamp(10px, 1.4cqi, 20px);
+  min-height: clamp(300px, 28cqi, 382px);
+  padding: clamp(21px, 2.65cqi, 36px);
+  border-radius: inherit;
+  overflow: hidden;
+  background: linear-gradient(108deg, #fffdf7 15%, #fbfcfa 49%, #fff9e9);
+  color: var(--interest-ink);
+}
+
+html body #root#root#root#root #main .hub-profile[data-interest-intro=true] > .profile-insight {
+  margin: clamp(16px, 2cqi, 28px);
+}
+
+.interest-entry-landscape {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+.interest-entry-content {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  align-content: center;
+  gap: clamp(17px, 2.2cqi, 28px);
+}
+
+#root #main .interest-entry .interest-entry-title {
+  margin: 0 0 clamp(6px, 1.15cqi, 16px);
+  color: var(--interest-ink);
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.interest-entry-title > span {position: relative;}
+
+.interest-entry-title-mark {
+  position: absolute;
+  right: -.65em;
+  bottom: -.2em;
+  z-index: -1;
+  width: 3.85em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+#root #main .interest-entry .interest-entry-types {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(8px, 1.44cqi, 20px);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#root #main .interest-entry .interest-entry-type {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: clamp(115px, 11.45cqi, 154px);
+  margin: 0;
+  padding: clamp(9px, 1.3cqi, 15px) 4px;
+  border: 1px solid #f5d992;
+  border-radius: clamp(13px, 1.6cqi, 21px);
+  background: linear-gradient(157deg, #fffaf0 26%, #fff2d0);
+  box-shadow: 0 7px 12px -8px #a8782b80;
+  text-align: center;
+  line-height: 1.28;
+}
+
+#root #main .interest-entry .interest-entry-type:nth-child(even) {
+  border-color: #c9e0f2;
+  background: linear-gradient(158deg, #f4faff 22%, #e6f2fc);
+  box-shadow: 0 7px 12px -8px #477ca580;
+}
+
+.interest-entry-type-icon {
+  display: block;
+  width: clamp(34px, 4.8cqi, 66px);
+  max-width: 82%;
+  aspect-ratio: 1;
+  margin-block-end: 2px;
+}
+
+html body #root#root#root#root #main .interest-entry-type > strong {
+  color: var(--interest-ink);
+  font-weight: 750;
+}
+
+html body #root#root#root#root #main .interest-entry-type > span {
+  color: var(--interest-copy);
+  overflow-wrap: anywhere;
+}
+
+html:lang(en) #root #main .interest-entry-type > strong {overflow-wrap: normal;}
+html:lang(en) #root #main .interest-entry-type > span {min-height: 2.56em;}
+
+@layer type-system {
+  #root .interest-entry .interest-entry-type > strong {font-size: clamp(.95rem, 1.57cqi, 1.4rem) !important;}
+  #root .interest-entry .interest-entry-type > span {font-size: clamp(.7rem, 1.04cqi, .875rem) !important;}
+  html:lang(en) #root .interest-entry .interest-entry-type > strong {font-size: clamp(.7rem, 1.17cqi, .99rem) !important;}
+  #root .interest-entry .interest-entry-start {font-size: clamp(.95rem, 1.5cqi, 1.27rem) !important;}
+}
+
+html body #root#root#root#root #main .interest-entry .interest-entry-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  min-width: min(248px, 100%);
+  min-height: 52px;
+  padding: 9px 25px;
+  border: 1px solid #f3b814;
+  border-radius: 999px;
+  background-image: linear-gradient(110deg, #ffd358, #ffc20c);
+  box-shadow: 0 6px 12px -7px #ba7b2699, inset 0 1px 0 #fff3b4;
+  font-weight: 700;
+  text-align: center;
+}
+
+html body #root#root#root#root #main .interest-entry .interest-entry-start:hover {
+  background-image: linear-gradient(110deg, #ffd76b, #ffca24);
+}
+
+.interest-entry-art {
+  position: relative;
+  align-self: stretch;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.interest-entry-wheel {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(112%, 420px);
+  height: auto;
+  transform: translateX(-50%);
+}
+
+.interest-entry-cheese {
+  position: absolute;
+  bottom: -3%;
+  left: 50%;
+  display: block;
+  width: min(95%, 363px);
+  height: auto;
+  max-height: 68%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform: translateX(-50%);
+}
+
+@container interest-entry (max-width: 910px) {
+  #root #main .interest-entry {grid-template-columns: minmax(0,1fr) minmax(175px,29%);}
+  #root #main .interest-entry .interest-entry-types {gap: 7px;}
+}
+
+@container interest-entry (max-width: 690px) {
+  #root #main .interest-entry {grid-template-columns: minmax(0,1fr);}
+  #root #main .interest-entry .interest-entry-types {grid-template-columns: repeat(3, minmax(0,1fr));}
+  .interest-entry-art {display: none;}
+}

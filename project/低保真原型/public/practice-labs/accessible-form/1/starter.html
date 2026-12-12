@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>可访问的活动报名表</title>
+  <style>
+    :root { color-scheme: light; font: 1rem/1.5 system-ui, sans-serif; color: #152f43; background: #f5f7fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 38rem; margin: auto; padding: clamp(1rem, 5vw, 2rem); }
+    header { margin-bottom: 1.25rem; }
+    h1 { font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.25; margin: .4rem 0; }
+    p { margin: .5rem 0; }
+    form { background: #fff; border: 1px solid #a6b7c9; padding: clamp(1rem, 4vw, 1.5rem); border-radius: .75rem; }
+    label { display: block; font-weight: 650; margin-bottom: .3125rem; }
+    .field { margin-bottom: 1.125rem; }
+    input, select, button { font: inherit; color: inherit; border: 1px solid #627a90; border-radius: .375rem; min-height: 2.75rem; padding: .45rem .65rem; }
+    input, select { width: 100%; background: #fff; }
+    button { background: #e7eef5; cursor: pointer; }
+    button[type=submit] { background: #184c79; color: #fff; border-color: #184c79; }
+    button[disabled] { cursor: wait; background: #e3e9ef; color: #30485d; border-color: #778899; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: .1875rem solid #175489; outline-offset: .1875rem; }
+    [aria-invalid=true] { border: 2px solid #9a231e; }
+    .error { color: #9a231e; font-size: .9375rem; font-weight: 650; min-height: 0; margin: .3rem 0 0; }
+    .error:empty { margin: 0; }
+    .hint { font-size: .9375rem; margin: .25rem 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+    #form-status { margin-top: .75rem; min-height: 1.5rem; font-weight: 650; }
+    .controls { max-width: 18rem; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="controls">
+        <label for="language" data-text="language">界面语言</label>
+        <select id="language"><option value="zh">中文</option><option value="en">English</option></select>
+      </div>
+      <h1 data-text="title">可访问的活动报名表</h1>
+      <p data-text="intro">用虚构资料试填。模拟接口只在页面内运行。</p>
+    </header>
+    <form id="registration" novalidate>
+      <div class="field">
+        <label for="name" data-text="name">称呼（必填）</label>
+        <input id="name" name="name" autocomplete="off" required aria-describedby="name-error">
+        <p id="name-error" class="error"></p>
+      </div>
+      <div class="field">
+        <!-- TODO: associate the visible label, hint and error with the email control. -->
+        <label data-text="email">电子邮箱（必填）</label>
+        <input id="email" name="email" type="email" autocomplete="off" required>
+        <p id="email-hint" class="hint" data-text="emailHint">实验地址示例 learner@example.test</p>
+        <p id="email-error" class="error"></p>
+      </div>
+      <div class="field">
+        <label for="mock" data-text="mock">模拟接口下一次响应</label>
+        <select id="mock">
+          <option value="success" data-text="mockSuccess">成功</option>
+          <option value="fail-once" data-text="mockFailure">失败一次，重试成功</option>
+          <option value="timeout-once" data-text="mockTimeout">超时一次，重试成功</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button type="submit" id="submit" data-text="submit">提交报名</button>
+        <button type="button" id="save-draft" data-text="save">暂存并离开表单</button>
+      </div>
+    </form>
+    <button type="button" id="open-draft" data-text="open" hidden>继续填写草稿</button>
+    <p id="form-status" role="status" data-state="idle"></p>
+    <p class="hint"><span data-text="requests">模拟请求次数</span> <span id="request-count">0</span></p>
+  </main>
+  <script>
+    const copy = {
+      zh: {
+        language: '界面语言', title: '可访问的活动报名表', intro: '用虚构资料试填。模拟接口只在页面内运行。',
+        name: '称呼（必填）', email: '电子邮箱（必填）', emailHint: '实验地址示例 learner@example.test',
+        mock: '模拟接口下一次响应', mockSuccess: '成功', mockFailure: '失败一次，重试成功', mockTimeout: '超时一次，重试成功',
+        submit: '提交报名', save: '暂存并离开表单', open: '继续填写草稿', requests: '模拟请求次数',
+        nameRequired: '请填写称呼。', emailRequired: '请填写电子邮箱。', emailFormat: '请输入有效的电子邮箱地址。',
+        idle: '', invalid: '请修正标记的字段。', pending: '正在提交报名。', success: '本次模拟报名成功。',
+        error: '报名失败，已保留输入。可以再次提交。', timeout: '响应超时，已保留输入。可以再次提交。',
+        edited: '输入已修改，请提交最新内容。', saved: '本页草稿已暂存，关闭或刷新页面时会清除。',
+        restored: '已恢复本页草稿。'
+      },
+      en: {
+        language: 'Interface language', title: 'Accessible event sign-up', intro: 'Use sample details. The mock service runs inside this page.',
+        name: 'Name (required)', email: 'Email (required)', emailHint: 'Example address learner@example.test',
+        mock: 'Next mock response', mockSuccess: 'Success', mockFailure: 'Fail once, then succeed', mockTimeout: 'Time out once, then succeed',
+        submit: 'Submit registration', save: 'Save draft and leave form', open: 'Resume the draft', requests: 'Mock request count',
+        nameRequired: 'Enter a name.', emailRequired: 'Enter an email address.', emailFormat: 'Enter an email address in a valid format.',
+        idle: '', invalid: 'Correct the marked fields.', pending: 'Submitting registration.', success: 'The mock registration succeeded.',
+        error: 'Registration failed. Your input is kept. Submit again to retry.',
+        timeout: 'The response timed out. Your input is kept. Submit again to retry.',
+        edited: 'The input changed. Submit the latest details.', saved: 'Your draft is kept on this page until you refresh or close it.',
+        restored: 'The in-page draft was restored.'
+      }
+    };
+
+    const byId = id => document.getElementById(id);
+    const form = byId('registration');
+    const name = byId('name');
+    const email = byId('email');
+    const fields = [name, email];
+    const mock = byId('mock');
+    const submit = byId('submit');
+    const openDraft = byId('open-draft');
+    const status = byId('form-status');
+    const errors = new Map();
+    let language = 'zh';
+    let draft;
+    let pending;
+    let requestCount = 0;
+
+    function setStatus(state) {
+      status.dataset.state = state;
+      status.textContent = copy[language][state];
+    }
+
+    function setError(field, message) {
+      if (message) {
+        errors.set(field, message);
+        field.setAttribute('aria-invalid', 'true');
+      } else {
+        errors.delete(field);
+        field.removeAttribute('aria-invalid');
+      }
+      byId(field.id + '-error').textContent = message ? copy[language][message] : '';
+    }
+
+    byId('language').addEventListener('change', event => {
+      language = event.target.value;
+      document.documentElement.lang = language === 'en' ? 'en' : 'zh-CN';
+      document.title = copy[language].title;
+      document.querySelectorAll('[data-text]').forEach(element => {
+        element.textContent = copy[language][element.dataset.text];
+      });
+      for (const [field, message] of errors) setError(field, message);
+      setStatus(status.dataset.state);
+    });
+
+    function sendSampleRequest(response) {
+      requestCount += 1;
+      byId('request-count').textContent = String(requestCount);
+      return new Promise(resolve => setTimeout(() => resolve(response), 300));
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      // TODO: validate fields, link errors, and focus the first invalid field.
+      if (!email.value.trim()) {
+        setStatus('invalid');
+        return;
+      }
+
+      // Try the failed and delayed response paths. Protect the pending request
+      // and keep newer form values and status when an old response arrives.
+      const response = {success: 'success', 'fail-once': 'error', 'timeout-once': 'timeout'}[mock.value];
+      if (mock.value !== 'success') mock.value = 'success';
+      setStatus('pending');
+      setStatus(await sendSampleRequest(response));
+      fields.forEach(field => { field.value = ''; });
+    });
+
+    byId('save-draft').addEventListener('click', () => {
+      // TODO: keep the draft in memory before resetting the form.
+      form.reset();
+      form.hidden = true;
+      openDraft.hidden = false;
+      openDraft.focus();
+    });
+
+    openDraft.addEventListener('click', () => {
+      // TODO: restore the draft and move focus back into the form.
+      form.hidden = false;
+      openDraft.hidden = true;
+    });
+  </script>
+</body>
+</html>

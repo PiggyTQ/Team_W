@@ -12,13 +12,17 @@ import {AUTH_POLICY} from '../src/auth-contract.js';
 test('authenticated business API persists per owner; account actions reauthenticate and revoke',async t=>{
   const dir=await mkdtemp(join(tmpdir(),'career-business-api-')),database=join(dir,'auth.sqlite'),origin='http://career.test';
   let server,base;
-  async function start(){server=await createAuthServer({database,origin});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base=`http://127.0.0.1:${server.address().port}`;}
+  async function start(){server=await createAuthServer({database,origin,practiceTrials:false});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base=`http://127.0.0.1:${server.address().port}`;}
   await start();t.after(async()=>{await new Promise(resolve=>server.close(resolve));await rm(dir,{recursive:true,force:true});});
   function agent(){const jar=new Map();let csrf='';return {async request(path,{data,method=data?'POST':'GET',headers={}}={}){const response=await fetch(base+path,{method,headers:{Origin:origin,Cookie:[...jar].map(([k,v])=>`${k}=${v}`).join('; '),...(data?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{}),...headers},...(data?{body:JSON.stringify(data)}:{})});for(const cookie of response.headers.getSetCookie()){const [key,value]=cookie.split(';')[0].split('=');jar.set(key,value);}const body=await response.json();if(body.csrfToken)csrf=body.csrfToken;return {status:response.status,body};}};}
   const anonymous=agent(),alice=agent(),bob=agent(),aliceOther=agent();
   assert.equal((await anonymous.request('/api/workspace')).status,401);
   const password='A unique test password 2026!';
-  for(const [client,email] of [[alice,'alice@example.com'],[bob,'bob@example.com']]){await client.request('/api/auth/session');assert.equal((await client.request('/api/auth/register',{data:{email,password,agree:true,termsVersion:AUTH_POLICY.termsVersion}})).status,201);}
+  for(const [client,email] of [[alice,'alice@example.com'],[bob,'bob@example.com']]){
+    await client.request('/api/auth/session');
+    assert.equal((await client.request('/api/auth/register',{data:{email,password,agree:true,termsVersion:AUTH_POLICY.termsVersion}})).status,201);
+    assert.equal((await client.request('/api/auth/login',{data:{email,password}})).status,200);
+  }
   const catalog=(await alice.request('/api/catalog/courses')).body;assert.equal(catalog.courses.length,4);assert.equal(catalog.courses.flatMap(c=>c.chapters).length,16);assert.equal(catalog.courses.flatMap(c=>c.videos).length,4);
   const original=fresh();original.preferences.interest='Alice only';original.claims=[{id:'private-claim',title:'私有经历',text:'私有原文',contribution:'本人整理',status:'待确认'}];original.tasks=[{...makeTask(original,{title:'手动实践',template:'external',purpose:'了解工作',hours:1}),id:'private-task'}];
   const actorId=(await alice.request('/api/auth/me')).body.user.id;

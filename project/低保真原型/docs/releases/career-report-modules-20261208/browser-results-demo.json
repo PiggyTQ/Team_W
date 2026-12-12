@@ -1,0 +1,40 @@
+{
+  "results": [
+    {
+      "name": "demo Chinese desktop, keyboard, reload, legacy links and skill-tree return",
+      "geometry": {
+        "viewport": 1440,
+        "document": 1440,
+        "main": 1150,
+        "content": 1150
+      }
+    },
+    {
+      "name": "demo English 390px across all modules",
+      "geometry": [
+        {
+          "viewport": 390,
+          "document": 390,
+          "main": 390,
+          "content": 390
+        },
+        {
+          "viewport": 390,
+          "document": 390,
+          "main": 390,
+          "content": 390
+        },
+        {
+          "viewport": 390,
+          "document": 390,
+          "main": 390,
+          "content": 390
+        }
+      ]
+    },
+    {
+      "name": "empty recommendations and direct link to interest assessment"
+    }
+  ],
+  "pageErrors": []
+}

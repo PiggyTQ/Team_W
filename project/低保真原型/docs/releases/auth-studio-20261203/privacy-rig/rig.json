@@ -1,0 +1,28 @@
+{
+  "shoulderContinuity": {
+    "frames": 240,
+    "pinnedVertices": [
+      888,
+      888
+    ],
+    "pinnedDrift": 3.150094413062795e-08,
+    "jointStep": 0.12228626685157117,
+    "wristStep": 0.016563692532773386
+  },
+  "lensCoverage": [
+    {
+      "side": "left",
+      "covered": 9,
+      "centerCovered": true,
+      "fixedLengthReachError": 0
+    },
+    {
+      "side": "right",
+      "covered": 9,
+      "centerCovered": true,
+      "fixedLengthReachError": 0
+    }
+  ],
+  "meshCollisionRegressions": 0,
+  "motionCollisionRegressions": 0
+}

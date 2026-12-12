@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 565" role="img" aria-labelledby="title">
+  <title id="title">场景探索卡堆布局</title>
+  <rect width="1000" height="565" rx="18" fill="#fcf8f4"/>
+  <rect x="22" y="42" width="130" height="490" rx="14" fill="#fffdfa"/>
+  <rect x="173" y="117" width="802" height="423" rx="24" fill="#fffdf8" stroke="#e1e9f4"/>
+  <path d="M173 490c94-45 175 17 222 50H173zM712 540c99-64 179-54 263-115v115z" fill="#e9f2ff"/>
+  <rect x="406" y="153" width="328" height="247" rx="22" fill="#e0eafb" transform="rotate(-5 567 274)"/>
+  <rect x="421" y="169" width="328" height="242" rx="22" fill="#e1f3e7" transform="rotate(5 572 278)"/>
+  <rect x="409" y="165" width="328" height="246" rx="22" fill="#ede2f8" stroke="#cbb9dd"/>
+  <path d="M409 352h328v35a24 24 0 0 1-24 24H433a24 24 0 0 1-24-24z" fill="#fbf7ff"/>
+  <rect x="248" y="254" width="116" height="79" rx="25" fill="#e7eff9"/>
+  <rect x="778" y="254" width="116" height="79" rx="25" fill="#fff0c9"/>
+  <g font-family="Microsoft YaHei, sans-serif" fill="#173552">
+    <text x="40" y="68" font-size="17">测评进度</text>
+    <text x="40" y="493" font-size="17">场景探索</text>
+    <text x="175" y="65" font-size="25" font-weight="bold">哪些工作场景让你想去体验？</text>
+    <text x="175" y="95" font-size="15">左滑跳过，右滑收藏</text>
+    <g text-anchor="middle">
+      <text x="306" y="301" font-size="18">跳过</text>
+      <text x="836" y="301" font-size="18">收藏</text>
+      <text x="573" y="274" font-size="19">场景独立插画</text>
+      <text x="573" y="387" font-size="22" font-weight="bold">设计工作室</text>
+      <text x="573" y="446" font-size="15">左滑跳过，右滑收藏</text>
+      <text x="573" y="481" font-size="17">←   3 / 12   →</text>
+      <text x="573" y="514" font-size="14">收藏的场景</text>
+      <text x="913" y="510" font-size="14">芝识分子</text>
+    </g>
+  </g>
+</svg>

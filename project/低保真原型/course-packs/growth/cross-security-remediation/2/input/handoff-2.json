@@ -1,0 +1,15 @@
+{
+  "payload": {
+    "policyIds": [
+      "P-01",
+      "P-02",
+      "P-03"
+    ]
+  },
+  "consumerFeedback": {
+    "issue": {
+      "zh": "将交接输入的记录编号对应到本步输出。",
+      "en": "Reconcile the incoming record identifiers in this stage output."
+    }
+  }
+}

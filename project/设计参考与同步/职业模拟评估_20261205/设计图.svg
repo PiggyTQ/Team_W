@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 825" role="img" aria-label="能力评估入口、混合题型、实时分数与能力报告设计线框">
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei",sans-serif;fill:#26354a;font-size:16px} .title{font-size:25px;font-weight:700} .caption{font-size:13px;fill:#52637a}
+      .page{fill:#fff;stroke:#cdd6e1;stroke-width:1.5} .area{fill:#f1f4f8;stroke:#cdd6e1} .action{fill:#e5e9ef;stroke:#a5b1c0} .tile{fill:#e1e7ee;stroke:white;stroke-width:2}
+      .correct{fill:#1c6343} .incorrect{fill:#963a36} .code{font-family:Consolas,monospace}
+    </style>
+  </defs>
+  <rect width="1200" height="825" fill="#f7f9fc"/>
+  <rect class="page" x="24" y="24" width="1152" height="304" rx="18"/>
+  <text class="title" x="54" y="69">能力评估</text>
+  <rect class="action" x="1000" y="42" width="146" height="42" rx="11"/>
+  <text x="1041" y="69">能力评估</text>
+  <rect class="area" x="56" y="137" width="405" height="160" rx="15"/>
+  <text x="78" y="173">当前选择的技能</text><text class="caption" x="78" y="203">技能说明与当前状态</text>
+  <rect class="page" x="78" y="232" width="161" height="42" rx="8"/><text x="124" y="259">已掌握</text>
+  <rect class="page" x="251" y="232" width="183" height="42" rx="8"/><text x="306" y="259">未掌握</text>
+  <text x="616" y="110">职业选择</text><rect class="page" x="690" y="85" width="167" height="36" rx="8"/><text x="705" y="109">数据分析</text>
+  <text class="caption" x="874" y="109">已掌握 · 未掌握</text>
+  <g class="tile">
+    <rect x="616" y="137" width="118" height="54" rx="4"/><rect x="734" y="137" width="118" height="54" rx="4"/><rect x="852" y="137" width="118" height="54" rx="4"/>
+    <rect x="616" y="191" width="118" height="54" rx="4"/><rect x="734" y="191" width="118" height="54" rx="4"/><rect x="852" y="191" width="118" height="54" rx="4"/>
+    <rect x="616" y="245" width="118" height="54" rx="4"/><rect x="734" y="245" width="118" height="54" rx="4"/><rect x="852" y="245" width="118" height="54" rx="4"/>
+  </g>
+  <text x="645" y="170">表格处理</text><text x="778" y="170">SQL</text><text x="879" y="170">描述统计</text>
+  <g transform="translate(24 360)">
+    <rect class="page" width="370" height="435" rx="18"/>
+    <text class="title" x="24" y="46">能力评估</text>
+    <text class="caption" x="24" y="74">选择职业后开始答题</text>
+    <text x="24" y="117">职业选择</text><rect class="page" x="24" y="130" width="320" height="45" rx="9"/><text x="37" y="159">数据分析</text>
+    <rect class="area" x="24" y="192" width="320" height="112" rx="9"/>
+    <text x="37" y="220">9 道题 · 满分 90 分</text>
+    <text class="caption" x="37" y="248">单选、多选、数值填空、代码题</text>
+    <text class="caption" x="37" y="278">本次评估范围 · 对应职业的 9 项技能</text>
+    <rect class="action" x="24" y="335" width="320" height="43" rx="9"/><text x="149" y="363">开始评估</text>
+  </g>
+  <g transform="translate(415 360)">
+    <rect class="page" width="370" height="435" rx="18"/>
+    <rect class="area" x="24" y="24" width="320" height="69" rx="10"/>
+    <text x="37" y="50">人工智能</text><text class="caption" x="37" y="74">已答 1 / 9 题</text>
+    <text class="title correct" x="224" y="62">10 / 90</text>
+    <path d="M24 110h320" stroke="#d4deeb" stroke-width="5"/>
+    <path d="M24 110h36" stroke="#8ea5bd" stroke-width="5"/>
+    <text class="caption" x="24" y="137">第 1 / 9 题 · Python · 代码题</text>
+    <text x="24" y="165">补全标签标准化函数</text>
+    <rect class="area" x="24" y="182" width="320" height="70" rx="8"/>
+    <text class="code" x="36" y="209">def normalize_label(name):</text>
+    <text class="code" x="58" y="234">return ____</text>
+    <rect class="page" x="24" y="266" width="320" height="48" rx="8"/>
+    <text class="caption" x="36" y="295">填写横线处的代码</text>
+    <text class="caption correct" x="24" y="337">✓ 答对加分，数字放大变绿</text>
+    <text class="caption incorrect" x="24" y="360">× 答错时分数变红并左右晃动</text>
+    <text x="24" y="405">上一题</text><text x="275" y="405">确认答案</text>
+  </g>
+  <g transform="translate(806 360)">
+    <rect class="page" width="370" height="435" rx="18"/>
+    <text class="title" x="24" y="46">能力报告</text>
+    <rect class="area" x="24" y="68" width="320" height="56" rx="9"/>
+    <text x="37" y="102">总分 80 / 90</text><text class="caption" x="205" y="102">答对 8 / 9 题</text>
+    <rect class="page" x="24" y="138" width="320" height="72" rx="7"/>
+    <text x="37" y="163">各组技能表现</text><text class="caption" x="37" y="188">基础 3/3　核心 2/3　进阶 3/3</text>
+    <text class="caption" x="24" y="235">优先练习 · 错误分析</text>
+    <rect class="page" x="24" y="254" width="320" height="64" rx="7"/>
+    <text x="37" y="278">逐题解析</text><text class="caption" x="37" y="301">作答、参考答案与解析按需展开</text>
+    <rect class="action" x="24" y="345" width="320" height="44" rx="9"/><text x="118" y="373">查看更新后的拼图</text>
+  </g>
+</svg>

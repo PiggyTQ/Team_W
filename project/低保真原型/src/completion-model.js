@@ -2,6 +2,34 @@ import {uid,confirmed} from './model.js';
 import {profileSnapshotUnavailable} from './resume-content-model.js';
 import {claimSnapshotsUnavailable} from './reference-contract.js';
 export const defaultLearningStages=[{id:'prepare',name:'理解与准备'},{id:'practice',name:'小范围实践'},{id:'reflect',name:'复盘与表达'}];
+export const educationStages=Object.freeze({
+ primary:'小学',juniorHigh:'初中',seniorHigh:'高中阶段',associate:'专科',bachelor:'本科',master:'硕士',doctorate:'博士',
+});
+export const educationStageStatuses=Object.freeze({'':'未填写',studying:'在读',completed:'已完成'});
+export const higherEducationStatuses=Object.freeze({
+ '':'未填写',
+ 'bachelor-studying':'本科在读',
+ 'bachelor-completed':'本科已完成',
+ 'associate-studying':'专科在读',
+ 'associate-completed':'专科已完成',
+});
+export const educationEntryFields=Object.freeze({entry1:'学历1',entry2:'学历2',entry3:'学历3'});
+const legacyEducationStages={entry2:'master',entry3:'doctorate'};
+export function legacyEducationEntryLabels(selections={},entry){
+ if(entry==='entry1'){
+  const {higherEducation,bachelor,associate}=selections;
+  const value=higherEducation??(bachelor?'bachelor-'+bachelor:associate?'associate-'+associate:'');
+  return value?[higherEducationStatuses[value]]:[];
+ }
+ const stage=legacyEducationStages[entry], status=selections[stage];
+ return status?[educationStages[stage],educationStageStatuses[status]]:[];
+}
+export function educationEntryValue(selections, entry, formatLabel = label => label) {
+ return selections?.[entry] ?? legacyEducationEntryLabels(selections ?? {}, entry).map(formatLabel).join(' · ');
+}
+export function educationBackgroundNotes(selections, formatLabel) {
+ return Object.keys(educationEntryFields).map(id=>({id,summary:educationEntryValue(selections,id,formatLabel).trim()})).filter(row=>row.summary);
+}
 export const educationFacts=s=>(s.education||[]).filter(e=>e.status==='已确认');
 export function saveEducation(s,d){
  if(!d.school?.trim())throw Error('请填写学校；不清楚的其他信息可以留空。');

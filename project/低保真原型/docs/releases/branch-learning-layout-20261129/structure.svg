@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="540" viewBox="0 0 1120 540" role="img" aria-labelledby="title desc">
+  <title id="title">技能分支学习布局线框</title>
+  <desc id="desc">宽屏上分支路线在左，阅读和练习在右。窄屏上分支路线移到正文上方。</desc>
+  <style>
+    text { font: 16px "Microsoft YaHei", system-ui, sans-serif; fill: #272727 }
+    .heading { font-size: 20px; font-weight: 700 }
+    .caption { font-size: 14px; fill: #4f4f4f }
+    .frame { fill: #f4f4f4; stroke: #a6a6a6 }
+    .paper { fill: white; stroke: #bcbcbc }
+    .selected { fill: #e4e4e4; stroke: #9a9a9a }
+    .line { stroke: #bcbcbc; stroke-width: 4; stroke-linecap: round }
+  </style>
+  <rect width="1120" height="540" fill="#fff"/>
+  <text x="32" y="37" class="heading">可用宽度大于 900 px</text>
+  <rect class="frame" x="32" y="53" width="756" height="456" rx="12"/>
+  <rect class="paper" x="51" y="76" width="173" height="235" rx="10"/>
+  <text x="64" y="105" class="caption">前端开发</text>
+  <text x="64" y="131">性能与上线</text>
+  <text x="64" y="158" class="caption">本分支目标 · 0/3 已通过</text>
+  <text x="64" y="190">1　加载与交互体验</text>
+  <text x="64" y="220">2　浏览器内容安全</text>
+  <rect class="selected" x="59" y="229" width="157" height="32" rx="5"/>
+  <text x="64" y="251">3　上线验收与回归</text>
+  <text x="64" y="292" class="caption">整树总览</text>
+  <rect class="paper" x="242" y="76" width="528" height="107" rx="10"/>
+  <text x="260" y="106" class="heading">上线验收与回归</text>
+  <text x="260" y="135" class="caption">学完能做什么</text>
+  <path class="line" d="M260 153h242"/>
+  <rect class="selected" x="557" y="91" width="196" height="76" rx="8"/>
+  <text x="569" y="117" class="caption">独立练习产物</text>
+  <path class="line" d="M569 137h159"/>
+  <text x="244" y="216">学习与示范　　动手练习</text>
+  <rect class="paper" x="242" y="230" width="528" height="261" rx="10"/>
+  <rect class="selected" x="260" y="246" width="492" height="37" rx="6"/>
+  <text x="275" y="270" class="caption">概念与原理　　　　完整示范　　　　自己试一遍</text>
+  <text x="260" y="320" class="heading">本课讲解</text>
+  <path class="line" d="M260 341h410 M260 357h392 M260 373h265"/>
+  <rect class="selected" x="260" y="399" width="492" height="72" rx="6"/>
+  <text x="272" y="424" class="caption">案例材料、表格或练习输入按右栏铺开</text>
+  <path class="line" d="M272 443h420"/>
+  <text x="821" y="37" class="heading">可用宽度 900 px 及以下</text>
+  <rect class="frame" x="821" y="53" width="267" height="456" rx="12"/>
+  <rect class="paper" x="835" y="70" width="239" height="150" rx="8"/>
+  <text x="847" y="96">性能与上线</text>
+  <text x="847" y="120" class="caption">本分支目标 · 0/3 已通过</text>
+  <text x="847" y="146" class="caption">1　加载与交互体验</text>
+  <text x="847" y="169" class="caption">2　浏览器内容安全</text>
+  <rect class="selected" x="841" y="177" width="225" height="29" rx="5"/>
+  <text x="847" y="197" class="caption">3　上线验收与回归</text>
+  <rect class="paper" x="835" y="232" width="239" height="116" rx="8"/>
+  <text x="847" y="261" class="heading">上线验收与回归</text>
+  <text x="847" y="290" class="caption">学完能做什么</text>
+  <text x="847" y="322" class="caption">独立练习产物</text>
+  <text x="835" y="375" class="caption">学习与示范　　动手练习</text>
+  <rect class="paper" x="835" y="386" width="239" height="105" rx="8"/>
+  <text x="847" y="415">本课讲解</text>
+  <path class="line" d="M847 434h197 M847 451h183 M847 468h142"/>
+</svg>

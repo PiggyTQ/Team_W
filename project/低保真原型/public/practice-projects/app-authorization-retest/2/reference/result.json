@@ -1,0 +1,47 @@
+{
+  "rows": [
+    {
+      "id": "R-01",
+      "rule": "P-01",
+      "expected": "allowed",
+      "recorded": "allowed",
+      "matches": true
+    },
+    {
+      "id": "R-02",
+      "rule": "default-deny",
+      "expected": "denied",
+      "recorded": "allowed",
+      "matches": false
+    },
+    {
+      "id": "R-03",
+      "rule": "P-02",
+      "expected": "allowed",
+      "recorded": "allowed",
+      "matches": true
+    },
+    {
+      "id": "R-04",
+      "rule": "P-03",
+      "expected": "allowed",
+      "recorded": "allowed",
+      "matches": true
+    },
+    {
+      "id": "R-05",
+      "rule": "default-deny",
+      "expected": "denied",
+      "recorded": "denied",
+      "matches": true
+    },
+    {
+      "id": "R-06",
+      "rule": "default-deny",
+      "expected": "denied",
+      "recorded": "denied",
+      "matches": true
+    }
+  ],
+  "review": "needs-review"
+}

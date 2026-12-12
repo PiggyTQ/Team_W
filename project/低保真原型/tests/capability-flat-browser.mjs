@@ -2,7 +2,7 @@ import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {KEY, scenarioState} from '../src/model.js';
-import {capabilitySkills, puzzlePiecePath} from '../src/capability-puzzle-model.js';
+import {capabilitySkills, puzzleCell, puzzlePiecePath} from '../src/capability-puzzle-model.js';
 
 const origin = process.env.CAREER_PREVIEW_ORIGIN || 'http://127.0.0.1:5184';
 const output = 'checks/capability-flat-20261107', results = [], errors = [];
@@ -37,6 +37,24 @@ try{
     const icons=await page.locator('.capability-skill-icon svg').evaluateAll(elements=>elements.map(el=>el.innerHTML));
     assert.ok(new Set(icons).size>=6);
     for(const name of ['SQL','描述统计'])assert.equal(await piece(page,name).locator('.capability-piece-shape').evaluate(el=>getComputedStyle(el).fill),name==='SQL'?'rgb(247, 215, 124)':'rgb(148, 182, 214)');
+    const first=piece(page,'表格处理'), neighbor=piece(page,'SQL');
+    await page.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('.capability-piece[aria-pressed="true"] .capability-piece-visual')).transform).a>=1.139);
+    const seam=await first.evaluate((element,width)=>{
+      const shape=element.querySelector('.capability-piece-shape');
+      const point=new DOMPoint(width+4,25).matrixTransform(element.getScreenCTM());
+      return {
+        x:point.x,y:point.y,
+        overlaps:shape.isPointInFill(point.matrixTransform(shape.getScreenCTM().inverse())),
+        hit:document.elementFromPoint(point.x,point.y)?.closest('.capability-piece')?.dataset.capabilityId,
+      };
+    },puzzleCell.width);
+    assert.equal(seam.overlaps,true,'Check a point covered by the enlarged artwork');
+    assert.equal(seam.hit,'SQL','The neighboring piece owns its original pointer area');
+    await page.mouse.move(seam.x,seam.y);
+    await page.waitForFunction(()=>document.querySelector('.capability-piece:hover')?.dataset.capabilityId==='SQL');
+    assert.equal(await first.getAttribute('aria-pressed'),'true');
+    await page.mouse.click(seam.x,seam.y);
+    assert.equal(await neighbor.getAttribute('aria-pressed'),'true');
     const target=piece(page,'描述统计'),bounds=await target.boundingBox();await target.hover();
     await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.capability-piece[data-capability-id="描述统计"] .capability-piece-wash')).opacity)>.09);
     const hoverBounds=await target.boundingBox();assert.ok(Math.abs(bounds.y-hoverBounds.y)<.1);assert.ok(Math.abs(bounds.x-hoverBounds.x)<.1);

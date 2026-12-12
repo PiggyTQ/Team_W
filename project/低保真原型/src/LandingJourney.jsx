@@ -47,7 +47,7 @@ export function EntryDeck({link,Icon}) {
         <div className="problem-card-enter">{link(entry.to,`从${entry.label}开始 →`)}</div>
       </article>)}
     </div>
-    <p className="entry-deck-note" ref={note} aria-live="polite">{selected===null?'先选择一种情况，再通过卡片底部入口开始。':`已选：${entries[selected].label}。点卡牌底部入口继续，也可以换一张。`}<span>选择入口不会替你确定职业目标。</span></p>
+    <p className="entry-deck-note" ref={note} aria-live="polite">{selected===null?'先选择一种情况，再通过卡片底部入口开始。':`已选：${entries[selected].label}。点卡牌底部入口继续，也可以换一张。`}</p>
     <SceneRail/>
   </section>;
 }

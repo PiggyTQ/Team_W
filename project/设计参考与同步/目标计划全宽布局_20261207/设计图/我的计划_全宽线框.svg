@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 415" role="img" aria-labelledby="title">
+  <title id="title">我的计划全宽卡片桌面与窄屏线框</title>
+  <style>
+    text { font-family: "Microsoft YaHei", sans-serif; fill: #20252b; }
+    .caption { font-size: 14px; fill: #60656d; }
+    .title { font-size: 23px; font-weight: 700; }
+    .label { font-size: 15px; }
+    .count { font-size: 19px; font-weight: 700; }
+    .card { fill: #fff; stroke: #c7c9cc; }
+    .status { fill: #edf0f3; stroke: #b7bec6; }
+    .action { fill: #f5f6f7; stroke: #c7c9cc; }
+  </style>
+  <rect width="1120" height="415" fill="#f3f3f3"/>
+  <text x="24" y="34" class="caption">桌面</text>
+  <rect class="card" x="24" y="52" width="744" height="318" rx="16"/>
+  <text x="44" y="94" class="title">我的计划</text>
+  <g class="status">
+    <rect x="44" y="187" width="174" height="48" rx="6"/>
+    <rect x="228" y="187" width="174" height="48" rx="6"/>
+    <rect x="412" y="187" width="174" height="48" rx="6"/>
+  </g>
+  <g class="label">
+    <text x="56" y="217">待排期</text>
+    <text x="240" y="217">待行动</text>
+    <text x="424" y="217">待复查</text>
+  </g>
+  <g class="count" text-anchor="end">
+    <text x="206" y="218">—</text>
+    <text x="390" y="218">—</text>
+    <text x="574" y="218">—</text>
+  </g>
+  <rect class="action" x="44" y="306" width="146" height="44" rx="18"/>
+  <text x="117" y="333" text-anchor="middle" class="label">预览学习实践</text>
+  <circle cx="677" cy="211" r="65" fill="#f3f4f5" stroke="#d2d5d7"/>
+  <g fill="none" stroke="#454b52" stroke-width="4" stroke-linecap="round" transform="translate(0 52)">
+    <rect x="648" y="138" width="58" height="50" rx="5"/>
+    <path d="M659 130v16m36-16v16m-47 7h58m-46 12h7m9 0h7m9 0h7m-39 10h7m9 0h7"/>
+  </g>
+  <text x="798" y="34" class="caption">窄屏</text>
+  <rect class="card" x="798" y="52" width="298" height="338" rx="16"/>
+  <text x="816" y="94" class="title">我的计划</text>
+  <g class="status">
+    <rect x="816" y="114" width="262" height="48" rx="6"/>
+    <rect x="816" y="170" width="262" height="48" rx="6"/>
+    <rect x="816" y="226" width="262" height="48" rx="6"/>
+  </g>
+  <g class="label">
+    <text x="828" y="144">待排期</text>
+    <text x="828" y="200">待行动</text>
+    <text x="828" y="256">待复查</text>
+  </g>
+  <g class="count" text-anchor="end">
+    <text x="1066" y="145">—</text>
+    <text x="1066" y="201">—</text>
+    <text x="1066" y="257">—</text>
+  </g>
+  <rect class="action" x="816" y="294" width="146" height="44" rx="18"/>
+  <text x="889" y="321" text-anchor="middle" class="label">预览学习实践</text>
+</svg>

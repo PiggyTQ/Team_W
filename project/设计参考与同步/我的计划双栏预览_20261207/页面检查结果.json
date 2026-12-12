@@ -1,0 +1,666 @@
+{
+  "results": [
+    {
+      "name": "扁平基色与小波浪遮罩",
+      "status": "pass",
+      "styles": [
+        {
+          "background": "rgb(232, 241, 250)",
+          "image": "none",
+          "shadow": "none",
+          "perspective": "none",
+          "transform": "none",
+          "cover": "rgb(246, 223, 145)",
+          "coverImage": "none"
+        },
+        {
+          "background": "rgb(232, 241, 250)",
+          "image": "none",
+          "shadow": "none",
+          "perspective": "none",
+          "transform": "none",
+          "cover": "rgb(246, 223, 145)",
+          "coverImage": "none"
+        }
+      ],
+      "mask": {
+        "edges": [
+          305,
+          303,
+          302,
+          304,
+          307,
+          310,
+          311,
+          310,
+          308
+        ],
+        "amplitude": 9
+      }
+    },
+    {
+      "name": "我的计划独占总览模块",
+      "status": "pass",
+      "geometry": {
+        "module": {
+          "x": 304,
+          "y": 181,
+          "width": 1102,
+          "height": 318
+        },
+        "stage": {
+          "x": 304,
+          "y": 181,
+          "width": 1102,
+          "height": 318
+        },
+        "records": {
+          "x": 325,
+          "y": 258,
+          "width": 522,
+          "height": 160
+        },
+        "preview": {
+          "x": 863,
+          "y": 258,
+          "width": 522,
+          "height": 160
+        },
+        "cards": [
+          {
+            "x": 325,
+            "y": 258,
+            "width": 522,
+            "height": 48
+          },
+          {
+            "x": 325,
+            "y": 314,
+            "width": 522,
+            "height": 48
+          },
+          {
+            "x": 325,
+            "y": 370,
+            "width": 522,
+            "height": 48
+          }
+        ],
+        "icons": [
+          {
+            "x": 1276,
+            "y": 302,
+            "width": 72,
+            "height": 72
+          }
+        ],
+        "buttons": [
+          {
+            "x": 325,
+            "y": 434,
+            "width": 148,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "模块与蓝黄纹样",
+      "status": "pass",
+      "patterns": [
+        {
+          "id": "actions",
+          "tone": "blue",
+          "hidden": "true",
+          "focusable": "false",
+          "pointer": "none",
+          "shapeCount": 8,
+          "fill": "rgb(218, 231, 246)",
+          "contained": true
+        },
+        {
+          "id": "actions",
+          "tone": "yellow",
+          "hidden": "true",
+          "focusable": "false",
+          "pointer": "none",
+          "shapeCount": 8,
+          "fill": "rgb(249, 233, 178)",
+          "contained": true
+        },
+        {
+          "id": "progress",
+          "tone": "blue",
+          "hidden": "true",
+          "focusable": "false",
+          "pointer": "none",
+          "shapeCount": 8,
+          "fill": "rgb(218, 231, 246)",
+          "contained": true
+        },
+        {
+          "id": "progress",
+          "tone": "yellow",
+          "hidden": "true",
+          "focusable": "false",
+          "pointer": "none",
+          "shapeCount": 8,
+          "fill": "rgb(249, 233, 178)",
+          "contained": true
+        },
+        {
+          "id": "completed",
+          "tone": "blue",
+          "hidden": "true",
+          "focusable": "false",
+          "pointer": "none",
+          "shapeCount": 8,
+          "fill": "rgb(218, 231, 246)",
+          "contained": true
+        },
+        {
+          "id": "completed",
+          "tone": "yellow",
+          "hidden": "true",
+          "focusable": "false",
+          "pointer": "none",
+          "shapeCount": 8,
+          "fill": "rgb(249, 233, 178)",
+          "contained": true
+        }
+      ],
+      "footer": [
+        {
+          "before": "\"\"",
+          "after": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "三张状态卡独立推进与退回",
+      "status": "pass",
+      "samples": [
+        {
+          "id": "actions",
+          "sample": {
+            "duration": 600,
+            "start": -544,
+            "end": 0,
+            "offset": -272.002,
+            "counterOffset": 272.002,
+            "is2D": true,
+            "scaleX": 1,
+            "scaleY": 1,
+            "verticalOffset": 0,
+            "counterError": 0,
+            "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+          },
+          "reverse": {
+            "duration": 600,
+            "start": 0,
+            "end": -544,
+            "offset": -271.998,
+            "counterOffset": 271.998,
+            "is2D": true,
+            "scaleX": 1,
+            "scaleY": 1,
+            "verticalOffset": 0,
+            "counterError": 0,
+            "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+          }
+        },
+        {
+          "id": "progress",
+          "sample": {
+            "duration": 600,
+            "start": -544,
+            "end": 0,
+            "offset": -272.002,
+            "counterOffset": 272.002,
+            "is2D": true,
+            "scaleX": 1,
+            "scaleY": 1,
+            "verticalOffset": 0,
+            "counterError": 0,
+            "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+          },
+          "reverse": {
+            "duration": 600,
+            "start": 0,
+            "end": -544,
+            "offset": -271.998,
+            "counterOffset": 271.998,
+            "is2D": true,
+            "scaleX": 1,
+            "scaleY": 1,
+            "verticalOffset": 0,
+            "counterError": 0,
+            "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+          }
+        },
+        {
+          "id": "completed",
+          "sample": {
+            "duration": 600,
+            "start": -544,
+            "end": 0,
+            "offset": -272.002,
+            "counterOffset": 272.002,
+            "is2D": true,
+            "scaleX": 1,
+            "scaleY": 1,
+            "verticalOffset": 0,
+            "counterError": 0,
+            "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+          },
+          "reverse": {
+            "duration": 600,
+            "start": 0,
+            "end": -544,
+            "offset": -271.998,
+            "counterOffset": 271.998,
+            "is2D": true,
+            "scaleX": 1,
+            "scaleY": 1,
+            "verticalOffset": 0,
+            "counterError": 0,
+            "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+          }
+        }
+      ]
+    },
+    {
+      "name": "覆盖中切换与详情焦点返回",
+      "status": "pass"
+    },
+    {
+      "name": "真实状态清单及数量",
+      "status": "pass"
+    },
+    {
+      "name": "有目标但没有任务也可查看目标",
+      "status": "pass"
+    },
+    {
+      "name": "恰好三项任务时隐藏查看更多",
+      "status": "pass"
+    },
+    {
+      "name": "超过三项只预览前三项并可查看完整清单",
+      "status": "pass"
+    },
+    {
+      "name": "开始及完成行动时同步状态与数量",
+      "status": "pass"
+    },
+    {
+      "name": "键盘与快速移入移出",
+      "status": "pass"
+    },
+    {
+      "name": "中文窄桌面",
+      "status": "pass",
+      "geometry": {
+        "module": {
+          "x": 280,
+          "y": 237,
+          "width": 710,
+          "height": 350
+        },
+        "stage": {
+          "x": 280,
+          "y": 237,
+          "width": 710,
+          "height": 350
+        },
+        "records": {
+          "x": 299,
+          "y": 314,
+          "width": 328,
+          "height": 160
+        },
+        "preview": {
+          "x": 643,
+          "y": 314,
+          "width": 328,
+          "height": 192
+        },
+        "cards": [
+          {
+            "x": 299,
+            "y": 314,
+            "width": 328,
+            "height": 48
+          },
+          {
+            "x": 299,
+            "y": 370,
+            "width": 328,
+            "height": 48
+          },
+          {
+            "x": 299,
+            "y": 426,
+            "width": 328,
+            "height": 48
+          }
+        ],
+        "icons": [],
+        "buttons": [
+          {
+            "x": 299,
+            "y": 522,
+            "width": 148,
+            "height": 44
+          }
+        ]
+      },
+      "sample": {
+        "duration": 600,
+        "start": -350,
+        "end": 0,
+        "offset": -175.001,
+        "counterOffset": 175.001,
+        "is2D": true,
+        "scaleX": 1,
+        "scaleY": 1,
+        "verticalOffset": 0,
+        "counterError": 0,
+        "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+      }
+    },
+    {
+      "name": "英文窄桌面",
+      "status": "pass",
+      "geometry": {
+        "module": {
+          "x": 280,
+          "y": 237,
+          "width": 710,
+          "height": 350
+        },
+        "stage": {
+          "x": 280,
+          "y": 237,
+          "width": 710,
+          "height": 350
+        },
+        "records": {
+          "x": 299,
+          "y": 314,
+          "width": 328,
+          "height": 160
+        },
+        "preview": {
+          "x": 643,
+          "y": 314,
+          "width": 328,
+          "height": 192
+        },
+        "cards": [
+          {
+            "x": 299,
+            "y": 314,
+            "width": 328,
+            "height": 48
+          },
+          {
+            "x": 299,
+            "y": 370,
+            "width": 328,
+            "height": 48
+          },
+          {
+            "x": 299,
+            "y": 426,
+            "width": 328,
+            "height": 48
+          }
+        ],
+        "icons": [],
+        "buttons": [
+          {
+            "x": 299,
+            "y": 522,
+            "width": 148,
+            "height": 44
+          }
+        ]
+      },
+      "sample": {
+        "duration": 600,
+        "start": -350,
+        "end": 0,
+        "offset": -175.001,
+        "counterOffset": 175.001,
+        "is2D": true,
+        "scaleX": 1,
+        "scaleY": 1,
+        "verticalOffset": 0,
+        "counterError": 0,
+        "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+      }
+    },
+    {
+      "name": "宽桌面",
+      "status": "pass",
+      "geometry": {
+        "module": {
+          "x": 344,
+          "y": 181,
+          "width": 1542,
+          "height": 350
+        },
+        "stage": {
+          "x": 344,
+          "y": 181,
+          "width": 1542,
+          "height": 350
+        },
+        "records": {
+          "x": 365,
+          "y": 258,
+          "width": 742,
+          "height": 160
+        },
+        "preview": {
+          "x": 1123,
+          "y": 258,
+          "width": 742,
+          "height": 192
+        },
+        "cards": [
+          {
+            "x": 365,
+            "y": 258,
+            "width": 742,
+            "height": 48
+          },
+          {
+            "x": 365,
+            "y": 314,
+            "width": 742,
+            "height": 48
+          },
+          {
+            "x": 365,
+            "y": 370,
+            "width": 742,
+            "height": 48
+          }
+        ],
+        "icons": [],
+        "buttons": [
+          {
+            "x": 365,
+            "y": 466,
+            "width": 148,
+            "height": 44
+          }
+        ]
+      },
+      "sample": {
+        "duration": 600,
+        "start": -764,
+        "end": 0,
+        "offset": -382.002,
+        "counterOffset": 382.002,
+        "is2D": true,
+        "scaleX": 1,
+        "scaleY": 1,
+        "verticalOffset": 0,
+        "counterError": 0,
+        "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+      }
+    },
+    {
+      "name": "中文窄屏",
+      "status": "pass",
+      "geometry": {
+        "module": {
+          "x": 18,
+          "y": 274,
+          "width": 354,
+          "height": 522
+        },
+        "stage": {
+          "x": 18,
+          "y": 274,
+          "width": 354,
+          "height": 522
+        },
+        "records": {
+          "x": 37,
+          "y": 351,
+          "width": 316,
+          "height": 160
+        },
+        "preview": {
+          "x": 37,
+          "y": 523,
+          "width": 316,
+          "height": 192
+        },
+        "cards": [
+          {
+            "x": 37,
+            "y": 351,
+            "width": 316,
+            "height": 48
+          },
+          {
+            "x": 37,
+            "y": 407,
+            "width": 316,
+            "height": 48
+          },
+          {
+            "x": 37,
+            "y": 463,
+            "width": 316,
+            "height": 48
+          }
+        ],
+        "icons": [],
+        "buttons": [
+          {
+            "x": 37,
+            "y": 731,
+            "width": 148,
+            "height": 44
+          }
+        ]
+      },
+      "sample": {
+        "duration": 600,
+        "start": -338,
+        "end": 0,
+        "offset": -169.001,
+        "counterOffset": 169.001,
+        "is2D": true,
+        "scaleX": 1,
+        "scaleY": 1,
+        "verticalOffset": 0,
+        "counterError": 0,
+        "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+      }
+    },
+    {
+      "name": "英文窄屏",
+      "status": "pass",
+      "geometry": {
+        "module": {
+          "x": 18,
+          "y": 294,
+          "width": 354,
+          "height": 522
+        },
+        "stage": {
+          "x": 18,
+          "y": 294,
+          "width": 354,
+          "height": 522
+        },
+        "records": {
+          "x": 37,
+          "y": 371,
+          "width": 316,
+          "height": 160
+        },
+        "preview": {
+          "x": 37,
+          "y": 543,
+          "width": 316,
+          "height": 192
+        },
+        "cards": [
+          {
+            "x": 37,
+            "y": 371,
+            "width": 316,
+            "height": 48
+          },
+          {
+            "x": 37,
+            "y": 427,
+            "width": 316,
+            "height": 48
+          },
+          {
+            "x": 37,
+            "y": 483,
+            "width": 316,
+            "height": 48
+          }
+        ],
+        "icons": [],
+        "buttons": [
+          {
+            "x": 37,
+            "y": 751,
+            "width": 148,
+            "height": 44
+          }
+        ]
+      },
+      "sample": {
+        "duration": 600,
+        "start": -338,
+        "end": 0,
+        "offset": -169.001,
+        "counterOffset": 169.001,
+        "is2D": true,
+        "scaleX": 1,
+        "scaleY": 1,
+        "verticalOffset": 0,
+        "counterError": 0,
+        "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+      }
+    },
+    {
+      "name": "减少动态效果",
+      "status": "pass"
+    }
+  ],
+  "errors": []
+}

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {chromium} from '@playwright/test';
 import {localBusinessHarness} from './helpers/local-business-harness.mjs';
+import {signInAfterRegistration} from './helpers/auth-browser-fixture.mjs';
 const production=process.env.BACKEND_TEST_PRODUCTION==='1',out=path.resolve(process.env.BACKEND_TEST_OUTPUT||'checks/后端闭环_20261029'+(production?'/production':''));assert.ok(out.startsWith(path.resolve('checks')+path.sep));await fs.mkdir(out,{recursive:true});
 const report={localOnly:!production,production,syntheticDataOnly:true,realProviderCalls:0,checks:[],commandResponses:[],pageErrors:[],passed:false};let harness,browser,page,registered=false;
 const email=`backend-ui-${randomUUID()}@example.invalid`,password='Synthetic browser secret 2026!';
@@ -22,8 +23,9 @@ try{
   await context.route('**/*',route=>{const url=new URL(route.request().url());return ['http:','https:'].includes(url.protocol)&&url.origin!==harness.base?route.abort():route.continue();});
   page=await context.newPage();page.setDefaultTimeout(20000);page.on('pageerror',error=>report.pageErrors.push(error.message));
   page.on('response',async r=>{if(r.url().endsWith('/api/auth/register')&&r.status()===201)registered=true;if(r.url().endsWith('/api/commands')&&r.request().method()==='POST'){const data=r.request().postDataJSON();report.commandResponses.push({type:data.type,status:r.status(),code:(await r.json()).code||null});}});
-  await page.goto(harness.base+'/auth');await page.locator('.auth-submit:not(:disabled)').waitFor();await page.getByRole('button',{name:'注册',exact:true}).click();
-  await page.locator('#auth-email').fill(email);await page.locator('#auth-password').fill(password);await page.locator('[name=agree]').check();await page.locator('.auth-submit').click();await page.waitForURL(harness.base+'/app');registered=true;await saved();
+  await page.goto(harness.base+'/auth');await page.locator('.auth-submit:not(:disabled)').waitFor();await page.locator('.auth-switch button').click();
+  await page.locator('#auth-email').fill(email);await page.locator('#auth-password').fill(password);await page.locator('[name=agree]').check();await page.locator('.auth-submit').click();
+  await signInAfterRegistration(page,password);await page.waitForURL(harness.base+'/app');registered=true;await saved();
   const state=await snapshot(),owner=(await api('/api/auth/me')).body.user.id;
   const seeded=await api('/api/workspace',{method:'PUT',data:{actorId:owner,baseVersion:state.revision,mutationId:randomUUID(),state:{...state.state,onboard:true,budget:4,goal:'data',claims:[{id:'ui-claim',title:'合成 SQL 材料',text:'本人尝试过一次合成 SQL 练习；未独立核验。',contribution:'测试本人整理',skill:'SQL',version:1,status:'待确认'}]}}});assert.equal(seeded.status,200);
   await page.goto(harness.base+'/assessment?tab=原文确认');await saved();await page.getByRole('button',{name:'修正 / 确认此项',exact:true}).click();await page.locator('dialog[open]').getByRole('button',{name:'确认这一项并查看回执',exact:true}).click();await saved();assert.equal((await snapshot()).state.claims[0].status,'已确认');check('material confirmation goes through a server command and survives reload');
@@ -31,7 +33,7 @@ try{
   await page.goto(harness.base+'/plan');await saved();await page.getByRole('button',{name:'安排行动',exact:true}).click();
   const dialog=page.locator('dialog[open]');await dialog.getByLabel('行动标题',{exact:true}).fill('合成外部验证行动');
   const areas=dialog.locator('textarea');await areas.first().fill('核对一次有限范围的问题');
-  await dialog.getByRole('button',{name:'确认预算并创建任务',exact:true}).click();await saved();assert.ok((await snapshot()).state.tasks.some(task=>task.title==='合成外部验证行动'&&task.authority));check('existing task precheck creates a server-owned task with a receipt');
+  await dialog.getByRole('button',{name:'确认任务',exact:true}).click();await saved();assert.ok((await snapshot()).state.tasks.some(task=>task.title==='合成外部验证行动'&&task.authority));check('existing task precheck creates a server-owned task with a receipt');
   const created=await command('task.create',{draft:{title:'合成课程任务',template:'quality',purpose:'检查数据质量的局限',hours:1},confirmation:'CREATE_TASK'}),taskId=created.refs.taskId;
   await page.goto(harness.base+'/work/'+taskId+'?tab=尝试与反馈');await saved();await page.getByLabel('产物文本（每次提交形成独立版本）',{exact:true}).fill('合成测试产物：问题清单、处理理由与限制。');await page.getByLabel('本人贡献',{exact:true}).fill('测试本人整理、比对并记录限制');
   await page.getByRole('button',{name:'提交为 v1',exact:true}).click();await page.getByRole('button',{name:'记录本人自检（非实核）',exact:true}).click();await saved();let task=(await snapshot()).state.tasks.find(t=>t.id===taskId);assert.equal(task.attempts.length,1);assert.equal(task.attempts[0].result,'自检记录');check('artifact submission and self-check use separate atomic commands');

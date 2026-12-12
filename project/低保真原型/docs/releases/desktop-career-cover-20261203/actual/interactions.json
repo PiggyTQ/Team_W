@@ -1,0 +1,31 @@
+[
+  {
+    "control": "card 1",
+    "intent": "/careers?tab=%E6%AF%94%E8%BE%83"
+  },
+  {
+    "control": "card 2",
+    "intent": "/assessment?tab=%E8%B5%84%E6%96%99%E7%BB%8F%E5%8E%86"
+  },
+  {
+    "control": "card 3",
+    "intent": "/learning"
+  },
+  {
+    "control": "card 4",
+    "intent": "/reports"
+  },
+  {
+    "control": "primary",
+    "intent": "/assessment?tab=%E7%BB%BC%E5%90%88%E8%AF%84%E4%BC%B0"
+  },
+  {
+    "control": "project example",
+    "hash": "#case-study",
+    "inView": true
+  },
+  {
+    "control": "language switch",
+    "keyboard": true
+  }
+]

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>发布验证与交接 / Browser release handoff</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f5f6; color: #1e2a38; font: 15px/1.5 system-ui, sans-serif; }
+    main { width: min(730px, calc(100% - 26px)); margin: 18px auto; }
+    h1 { margin: 0 0 6px; font-size: 23px; }
+    p { margin: 6px 0 12px; }
+    section { background: white; border: 1px solid #bdc8d5; border-radius: 8px; padding: 14px; }
+    .controls, dl { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 9px; }
+    .controls { margin: 10px 0; }
+    dl { margin: 6px 0 10px; }
+    dl div { flex: 1 1 135px; padding: 8px; background: #f2f4f8; border-radius: 4px; }
+    dt { font-weight: 650; }
+    dd { margin: 4px 0 0; }
+    button, select, textarea { font: inherit; color: #1e2a38; border: 1px solid #718095; border-radius: 5px; }
+    button, select { min-height: 42px; padding: 6px 10px; }
+    button { background: #eaf0f8; }
+    button:disabled { opacity: .55; }
+    :focus-visible { outline: 3px solid #205aa4; outline-offset: 3px; }
+    label { display: block; margin-bottom: 4px; }
+    textarea { width: 100%; min-height: 72px; padding: 8px; resize: vertical; }
+    #fault { background: #fff4ee; border-left: 4px solid #a3533c; padding: 8px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>发布验证与交接 <span lang="en">/ Browser release handoff</span></h1>
+    <p>用本地合成数据核对告警和报名流程。 <span lang="en">Use local fixtures to compare technical and registration signals.</span></p>
+    <section aria-label="浏览器发布核对 / Browser release verification">
+      <label for="version">发布版本 / Release version</label>
+      <select id="version">
+        <option value="v1">v1 稳定 / Stable</option>
+        <option value="v2">v2 灰度 / Canary</option>
+        <option value="rollback">回退后复验 / Post-rollback</option>
+      </select>
+      <div class="controls">
+        <button id="probe" type="button">运行核对 / Run probe</button>
+        <button id="retry" type="button" hidden>重试本版本 / Retry this version</button>
+        <button id="rollback" type="button" disabled>切回稳定版本 / Switch to stable</button>
+      </div>
+      <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <p id="fault" role="alert" hidden>检查响应暂时不可用。<span lang="en">Probe unavailable. Retry this version.</span></p>
+      <dl id="metrics" aria-busy="false">
+        <div><dt>请求错误率 / Error rate</dt><dd id="rate">—</dd></div>
+        <div><dt>报名流程 / Registration</dt><dd id="registration">—</dd></div>
+        <div><dt>新增报名 / New records</dt><dd id="new-count">—</dd></div>
+      </dl>
+      <label for="draft">复现备注 / Reproduction notes</label>
+      <textarea id="draft" rows="2"></textarea>
+      <div class="controls">
+        <button id="record" type="button" disabled>记录交接 / Record handoff</button>
+      </div>
+      <label for="handoff">可复制的交接记录 / Handoff record</label>
+      <textarea id="handoff" rows="3" readonly></textarea>
+    </section>
+  </main>
+  <script>
+    const find = id => document.getElementById(id);
+    const version = find('version');
+    const status = find('status');
+    const probe = find('probe');
+    const retry = find('retry');
+    const rollback = find('rollback');
+    const record = find('record');
+
+    const maxError = 0.01;
+    // 与离线原任务相同的三组数字。额外模拟 v2 第一次探针不可用。
+    const fixtures = {
+      v1: {requests: 1000, errors: 5, business: true, newRecords: 0},
+      v2: {requests: 800, errors: 64, business: false, newRecords: 0},
+      rollback: {requests: 700, errors: 3, business: false, newRecords: 2}
+    };
+    let failedOnce = false;
+    function fakeProbe(selected) {
+      const willFail = selected === 'v2' && !failedOnce;
+      if (selected === 'v2') failedOnce = true;
+      return new Promise((resolve, reject) => setTimeout(() => {
+        if (willFail) reject(new Error('synthetic transport fault'));
+        else resolve(fixtures[selected]);
+      }, selected === 'v2' ? 115 : 45));
+    }
+
+    let sequence = 0;
+    let current = null;
+    function reset(text = '待核对 / Verification pending') {
+      sequence++;
+      current = null;
+      render('idle', text);
+    }
+
+    function render(state, text) {
+      status.textContent = text;
+      status.dataset.state = state;
+      const metrics = find('metrics');
+      metrics.setAttribute('aria-busy', String(state === 'loading'));
+      find('fault').hidden = state !== 'error';
+      retry.hidden = state !== 'error';
+      // 草稿与上次交接不随探针重绘；当前信号空白时禁止使用旧结果。
+      probe.disabled = state === 'loading';
+      rollback.disabled = !current || current.version === 'v1' || current.newRecords > 0;
+      record.disabled = !current;
+      find('rate').textContent = current ? (current.rate * 100).toFixed(2) + '%' : '—';
+      find('new-count').textContent = current?.newRecords ?? '—';
+      find('registration').textContent = current ? (current.business ? '通过 / Passed' : '失败 / Failed') : '—';
+    }
+
+    async function check() {
+      const selected = version.value;
+      const token = ++sequence;
+      current = null;
+      render('loading', '读取探针 / Reading probe');
+      try {
+        const observed = await fakeProbe(selected);
+        if (token !== sequence) return;
+        const rate = observed.errors / observed.requests;
+        const recovered = rate <= maxError && observed.business;
+        current = {...observed, version: selected, rate, recovered};
+        render(recovered ? 'pass' : 'hold', recovered
+          ? '双项通过 / Both checks passed'
+          : '继续处理 / Keep incident open');
+      } catch {
+        if (token !== sequence) return;
+        render('error', '探针待重试 / Retry pending');
+      }
+    }
+
+    function switchToStable() {
+      if (!current || current.version === 'v1' || current.newRecords > 0) return;
+      version.value = 'v1';
+      reset('已切换，需复验 / Switched; probe required');
+    }
+
+    function saveHandoff() {
+      if (!current) return;
+      const next = current.recovered ? '可提交联合复核 / Ready for joint review'
+        : '交后端复核报名 / Backend to verify registration';
+      find('handoff').value = [
+        'Version=' + current.version + '; requests=' + current.requests + '; errors=' + current.errors,
+        'Registration=' + (current.business ? 'passed' : 'failed') + '; new records=' + current.newRecords,
+        'Next: ' + next,
+        find('draft').value.trim()
+      ].filter(Boolean).join('\n');
+    }
+
+    version.addEventListener('change', () => reset());
+    probe.addEventListener('click', check);
+    retry.addEventListener('click', check);
+    rollback.addEventListener('click', switchToStable);
+    record.addEventListener('click', saveHandoff);
+    reset();
+  </script>
+</body>
+</html>

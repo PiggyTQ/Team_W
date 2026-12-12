@@ -1,4 +1,5 @@
 // Shared browser/server privacy contract. No credential or model configuration.
+import {matchesDiscussionKey} from './discussion-contract.js';
 export const AI_CONSENT_VERSION='deepseek-external-v1';
 const SCOPES=new Set(['职业原创知识','当前目标与计划','本人确认片段']);
 const record=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
@@ -24,8 +25,14 @@ export function hasExternalConsent(state) {
   return refs.every(ref=>state.claims.some(claim=>claim.id===ref.id&&claim.version===ref.version&&claim.status==='已确认'));
 }
 
+export function hasDiscussionExternalConsent(state,discussion,basis=discussion?.externalBasis) {
+  return hasExternalConsent(state)&&typeof basis==='string'&&!!basis&&discussion?.externalBasis===basis
+    &&discussion.externalGrantId===state.aiExternalConsent.grantId;
+}
+
 export function agentMessageAvailable(state,message) {
   if(!record(state)||!record(message))return false;
+  if(message.sourceDiscussion&&!matchesDiscussionKey(state,message.sourceDiscussion,message.sourceDiscussionKey))return false;
   const refs=message.claimRefs===undefined?[]:message.claimRefs;
   if(!Array.isArray(refs)||refs.some(ref=>!validRef(ref)))return false;
   const real=message.provider==='deepseek'||message.service==='deepseek'||record(message.agentResponse);
@@ -44,15 +51,19 @@ export function agentMessageAvailable(state,message) {
   return true;
 }
 
+export function agentResponseUsesKnowledge(response,scope){
+  if(response?.meta?.evidence)return response.meta.knowledgeUsed===true;
+  const cited=Array.isArray(response?.citations)&&response.citations.some(c=>c.sourceType==='approved_knowledge');
+  return cited||response?.meta?.knowledgeUsed===true
+    ||response?.meta?.knowledgeUsed===undefined&&Array.isArray(scope)&&scope.includes('职业原创知识')&&response?.meta?.providerCalled!==false;
+}
+
 export function agentKnowledgeAvailable(message,currentDigest){
   if(!record(message))return false;
   const response=message.agentResponse,real=message.provider==='deepseek'||record(response);
   if(!real||message.role==='user')return true;
   const explicit=Object.hasOwn(message,'sourceKnowledgeDigest');
-  const scopeUsesKnowledge=Array.isArray(message.scope)&&message.scope.includes('职业原创知识');
-  const cited=Array.isArray(response?.citations)&&response.citations.some(c=>c.sourceType==='approved_knowledge');
-  const used=explicit?message.sourceKnowledgeDigest!==null:cited||response?.meta?.knowledgeUsed===true
-    ||response?.meta?.knowledgeUsed===undefined&&scopeUsesKnowledge&&response?.meta?.providerCalled!==false;
+  const used=explicit?message.sourceKnowledgeDigest!==null:agentResponseUsesKnowledge(response,message.scope);
   if(!used)return true;
   const sourceDigest=explicit?message.sourceKnowledgeDigest:response?.knowledgeDigest;
   return typeof currentDigest==='string'&&/^[a-f0-9]{64}$/.test(currentDigest)&&sourceDigest===currentDigest;

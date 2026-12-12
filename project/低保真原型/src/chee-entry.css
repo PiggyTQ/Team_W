@@ -1,0 +1,119 @@
+html body #root > .app-header > .workspace-chee-entry {
+  display: inline-flex;
+  flex: none;
+  margin-inline-start: auto;
+}
+
+#learning-tutor-slot:empty,
+.workspace-chee-entry:has(#learning-tutor-slot:not(:empty)) > .chee-ask-button,
+#root:has(.skill-learning[data-study-step="check"]) > .app-header > .workspace-chee-entry {
+  display: none;
+}
+
+#learning-tutor-slot .learning-tutor-launcher {
+  display: inline-flex;
+  position: relative;
+}
+
+#learning-tutor-slot .learning-tutor-error {
+  position: absolute;
+  inset: calc(100% + 8px) 0 auto auto;
+  z-index: 3;
+  width: max-content;
+  max-width: min(260px, 90vw);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #fff9f3;
+  color: #983e26;
+}
+
+#root > .app-header .chee-ask-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 4px 15px 4px 10px;
+  color: #fff;
+  background: #143f63;
+  border: 1px solid #143f63;
+  border-radius: 16px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+#root > .app-header .chee-ask-button img { width: 24px; height: 24px; object-fit: contain; }
+#root > .app-header .chee-ask-button:hover { background: #20567f; }
+#root > .app-header .chee-ask-button[aria-expanded="true"] { color: #143f63; background: #e8f1fa; border-color: #9bbbd4; }
+#root > .app-header .chee-ask-button:focus-visible { outline: 2px solid #136899; outline-offset: 3px; }
+#root > .app-header .chee-ask-button:disabled { cursor: wait; opacity: .65; }
+
+@media (min-width: 721px) and (max-width: 1100px) {
+  html body #root:has(>#main.student-workspace) > .app-header:has(>.workspace-chee-entry) {
+    flex-wrap: nowrap;
+    gap: 9px;
+    padding: 10px 18px;
+  }
+  html body #root:has(>#main.student-workspace) > .app-header:has(>.workspace-chee-entry) > .brand { margin-inline-end: 0; }
+  html body #root#root#root#root#root > .app-header:has(>.workspace-chee-entry) > .workspace-search.global-search {
+    order: 0;
+    flex: 1 1 0;
+    width: auto;
+    gap: 8px;
+    padding-inline-start: 10px;
+  }
+  html body #root#root#root#root#root > .app-header:has(>.workspace-chee-entry) > .workspace-search > select {
+    flex-basis: 108px;
+    width: 108px;
+    padding-inline-start: 8px;
+  }
+  html[lang=en-US] body #root#root#root#root#root > .app-header:has(>.workspace-chee-entry) > .workspace-search > select {
+    flex-basis: 132px;
+    width: 132px;
+  }
+  html body #root#root#root#root#root > .app-header:has(>.workspace-chee-entry) > .workspace-search > .search-submit {
+    min-width: 62px;
+    padding-inline: 9px;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 850px) {
+  html body #root:has(>#main.student-workspace)> .app-header:has(>.workspace-chee-entry) > .brand {
+    width: clamp(44px, calc(var(--sidebar-size) - 42px), 120px);
+    flex: 0 0 clamp(44px, calc(var(--sidebar-size) - 42px), 120px);
+  }
+  #root > .app-header .chee-ask-button { padding-inline: 8px; gap: 4px; }
+}
+
+@media (max-width: 720px) {
+  html body #root:has(>#main.student-workspace) > .app-header:has(>.language-switch) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 44px 44px auto auto;
+    column-gap: 6px;
+    align-items: center;
+  }
+  html body #root:has(>#main.student-workspace) > .app-header > .brand { grid-area: 1 / 1; margin: 0; min-width: 0; }
+  html body #root:has(>#main.student-workspace) > .app-header > .workspace-mobile-nav { grid-area: 1 / 2; min-width: 44px; }
+  html body #root:has(>#main.student-workspace) > .app-header > .workspace-alert-button { grid-area: 1 / 3; width: 44px; }
+  html body #root:has(>#main.student-workspace) > .app-header > .language-switch { grid-area: 1 / 4; }
+  html body #root:has(>#main.student-workspace) > .app-header > .workspace-chee-entry { grid-area: 1 / 5; }
+  html body #root:has(>#main.student-workspace) > .app-header > .workspace-search { grid-area: 2 / 1 / 3 / -1; }
+  #root > .app-header .chee-ask-button { padding-inline: 8px; gap: 4px; }
+}
+
+@media (max-width: 520px) {
+  html body #root > .app-header > .brand .avemly-lockup { width: 100%; max-width: 92px; min-width: 0; }
+  html body #root > .app-header > .brand .chee-wordmark { width: 100%; }
+  html body #root > .app-header > .language-switch > button { min-width: 36px; padding-inline: 4px; }
+}
+
+@media (max-width: 420px) {
+  #root > .app-header .chee-ask-button { min-width: 44px; }
+  #root > .app-header .chee-ask-button > span { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  #root #main.workspace > .workspace-contextbar:has(.workspace-guide-trigger) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

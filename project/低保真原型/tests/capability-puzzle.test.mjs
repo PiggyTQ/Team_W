@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {careers, makeAnalysis, scenarioState} from '../src/model.js';
-import {capabilityMastery, capabilitySkills, setCapabilityMastery} from '../src/capability-puzzle-model.js';
+import {capabilityMastery, capabilityPuzzleState, capabilitySkills, setCapabilityMastery} from '../src/capability-puzzle-model.js';
 import {normalizePrototypeState} from '../src/storage-recovery-model.js';
+import {assessmentCareerFor} from '../src/profile-insights-model.js';
 
 test('each career uses its existing skill catalog and unknown careers fall back safely', () => {
   for (const career of careers) {
@@ -13,6 +14,18 @@ test('each career uses its existing skill catalog and unknown careers fall back 
   }
   assert.deepEqual(capabilitySkills('missing'), capabilitySkills('data'));
   assert.deepEqual(capabilitySkills('__proto__'), capabilitySkills('data'));
+});
+
+test('puzzle totals cover every piece for the selected assessment career', () => {
+  const preferences = {capabilityMastery:{HTML:true, CSS:false, SQL:true, '描述统计':'true', unknown:true}};
+  const counts = s => {
+    const {masteredCount, unmasteredCount, recordedCount} = capabilityPuzzleState(assessmentCareerFor(s).id, s.preferences);
+    return {masteredCount, unmasteredCount, recordedCount};
+  };
+  assert.deepEqual(counts({assessmentCareer:'frontend', goal:'data', preferences}), {masteredCount:1, unmasteredCount:8, recordedCount:2});
+  assert.deepEqual(counts({goal:'data', preferences}), {masteredCount:1, unmasteredCount:8, recordedCount:1});
+  assert.deepEqual(counts({goal:'ops', preferences}), {masteredCount:0, unmasteredCount:9, recordedCount:0});
+  assert.deepEqual(counts({}), {masteredCount:0, unmasteredCount:9, recordedCount:0});
 });
 
 test('confirmed materials never create mastery claims', () => {

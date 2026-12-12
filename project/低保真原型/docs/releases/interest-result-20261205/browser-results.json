@@ -1,0 +1,96 @@
+{
+  "browser": "Microsoft Edge",
+  "cases": [
+    {
+      "primary": "R",
+      "code": "REI",
+      "scores": {
+        "R": 100,
+        "I": 16,
+        "A": 8,
+        "S": 16,
+        "E": 24,
+        "C": 16
+      },
+      "paper": "rgb(255, 247, 238)",
+      "asset": "/mascot/interest-results/r.webp"
+    },
+    {
+      "primary": "I",
+      "code": "IER",
+      "scores": {
+        "R": 16,
+        "I": 100,
+        "A": 16,
+        "S": 16,
+        "E": 24,
+        "C": 8
+      },
+      "paper": "rgb(247, 251, 255)",
+      "asset": "/mascot/interest-results/i.webp"
+    },
+    {
+      "primary": "A",
+      "code": "ARS",
+      "scores": {
+        "R": 24,
+        "I": 8,
+        "A": 100,
+        "S": 24,
+        "E": 16,
+        "C": 8
+      },
+      "paper": "rgb(255, 250, 244)",
+      "asset": "/mascot/interest-results/a.webp"
+    },
+    {
+      "primary": "S",
+      "code": "SRI",
+      "scores": {
+        "R": 24,
+        "I": 16,
+        "A": 8,
+        "S": 100,
+        "E": 16,
+        "C": 16
+      },
+      "paper": "rgb(245, 252, 248)",
+      "asset": "/mascot/interest-results/s.webp"
+    },
+    {
+      "primary": "E",
+      "code": "ESR",
+      "scores": {
+        "R": 16,
+        "I": 8,
+        "A": 16,
+        "S": 24,
+        "E": 100,
+        "C": 16
+      },
+      "paper": "rgb(255, 253, 242)",
+      "asset": "/mascot/interest-results/e.webp"
+    },
+    {
+      "primary": "C",
+      "code": "CRI",
+      "scores": {
+        "R": 16,
+        "I": 16,
+        "A": 16,
+        "S": 16,
+        "E": 16,
+        "C": 100
+      },
+      "paper": "rgb(250, 251, 255)",
+      "asset": "/mascot/interest-results/c.webp"
+    }
+  ],
+  "verified": [
+    "All six themes, assets, score values and aligned tracks",
+    "Details drawer and retake",
+    "English desktop",
+    "Saving completed answers turns the start panel into the matching result and survives reload"
+  ],
+  "errors": []
+}

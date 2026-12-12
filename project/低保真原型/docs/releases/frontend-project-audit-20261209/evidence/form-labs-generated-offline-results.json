@@ -1,0 +1,28 @@
+[
+  {
+    "id": "accessible-form",
+    "starter": 0,
+    "reference": 6,
+    "native": {
+      "tab": true,
+      "enter": true,
+      "focusReturned": true,
+      "saveFocus": true,
+      "resumeFocus": true
+    },
+    "savedSource": true,
+    "outgoing": [],
+    "errors": []
+  },
+  {
+    "id": "cross-registration-service",
+    "starter": 1,
+    "reference": 4,
+    "native": {
+      "enter": true
+    },
+    "savedSource": true,
+    "outgoing": [],
+    "errors": []
+  }
+]

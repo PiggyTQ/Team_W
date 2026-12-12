@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy review · frontend handoff</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f2f5f8; color: #1c2f42; font: 1rem/1.55 system-ui, sans-serif; }
+  main { max-width: 44rem; margin: auto; padding: 1rem; }
+  section { margin-bottom: 1rem; border: 1px solid #c4d0dc; padding: clamp(.8rem, 3vw, 1.5rem); border-radius: .65rem; background: #fff; }
+  h1, h2 { margin: 0 0 .4rem; line-height: 1.25; }
+  p { margin: .4rem 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: .65rem 1.2rem; margin-top: .75rem; }
+  label { display: grid; flex: 1 1 12rem; gap: .25rem; min-width: 0; font-weight: 650; }
+  select, button { min-width: 0; min-height: 44px; padding: .45rem .65rem; border: 1px solid #7a8da0; border-radius: .4rem; color: inherit; background: #fff; font: inherit; }
+  button { color: #fff; background: #204b7b; cursor: pointer; }
+  :focus-visible { outline: 3px solid #2366a1; outline-offset: 3px; }
+  #policy-feedback { background: #eaf2fb; border-inline-start: 4px solid #41658a; padding: .5rem .65rem; }
+  #policy-feedback[data-decision="denied"] { color: #78231f; background: #fcf0ed; border-color: #b3564f; }
+  #fixture-view { overflow-wrap: anywhere; margin-top: .8rem; }
+</style>
+<main>
+  <section aria-labelledby="scenario-title">
+    <h1 id="scenario-title">Policy review · frontend handoff</h1>
+    <p>These controls select synthetic responses from a local fixture. Real authorization decisions belong to the service.</p>
+    <div class="controls">
+      <label for="actor-role">Simulated role
+        <select id="actor-role"><option value="reader">Reader</option><option value="reviewer">Reviewer</option><option value="unassigned">No assigned role</option></select>
+      </label>
+      <label for="record-class">Record category
+        <select id="record-class"><option value="team">Team record</option><option value="restricted">Restricted record</option></select>
+      </label>
+    </div>
+  </section>
+  <section aria-labelledby="result-title">
+    <h2 id="result-title">Record access</h2>
+    <p id="policy-feedback" role="status" aria-atomic="true"></p>
+    <div id="fixture-view"></div>
+    <p id="action-feedback" role="status" aria-atomic="true"></p>
+  </section>
+</main>
+<script>
+  const readyTeam = Object.freeze({
+    decision: 'allowed', title: 'Team coordination note',
+    summary: 'Synthetic schedule item. Confirm the checklist before the Friday handoff.', approval: false
+  });
+  const snapshots = Object.freeze({
+    reader: Object.freeze({team: readyTeam}),
+    reviewer: Object.freeze({
+      team: Object.freeze({...readyTeam, approval: true}),
+      restricted: Object.freeze({
+        decision: 'allowed', title: 'Restricted review note',
+        summary: 'Synthetic reviewer-only scope: observe the draft handoff.', approval: false
+      })
+    })
+  });
+  const byId = id => document.getElementById(id);
+  const role = byId('actor-role');
+  const category = byId('record-class');
+  const feedback = byId('policy-feedback');
+  const view = byId('fixture-view');
+  const actionFeedback = byId('action-feedback');
+
+  function fixtureResponse() {
+    return snapshots[role.value]?.[category.value] ?? {decision: 'denied'};
+  }
+
+  function showResponse(response) {
+    view.replaceChildren();
+    actionFeedback.textContent = '';
+    // Starter only handles the team example. Implement the supplied read decision
+    // for all records, keeping denial and clearing the previous view first.
+    const canRead = response.decision === 'allowed' && category.value === 'team';
+    feedback.dataset.decision = canRead ? 'allowed' : 'denied';
+    feedback.textContent = canRead ? 'Record available for this role.' : 'This role cannot view the selected record.';
+    if (!canRead) return;
+
+    const title = document.createElement('h3');
+    title.textContent = response.title;
+    title.id = 'visible-record-title';
+    const summary = document.createElement('p');
+    summary.textContent = response.summary;
+    summary.id = 'visible-record-summary';
+    view.append(title, summary);
+
+    // Add the simulated action only when the current response explicitly allows
+    // approval. Keep the decision and action feedback tied to the selected record.
+  }
+
+  const render = () => showResponse(fixtureResponse());
+  role.addEventListener('change', render);
+  category.addEventListener('change', render);
+  render();
+</script>
+</html>

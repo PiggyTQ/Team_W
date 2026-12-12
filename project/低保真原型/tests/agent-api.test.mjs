@@ -24,8 +24,10 @@ test('AI route uses real session/CSRF/account binding; scoped request is read-on
   const body={mode:'plan_simulation',message:'每周三小时如何安排？',baseVersion:0,scope:{confirmedClaims:false,currentPlan:true},context:{workspace:'U07',career:'data'}};
   assert.equal((await req('/api/agent/respond',{body})).status,401);
   await req('/api/auth/session');
-  const account=await req('/api/auth/register',{body:{email:'agent-fixture@example.com',password:'Test fixture 2026!',agree:true,termsVersion:AUTH_POLICY.termsVersion}});
-  assert.equal(account.status,201);
+  const credentials={email:'agent-fixture@example.com',password:'Test fixture 2026!'};
+  assert.equal((await req('/api/auth/register',{body:{...credentials,agree:true,termsVersion:AUTH_POLICY.termsVersion}})).status,201);
+  const account=await req('/api/auth/login',{body:credentials});
+  assert.equal(account.status,200);
   assert.equal((await req('/api/agent/respond',{body,headers:{'X-CSRF-Token':'bad'}})).status,403);
   assert.equal((await req('/api/agent/respond',{body,headers:{'X-Account-Id':'other-owner'}})).status,409);
   assert.equal((await req('/api/agent/respond',{body:{...body,owner:'victim'}})).status,400);

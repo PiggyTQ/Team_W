@@ -1,0 +1,541 @@
+{
+  "runtime": "v24.22.1",
+  "loops": [
+    {
+      "mode": "account",
+      "language": "zh",
+      "checks": [
+        "Welcome and three task links on the initial AI homepage",
+        "Shift+Enter newline and Enter to send simulated reply or save question, with a private opaque discussion URL",
+        "Discussion source chooser opens and closes at 390px",
+        "Explicit back returns to initial homepage, browser back and reload restore saved question",
+        "Saved discussion restores through history",
+        "New discussion is empty and has its own ID, task links open dedicated pages and return to homepage"
+      ],
+      "pass": true
+    },
+    {
+      "mode": "account",
+      "language": "en",
+      "checks": [
+        "Welcome and three task links on the initial AI homepage",
+        "Shift+Enter newline and Enter to send simulated reply or save question, with a private opaque discussion URL",
+        "Discussion source chooser opens and closes at 390px",
+        "Explicit back returns to initial homepage, browser back and reload restore saved question",
+        "Saved discussion restores through history",
+        "New discussion is empty and has its own ID, task links open dedicated pages and return to homepage"
+      ],
+      "pass": true
+    }
+  ],
+  "screenshots": [
+    "account-zh-1616x960.png",
+    "account-zh-2560x1100.png",
+    "account-zh-390x844.png",
+    "account-en-1616x960.png",
+    "account-en-2560x1100.png",
+    "account-en-390x844.png"
+  ],
+  "layouts": [
+    {
+      "label": "account-zh-1616x960",
+      "viewport": 1616,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "layout": {
+        "x": 324,
+        "y": 221.859375,
+        "width": 1254,
+        "height": 458.90625,
+        "right": 1578,
+        "bottom": 680.765625,
+        "overflow": false
+      },
+      "thread": {
+        "x": 324,
+        "y": 221.859375,
+        "width": 865.265625,
+        "height": 458.90625,
+        "right": 1189.265625,
+        "bottom": 680.765625,
+        "overflow": false
+      },
+      "log": {
+        "x": 325,
+        "y": 277.953125,
+        "width": 863.265625,
+        "height": 145,
+        "right": 1188.265625,
+        "bottom": 422.953125,
+        "overflow": false
+      },
+      "composer": {
+        "x": 325,
+        "y": 422.953125,
+        "width": 863.265625,
+        "height": 221.375,
+        "right": 1188.265625,
+        "bottom": 644.328125,
+        "overflow": false
+      },
+      "context": {
+        "x": 1214.34375,
+        "y": 221.859375,
+        "width": 363.65625,
+        "height": 231.828125,
+        "right": 1578,
+        "bottom": 453.6875,
+        "overflow": false
+      },
+      "action": null,
+      "back": {
+        "x": 324,
+        "y": 107.03125,
+        "width": 117.0625,
+        "height": 36,
+        "right": 441.0625,
+        "bottom": 143.03125,
+        "overflow": false
+      },
+      "focus": "BODY"
+    },
+    {
+      "label": "account-zh-2560x1100",
+      "viewport": 2560,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "layout": {
+        "x": 635,
+        "y": 223.828125,
+        "width": 1600,
+        "height": 458.90625,
+        "right": 2235,
+        "bottom": 682.734375,
+        "overflow": false
+      },
+      "thread": {
+        "x": 635,
+        "y": 223.828125,
+        "width": 1108,
+        "height": 458.90625,
+        "right": 1743,
+        "bottom": 682.734375,
+        "overflow": false
+      },
+      "log": {
+        "x": 636,
+        "y": 279.921875,
+        "width": 1106,
+        "height": 145,
+        "right": 1742,
+        "bottom": 424.921875,
+        "overflow": false
+      },
+      "composer": {
+        "x": 636,
+        "y": 424.921875,
+        "width": 1106,
+        "height": 221.375,
+        "right": 1742,
+        "bottom": 646.296875,
+        "overflow": false
+      },
+      "context": {
+        "x": 1771,
+        "y": 223.828125,
+        "width": 464,
+        "height": 231.828125,
+        "right": 2235,
+        "bottom": 455.65625,
+        "overflow": false
+      },
+      "action": null,
+      "back": {
+        "x": 635,
+        "y": 109,
+        "width": 117.0625,
+        "height": 36,
+        "right": 752.0625,
+        "bottom": 145,
+        "overflow": false
+      },
+      "focus": "BODY"
+    },
+    {
+      "label": "account-zh-1024x800",
+      "viewport": 1024,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "layout": {
+        "x": 284,
+        "y": 271.703125,
+        "width": 702,
+        "height": 714.734375,
+        "right": 986,
+        "bottom": 986.4375,
+        "overflow": false
+      },
+      "thread": {
+        "x": 284,
+        "y": 513.53125,
+        "width": 702,
+        "height": 458.90625,
+        "right": 986,
+        "bottom": 972.4375,
+        "overflow": false
+      },
+      "log": {
+        "x": 285,
+        "y": 569.625,
+        "width": 700,
+        "height": 145,
+        "right": 985,
+        "bottom": 714.625,
+        "overflow": false
+      },
+      "composer": {
+        "x": 285,
+        "y": 714.625,
+        "width": 700,
+        "height": 221.375,
+        "right": 985,
+        "bottom": 936,
+        "overflow": false
+      },
+      "context": {
+        "x": 284,
+        "y": 271.703125,
+        "width": 702,
+        "height": 227.828125,
+        "right": 986,
+        "bottom": 499.53125,
+        "overflow": false
+      },
+      "action": null,
+      "back": {
+        "x": 284,
+        "y": 158.609375,
+        "width": 117.0625,
+        "height": 36,
+        "right": 401.0625,
+        "bottom": 194.609375,
+        "overflow": false
+      },
+      "focus": "BODY"
+    },
+    {
+      "label": "account-zh-390x844",
+      "viewport": 390,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "layout": {
+        "x": 16,
+        "y": 352.421875,
+        "width": 358,
+        "height": 647.59375,
+        "right": 374,
+        "bottom": 1000.015625,
+        "overflow": false
+      },
+      "thread": {
+        "x": 16,
+        "y": 527.109375,
+        "width": 358,
+        "height": 458.90625,
+        "right": 374,
+        "bottom": 986.015625,
+        "overflow": false
+      },
+      "log": {
+        "x": 17,
+        "y": 583.203125,
+        "width": 356,
+        "height": 145,
+        "right": 373,
+        "bottom": 728.203125,
+        "overflow": false
+      },
+      "composer": {
+        "x": 17,
+        "y": 728.203125,
+        "width": 356,
+        "height": 221.375,
+        "right": 373,
+        "bottom": 949.578125,
+        "overflow": false
+      },
+      "context": {
+        "x": 16,
+        "y": 352.421875,
+        "width": 358,
+        "height": 160.6875,
+        "right": 374,
+        "bottom": 513.109375,
+        "overflow": false
+      },
+      "action": null,
+      "back": {
+        "x": 16,
+        "y": 195,
+        "width": 123.5,
+        "height": 36,
+        "right": 139.5,
+        "bottom": 231,
+        "overflow": false
+      },
+      "focus": "BODY"
+    },
+    {
+      "label": "account-en-1616x960",
+      "viewport": 1616,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "layout": {
+        "x": 324,
+        "y": 221.859375,
+        "width": 1254,
+        "height": 458.90625,
+        "right": 1578,
+        "bottom": 680.765625,
+        "overflow": false
+      },
+      "thread": {
+        "x": 324,
+        "y": 221.859375,
+        "width": 865.265625,
+        "height": 458.90625,
+        "right": 1189.265625,
+        "bottom": 680.765625,
+        "overflow": false
+      },
+      "log": {
+        "x": 325,
+        "y": 277.953125,
+        "width": 863.265625,
+        "height": 145,
+        "right": 1188.265625,
+        "bottom": 422.953125,
+        "overflow": false
+      },
+      "composer": {
+        "x": 325,
+        "y": 422.953125,
+        "width": 863.265625,
+        "height": 221.375,
+        "right": 1188.265625,
+        "bottom": 644.328125,
+        "overflow": false
+      },
+      "context": {
+        "x": 1214.34375,
+        "y": 221.859375,
+        "width": 363.65625,
+        "height": 231.828125,
+        "right": 1578,
+        "bottom": 453.6875,
+        "overflow": false
+      },
+      "action": null,
+      "back": {
+        "x": 324,
+        "y": 107.03125,
+        "width": 172.859375,
+        "height": 36,
+        "right": 496.859375,
+        "bottom": 143.03125,
+        "overflow": false
+      },
+      "focus": "BODY"
+    },
+    {
+      "label": "account-en-2560x1100",
+      "viewport": 2560,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "layout": {
+        "x": 635,
+        "y": 223.828125,
+        "width": 1600,
+        "height": 458.90625,
+        "right": 2235,
+        "bottom": 682.734375,
+        "overflow": false
+      },
+      "thread": {
+        "x": 635,
+        "y": 223.828125,
+        "width": 1108,
+        "height": 458.90625,
+        "right": 1743,
+        "bottom": 682.734375,
+        "overflow": false
+      },
+      "log": {
+        "x": 636,
+        "y": 279.921875,
+        "width": 1106,
+        "height": 145,
+        "right": 1742,
+        "bottom": 424.921875,
+        "overflow": false
+      },
+      "composer": {
+        "x": 636,
+        "y": 424.921875,
+        "width": 1106,
+        "height": 221.375,
+        "right": 1742,
+        "bottom": 646.296875,
+        "overflow": false
+      },
+      "context": {
+        "x": 1771,
+        "y": 223.828125,
+        "width": 464,
+        "height": 231.828125,
+        "right": 2235,
+        "bottom": 455.65625,
+        "overflow": false
+      },
+      "action": null,
+      "back": {
+        "x": 635,
+        "y": 109,
+        "width": 172.859375,
+        "height": 36,
+        "right": 807.859375,
+        "bottom": 145,
+        "overflow": false
+      },
+      "focus": "BODY"
+    },
+    {
+      "label": "account-en-1024x800",
+      "viewport": 1024,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "layout": {
+        "x": 284,
+        "y": 314.375,
+        "width": 702,
+        "height": 714.734375,
+        "right": 986,
+        "bottom": 1029.109375,
+        "overflow": false
+      },
+      "thread": {
+        "x": 284,
+        "y": 556.203125,
+        "width": 702,
+        "height": 458.90625,
+        "right": 986,
+        "bottom": 1015.109375,
+        "overflow": false
+      },
+      "log": {
+        "x": 285,
+        "y": 612.296875,
+        "width": 700,
+        "height": 145,
+        "right": 985,
+        "bottom": 757.296875,
+        "overflow": false
+      },
+      "composer": {
+        "x": 285,
+        "y": 757.296875,
+        "width": 700,
+        "height": 221.375,
+        "right": 985,
+        "bottom": 978.671875,
+        "overflow": false
+      },
+      "context": {
+        "x": 284,
+        "y": 314.375,
+        "width": 702,
+        "height": 227.828125,
+        "right": 986,
+        "bottom": 542.203125,
+        "overflow": false
+      },
+      "action": null,
+      "back": {
+        "x": 284,
+        "y": 158.609375,
+        "width": 172.859375,
+        "height": 36,
+        "right": 456.859375,
+        "bottom": 194.609375,
+        "overflow": false
+      },
+      "focus": "BODY"
+    },
+    {
+      "label": "account-en-390x844",
+      "viewport": 390,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "layout": {
+        "x": 16,
+        "y": 403.171875,
+        "width": 358,
+        "height": 672.34375,
+        "right": 374,
+        "bottom": 1075.515625,
+        "overflow": false
+      },
+      "thread": {
+        "x": 16,
+        "y": 602.609375,
+        "width": 358,
+        "height": 458.90625,
+        "right": 374,
+        "bottom": 1061.515625,
+        "overflow": false
+      },
+      "log": {
+        "x": 17,
+        "y": 658.703125,
+        "width": 356,
+        "height": 145,
+        "right": 373,
+        "bottom": 803.703125,
+        "overflow": false
+      },
+      "composer": {
+        "x": 17,
+        "y": 803.703125,
+        "width": 356,
+        "height": 221.375,
+        "right": 373,
+        "bottom": 1025.078125,
+        "overflow": false
+      },
+      "context": {
+        "x": 16,
+        "y": 403.171875,
+        "width": 358,
+        "height": 185.4375,
+        "right": 374,
+        "bottom": 588.609375,
+        "overflow": false
+      },
+      "action": null,
+      "back": {
+        "x": 16,
+        "y": 195,
+        "width": 182.859375,
+        "height": 36,
+        "right": 198.859375,
+        "bottom": 231,
+        "overflow": false
+      },
+      "focus": "BODY"
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "httpErrors": [],
+  "failures": []
+}

@@ -1,0 +1,102 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "real-design-question",
+      "passed": true,
+      "modelCalls": 1
+    }
+  ],
+  "calls": [
+    {
+      "marker": "设计兴趣通常可走向几个贴合方向：数据可视化设计，把分析结果做成人能读懂的图表与看板；产品体验设计（UX/UI），关注界面和信息组织；交互设计，偏重操作流程与反馈；品牌与视觉传达，偏重图形与版式。\n\n若你更想贴近数据侧，可从数据可视化和信息呈现入手，同时补一点数据分析基础，理解图表背后的指标含义。\n\n若你更想贴近技术实现，可了解前端里 CSS 与页面结构，设计稿转页面是常见衔接点。\n\n可以先做一个小尝试：挑一份公开数据，用离线工具画一张图或做三页看板，看看自己是享受选图形和排版，还是享受分析数字。\n\n你说的“设计”更接近视觉排版，还是交互与用户体验？",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 2208,
+        "completion_tokens": 299,
+        "total_tokens": 2507,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 2208
+      },
+      "meta": {
+        "providerCalled": true,
+        "configuredModel": "deepseek-flash",
+        "providerActualModel": "deepseek-flash",
+        "usage": {
+          "prompt_tokens": 2208,
+          "completion_tokens": 299,
+          "total_tokens": 2507,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 2208
+        },
+        "budget": {
+          "budgetId": "local-verification-20261201",
+          "currency": "CNY",
+          "limitMicroCny": 8000000,
+          "reservedMicroCny": 743860,
+          "remainingMicroCny": 7256140,
+          "reservations": 9,
+          "unreportedReservations": 0,
+          "model": "deepseek-flash",
+          "priceVersion": "deepseek-cn-peak-20261028-x2",
+          "priceValidUntil": "2027-01-01T00:00:00+08:00",
+          "inputMicroCnyPerToken": 4,
+          "outputMicroCnyPerToken": 16,
+          "inputTokenOverhead": 4096,
+          "policy": "cumulative_nonrefundable_reservations"
+        },
+        "responseOrigin": "model",
+        "playbook": "conversation",
+        "knowledgeUsed": true,
+        "evidence": {
+          "retrievedCount": 5,
+          "retrievedSentCount": 5,
+          "sentIds": [
+            "knowledge:foundation-SW_TEST-tasks-whole",
+            "knowledge:foundation-SW_FE-learning-whole",
+            "knowledge:course-log-chapter-3-whole",
+            "knowledge:foundation-DATA_ANALYST-learning-whole",
+            "knowledge:foundation-DATA_ENG-learning-whole"
+          ],
+          "citedIds": [
+            "knowledge:foundation-DATA_ANALYST-learning-whole",
+            "knowledge:foundation-SW_FE-learning-whole"
+          ]
+        },
+        "durationMs": 3907
+      }
+    }
+  ],
+  "responses": [
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "external": []
+}

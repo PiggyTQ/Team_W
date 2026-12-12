@@ -1,7 +1,10 @@
 import React,{useState} from 'react';
 import AssistantSymbol from './AssistantSymbols';
+import AssistantReply from './AssistantReply';
+import {ChatFileNames} from './ChatAttachments';
 import {agentMessageAvailable,agentKnowledgeAvailable} from './agent-contract.js';
 import {useAgentKnowledgeDigest} from './agent-knowledge-view';
+import {displayPublicText} from './i18n/render';
 
 const labels={fact:'原文引文',suggestion:'建议',question:'待补问题'};
 const strings=value=>Array.isArray(value)?value.filter(item=>typeof item==='string'):[];
@@ -26,7 +29,7 @@ function Citation({citation,index}){
   </section>;
 }
 
-export default function AgentMessage({s,message,onSave,onReport,saved=false}){
+export default function AgentMessage({s,message,onSave,onReport,saved=false,reading=false}){
   const [reportState,setReportState]=useState('');
   const m=message,assistant=m.role!=='user',real=m.provider==='deepseek',response=m.agentResponse;
   const digest=useAgentKnowledgeDigest(),privacyAvailable=agentMessageAvailable(s,m),available=privacyAvailable&&agentKnowledgeAvailable(m,digest);
@@ -38,19 +41,19 @@ export default function AgentMessage({s,message,onSave,onReport,saved=false}){
     <span className="chat-message-author">{assistant&&<AssistantSymbol name="identity" size={17}/>} {author}</span>
     <div className="chat-message-body">
       {!available?<p className="agent-retracted">{privacyAvailable?'知识版本尚未核对或已变化，此回答与缓存引用暂不展示。请重新核对知识后生成。':'引用或授权已变化，原消息与缓存依据已隐藏。请重新选择资料后提问。'}</p>:invalid?<p className="agent-retracted">回答记录格式不可用，未显示正文。请重新提问。</p>:<>
+        {!assistant&&<ChatFileNames names={m.attachmentNames}/>}
         {structured?<div className="agent-statements">{statements.map((row,index)=><section key={index} className={`agent-statement agent-statement-${row.kind}`}>
-          <h4>{labels[row.kind]}</h4><p translate="no">{row.text}</p>
-        </section>)}</div>:<p translate={real?'no':undefined}>{m.text}</p>}
+          <h4>{labels[row.kind]}</h4><AssistantReply text={row.text} statements={[row]}/>
+        </section>)}</div>:reading&&assistant?<AssistantReply text={displayPublicText(m.text)}/>:<p translate="no">{assistant&&!real?displayPublicText(m.text):m.text}</p>}
         {assistant&&<details className="agent-reference-details"><summary>引用与使用范围</summary>
           {structured?<>
-            {response.citations.length?response.citations.filter(c=>c&&typeof c.id==='string').map((citation,index)=><Citation key={citation.id} citation={citation} index={index}/>):<p>本次没有可展示的引用，不能据此认定职业要求或个人能力。</p>}
+            {response.citations.length?response.citations.filter(c=>c&&typeof c.id==='string').map((citation,index)=><Citation key={citation.id} citation={citation} index={index}/>):<p>本次回答暂无引用。</p>}
             <h4>局限与待核对</h4><ul className="agent-limitations">{strings(response.limitations).map((item,index)=><li key={index} translate="no">{item}</li>)}</ul>
-            <p>未生成可应用提议，业务操作仍需在原页面预览确认。</p>
-          </>:<p>原创职业示例 v1；不生成个人能力结论。</p>}
-          <p>本次范围：{strings(m.scope).join('、')}。私人反思默认排除。</p>
+          </>:<p>原创职业案例 v1</p>}
+          <p>本次范围：{strings(m.scope).join('、')}</p>
         </details>}
         {assistant&&onSave&&<button type="button" className="agent-save-note" disabled={saved} onClick={()=>onSave(m)}>{saved?'已保存为本人笔记':'保存回答为本人笔记'}</button>}
-        {structured&&onReport&&<details className="agent-answer-feedback"><summary>反馈这条回答</summary><p>反馈用于人工复核，不会自动成为知识或训练资料。</p>{['unsupported','unclear','useful'].map(category=><button type="button" key={category} disabled={reportState==='saving'||reportState==='saved'} onClick={async()=>{setReportState('saving');try{await onReport(category);setReportState('saved');}catch{setReportState('error');}}}>{category==='unsupported'?'依据不足':category==='unclear'?'不清楚':'有帮助'}</button>)}{reportState==='saved'&&<p role="status">反馈已保存，等待复核。</p>}{reportState==='error'&&<p role="alert">反馈保存失败，请稍后重试。</p>}</details>}
+        {structured&&onReport&&<details className="agent-answer-feedback"><summary>反馈这条回答</summary>{['unsupported','unclear','useful'].map(category=><button type="button" key={category} disabled={reportState==='saving'||reportState==='saved'} onClick={async()=>{setReportState('saving');try{await onReport(category);setReportState('saved');}catch{setReportState('error');}}}>{category==='unsupported'?'依据不足':category==='unclear'?'不清楚':'有帮助'}</button>)}{reportState==='saved'&&<p role="status">反馈已保存，等待复核。</p>}{reportState==='error'&&<p role="alert">反馈保存失败，请稍后重试。</p>}</details>}
       </>}
     </div>
   </article>;

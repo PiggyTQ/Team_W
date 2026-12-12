@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 3,
+  "projectId": "app-authorization-retest",
+  "version": 2,
+  "status": "frozen-local-delivery-candidate",
+  "files": [
+    {
+      "path": "assignment.en.md",
+      "bytes": 419,
+      "sha256": "0a432bc4e56b2c09b908399af0bc6dd93c82f94af9b3c883294beb77481ce8fd"
+    },
+    {
+      "path": "assignment.md",
+      "bytes": 449,
+      "sha256": "bd6190bcc7b685c0143d8fa9393a4e7dc5a68a36cff8f3478e912027cda527eb"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 95,
+      "sha256": "a447a699d27e6904cf1c99297842721d6802021c8355cbd1f66e13700f3e4fea"
+    },
+    {
+      "path": "input/dictionary.md",
+      "bytes": 349,
+      "sha256": "8d76c3568bbe4199b4f753baeb7242b7eb46ad663f31e6bbbb9aaf04cbd8a7a6"
+    },
+    {
+      "path": "input/fixture.json",
+      "bytes": 1357,
+      "sha256": "951856071f83a314d82b0a1d7a5ee74646d1e043b56c01c548dc7035e0eac3f9"
+    },
+    {
+      "path": "project.json",
+      "bytes": 3240,
+      "sha256": "1c76248f8538cd509187fb99e99d01a6515e6d75e3ea15500904d162d829b376"
+    },
+    {
+      "path": "project.zip",
+      "bytes": 6716,
+      "sha256": "c6c6132177e49ac7e65c98d878460732fbca7cf6e0175feef27aaa8eee7ebf94"
+    },
+    {
+      "path": "reference/artifact.json",
+      "bytes": 1295,
+      "sha256": "1325bf562b9524d8e9b2ab674946f4dcd9f7dc8e9769c65ffe1a36a99d020e35"
+    },
+    {
+      "path": "reference/counterexample.json",
+      "bytes": 305,
+      "sha256": "21f38ea0c7afde4af5ba87ecfb9077cacb63322535a00d9bb0762ba4d4863638"
+    },
+    {
+      "path": "reference/execution.json",
+      "bytes": 186,
+      "sha256": "ceeedfa6223190878f96873324827a2eddf42076d5380bbed326f3aca84cbf01"
+    },
+    {
+      "path": "reference/result.json",
+      "bytes": 877,
+      "sha256": "db9b8a9c6543b97e4ca89e8984a4e767fe4b0fe7fb8a70620b278d8104420e8a"
+    },
+    {
+      "path": "reference/solution.mjs",
+      "bytes": 594,
+      "sha256": "262b3aebd653e63b6f2f22c658384252b8baa045037542c28868421c2ea86500"
+    },
+    {
+      "path": "rubric.json",
+      "bytes": 425,
+      "sha256": "cb61828abf6b481028abcbbb03bd0aa3a98da27b2341c0efddec36e6c5f4fa58"
+    },
+    {
+      "path": "RUN.md",
+      "bytes": 366,
+      "sha256": "6418b9e08e260a52e8750663637da64c830892136a2030a78f5a6afc79f472b4"
+    },
+    {
+      "path": "sources.json",
+      "bytes": 380,
+      "sha256": "a76a223b8b83769e831c38d62b524ae0647fa3d9044fb98ebd0fe478cf1900f9"
+    },
+    {
+      "path": "verify.mjs",
+      "bytes": 719,
+      "sha256": "2e5123e0a48a3307af7fd4aebfd74b3cd43a552d8c7ad4dfe892542e31a62913"
+    }
+  ]
+}

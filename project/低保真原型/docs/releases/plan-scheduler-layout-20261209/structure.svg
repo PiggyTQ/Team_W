@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="610" viewBox="0 0 1260 610" role="img" aria-labelledby="title">
+ <title id="title">计划排期桌面与手机线框</title>
+ <style>text{fill:#282828;font:16px sans-serif}.small{fill:#616161;font-size:14px}.label{font-size:19px;font-weight:700}.page{fill:#f1f1f1}.panel{fill:white;stroke:#c7c7c7}.sub{fill:#f7f7f7;stroke:#d5d5d5}.rules{stroke:#d5d5d5;fill:none}.mark{fill:#dedede;stroke:#b7b7b7}</style>
+ <rect x="14" y="14" width="862" height="582" rx="18" class="page"/>
+ <text x="46" y="54" class="label">计划排期</text><text x="46" y="86" class="small">← 返回目标与行动计划</text><text x="723" y="86" class="small">排期同步到账户</text>
+ <rect x="46" y="104" width="798" height="410" rx="15" class="panel"/><path d="M322 104v410" class="rules"/>
+ <text x="65" y="144" class="label">计划清单</text><rect x="205" y="122" width="92" height="32" rx="6" class="mark"/><text x="218" y="144" class="small">＋ 新增计划</text>
+ <rect x="65" y="166" width="236" height="36" rx="7" class="sub"/><text x="79" y="189" class="small">待排期  2</text><text x="210" y="189" class="small">已排期  1</text>
+ <rect x="65" y="212" width="236" height="37" rx="7" class="panel"/><text x="80" y="235" class="small">搜索计划名称</text>
+ <rect x="65" y="266" width="236" height="56" rx="7" class="mark"/><text x="80" y="287">学习 CSS</text><text x="80" y="307" class="small">周目标 · 高优先级</text>
+ <text x="80" y="350">复盘学习材料</text><text x="80" y="373" class="small">行动任务 · 中优先级</text>
+ <text x="348" y="144" class="label">学习 CSS</text><text x="772" y="144" class="small">待排期</text>
+ <rect x="348" y="167" width="470" height="55" rx="7" class="sub"/><text x="362" y="190" class="small">周期</text><text x="362" y="210">周目标</text><text x="492" y="190" class="small">优先级</text><text x="492" y="210">高</text><text x="627" y="190" class="small">截止日期</text><text x="627" y="210">2026-12-13</text>
+ <text x="348" y="252" class="small">计划说明</text><text x="348" y="279" class="small">编辑计划   删除计划</text>
+ <rect x="348" y="299" width="470" height="182" rx="11" class="sub"/><text x="365" y="330" class="label">执行安排</text><text x="365" y="359" class="small">执行日期</text><text x="592" y="359" class="small">执行时间（可选）</text>
+ <rect x="365" y="369" width="208" height="34" rx="6" class="panel"/><rect x="592" y="369" width="208" height="34" rx="6" class="panel"/><rect x="701" y="426" width="99" height="36" rx="7" class="mark"/><text x="720" y="449" class="small">确认排期</text><text x="620" y="449" class="small">重置输入</text>
+ <rect x="46" y="533" width="798" height="38" rx="8" class="panel"/><text x="65" y="558" class="small">› 查看已入库职业资料、细分方向与实践建议</text>
+ <rect x="904" y="14" width="336" height="582" rx="18" class="page"/><text x="923" y="52" class="label">计划排期</text><text x="923" y="82" class="small">← 返回目标与行动计划</text>
+ <rect x="923" y="104" width="298" height="449" rx="14" class="panel"/><path d="M923 287h298" class="rules"/>
+ <text x="936" y="137" class="label">计划清单</text><text x="1127" y="136" class="small">＋ 新增计划</text>
+ <rect x="936" y="151" width="272" height="33" rx="6" class="sub"/><text x="950" y="175" class="small">待排期  2</text><text x="1080" y="175" class="small">已排期  1</text>
+ <rect x="936" y="193" width="272" height="32" rx="6" class="panel"/><text x="950" y="216" class="small">搜索计划名称</text>
+ <rect x="936" y="233" width="272" height="39" rx="6" class="mark"/><text x="950" y="258">学习 CSS</text>
+ <text x="936" y="325" class="label">学习 CSS</text><text x="1154" y="325" class="small">待排期</text><text x="936" y="352" class="small">周目标 · 截止日期 2026-12-13</text>
+ <rect x="936" y="366" width="272" height="166" rx="8" class="sub"/><text x="948" y="398" class="label">执行安排</text><text x="948" y="428" class="small">执行日期</text><rect x="948" y="437" width="248" height="27" rx="5" class="panel"/><text x="948" y="489" class="small">执行时间（可选）</text><rect x="948" y="497" width="248" height="26" rx="5" class="panel"/>
+ <text x="923" y="578" class="small">↓ 确认与相关资料随页面滚动可见</text>
+</svg>

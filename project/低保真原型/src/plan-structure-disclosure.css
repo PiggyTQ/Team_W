@@ -1,33 +1,3 @@
-#main.workspace .plan-structure-disclosure {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  margin: 20px 0 24px;
-}
-#main.workspace .plan-structure-disclosure > div {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  min-width: 0;
-}
-#main.workspace .plan-structure-disclosure p {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin: 0;
-  color: var(--muted, #606060);
-  font-size: 14px;
-  line-height: 1.8;
-}
-#main.workspace .plan-structure-disclosure button {
-  max-width: 100%;
-  min-height: 44px;
-  white-space: normal;
-}
 .plan-structure-drawer .information-drawer-content .phased-plan {
   margin: 0;
   padding: 0;
@@ -105,11 +75,4 @@
 }
 .plan-structure-drawer .information-drawer-content .phase-start li {
   margin: 8px 0;
-}
-@media (max-width: 640px) {
-  #main.workspace .plan-structure-disclosure,
-  #main.workspace .plan-structure-disclosure > div {
-    align-items: flex-start;
-    gap: 10px;
-  }
 }

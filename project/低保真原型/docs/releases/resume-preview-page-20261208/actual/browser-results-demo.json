@@ -1,0 +1,361 @@
+[
+  {
+    "name": "desktop-demo-zh",
+    "checks": [
+      "编辑器三个区块完整堆叠，原预览与三个旧操作已移除，文稿图标入口固定并避开流程栏",
+      "键盘打开独立页可看见当前姓名、通用目标和项目顺序，同时尊重未选的教育与联系方式",
+      "显式返回可继续编辑，目标、已确认联系资料和学历在预览刷新后继续保留",
+      "单项出处可打开项目原文，并返回预览定位原经历",
+      "预览页保存生成新版本并冻结选择与资料，编辑器版本列表可查看新旧版本",
+      "旧版简历仍按旧快照查看，浏览器打印动作和 TXT 下载均可用",
+      "旧版修订回到编辑区并带入快照中的材料，经同一文稿入口预览"
+    ],
+    "geometry": {
+      "editor": {
+        "viewport": [
+          1440,
+          1440,
+          1020
+        ],
+        "main": [
+          1150,
+          1150,
+          0
+        ],
+        "windowScroll": 0,
+        "anchor": {
+          "x": 1372,
+          "y": 883,
+          "width": 54,
+          "height": 54,
+          "right": 1426,
+          "bottom": 937
+        },
+        "linkFocus": false,
+        "linkPosition": "fixed",
+        "footer": {
+          "x": 280,
+          "y": 953,
+          "width": 1160,
+          "height": 67,
+          "right": 1440,
+          "bottom": 1020
+        },
+        "sections": [
+          {
+            "x": 304,
+            "y": 231,
+            "width": 1034,
+            "height": 476.421875,
+            "right": 1338,
+            "bottom": 707.421875
+          },
+          {
+            "x": 304,
+            "y": 729.421875,
+            "width": 1034,
+            "height": 247.84375,
+            "right": 1338,
+            "bottom": 977.265625
+          },
+          {
+            "x": 304,
+            "y": 999.265625,
+            "width": 1034,
+            "height": 479.40625,
+            "right": 1338,
+            "bottom": 1478.671875
+          }
+        ],
+        "editor": {
+          "x": 304,
+          "y": 231,
+          "width": 1034,
+          "height": 1247.671875,
+          "right": 1338,
+          "bottom": 1478.671875
+        },
+        "paper": null
+      },
+      "scrolledEditor": {
+        "viewport": [
+          1440,
+          1440,
+          1020
+        ],
+        "main": [
+          1150,
+          1150,
+          220
+        ],
+        "windowScroll": 0,
+        "anchor": {
+          "x": 1372,
+          "y": 883,
+          "width": 54,
+          "height": 54,
+          "right": 1426,
+          "bottom": 937
+        },
+        "linkFocus": false,
+        "linkPosition": "fixed",
+        "footer": {
+          "x": 280,
+          "y": 953,
+          "width": 1160,
+          "height": 67,
+          "right": 1440,
+          "bottom": 1020
+        },
+        "sections": [
+          {
+            "x": 304,
+            "y": 11,
+            "width": 1034,
+            "height": 476.421875,
+            "right": 1338,
+            "bottom": 487.421875
+          },
+          {
+            "x": 304,
+            "y": 509.421875,
+            "width": 1034,
+            "height": 247.84375,
+            "right": 1338,
+            "bottom": 757.265625
+          },
+          {
+            "x": 304,
+            "y": 779.265625,
+            "width": 1034,
+            "height": 479.40625,
+            "right": 1338,
+            "bottom": 1258.671875
+          }
+        ],
+        "editor": {
+          "x": 304,
+          "y": 11,
+          "width": 1034,
+          "height": 1247.671875,
+          "right": 1338,
+          "bottom": 1258.671875
+        },
+        "paper": null
+      },
+      "preview": {
+        "viewport": [
+          1440,
+          1440,
+          1020
+        ],
+        "main": [
+          1150,
+          1150,
+          0
+        ],
+        "windowScroll": 0,
+        "anchor": null,
+        "linkFocus": false,
+        "linkPosition": null,
+        "footer": null,
+        "sections": [],
+        "editor": null,
+        "paper": {
+          "x": 430,
+          "y": 195.390625,
+          "width": 850,
+          "height": 915.15625,
+          "right": 1280,
+          "bottom": 1110.546875
+        }
+      }
+    },
+    "pageErrors": [],
+    "modelRequests": [],
+    "externalRequests": [],
+    "passed": true
+  },
+  {
+    "name": "narrow-demo-en",
+    "checks": [
+      "编辑器三个区块完整堆叠，原预览与三个旧操作已移除，文稿图标入口固定并避开流程栏",
+      "390px 英文预览自动排版，页面没有横向溢出，文稿入口完整可操作"
+    ],
+    "geometry": {
+      "editor": {
+        "viewport": [
+          390,
+          390,
+          844
+        ],
+        "main": [
+          390,
+          390,
+          0
+        ],
+        "windowScroll": 0,
+        "anchor": {
+          "x": 334,
+          "y": 643,
+          "width": 46,
+          "height": 46,
+          "right": 380,
+          "bottom": 689
+        },
+        "linkFocus": false,
+        "linkPosition": "fixed",
+        "footer": {
+          "x": 0,
+          "y": 704.609375,
+          "width": 390,
+          "height": 139.390625,
+          "right": 390,
+          "bottom": 844
+        },
+        "sections": [
+          {
+            "x": 18,
+            "y": 452.390625,
+            "width": 298,
+            "height": 691.71875,
+            "right": 316,
+            "bottom": 1144.109375
+          },
+          {
+            "x": 18,
+            "y": 1158.109375,
+            "width": 298,
+            "height": 266.375,
+            "right": 316,
+            "bottom": 1424.484375
+          },
+          {
+            "x": 18,
+            "y": 1438.484375,
+            "width": 298,
+            "height": 649.515625,
+            "right": 316,
+            "bottom": 2088
+          }
+        ],
+        "editor": {
+          "x": 18,
+          "y": 452.390625,
+          "width": 298,
+          "height": 1635.609375,
+          "right": 316,
+          "bottom": 2088
+        },
+        "paper": null
+      },
+      "scrolledEditor": {
+        "viewport": [
+          390,
+          390,
+          844
+        ],
+        "main": [
+          390,
+          390,
+          0
+        ],
+        "windowScroll": 220,
+        "anchor": {
+          "x": 334,
+          "y": 643,
+          "width": 46,
+          "height": 46,
+          "right": 380,
+          "bottom": 689
+        },
+        "linkFocus": false,
+        "linkPosition": "fixed",
+        "footer": {
+          "x": 0,
+          "y": 704.609375,
+          "width": 390,
+          "height": 139.390625,
+          "right": 390,
+          "bottom": 844
+        },
+        "sections": [
+          {
+            "x": 18,
+            "y": 232.390625,
+            "width": 298,
+            "height": 691.71875,
+            "right": 316,
+            "bottom": 924.109375
+          },
+          {
+            "x": 18,
+            "y": 938.109375,
+            "width": 298,
+            "height": 266.375,
+            "right": 316,
+            "bottom": 1204.484375
+          },
+          {
+            "x": 18,
+            "y": 1218.484375,
+            "width": 298,
+            "height": 649.515625,
+            "right": 316,
+            "bottom": 1868
+          }
+        ],
+        "editor": {
+          "x": 18,
+          "y": 232.390625,
+          "width": 298,
+          "height": 1635.609375,
+          "right": 316,
+          "bottom": 1868
+        },
+        "paper": null
+      },
+      "preview": {
+        "viewport": [
+          390,
+          390,
+          844
+        ],
+        "main": [
+          390,
+          390,
+          0
+        ],
+        "windowScroll": 0,
+        "anchor": null,
+        "linkFocus": false,
+        "linkPosition": null,
+        "footer": null,
+        "sections": [],
+        "editor": null,
+        "paper": {
+          "x": 18,
+          "y": 441.171875,
+          "width": 354,
+          "height": 893.9375,
+          "right": 372,
+          "bottom": 1335.109375
+        }
+      }
+    },
+    "pageErrors": [],
+    "modelRequests": [],
+    "externalRequests": [],
+    "passed": true
+  },
+  {
+    "name": "empty-demo-zh",
+    "checks": [
+      "直接打开空成稿链接可以正常预览空态、返回编辑或定位对应栏目，且不会生成空版本"
+    ],
+    "pageErrors": [],
+    "modelRequests": [],
+    "externalRequests": [],
+    "passed": true
+  }
+]

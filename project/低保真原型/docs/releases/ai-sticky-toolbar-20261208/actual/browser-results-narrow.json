@@ -1,0 +1,156 @@
+{
+  "browser": "Microsoft Edge",
+  "testData": "isolated accounts with synthetic discussion data, no model requests",
+  "passes": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "unscrolled": {
+        "main": {
+          "x": 0,
+          "y": 169,
+          "width": 390,
+          "height": 4038.71875
+        },
+        "toolbar": {
+          "x": 0,
+          "y": 169,
+          "width": 390,
+          "height": 66.390625
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 169
+        },
+        "button": {
+          "x": 121,
+          "y": 180.1875,
+          "width": 44,
+          "height": 44
+        },
+        "bubble": {
+          "x": 60.484375,
+          "y": 257.390625,
+          "width": 311.515625,
+          "height": 80.9375
+        },
+        "horizontal": [
+          390,
+          390
+        ],
+        "scroll": 0,
+        "position": "sticky",
+        "background": "rgb(255, 253, 245)",
+        "backgroundImage": "none",
+        "backdrop": "assistant-paper-light"
+      },
+      "scrolled": {
+        "main": {
+          "x": 0,
+          "y": 89,
+          "width": 390,
+          "height": 4038.71875
+        },
+        "toolbar": {
+          "x": 0,
+          "y": 89,
+          "width": 390,
+          "height": 66.390625
+        },
+        "header": {
+          "x": 0,
+          "y": -80,
+          "width": 390,
+          "height": 169
+        },
+        "button": {
+          "x": 121,
+          "y": 100.1875,
+          "width": 44,
+          "height": 44
+        },
+        "bubble": {
+          "x": 60.484375,
+          "y": 177.390625,
+          "width": 311.515625,
+          "height": 80.9375
+        },
+        "horizontal": [
+          390,
+          390
+        ],
+        "scroll": 0,
+        "position": "sticky",
+        "background": "rgb(255, 253, 245)",
+        "backgroundImage": "none",
+        "backdrop": "assistant-paper-light"
+      },
+      "pixels": [
+        {
+          "name": "left-top",
+          "x": 3,
+          "y": 91,
+          "color": [
+            255,
+            253,
+            245,
+            255
+          ]
+        },
+        {
+          "name": "over-message",
+          "x": 195,
+          "y": 96,
+          "color": [
+            255,
+            253,
+            245,
+            255
+          ]
+        },
+        {
+          "name": "right-top",
+          "x": 386,
+          "y": 91,
+          "color": [
+            255,
+            253,
+            245,
+            255
+          ]
+        },
+        {
+          "name": "left-bottom",
+          "x": 3,
+          "y": 153,
+          "color": [
+            255,
+            253,
+            245,
+            255
+          ]
+        },
+        {
+          "name": "right-bottom",
+          "x": 386,
+          "y": 153,
+          "color": [
+            255,
+            253,
+            245,
+            255
+          ]
+        }
+      ],
+      "historyOpenedAndClosed": true,
+      "welcomeSameScope": true
+    }
+  ],
+  "errors": [],
+  "requests": []
+}

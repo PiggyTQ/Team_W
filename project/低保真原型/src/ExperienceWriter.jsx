@@ -24,7 +24,7 @@ export default function ExperienceWriter({draft,change,save,importFile}){
       <div className="experience-questions">{story.map((part,index)=>{const lens=lenses[part.key]??0;return <section className="experience-question" hidden={d.storyStep!==part.key} key={part.key} aria-label={part.field}>
        <label className="field"><span className="experience-question-title">{guide[part.key]}</span><small id={'experience-'+part.key+'-hint'}>{part.field}</small><textarea id={'experience-'+part.key} aria-label={displayText(part.field)} rows={4} required={part.key==='action'} value={d.guidedParts[part.key]} {...fieldProps('experience-'+part.key)} onChange={e=>patch({guidedParts:{[part.key]:e.target.value}})}/>{message('experience-'+part.key)}</label>
         <div className="experience-recall"><p>填写提示</p><div role="group" aria-label="选择填写提示">{part.lenses.map(([label],i)=><button type="button" key={label} aria-pressed={i===lens} onClick={()=>setLenses(x=>({...x,[part.key]:i}))}>{label}</button>)}</div><p className="experience-recall-hint" aria-live="polite">{part.lenses[lens][1]}</p></div>
-        <details className="experience-inline-example"><summary>查看填写示例</summary><p>{guide.example[index]}</p><small>虚构示例，仅供参考，不会填入你的记录。</small></details>
+        <details className="experience-inline-example"><summary>查看填写参考</summary><p>{guide.example[index]}</p></details>
       </section>;})}</div>
        <div className="experience-step-actions">{step>0&&<button type="button" onClick={()=>jump(experienceStorySteps[step-1].key)}>上一步</button>}{step<2?<button className="primary" type="button" onClick={advance}>{step===0?'下一步：填写具体行动 →':'下一步：填写结果与进展 →'}</button>:<p>结果与进展为选填；未完成时可记录当前进展。</p>}</div>
      </>:<label className="field experience-raw"><span>原文 / 实际经历（必填）</span><small id="experience-raw-hint">已有项目说明、工作笔记或简历原文，可以直接粘贴；先保留自己的说法。</small><textarea id="experience-raw" name="experience" aria-label={displayText('原文 / 实际经历（必填）')} rows={9} required value={d.rawText} {...fieldProps('experience-raw')} onChange={e=>patch({rawText:e.target.value,rawInitialized:true})}/>{message('experience-raw')}</label>}
@@ -35,7 +35,7 @@ export default function ExperienceWriter({draft,change,save,importFile}){
       <details className="experience-optional"><summary>补充本人贡献与关联技能（选填）</summary><label className="field"><span>我负责的部分（选填）</span><small id="experience-contribution-hint">团队项目只写自己负责的部分；不确定可以先留空，下一步再核对。</small><textarea rows={2} aria-label={displayText('我负责的部分（选填）')} aria-describedby="experience-contribution-hint" value={d.contribution} onChange={e=>patch({contribution:e.target.value})}/></label><SkillPicker allowUnknown draft={d} change={next=>patch(next)}/></details>
      </div>
    </div>
-    <footer>{errors.length>0&&<p role="alert" className="experience-error-summary">请补充必填项，已定位到第一处。已填内容已保留。</p>}<div><button className="primary" type="submit">保存并核对经历</button><p>保存为待确认记录后逐项核对原文，不代表能力已认证。</p></div><small>草稿自动保留在本机；不上传文件，不调用 AI。</small></footer>
+    <footer>{errors.length>0&&<p role="alert" className="experience-error-summary">请补充必填项，已定位到第一处。已填内容已保留。</p>}<div><button className="primary" type="submit">保存并核对经历</button><p>保存后逐项核对原文。</p></div><small>草稿自动保存在本机。</small></footer>
   </form>
  </section>;
 }

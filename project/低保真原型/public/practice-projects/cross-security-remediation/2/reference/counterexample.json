@@ -1,0 +1,10 @@
+{
+  "files": {
+    "result.json": "{\n  \"rows\": [],\n  \"review\": \"ready\"\n}\n",
+    "notes.md": "# Review notes\n\nReviewed R-01 to R-06 against P-01 to P-03 and the default denial. All supplied records align. Verify unmodeled roles separately.\n",
+    "stage-1.json": "{\n  \"policyIds\": [\n    \"P-01\",\n    \"P-02\",\n    \"P-03\"\n  ],\n  \"fallback\": \"default-deny\"\n}\n",
+    "stage-2.json": "{\n  \"corrected\": [\n    \"R-02\"\n  ],\n  \"recorded\": \"denied\"\n}\n",
+    "stage-3.json": "{\n  \"checked\": [\n    \"R-01\",\n    \"R-02\",\n    \"R-03\",\n    \"R-04\",\n    \"R-05\",\n    \"R-06\"\n  ],\n  \"decision\": \"ready\",\n  \"coverage\": \"supplied records only\"\n}\n",
+    "handoff.json": "{\n  \"revision\": 2,\n  \"stages\": [\n    {\n      \"from\": \"安全\",\n      \"to\": \"开发\",\n      \"inputDigest\": \"370b64b3c017add9f9d8ae37aceb4837883c743ca61894db0d2694329bb45c1a\",\n      \"feedbackCode\": \"REVIEW-01\",\n      \"feedback\": \"Keep the supplied scope and policy identifiers.\",\n      \"change\": \"Reconciled the handoff against the supplied records.\"\n    },\n    {\n      \"from\": \"开发\",\n      \"to\": \"测试/安全\",\n      \"inputDigest\": \"1d4c74b46de7e3d8fd6d55fc5ddf722cd7967daf07e2ac7f06b91c458fc27736\",\n      \"feedbackCode\": \"REVIEW-02\",\n      \"feedback\": \"Keep the supplied scope and policy identifiers.\",\n      \"change\": \"Reconciled the handoff against the supplied records.\"\n    },\n    {\n      \"from\": \"测试/安全\",\n      \"to\": \"业务负责人\",\n      \"inputDigest\": \"01a44ef63c59bcafa103b3c7a48ef6de3f808a41e2b4a55c61efc620d9c3f653\",\n      \"feedbackCode\": \"REVIEW-03\",\n      \"feedback\": \"Keep the supplied scope and policy identifiers.\",\n      \"change\": \"Reconciled the handoff against the supplied records.\"\n    }\n  ]\n}\n"
+  }
+}

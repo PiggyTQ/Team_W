@@ -17,7 +17,11 @@ test('private project API enforces session, CSRF and owner isolation, downloads 
  }};}
  const guest=actor();assert.equal((await guest.request('/api/resource-projects')).response.status,401);
  const alice=actor(),bob=actor(),password='Resource sample password 2026!';
- for(const [person,email] of [[alice,'alice-resource@example.com'],[bob,'bob-resource@example.com']]){await person.request('/api/auth/session');assert.equal((await person.request('/api/auth/register',{method:'POST',data:{email,password,agree:true,termsVersion:AUTH_POLICY.termsVersion}})).response.status,201);}
+ for(const [person,email] of [[alice,'alice-resource@example.com'],[bob,'bob-resource@example.com']]){
+  await person.request('/api/auth/session');
+  assert.equal((await person.request('/api/auth/register',{method:'POST',data:{email,password,agree:true,termsVersion:AUTH_POLICY.termsVersion}})).response.status,201);
+  assert.equal((await person.request('/api/auth/login',{method:'POST',data:{email,password}})).response.status,200);
+ }
  const bytes=Buffer.from('本人完成的项目文件\n'),upload={title:'独立完成的项目',description:'记录本人实际完成的结果',contribution:'本人实现',completed:true,file:{name:'项目成果.txt',size:bytes.length,base64:bytes.toString('base64')}};
  assert.equal((await alice.request('/api/resource-projects',{method:'POST',data:upload,headers:{'X-CSRF-Token':'wrong'}})).response.status,403);
  assert.equal((await alice.request('/api/resource-projects',{method:'POST',data:{...upload,actorId:bob.id}})).body.code,'ACCOUNT_CHANGED');

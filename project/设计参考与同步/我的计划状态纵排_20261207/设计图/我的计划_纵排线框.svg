@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 388" role="img" aria-labelledby="title">
+  <title id="title">我的计划状态入口纵排桌面与窄屏线框</title>
+  <style>
+    text { font-family: "Microsoft YaHei", sans-serif; fill: #20252b; }
+    .caption { font-size: 14px; fill: #60656d; }
+    .title { font-size: 23px; font-weight: 700; }
+    .label { font-size: 15px; }
+    .count { font-size: 19px; font-weight: 700; }
+    .card { fill: #fff; stroke: #c7c9cc; }
+    .status { fill: #edf0f3; stroke: #b7bec6; }
+    .action { fill: #f5f6f7; stroke: #c7c9cc; }
+    .calendar { fill: #f3f4f5; stroke: #d2d5d7; }
+    .calendar-mark { fill: none; stroke: #454b52; stroke-width: 4; stroke-linecap: round; }
+  </style>
+  <rect width="1120" height="388" fill="#f3f3f3"/>
+  <text x="24" y="34" class="caption">桌面</text>
+  <rect class="card" x="24" y="46" width="744" height="318" rx="16"/>
+  <text x="44" y="94" class="title">我的计划</text>
+  <g class="status">
+    <rect x="44" y="122" width="544" height="48" rx="6"/>
+    <rect x="44" y="178" width="544" height="48" rx="6"/>
+    <rect x="44" y="234" width="544" height="48" rx="6"/>
+  </g>
+  <g class="label">
+    <text x="56" y="152">待行动</text>
+    <text x="56" y="208">进行中</text>
+    <text x="56" y="264">已完成</text>
+  </g>
+  <g class="count" text-anchor="end">
+    <text x="576" y="153">—</text>
+    <text x="576" y="209">—</text>
+    <text x="576" y="265">—</text>
+  </g>
+  <rect class="action" x="44" y="300" width="146" height="44" rx="18"/>
+  <text x="117" y="327" text-anchor="middle" class="label">编辑计划</text>
+  <circle class="calendar" cx="676" cy="204" r="65"/>
+  <g class="calendar-mark">
+    <rect x="647" y="183" width="58" height="50" rx="5"/>
+    <path d="M658 175v16m36-16v16m-47 7h58m-46 12h7m9 0h7m9 0h7m-39 10h7m9 0h7"/>
+  </g>
+  <text x="798" y="34" class="caption">窄屏</text>
+  <rect class="card" x="798" y="46" width="298" height="318" rx="16"/>
+  <text x="816" y="94" class="title">我的计划</text>
+  <g class="status">
+    <rect x="816" y="122" width="262" height="48" rx="6"/>
+    <rect x="816" y="178" width="262" height="48" rx="6"/>
+    <rect x="816" y="234" width="262" height="48" rx="6"/>
+  </g>
+  <g class="label">
+    <text x="828" y="152">待行动</text>
+    <text x="828" y="208">进行中</text>
+    <text x="828" y="264">已完成</text>
+  </g>
+  <g class="count" text-anchor="end">
+    <text x="1066" y="153">—</text>
+    <text x="1066" y="209">—</text>
+    <text x="1066" y="265">—</text>
+  </g>
+  <rect class="action" x="816" y="300" width="146" height="44" rx="18"/>
+  <text x="889" y="327" text-anchor="middle" class="label">编辑计划</text>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 565" role="img" aria-label="从综合评估打开固定示例并查看推荐与依据">
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei",sans-serif;fill:#28394b;font-size:16px}
+      .title{font-size:23px;font-weight:700}.small{font-size:13px;fill:#536175}
+      .panel{fill:#fff;stroke:#c9d1d9}.card{fill:#f1f4f7;stroke:#cfd6df}
+    </style>
+  </defs>
+  <rect width="880" height="565" fill="#f7f8fa"/>
+  <rect class="panel" x="24" y="24" width="832" height="62" rx="11"/>
+  <text class="title" x="44" y="63">综合评估</text>
+  <rect class="card" x="693" y="35" width="145" height="40" rx="8"/>
+  <text x="716" y="61">查看固定示例</text>
+  <rect class="panel" x="24" y="105" width="832" height="432" rx="12"/>
+  <text class="small" x="695" y="142">返回我的综合评估</text>
+  <text class="title" x="46" y="176">综合评估示例</text>
+  <text class="small" x="46" y="200">使用预设的三项评估数据计算推荐</text>
+  <text x="46" y="244" font-weight="700">综合评估</text>
+  <g class="card">
+    <rect x="46" y="262" width="252" height="60" rx="8"/>
+    <rect x="314" y="262" width="252" height="60" rx="8"/>
+    <rect x="582" y="262" width="252" height="60" rx="8"/>
+    <rect x="46" y="372" width="252" height="86" rx="8"/>
+    <rect x="314" y="372" width="252" height="86" rx="8"/>
+    <rect x="582" y="372" width="252" height="86" rx="8"/>
+  </g>
+  <text x="63" y="286">背景评估</text><text class="small" x="63" y="307">已确认经历</text>
+  <text x="331" y="286">爱好评估</text><text class="small" x="331" y="307">兴趣代码</text>
+  <text x="599" y="286">能力评估</text><text class="small" x="599" y="307">技能掌握状态</text>
+  <text x="46" y="354" font-weight="700">职位推荐</text>
+  <text x="63" y="401">推荐职位</text><text class="small" x="63" y="428">经历、兴趣与技能依据</text>
+  <text x="331" y="401">推荐职位</text><text class="small" x="331" y="428">经历、兴趣与技能依据</text>
+  <text x="599" y="401">推荐职位</text><text class="small" x="599" y="428">经历、兴趣与技能依据</text>
+  <text class="small" x="46" y="501">向下查看固定经历、兴趣结果和可浏览的能力拼图</text>
+</svg>

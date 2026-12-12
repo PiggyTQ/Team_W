@@ -1,0 +1,20 @@
+{
+  "checks": [
+    "Empty comparison, draft carried to one / two / three selected careers, changing selection while drawer remains open",
+    "Close, reopen and reload recover comparison draft on isolated account",
+    "Direct section tab changes while sidebar is open",
+    "Drag a local file into the nonmodal desktop sidebar",
+    {
+      "width": 1024,
+      "mainWidth": 618,
+      "panelWidth": 319,
+      "mainRight": 704,
+      "panelLeft": 704,
+      "documentWidth": 1024
+    },
+    "English mobile modal and focus return",
+    "Course opens local Tutor; independent check has zero visible help launchers"
+  ],
+  "pageErrors": [],
+  "realModelCalls": 0
+}

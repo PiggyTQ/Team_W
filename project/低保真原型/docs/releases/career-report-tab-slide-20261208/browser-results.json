@@ -1,0 +1,99 @@
+{
+  "results": [
+    {
+      "case": "desktop direction, fixed tab bar, three-way interruption, direct jump, keyboard and disclosure state",
+      "forward": {
+        "time": 115,
+        "duration": 320,
+        "width": 1102,
+        "panes": [
+          {
+            "id": "ability-background",
+            "x": -909.69384765625,
+            "inert": true
+          },
+          {
+            "id": "interests",
+            "x": 192.30615234375,
+            "inert": false
+          }
+        ]
+      },
+      "reverse": {
+        "time": 115,
+        "duration": 320,
+        "width": 1102,
+        "panes": [
+          {
+            "id": "ability-background",
+            "x": -192.30615234375,
+            "inert": false
+          },
+          {
+            "id": "interests",
+            "x": 909.69384765625,
+            "inert": true
+          }
+        ]
+      },
+      "third": {
+        "time": 0,
+        "duration": 320,
+        "width": 1102,
+        "panes": [
+          {
+            "id": "ability-background",
+            "x": -746.2434692382812,
+            "inert": true
+          },
+          {
+            "id": "interests",
+            "x": 355.75653076171875,
+            "inert": true
+          },
+          {
+            "id": "recommendations",
+            "x": 1102,
+            "inert": false
+          }
+        ]
+      },
+      "geometry": {
+        "viewport": 1440,
+        "document": 1440,
+        "main": 1150,
+        "content": 1150
+      }
+    },
+    {
+      "case": "old details deep link, outer slide and browser Back"
+    },
+    {
+      "case": "390 px English and reduced-motion interruption",
+      "narrow": {
+        "time": 115,
+        "duration": 320,
+        "width": 354,
+        "panes": [
+          {
+            "id": "interests",
+            "x": -292.2247009277344,
+            "inert": true
+          },
+          {
+            "id": "recommendations",
+            "x": 61.775299072265625,
+            "inert": false
+          }
+        ]
+      },
+      "geometry": {
+        "viewport": 390,
+        "document": 390,
+        "main": 390,
+        "content": 390
+      }
+    }
+  ],
+  "pageErrors": []
+}

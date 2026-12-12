@@ -1,0 +1,21 @@
+{
+  "projectId": "retry-concurrency",
+  "version": 1,
+  "deliveryVersion": 2,
+  "materialManifestSha256": "871f813c53e4bc1432789cade3e8540f0195ea08fb75fc1950dce3857984c6d2",
+  "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+  "scope": "Frozen material and runnable local learning files.",
+  "replaces": {
+    "deliveryVersion": 1,
+    "sha256": "2b50a54bf70c8b164b0aeba843e5249dcaefbdf76adb61599adb00cc60f17204"
+  },
+  "sha256": "1400e46e1363a62b3ee0f5b1bc5442f50e48ceb3d050af0fe042f9a38888f889",
+  "bytes": 50915,
+  "files": 33,
+  "allExtractedMaterialHashesVerified": true,
+  "actualExtractedReference": {
+    "exit": 0,
+    "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"retry-concurrency\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:08.892Z\"}\n"
+  },
+  "originalMaterialVersionUnchanged": true
+}

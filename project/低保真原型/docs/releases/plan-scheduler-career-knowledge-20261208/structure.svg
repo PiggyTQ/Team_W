@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="410" viewBox="0 0 900 410" role="img" aria-labelledby="title">
+  <title id="title">计划排期职业资料入口线框 · 2026-12-08</title>
+  <rect width="900" height="410" fill="#f5f5f5"/>
+  <g font-family="Microsoft YaHei, sans-serif" fill="#292929">
+    <text x="24" y="42" font-size="24" font-weight="bold">计划排期</text>
+    <text x="24" y="73" font-size="14">← 返回目标与行动计划</text>
+    <rect x="24" y="106" width="302" height="266" rx="12" fill="white" stroke="#bcbcbc"/>
+    <text x="44" y="140" font-size="17" font-weight="bold">计划清单</text>
+    <path d="M44 164h260m-260 47h260m-260 47h260m-260 47h260" stroke="#d5d5d5"/>
+    <rect x="346" y="106" width="530" height="176" rx="12" fill="white" stroke="#bcbcbc"/>
+    <text x="366" y="140" font-size="17" font-weight="bold">排期详情</text>
+    <text x="366" y="181" font-size="14">执行日期</text>
+    <text x="623" y="181" font-size="14">执行时间（可选）</text>
+    <path d="M366 196h226m31 0h230" stroke="#d5d5d5"/>
+    <text x="366" y="250" font-size="14">确认排期　　　重置输入</text>
+    <rect x="346" y="298" width="530" height="58" rx="12" fill="white" stroke="#868686"/>
+    <text x="366" y="332" font-size="15">▸ 查看已入库职业资料、细分方向与实践建议</text>
+  </g>
+</svg>

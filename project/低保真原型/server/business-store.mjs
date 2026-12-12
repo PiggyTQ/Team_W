@@ -1,11 +1,16 @@
+import {importGrowthPack} from './practice-growth/library.mjs';
+import {fileURLToPath} from 'node:url';
 import {createHash,randomUUID} from 'node:crypto';
-import {fresh,learning,usedHours} from '../src/model.js';
+import {fresh,learning} from '../src/model.js';
+import {isPlanDate,isPlanTimeZone,planBudgetOverage} from '../src/plan-budget.js';
 import {normalizePrototypeState} from '../src/storage-recovery-model.js';
 import {ensureCourseSchema,createCourseLibrary} from './course-library.mjs';
 import {businessError} from './business-error.mjs';
 import {guardCommandRecords} from './business-commands.mjs';
 import {createPersonalContextStore} from './agent/personal-context.mjs';
 import {createResourceProjectStore} from './resource-project-store.mjs';
+import {isScheduleTime,normalizeAccountPlanRecords} from '../src/account-plan-records.js';
+import {guidedTask,normalizeProjectPractice} from '../src/practice-project-model.js';
 export {businessError} from './business-error.mjs';
 
 export const COLLECTIONS=Object.freeze({education:'education_records',claims:'experience_claims',tasks:'plan_tasks',reviews:'practice_reviews',reports:'career_reports',resumes:'resume_versions',jobs:'job_cards',events:'job_events',presets:'saved_searches',feedback:'feedback_tickets',conversations:'assistant_conversations',resumeImports:'resume_imports',aiNotes:'personal_notes',analysisHistory:'assessment_versions'});
@@ -19,11 +24,15 @@ function safeJSON(value,depth=0) {
     safeJSON(child,depth+1);
   }
 }
-export function canonicalWorkspace(input,userId,catalog) {
+function normalizeWorkspace(input,userId,catalog) {
   safeJSON(input);
   let state;try{state=normalizePrototypeState(input);}catch{throw businessError('INVALID_WORKSPACE');}
+  if(state.planRecords!==undefined){
+    try{state.planRecords=normalizeAccountPlanRecords(state.planRecords);}catch{throw businessError('INVALID_WORKSPACE');}
+  }
   for(const field of transient)delete state[field];
   if(!Number.isFinite(Number(state.budget))||Number(state.budget)<0||Number(state.budget)>168)throw businessError('INVALID_BUDGET');
+  if(!isPlanTimeZone(state.planTimeZone))throw businessError('INVALID_WORKSPACE');
   for(const key of ['version','profileVersion','planVersion'])if(!Number.isInteger(state[key])||state[key]<1)throw businessError('INVALID_WORKSPACE');
   for(const key of ['compare','favorites','learningFavorites'])if(state[key]&&(!Array.isArray(state[key])||state[key].some(x=>typeof x!=='string')))throw businessError('INVALID_WORKSPACE');
   for(const key of Object.keys(COLLECTIONS)) {
@@ -43,18 +52,24 @@ export function canonicalWorkspace(input,userId,catalog) {
     visiting.delete(id);done.add(id);
   };
   for(const task of state.tasks){
+    if(task.scheduleTime!==undefined&&task.scheduleTime!==''&&!(isScheduleTime(task.scheduleTime)&&isPlanDate(task.due)))throw businessError('INVALID_WORKSPACE');
     const recorded=task.recordedOnly===true&&task.mode==='recorded'&&task.template==='external'&&task.completed&&task.status==='完成'&&!!task.note?.trim();
     if(!Number.isFinite(Number(task.hours))||Number(task.hours)<0||Number(task.hours)===0&&!recorded||Number(task.hours)>168)throw businessError('INVALID_TASK_HOURS');
     const course=catalog?.get(task.template);
     if(course?.status==='placeholder')throw businessError('COURSE_NOT_READY',409);
-    if(course?.status==='published'){
-      task.courseVersion=task.courseVersion??course.content_version;
+    if(course?.versions?.length){
+      task.courseVersion=task.courseVersion??(course.versions.some(row=>row.version===1)?1:course.content_version);
       const version=course.versions?.find(row=>row.version===task.courseVersion);
       if(!version)throw businessError('COURSE_VERSION_UNAVAILABLE',409);
-      task.courseRef={id:task.template,version:version.version,packHash:version.pack_hash};
+      let instance=null;if(task.practiceInstance){instance=JSON.parse(version.instances||'[]').find(v=>v.id===task.practiceInstance);if(!instance)throw businessError('INVALID_PROJECT_INSTANCE',409);}
+      task.courseRef={id:task.template,version:version.version,packHash:version.pack_hash,...(instance?{instance:{id:instance.id,inputDigest:instance.inputDigest,ruleVersion:instance.ruleVersion,checker:instance.checker}}:{})};
       for(const [index,attempt]of task.attempts.entries()){
         if(attempt.version!==index+1||!attempt.text?.trim()||attempt.courseVersion!==undefined&&attempt.courseVersion!==task.courseVersion)throw businessError('INVALID_TASK_ATTEMPT');
         attempt.courseVersion=task.courseVersion;
+      }
+      if(task.projectPractice!==undefined) {
+        if(!guidedTask(task))throw businessError('INVALID_PROJECT_PRACTICE');
+        task.projectPractice=normalizeProjectPractice(task.projectPractice);
       }
       if(task.mode==='S2'&&(task.completed||task.status==='完成')){
         const last=task.attempts.at(-1);
@@ -66,20 +81,44 @@ export function canonicalWorkspace(input,userId,catalog) {
     visit(task.id);
     if(task.completed&&task.status!=='完成')throw businessError('INVALID_TASK_STATE');
   }
-  if(usedHours(state)>Number(state.budget))throw businessError('BUDGET_EXCEEDED',409);
   for(const [id,position]of Object.entries(state.reading)){
     const course=catalog?.get(id);if(course?.status==='placeholder')throw businessError('COURSE_NOT_READY',409);
-    if(course?.status==='published'){
-      if(!Number.isInteger(position.chapter)||position.chapter<0||position.chapter>=4)throw businessError('INVALID_READING_POSITION');
-      if(!course.versions.some(v=>v.version===position.version))throw businessError('COURSE_VERSION_UNAVAILABLE',409);
-      if(position.chapterId&&position.chapterId!==`${id}-chapter-${position.chapter+1}`)throw businessError('INVALID_READING_POSITION');
-      if(position.completed===true)throw businessError('INVALID_READING_POSITION');
+    if(course?.versions?.length){
+      const checkPosition=row=>{
+        if(!row||!Number.isInteger(row.chapter)||row.chapter<0||row.chapter>=(course.versions.find(v=>v.version===row.version)?.chapterCount??4)||row.completed===true||
+          row.chapterId&&row.chapterId!==`${id}-chapter-${row.chapter+1}`)throw businessError('INVALID_READING_POSITION');
+        if(!course.versions.some(v=>v.version===row.version))throw businessError('COURSE_VERSION_UNAVAILABLE',409);
+      };
+      checkPosition(position);
+      if(position.versions!==undefined){
+        if(!position.versions||typeof position.versions!=='object'||Array.isArray(position.versions)||
+          Object.keys(position.versions).length>course.versions.length)throw businessError('INVALID_READING_POSITION');
+        for(const [version,row] of Object.entries(position.versions)){
+          checkPosition(row);
+          if(String(row.version)!==version||row.versions!==undefined)throw businessError('INVALID_READING_POSITION');
+        }
+      }
     }
   }
   return state;
 }
 
-export function createBusinessStore(db,{now=Date.now}={}) {
+function validatePlanChange(previous,state) {
+  const previousTasks=new Map((previous?.tasks||[]).map(task=>[task.id,task]));
+  for(const task of state.tasks) {
+    const old=previousTasks.get(task.id);
+    if(task.due&&task.due!==old?.due&&!isPlanDate(task.due))throw businessError('INVALID_WORKSPACE');
+  }
+  if(planBudgetOverage(previous,state))throw businessError('BUDGET_EXCEEDED',409);
+}
+
+export function canonicalWorkspace(input,userId,catalog,previous) {
+  const state=normalizeWorkspace(input,userId,catalog);
+  validatePlanChange(previous,state);
+  return state;
+}
+
+export function createBusinessStore(db,{now=Date.now,allowLocalTrials=false}={}) {
   db.exec('PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON; PRAGMA busy_timeout=5000;');
   db.exec('CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY,name TEXT NOT NULL,applied_at INTEGER NOT NULL)');
   db.exec('BEGIN IMMEDIATE');
@@ -93,7 +132,7 @@ export function createBusinessStore(db,{now=Date.now}={}) {
         CREATE TABLE course_chapters(id TEXT PRIMARY KEY,course_id TEXT NOT NULL REFERENCES courses(id),ordinal INTEGER NOT NULL,title TEXT NOT NULL,body TEXT,status TEXT NOT NULL CHECK(status IN ('placeholder','draft','published','retired')),UNIQUE(course_id,ordinal));
         CREATE TABLE course_media(id TEXT PRIMARY KEY,course_id TEXT NOT NULL REFERENCES courses(id),chapter_id TEXT REFERENCES course_chapters(id),kind TEXT NOT NULL CHECK(kind='video'),url TEXT,duration_seconds INTEGER,status TEXT NOT NULL CHECK(status IN ('placeholder','draft','published','retired')));`);
       for(const table of Object.values(COLLECTIONS))db.exec(`CREATE TABLE ${table}(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,id TEXT NOT NULL,payload_json TEXT NOT NULL CHECK(json_valid(payload_json)),payload_hash TEXT NOT NULL,object_revision INTEGER NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,PRIMARY KEY(user_id,id));`);
-      for(const [position,unit] of learning.entries()) {
+      for(const [position,unit] of learning.filter(unit=>['quality','ai-eval','log','restore'].includes(unit.id)).entries()) {
         db.prepare('INSERT INTO courses(id,title,career_id,position,status) VALUES(?,?,?,?,?)').run(unit.id,unit.title,unit.career,position,'placeholder');
         for(const [index,title] of unit.chapters.entries())db.prepare('INSERT INTO course_chapters VALUES(?,?,?,?,?,?)').run(`${unit.id}-chapter-${index+1}`,unit.id,index+1,title,null,'placeholder');
         db.prepare('INSERT INTO course_media VALUES(?,?,?,?,?,?,?)').run(`${unit.id}-video`,unit.id,null,'video',null,null,'placeholder');
@@ -104,7 +143,8 @@ export function createBusinessStore(db,{now=Date.now}={}) {
   }catch(error){db.exec('ROLLBACK');throw error;}
   ensureCourseSchema(db,now);
   const personalContext=createPersonalContextStore(db,{now});
-  const courseLibrary=createCourseLibrary(db);
+  if(allowLocalTrials)importGrowthPack(db,fileURLToPath(new URL('../course-packs/growth/',import.meta.url)),{now});
+  const courseLibrary=createCourseLibrary(db,{allowLocalTrials});
   const resourceProjects=createResourceProjectStore(db,{now});
   const catalogMap=courseLibrary.map;
   function audit(userId,code,kind='workspace') {db.prepare('INSERT INTO security_events VALUES(?,?,?,?,?)').run(randomUUID(),userId,code,kind,now());}
@@ -117,7 +157,7 @@ export function createBusinessStore(db,{now=Date.now}={}) {
   }
   function save(userId,{state:input,baseVersion,mutationId},{auditCode='WORKSPACE_SAVED',trustedCommand=false}={}) {
     if(!Number.isInteger(baseVersion)||baseVersion<0||typeof mutationId!=='string'||!/^[-a-zA-Z0-9]{16,100}$/.test(mutationId))throw businessError('INVALID_REQUEST');
-    const state=canonicalWorkspace(input,userId,catalogMap()),payloadHash=digest(state);
+    const state=normalizeWorkspace(input,userId,catalogMap()),payloadHash=digest(state);
     const ownTransaction=!db.isTransaction;
     if(ownTransaction)db.exec('BEGIN IMMEDIATE');
     try {
@@ -125,7 +165,9 @@ export function createBusinessStore(db,{now=Date.now}={}) {
       if(duplicate){if(duplicate.payload_hash!==payloadHash)throw businessError('IDEMPOTENCY_MISMATCH',409);if(ownTransaction)db.exec('COMMIT');return {revision:duplicate.revision,duplicate:true};}
       const current=db.prepare('SELECT revision FROM account_workspaces WHERE user_id=?').get(userId)?.revision||0;
       if(current!==baseVersion)throw businessError('VERSION_CONFLICT',409,{currentVersion:current});
-      if(!trustedCommand)guardCommandRecords(read(userId).state,state);
+      const previous=read(userId).state;
+      validatePlanChange(previous,state);
+      if(!trustedCommand)guardCommandRecords(previous,state);
       const revision=current+1,settings={...state};
       for(const [key,table] of Object.entries(COLLECTIONS)){
         delete settings[key];
@@ -143,8 +185,8 @@ export function createBusinessStore(db,{now=Date.now}={}) {
       audit(userId,auditCode);if(ownTransaction)db.exec('COMMIT');return {revision,updatedAt:now()};
     }catch(error){if(ownTransaction)db.exec('ROLLBACK');throw error;}
   }
-  function catalog() {
-    return courseLibrary.catalog();
+  function catalog(options) {
+    return courseLibrary.catalog(options);
   }
   function records(userId,key,id) {
     if(!Object.hasOwn(COLLECTIONS,key))throw businessError('NOT_FOUND',404);const table=COLLECTIONS[key];
@@ -154,7 +196,7 @@ export function createBusinessStore(db,{now=Date.now}={}) {
   function clear(userId,baseVersion) {
     const snapshot=read(userId);if(snapshot.revision!==baseVersion)throw businessError('VERSION_CONFLICT',409,{currentVersion:snapshot.revision});
     const ownTransaction=!db.isTransaction;if(ownTransaction)db.exec('BEGIN IMMEDIATE');let result;
-    try{result=save(userId,{state:fresh(),baseVersion,mutationId:randomUUID()},{auditCode:'WORKSPACE_CLEARED'});resourceProjects.clear(userId);if(ownTransaction)db.exec('COMMIT');}catch(error){if(ownTransaction)db.exec('ROLLBACK');throw error;}
+    try{result=save(userId,{state:fresh(),baseVersion,mutationId:randomUUID()},{auditCode:'WORKSPACE_CLEARED',trustedCommand:true});resourceProjects.clear(userId);if(ownTransaction)db.exec('COMMIT');}catch(error){if(ownTransaction)db.exec('ROLLBACK');throw error;}
     if(!db.isTransaction)try{db.exec('PRAGMA wal_checkpoint(TRUNCATE)');}catch{console.warn('Database checkpoint deferred after committed workspace clear');}
     return {...result,state:fresh()};
   }

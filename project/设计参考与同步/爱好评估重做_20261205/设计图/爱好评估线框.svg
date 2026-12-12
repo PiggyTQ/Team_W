@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="674" viewBox="0 0 1000 674" role="img" aria-labelledby="title desc">
+  <title id="title">爱好评估实施前线框</title>
+  <desc id="desc">上方展示爱好评估模块的首次及完成状态。下方展示桌面竖向步骤栏及手机横向步骤条的答题页面。</desc>
+  <defs>
+    <pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="0.55" fill="#d5d5d5"/>
+    </pattern>
+    <style>
+      text { font-family: Arial, 'Microsoft YaHei', 'PingFang SC', sans-serif; fill: #222; }
+      .heading { font-size: 19px; font-weight: 700; }
+      .label { font-size: 14px; font-weight: 700; }
+      .body { font-size: 11px; }
+      .small { font-size: 9px; }
+      .muted { fill: #565656; }
+      .white { fill: #fff; }
+      .panel { fill: #fff; stroke: #bbb; }
+      .surface { fill: #f7f7f7; stroke: #ccc; }
+      .selected { fill: #e9e9e9; stroke: #303030; }
+      .button { fill: #323232; }
+      .rule { stroke: #bbb; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="674" fill="#f4f4f4"/>
+  <text x="32" y="40" class="heading">爱好评估实施前线框</text>
+
+  <text x="32" y="78" class="label">首次评估</text>
+  <rect x="32" y="91" width="452" height="96" rx="11" class="panel"/>
+  <rect x="216" y="123" width="84" height="32" rx="8" class="button"/>
+  <text x="258" y="143" class="body white" text-anchor="middle">测一测</text>
+
+  <text x="510" y="78" class="label">完成评估</text>
+  <rect x="510" y="91" width="458" height="96" rx="11" class="panel"/>
+  <text x="531" y="125" class="label">爱好评估结果</text>
+  <rect x="881" y="106" width="68" height="28" rx="7" class="surface"/>
+  <text x="915" y="124" class="body" text-anchor="middle">重测</text>
+  <rect x="531" y="144" width="328" height="8" rx="4" fill="#ddd"/>
+  <rect x="531" y="160" width="212" height="8" rx="4" fill="#e8e8e8"/>
+
+  <text x="32" y="229" class="label">桌面测评页</text>
+  <rect x="32" y="243" width="657" height="398" rx="10" class="panel"/>
+  <rect x="33" y="274" width="655" height="325" fill="url(#dots)"/>
+  <path d="M32 274h657M32 599h657" class="rule"/>
+  <text x="50" y="263" class="label">Chee</text>
+  <text x="670" y="262" class="small muted" text-anchor="end">退出测评</text>
+  <rect x="50" y="296" width="134" height="195" rx="9" class="panel"/>
+  <line x1="68" y1="320" x2="68" y2="461" class="rule"/>
+  <circle cx="68" cy="320" r="7" fill="#333"/>
+  <circle cx="68" cy="356" r="6" class="panel"/>
+  <circle cx="68" cy="391" r="6" class="panel"/>
+  <circle cx="68" cy="426" r="6" class="panel"/>
+  <circle cx="68" cy="461" r="6" class="panel"/>
+  <text x="83" y="324" class="body">活动兴趣</text>
+  <text x="83" y="360" class="body muted">工作风格</text>
+  <text x="83" y="395" class="body muted">情境选择</text>
+  <text x="83" y="430" class="body muted">技能评分</text>
+  <text x="83" y="465" class="body muted">场景探索</text>
+  <text x="208" y="312" class="heading">挑选喜欢的活动</text>
+  <text x="208" y="332" class="body muted">选出 3 项你愿意尝试的活动</text>
+  <rect x="208" y="348" width="462" height="217" rx="12" class="panel"/>
+  <circle cx="421" cy="369" r="8" class="selected"/>
+  <circle cx="439" cy="369" r="8" class="surface"/>
+  <circle cx="457" cy="369" r="8" class="surface"/>
+  <g class="surface">
+    <rect x="232" y="390" width="77" height="34" rx="6" class="selected"/>
+    <rect x="316" y="390" width="77" height="34" rx="6"/>
+    <rect x="400" y="390" width="77" height="34" rx="6"/>
+    <rect x="484" y="390" width="77" height="34" rx="6"/>
+    <rect x="568" y="390" width="77" height="34" rx="6"/>
+    <rect x="232" y="431" width="77" height="34" rx="6"/>
+    <rect x="316" y="431" width="77" height="34" rx="6"/>
+    <rect x="400" y="431" width="77" height="34" rx="6"/>
+    <rect x="484" y="431" width="77" height="34" rx="6"/>
+    <rect x="568" y="431" width="77" height="34" rx="6"/>
+    <rect x="232" y="472" width="77" height="34" rx="6"/>
+    <rect x="316" y="472" width="77" height="34" rx="6"/>
+    <rect x="400" y="472" width="77" height="34" rx="6"/>
+    <rect x="484" y="472" width="77" height="34" rx="6"/>
+    <rect x="568" y="472" width="77" height="34" rx="6"/>
+  </g>
+  <text x="439" y="534" class="body muted" text-anchor="middle">活动卡片区示意</text>
+  <text x="51" y="626" class="body">上一步</text>
+  <text x="359" y="626" class="body muted" text-anchor="middle">已选 1 / 3</text>
+  <rect x="598" y="608" width="73" height="25" rx="6" class="surface"/>
+  <text x="634" y="625" class="body muted" text-anchor="middle">下一步</text>
+
+  <text x="719" y="229" class="label">手机测评页</text>
+  <rect x="719" y="243" width="249" height="398" rx="10" class="panel"/>
+  <rect x="720" y="274" width="247" height="325" fill="url(#dots)"/>
+  <path d="M719 274h249M719 599h249" class="rule"/>
+  <text x="735" y="263" class="label">Chee</text>
+  <text x="952" y="262" class="small muted" text-anchor="end">退出测评</text>
+  <line x1="753" y1="296" x2="934" y2="296" class="rule"/>
+  <circle cx="753" cy="296" r="7" fill="#333"/>
+  <circle cx="798" cy="296" r="6" class="panel"/>
+  <circle cx="843" cy="296" r="6" class="panel"/>
+  <circle cx="888" cy="296" r="6" class="panel"/>
+  <circle cx="934" cy="296" r="6" class="panel"/>
+  <text x="735" y="336" class="heading">挑选喜欢的活动</text>
+  <text x="735" y="355" class="body muted">选出 3 项你愿意尝试的活动</text>
+  <rect x="735" y="370" width="217" height="195" rx="9" class="panel"/>
+  <circle cx="825" cy="388" r="7" class="selected"/>
+  <circle cx="843" cy="388" r="7" class="surface"/>
+  <circle cx="861" cy="388" r="7" class="surface"/>
+  <g class="surface">
+    <rect x="747" y="406" width="61" height="32" rx="5" class="selected"/>
+    <rect x="813" y="406" width="61" height="32" rx="5"/>
+    <rect x="879" y="406" width="61" height="32" rx="5"/>
+    <rect x="747" y="443" width="61" height="32" rx="5"/>
+    <rect x="813" y="443" width="61" height="32" rx="5"/>
+    <rect x="879" y="443" width="61" height="32" rx="5"/>
+    <rect x="747" y="480" width="61" height="32" rx="5"/>
+    <rect x="813" y="480" width="61" height="32" rx="5"/>
+    <rect x="879" y="480" width="61" height="32" rx="5"/>
+  </g>
+  <text x="843" y="542" class="body muted" text-anchor="middle">活动卡片区示意</text>
+  <text x="735" y="626" class="body">上一步</text>
+  <text x="843" y="626" class="body muted" text-anchor="middle">1 / 3</text>
+  <rect x="891" y="608" width="61" height="25" rx="6" class="surface"/>
+  <text x="921" y="625" class="body muted" text-anchor="middle">下一步</text>
+</svg>

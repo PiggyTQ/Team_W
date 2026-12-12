@@ -1,0 +1,3731 @@
+{
+  "skills": [
+    {
+      "career": "frontend",
+      "skill": "responsive-css",
+      "bankVersion": "2026-11-28.1",
+      "title": [
+        "响应式布局的新情境检验",
+        "Responsive layout in new situations"
+      ],
+      "scope": [
+        "依据给定HTML/CSS预测并修正布局；本题库不声称已经在用户浏览器执行CSS。",
+        "Predict and repair supplied HTML/CSS layouts; this bank does not claim to execute CSS in the learner browser."
+      ],
+      "sources": [
+        {
+          "id": "grid",
+          "publisher": "W3C",
+          "title": "CSS Grid Layout Module Level 2",
+          "url": "https://www.w3.org/TR/css-grid/",
+          "reviewedOn": "2026-11-28"
+        },
+        {
+          "id": "min-width",
+          "publisher": "MDN",
+          "title": "min-width",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/min-width",
+          "reviewedOn": "2026-11-28"
+        },
+        {
+          "id": "container",
+          "publisher": "Chrome for Developers",
+          "title": "CSS Layouts and Responsive Design",
+          "url": "https://developer.chrome.com/docs/modern-web-guidance/guides/css/css-layout",
+          "reviewedOn": "2026-11-28"
+        },
+        {
+          "id": "image",
+          "publisher": "MDN",
+          "title": "The Image Embed element",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img",
+          "reviewedOn": "2026-11-28"
+        }
+      ],
+      "items": [
+        {
+          "id": "grid-intrinsic-track",
+          "family": "grid-intrinsic-track",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "识别网格自动最小尺寸造成的溢出",
+            "Identify overflow from a grid automatic minimum"
+          ],
+          "prompt": [
+            "哪项改动能保持侧栏并使代码只在自身区域横向滚动？",
+            "Which change preserves the sidebar and confines horizontal scrolling to the code region?"
+          ],
+          "material": [
+            "面板内容宽300px；grid-template-columns:96px 1fr；gap:16px。右项含最小内容宽280px的pre。必须保留96px侧栏，不能截掉代码。",
+            "The panel content is 300px wide: grid-template-columns:96px 1fr; gap:16px. The right item contains a pre with a 280px min-content width. Keep the 96px sidebar and all code accessible."
+          ],
+          "sourceIds": [
+            "grid",
+            "min-width"
+          ],
+          "explanation": [
+            "1fr的自动最小值可能保留280px，96+16+280超出300。允许右轨和右项收缩，再在pre局部滚动。隐藏body会使内容不可达。",
+            "An automatic minimum can retain 280px, so 96+16+280 exceeds 300. Permit track and item shrinkage, then scroll pre locally. Hiding body overflow can make content inaccessible."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "给body设置overflow-x:hidden",
+                "Set overflow-x:hidden on body"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "将右轨改为minmax(0,1fr)，右项min-width:0，pre设overflow-x:auto",
+                "Use minmax(0,1fr), min-width:0 on the right item and overflow-x:auto on pre"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "只把pre字体放大",
+                "Only increase the pre font size"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "flex-long-filename",
+          "family": "flex-long-filename",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "在flex行中保留图标并允许长名称断行",
+            "Keep an icon while allowing long text to wrap"
+          ],
+          "prompt": [
+            "对于这一行，哪组规则最合适？",
+            "Which rule set fits this row?"
+          ],
+          "material": [
+            "宽240px的flex行含32px不可缩图标、12px gap和一个无空格文件名。文件名默认min-width:auto，任务要求全文可读且页面不横向滚动。",
+            "A 240px flex row contains a non-shrinking 32px icon, a 12px gap and an unbroken filename. The filename has min-width:auto. Its full text must remain readable without page-wide horizontal scrolling."
+          ],
+          "sourceIds": [
+            "min-width"
+          ],
+          "explanation": [
+            "名称需要允许缩至可用宽度并在长串内部换行；图标无须牺牲。nowrap和加宽外层都违背阅读约束。",
+            "The filename must shrink to available space and wrap within the long string. The icon need not shrink. No-wrap or a wider outer row violates the reading constraint."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "对整行设置固定宽度600px",
+                "Give the entire row a fixed width of 600px"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "只把文件名设为white-space:nowrap",
+                "Only set white-space:nowrap on the filename"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "给文件名min-width:0和overflow-wrap:anywhere，图标保持flex-shrink:0",
+                "Give the filename min-width:0 and overflow-wrap:anywhere; keep flex-shrink:0 on the icon"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "image-reserve-ratio",
+          "family": "image-reserve-ratio",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "为响应式图片保留正确比例的空间",
+            "Reserve the correct space for a responsive image"
+          ],
+          "prompt": [
+            "哪项方案同时保留原比例和可用宽度？",
+            "Which solution preserves both aspect ratio and available width?"
+          ],
+          "material": [
+            "图片原始尺寸800×450。正文容器宽320px；图片未下载时也要先留位置；要求完整显示，不能裁切或拉伸。",
+            "The image is 800 by 450. Its content container is 320px wide. Reserve space before download and show the whole image without cropping or stretching."
+          ],
+          "sourceIds": [
+            "image"
+          ],
+          "explanation": [
+            "尺寸属性提供16:9比例；max-width与auto高度使320px宽时高度180px。正方形会失真，延后插入无法预留空间。",
+            "The dimensions supply a 16:9 ratio; max-width with automatic height produces 320 by 180. A square distorts it and delayed insertion reserves no space."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "提供width=800与height=450，配max-width:100%;height:auto",
+                "Provide width=800 and height=450, with max-width:100%;height:auto"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "设置width:320px;height:320px",
+                "Set width:320px;height:320px"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "只在下载完成后插入图片，事前不留尺寸",
+                "Insert the image only after download and reserve no dimensions"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "viewport-versus-panel",
+          "family": "viewport-versus-panel",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "区分视口断点与组件容器宽度",
+            "Distinguish viewport breakpoints from component width"
+          ],
+          "prompt": [
+            "为什么该组件嵌入侧面板后仍是两列？",
+            "Why does the embedded component remain in two columns?"
+          ],
+          "material": [
+            "视口宽1200px，组件父面板仅420px。代码为@media(max-width:600px){.card{grid-template-columns:1fr}}，面板基础样式是两列。目标是跟随面板宽度重排。",
+            "The viewport is 1200px but the parent panel is 420px. Code: @media(max-width:600px){.card{grid-template-columns:1fr}}; the base style has two columns. Reflow must follow panel width."
+          ],
+          "sourceIds": [
+            "container"
+          ],
+          "explanation": [
+            "1200px视口不满足600px媒体条件。查询一个有明确宽度的祖先容器，才能让组件在420px面板中独立响应；仍需实际验证容器设置。",
+            "The 1200px viewport does not satisfy the 600px media query. Query a sized ancestor container for independent response inside the 420px panel; verify the containment setup in a browser."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "媒体查询按父面板宽度计算，所以问题只能是缓存",
+                "Media queries use parent width, so this must be a cache problem"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "此媒体查询看视口；应为父容器建立inline-size containment，并让后代按容器断点重排",
+                "This media query checks the viewport; establish inline-size containment on the parent and query it for the descendant"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "应把所有文字缩小到8px",
+                "Shrink all text to 8px"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "input-border-box",
+          "family": "input-border-box",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "识别盒模型产生的表单溢出",
+            "Identify form overflow caused by box sizing"
+          ],
+          "prompt": [
+            "哪项修复符合约束？",
+            "Which repair meets the constraint?"
+          ],
+          "material": [
+            "父内容宽280px；input{width:100%;padding:12px;border:1px solid;box-sizing:content-box}。除输入框外没有其它宽内容。要求保留内边距和边框，输入框外宽不超过父内容宽。",
+            "The parent content is 280px wide. input{width:100%;padding:12px;border:1px solid;box-sizing:content-box}. No other content is wide. Keep padding and border while fitting the input outer width inside the parent."
+          ],
+          "sourceIds": [
+            "min-width"
+          ],
+          "explanation": [
+            "content-box使外宽为280+24+2=306px。border-box把padding和border计入100%内；遮住溢出不解决盒尺寸。",
+            "Content-box makes the outer width 280+24+2=306px. Border-box includes padding and border within 100%; clipping does not repair box dimensions."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "改为box-sizing:border-box，复查焦点轮廓仍可见",
+                "Use box-sizing:border-box and verify the focus outline remains visible"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "把父元素overflow设hidden就算修复",
+                "Treat overflow:hidden on the parent as the repair"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "删除label并保留原样式",
+                "Delete the label and keep the style"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "wide-table-clipping",
+          "family": "wide-table-clipping",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "为宽表保留可达的局部滚动",
+            "Keep wide-table content accessible with local scrolling"
+          ],
+          "prompt": [
+            "哪项替换比隐藏整页溢出更合理？",
+            "Which replacement is better than hiding page overflow?"
+          ],
+          "material": [
+            "宽900px的六列表嵌入360px报告。body{overflow-x:hidden}后页面不再滚动，但最后两列无法操作。要求表头与所有单元格仍可阅读。",
+            "A six-column, 900px-wide table sits in a 360px report. body{overflow-x:hidden} stops page scrolling, but the last two columns become unreachable. Keep headers and every cell readable."
+          ],
+          "sourceIds": [
+            "grid",
+            "min-width"
+          ],
+          "explanation": [
+            "局部滚动容器保留数据且不强迫整页加宽；需要检查键盘及焦点可达。隐藏body只消除了滚动条，不保证内容可用。",
+            "A local scroll container retains data without widening the entire page; check keyboard and focus access. Hiding body overflow removes the scrollbar without ensuring access."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "继续隐藏，并减少可见列数但不提供入口",
+                "Keep clipping and remove visible columns without an alternative"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "让整页固定为900px",
+                "Fix the whole page at 900px"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "给表外的可收缩容器设置overflow-x:auto，保留完整表与可识别的滚动区域",
+                "Use overflow-x:auto on a shrinkable table wrapper, preserving the full table and an identifiable scroll region"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "editor-patch-plan",
+          "family": "editor-patch-plan",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "从代码选择重排与局部滚动的组合修复",
+            "Select a combined reflow and local-scroll patch"
+          ],
+          "prompt": [
+            "按代码选出修复编号，并预测两种宽度的布局。使用题中编号和S/T/L代码作答。",
+            "Select a patch and predict both layouts. Use the supplied patch IDs and S/T/L codes."
+          ],
+          "material": [
+            "编辑器DOM含侧栏和代码区。基础CSS:grid-template-columns:180px 1fr;gap:20px，pre保留长行。要求：容器340px时上下排列，700px时两列；代码不能裁切，整页不横向滚动。补丁A：仅body overflow:hidden。B：右轨minmax(0,1fr)、代码区min-width:0、pre overflow-x:auto，并在容器<=480px时grid-template-columns:1fr。C：全部字体缩小。S=上下，T=两列，L=只在pre局部滚动。",
+            "The editor DOM has sidebar and code regions. Base CSS: grid-template-columns:180px 1fr;gap:20px; pre retains long lines. At container width340px stack them; at700px use two columns. Preserve all code and prevent page overflow. Patch A: body overflow:hidden only. B: right track minmax(0,1fr), code item min-width:0, pre overflow-x:auto, and one column for container<=480px. C: shrink all fonts. S=stacked,T=two columns,L=pre-local scroll."
+          ],
+          "sourceIds": [
+            "grid",
+            "min-width",
+            "container"
+          ],
+          "explanation": [
+            "B同时处理轨道最小值、项目最小值和局部滚动；340<=480所以S，700>480所以T。这里验收修复计划，浏览器效果仍须运行检查。",
+            "B addresses track minimum, item minimum and local scrolling. 340<=480 gives S;700>480 gives T. This checks a repair plan; browser behavior still requires execution."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "patch",
+              "label": [
+                "修复编号",
+                "Patch ID"
+              ],
+              "placeholder": [
+                "A/B/C",
+                "A/B/C"
+              ]
+            },
+            {
+              "id": "narrow",
+              "label": [
+                "340px布局",
+                "340px layout"
+              ],
+              "placeholder": [
+                "S/T",
+                "S/T"
+              ]
+            },
+            {
+              "id": "wide",
+              "label": [
+                "700px布局",
+                "700px layout"
+              ],
+              "placeholder": [
+                "S/T",
+                "S/T"
+              ]
+            },
+            {
+              "id": "scroll",
+              "label": [
+                "长代码处理",
+                "Long-code handling"
+              ],
+              "placeholder": [
+                "L或其它处理",
+                "L or another handling"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "patch": {
+                "accepted": [
+                  "B"
+                ]
+              },
+              "narrow": {
+                "accepted": [
+                  "S"
+                ]
+              },
+              "wide": {
+                "accepted": [
+                  "T"
+                ]
+              },
+              "scroll": {
+                "accepted": [
+                  "L"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "gallery-track-plan",
+          "family": "gallery-track-plan",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "选择能在窄容器内收缩的卡片网格",
+            "Choose a card grid that can shrink in a narrow container"
+          ],
+          "prompt": [
+            "选择能满足要求的CSS方案，并填三种容器下的列数。",
+            "Select the CSS plan and enter the column counts for three containers."
+          ],
+          "material": [
+            "图库始终有至少8张卡，容器内容宽180、460或700px，gap20px，无其它padding/border。卡片理想最小宽220px，但窄于220时须缩到容器，文字可断行。A:repeat(auto-fit,minmax(220px,1fr)); B:repeat(3,220px); C:repeat(auto-fit,minmax(min(100%,220px),1fr))，卡片min-width:0且overflow-wrap:anywhere。按CSS网格自动重复的拟合规则计算。",
+            "The gallery always has at least8 cards, container content width180,460 or700px and gap20px, with no other padding/border. Ideal minimum card width220px, but below220 shrink to fit and wrap text. A:repeat(auto-fit,minmax(220px,1fr)); B:repeat(3,220px); C:repeat(auto-fit,minmax(min(100%,220px),1fr)), with min-width:0 and overflow-wrap:anywhere on cards. Use grid auto-repeat fitting rules."
+          ],
+          "sourceIds": [
+            "grid"
+          ],
+          "explanation": [
+            "C在180px用180px最小值，1列；460=220×2+20，2列；700=220×3+20×2，3列。这同时检查选择和各容器预测，不只是计算总宽。",
+            "C uses a180px minimum at180px, producing1 column;460=220×2+20 gives2;700=220×3+20×2 gives3. Both the choice and the per-container predictions are checked."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "patch",
+              "label": [
+                "方案",
+                "Plan"
+              ],
+              "placeholder": [
+                "A/B/C",
+                "A/B/C"
+              ]
+            },
+            {
+              "id": "small",
+              "label": [
+                "180px列数",
+                "Columns at180px"
+              ],
+              "placeholder": [
+                "整数",
+                "Integer"
+              ]
+            },
+            {
+              "id": "medium",
+              "label": [
+                "460px列数",
+                "Columns at460px"
+              ],
+              "placeholder": [
+                "整数",
+                "Integer"
+              ]
+            },
+            {
+              "id": "large",
+              "label": [
+                "700px列数",
+                "Columns at700px"
+              ],
+              "placeholder": [
+                "整数",
+                "Integer"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "patch": {
+                "accepted": [
+                  "C"
+                ]
+              },
+              "small": {
+                "numeric": 1,
+                "tolerance": 0.000001
+              },
+              "medium": {
+                "numeric": 2,
+                "tolerance": 0.000001
+              },
+              "large": {
+                "numeric": 3,
+                "tolerance": 0.000001
+              }
+            }
+          }
+        },
+        {
+          "id": "container-card-plan",
+          "family": "container-card-plan",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "为可嵌入组件选择容器断点并保持阅读顺序",
+            "Choose container reflow while preserving reading order"
+          ],
+          "prompt": [
+            "填断点依据代码、两个容器布局以及窄屏阅读顺序。",
+            "Enter the breakpoint basis code, both layouts and the narrow reading order."
+          ],
+          "material": [
+            "同一个组件可能出现在视口1400px中的440px侧面板，也可能在960px正文区。DOM顺序H标题、F表单、P预览；要求容器<=600px时按H/F/P纵排，>600时标题跨两列，F左P右，DOM不可重排。已给祖先.wrapper{container-type:inline-size}。方案V=@media(max-width:600px)，方案C=@container(max-width:600px)。S=纵排，T=两列。",
+            "The same component may appear in a440px sidebar inside a1400px viewport or a960px main region. DOM order is H heading,F form,P preview. At container<=600px stack H/F/P; above600 span the heading and put F left,P right, preserving DOM order. The ancestor already has .wrapper{container-type:inline-size}. Plan V=@media(max-width:600px); C=@container(max-width:600px). S=stacked,T=two columns."
+          ],
+          "sourceIds": [
+            "container",
+            "grid"
+          ],
+          "explanation": [
+            "应按已建立的祖先容器宽度查询；440纵排，960两列。保留H/F/P的DOM顺序，避免视觉重排与阅读顺序不一致。",
+            "Query the established ancestor container width:440 stacks and960 uses two columns. Preserve H/F/P DOM order to avoid diverging visual and reading order."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "basis",
+              "label": [
+                "断点方案",
+                "Breakpoint plan"
+              ],
+              "placeholder": [
+                "V/C",
+                "V/C"
+              ]
+            },
+            {
+              "id": "small",
+              "label": [
+                "440px布局",
+                "440px layout"
+              ],
+              "placeholder": [
+                "S/T",
+                "S/T"
+              ]
+            },
+            {
+              "id": "large",
+              "label": [
+                "960px布局",
+                "960px layout"
+              ],
+              "placeholder": [
+                "S/T",
+                "S/T"
+              ]
+            },
+            {
+              "id": "order",
+              "label": [
+                "窄容器阅读顺序",
+                "Narrow reading order"
+              ],
+              "placeholder": [
+                "用/连接三个字母",
+                "Three letters separated by /"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "basis": {
+                "accepted": [
+                  "C"
+                ]
+              },
+              "small": {
+                "accepted": [
+                  "S"
+                ]
+              },
+              "large": {
+                "accepted": [
+                  "T"
+                ]
+              },
+              "order": {
+                "accepted": [
+                  "H/F/P"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "career": "frontend",
+      "skill": "browser-tests",
+      "bankVersion": "2026-11-28.1",
+      "title": [
+        "浏览器测试的新情境检验",
+        "Browser testing in new situations"
+      ],
+      "scope": [
+        "依据页面契约、隔离数据和请求时序选择断言；材料推演不等于已经运行浏览器或验证服务器持久化。",
+        "Choose assertions using page contracts, isolated data and request timing; material reasoning is not a browser run or server-persistence check."
+      ],
+      "sources": [
+        {
+          "id": "pw",
+          "publisher": "Playwright",
+          "title": "Best Practices",
+          "url": "https://playwright.dev/docs/best-practices",
+          "reviewedOn": "2026-11-28"
+        }
+      ],
+      "items": [
+        {
+          "id": "pending-visible-state",
+          "family": "pending-visible-state",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "断言用户可见的等待状态",
+            "Assert a user-visible pending state"
+          ],
+          "prompt": [
+            "哪一组断言验证了本次保存的等待和成功？",
+            "Which assertions check the pending and successful states of this save?"
+          ],
+          "material": [
+            "保存按钮的可访问名称为Save。点击后按钮禁用，状态区显示Saving；本次网络请求由测试拦截并暂停响应，测试先核对禁用和Saving，再显式放行成功响应，之后状态区变为Saved。进入页面前没有Saved文字；不依赖固定sleep。",
+            "The button accessible name is Save. Clicking disables it and shows Saving in the status region. The test intercepts this request and holds its response, first asserts disabled and Saving, then explicitly releases a successful response; only then does the region become Saved. Saved is absent initially; do not rely on a fixed sleep."
+          ],
+          "sourceIds": [
+            "pw"
+          ],
+          "explanation": [
+            "本题已控制请求放行，使等待态有确定观察窗口。先核对禁用和Saving，再放行并等待Saved；如果响应未受控，极短的等待态可能已经消失，不能假设总能看到。",
+            "The held response creates a deterministic observation window. Assert disabled and Saving before releasing it, then wait for Saved. An uncontrolled response may finish before a transient pending state can be observed."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "固定等待10ms，再检查页面任意Saved文字",
+                "Wait exactly10ms,then check for Saved anywhere"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "按button名称定位，点击后用可重试断言检查禁用和状态区Saving，再等该状态区Saved",
+                "Locate by button name; after click use retrying assertions for disabled and Saving,then wait for Saved in that region"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "只检查按钮DOM存在",
+                "Only check that the button DOM exists"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "row-isolation-locator",
+          "family": "row-isolation-locator",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "使用隔离身份核对创建结果",
+            "Check creation using an isolated identity"
+          ],
+          "prompt": [
+            "哪个定位和断言最能避免旧记录造成误判？",
+            "Which locator and assertion best avoid a false pass from old records?"
+          ],
+          "material": [
+            "共享测试库已有多条名为Demo的记录。本例创建title=Demo、ref=RUN-8Q6，ref列在页面可见且唯一；请求成功后该行出现。",
+            "The shared test database already has several records titled Demo. This case creates title=Demo,ref=RUN-8Q6. The ref column is visible and unique; that row appears after success."
+          ],
+          "sourceIds": [
+            "pw"
+          ],
+          "explanation": [
+            "唯一ref把预期绑定到本例数据；标题或行号不唯一，可能命中种子数据。清理也应按本次ID进行。",
+            "The unique ref ties the expected result to this case. A title or row index can match seeded data. Cleanup should use this case returned ID."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "只断言Demo文字出现",
+                "Only assert that Demo appears"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "点击列表第一行后断言标题",
+                "Click the first row and assert its title"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "在ref为RUN-8Q6的行内断言Demo，并记录本次创建返回的ID用于清理",
+                "Find the row containing ref RUN-8Q6,assert Demo inside it,and record the returned ID for cleanup"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "retrying-list-assertion",
+          "family": "retrying-list-assertion",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "等待异步渲染的可见结果",
+            "Wait for an asynchronously rendered result"
+          ],
+          "prompt": [
+            "在Playwright中，哪种等待最符合这一契约？",
+            "Which Playwright wait fits this contract?"
+          ],
+          "material": [
+            "提交筛选后列表稍后显示唯一文本Invoice P84。期间Loading状态可见。要求检验最终有该记录，不要求人为延迟固定时间。",
+            "After applying a filter,the list eventually displays unique text Invoice P84. Loading is visible meanwhile. Verify the eventual record without imposing a fixed delay."
+          ],
+          "sourceIds": [
+            "pw"
+          ],
+          "explanation": [
+            "可重试可见断言等待真实预期；一次性读取isVisible可能发生在渲染前。页面载入也不是筛选完成信号。",
+            "A retrying visibility assertion waits for the intended result. A one-shot isVisible can run before rendering. Page load is not filter completion."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "await expect(page.getByText(\"Invoice P84\",{exact:true})).toBeVisible()",
+                "await expect(page.getByText(\"Invoice P84\",{exact:true})).toBeVisible()"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "expect(await page.getByText(\"Invoice P84\",{exact:true}).isVisible()).toBe(true)，完全不重试",
+                "Call isVisible once and assert true without retrying"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "只等待页面载入事件，不检查列表",
+                "Only wait for a page load event"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "stale-toast-false-pass",
+          "family": "stale-toast-false-pass",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "识别旧成功提示造成的假通过",
+            "Detect a false pass caused by an old success message"
+          ],
+          "prompt": [
+            "为什么现有测试可能在本次保存失败时仍通过？",
+            "Why can this test pass even when the current save fails?"
+          ],
+          "material": [
+            "页面保留上次保存的Saved提示。新输入Zeta后点击Save，服务器对请求RQ-44返回409；测试只断言getByText(\"Saved\").isVisible()。契约要求本次409显示Conflict并保留Zeta。",
+            "The page retains Saved from an earlier save. Enter Zeta and click Save; request RQ-44 returns409. The test only checks Saved visibility. The contract requires Conflict and retained Zeta on this409."
+          ],
+          "sourceIds": [
+            "pw"
+          ],
+          "explanation": [
+            "旧Saved不能归属于RQ-44。需要将结果绑定到当前请求，并验证拒绝时的用户可见行为。",
+            "The old Saved cannot be attributed to RQ-44. Bind the result to this request and verify visible behavior on rejection."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "409永远代表成功，所以无需修改",
+                "409 always means success"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "测试读到旧提示，未核对RQ-44结果和Zeta；应断言本次Conflict及输入保留",
+                "It reads a stale message rather than RQ-44 and Zeta;assert this Conflict and retained input"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "应删去所有失败断言",
+                "Remove all failure assertions"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "shared-account-leak",
+          "family": "shared-account-leak",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "定位用例之间的共享状态污染",
+            "Identify shared-state contamination between tests"
+          ],
+          "prompt": [
+            "哪项优先改进能让测试可独立重复？",
+            "Which improvement first makes the test independently repeatable?"
+          ],
+          "material": [
+            "测试A把用户语言改成EN且未还原。测试B复用同一账户、假设初始语言ZH，单独跑通过，随A后跑失败。测试关注语言设置保存，不关注两个用例的顺序。",
+            "Test A changes the shared user language to EN without restoring it. B reuses that account and assumes ZH initially; B passes alone but fails after A. The target is saving language settings,not test order."
+          ],
+          "sourceIds": [
+            "pw"
+          ],
+          "explanation": [
+            "独立身份或明确初始化消除用例隐含依赖。固定顺序掩盖共享状态，不保证单独或并行可复现。",
+            "Separate identities or explicit initialization removes hidden dependence. A fixed order hides shared state and does not ensure isolated or parallel repeatability."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "给各例独立账户或显式初始化可控语言，再按记录清理",
+                "Use separate users or explicitly initialize controlled language state,then clean up recorded data"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "要求CI只能按B、A顺序运行",
+                "Require CI to run only B then A"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "删除B的初始状态断言",
+                "Delete B initial-state assertion"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "ui-versus-persistence",
+          "family": "ui-versus-persistence",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "区分本地UI成功与服务器持久化",
+            "Distinguish local UI success from server persistence"
+          ],
+          "prompt": [
+            "现有证据还缺什么才能支持持久化结论？",
+            "What is missing before concluding that persistence works?"
+          ],
+          "material": [
+            "测试拦截POST并直接回200，页面显示新备注。随后reload时又用同一内存fixture拦截GET返回新备注。测试报告写“数据库已保存”。没有访问真实临时库。",
+            "The test intercepts POST and returns200;the page shows the new note. On reload,it also intercepts GET with the same in-memory fixture. The report says the database saved it;no real temporary database was used."
+          ],
+          "sourceIds": [
+            "pw"
+          ],
+          "explanation": [
+            "mock控制了写入和读取答案，无法成为数据库效果的独立证据。把UI契约检查和真实持久化检查分开。",
+            "The mock supplies both write and read outcomes,so it is not independent evidence of database effects. Separate UI-contract checks from real persistence checks."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "截图再大一些就够",
+                "A larger screenshot is sufficient"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "重复相同mock十次就够",
+                "Repeat the same mock ten times"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "需另有真实临时后端/库的写入及重新读取检查；当前只能报告mock契约下的UI行为",
+                "Add a real temporary backend/database write-and-reread check;currently report only UI behavior under the mock contract"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "save-conflict-record",
+          "family": "save-conflict-record",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "从记录选择本次请求与拒绝后的正确断言",
+            "Select this request and the correct post-rejection assertions"
+          ],
+          "prompt": [
+            "填写本次请求ID、应显示的反馈代码和应保留的输入；不要引用旧提示。",
+            "Enter this request ID,the expected feedback code and retained input;do not use the old message."
+          ],
+          "material": [
+            "测试开始时旧记录E40显示Old，提示Saved。输入改为New-Blue并发送RQ-58更新E40，响应409 version-conflict。页面契约：409后反馈CONFLICT，输入保留用户新值，列表已保存值仍Old。没有其它请求。",
+            "Initially saved record E40 shows Old and message Saved. Change input to New-Blue and send RQ-58 updating E40;response409 version-conflict. Contract:on409 show CONFLICT,retain the new input,and leave the saved list value Old. No other requests occur."
+          ],
+          "sourceIds": [
+            "pw"
+          ],
+          "explanation": [
+            "RQ-58拒绝，不能依据旧Saved通过。本例应看到CONFLICT、New-Blue仍在输入中、列表持久值Old。这是断言计划，未宣称实际后端执行。",
+            "RQ-58 is rejected;the old Saved cannot pass it. Expect CONFLICT,New-Blue retained in input and Old in the saved list. This is an assertion plan,not a claimed backend run."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "request",
+              "label": [
+                "要关联的请求",
+                "Request to correlate"
+              ],
+              "placeholder": [
+                "RQ-...",
+                "RQ-..."
+              ]
+            },
+            {
+              "id": "feedback",
+              "label": [
+                "预期反馈代码",
+                "Expected feedback code"
+              ],
+              "placeholder": [
+                "SUCCESS/CONFLICT",
+                "SUCCESS/CONFLICT"
+              ]
+            },
+            {
+              "id": "input",
+              "label": [
+                "预期输入值",
+                "Expected input value"
+              ],
+              "placeholder": [
+                "精确文本",
+                "Exact text"
+              ]
+            },
+            {
+              "id": "saved",
+              "label": [
+                "列表已保存值",
+                "Saved list value"
+              ],
+              "placeholder": [
+                "精确文本",
+                "Exact text"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "request": {
+                "accepted": [
+                  "RQ-58"
+                ]
+              },
+              "feedback": {
+                "accepted": [
+                  "CONFLICT"
+                ]
+              },
+              "input": {
+                "accepted": [
+                  "New-Blue"
+                ]
+              },
+              "saved": {
+                "accepted": [
+                  "Old"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "late-autosave-order",
+          "family": "late-autosave-order",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "推演乱序自动保存的最终可见状态",
+            "Predict final visible state under out-of-order autosave"
+          ],
+          "prompt": [
+            "按契约填最终输入、最终反馈所归属请求及需忽略的请求。",
+            "Using the contract,enter final input,the request owning final feedback and the request to ignore."
+          ],
+          "material": [
+            "用户先输入Orion发RQ-A，后输入Lyra发RQ-B。RQ-B先返回200；RQ-A后返回422。契约规定只有最新编辑请求可更新输入旁反馈；旧请求不能覆盖新输入，后端接收顺序不在本题范围。",
+            "The user enters Orion,sending RQ-A,then Lyra,sending RQ-B. RQ-B returns200 first;RQ-A returns422 later. Only the latest edit request may update adjacent feedback;old requests cannot overwrite current input. Backend acceptance order is out of scope."
+          ],
+          "sourceIds": [
+            "pw"
+          ],
+          "explanation": [
+            "当前编辑属于RQ-B，成功反馈保持；迟到RQ-A失败不能覆盖Lyra或反馈。测试应主动控制返回顺序，而非固定sleep。",
+            "RQ-B owns the current edit,so its success remains. Late RQ-A failure must not overwrite Lyra or feedback. Control response order in the test instead of using a fixed sleep."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "input",
+              "label": [
+                "最终输入",
+                "Final input"
+              ],
+              "placeholder": [
+                "精确文本",
+                "Exact text"
+              ]
+            },
+            {
+              "id": "owner",
+              "label": [
+                "最终反馈请求",
+                "Final feedback request"
+              ],
+              "placeholder": [
+                "RQ-A/RQ-B",
+                "RQ-A/RQ-B"
+              ]
+            },
+            {
+              "id": "ignored",
+              "label": [
+                "需忽略的迟到请求",
+                "Late request to ignore"
+              ],
+              "placeholder": [
+                "RQ-A/RQ-B",
+                "RQ-A/RQ-B"
+              ]
+            },
+            {
+              "id": "state",
+              "label": [
+                "最终反馈代码",
+                "Final feedback code"
+              ],
+              "placeholder": [
+                "SUCCESS/ERROR",
+                "SUCCESS/ERROR"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "input": {
+                "accepted": [
+                  "Lyra"
+                ]
+              },
+              "owner": {
+                "accepted": [
+                  "RQ-B"
+                ]
+              },
+              "ignored": {
+                "accepted": [
+                  "RQ-A"
+                ]
+              },
+              "state": {
+                "accepted": [
+                  "SUCCESS"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "delete-and-reread",
+          "family": "delete-and-reread",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "为删除后的重新读取规定具体结果",
+            "Specify results for deletion and rereading"
+          ],
+          "prompt": [
+            "填需定位的ref、删除后匹配行数、重新读取后匹配行数和唯一不充分的证据编号。",
+            "Enter the target ref,row count after delete,row count after reread,and the ID of the insufficient evidence."
+          ],
+          "material": [
+            "临时后端有S-11、S-12两个ref。删除S-12的请求200。契约：S-12删除后不显示，重新加载并从真实临时后端GET后仍不显示，S-11仍在。A证据=本次请求和GET及行观察；B证据=按钮点击次数。字段中的行数仅指ref S-12。",
+            "The temporary backend has refs S-11 and S-12. Deleting S-12 returns200. Contract:S-12 disappears and remains absent after reload and a GET from the real temporary backend;S-11 remains. Evidence A=the request,GET and row observations;B=button-click count. Row counts refer only to ref S-12."
+          ],
+          "sourceIds": [
+            "pw"
+          ],
+          "explanation": [
+            "应定位S-12且两次都为0行，同时另验S-11仍在。点击次数不能说明删除效果；这些是待执行检查的预期，执行结果须另记。",
+            "Target S-12 and expect0 matches both times;also check S-11 remains. Click count does not establish deletion. These are expectations for execution,whose actual results must be recorded separately."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "ref",
+              "label": [
+                "目标ref",
+                "Target ref"
+              ],
+              "placeholder": [
+                "S-...",
+                "S-..."
+              ]
+            },
+            {
+              "id": "after",
+              "label": [
+                "删除后匹配行数",
+                "Matching rows after delete"
+              ],
+              "placeholder": [
+                "整数",
+                "Integer"
+              ]
+            },
+            {
+              "id": "reread",
+              "label": [
+                "GET后匹配行数",
+                "Matching rows after GET"
+              ],
+              "placeholder": [
+                "整数",
+                "Integer"
+              ]
+            },
+            {
+              "id": "insufficient",
+              "label": [
+                "不充分证据",
+                "Insufficient evidence"
+              ],
+              "placeholder": [
+                "A/B",
+                "A/B"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "ref": {
+                "accepted": [
+                  "S-12"
+                ]
+              },
+              "after": {
+                "numeric": 0,
+                "tolerance": 0.000001
+              },
+              "reread": {
+                "numeric": 0,
+                "tolerance": 0.000001
+              },
+              "insufficient": {
+                "accepted": [
+                  "B"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "career": "backend",
+      "skill": "atomicity",
+      "bankVersion": "2026-11-28.1",
+      "title": [
+        "事务原子性的新情境检验",
+        "Transaction atomicity in new situations"
+      ],
+      "scope": [
+        "依据明确事务边界推演状态、失败与恢复；未运行真实数据库或证明并发隔离。",
+        "Reason about states,failure and recovery within explicit transaction boundaries;this does not execute a database or establish concurrent isolation."
+      ],
+      "sources": [
+        {
+          "id": "tx",
+          "publisher": "PostgreSQL",
+          "title": "Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+          "reviewedOn": "2026-11-28"
+        }
+      ],
+      "items": [
+        {
+          "id": "released-savepoint-not-commit",
+          "family": "released-savepoint-not-commit",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "区分保存点释放与外层事务提交",
+            "Distinguish releasing a savepoint from committing the outer transaction"
+          ],
+          "prompt": [
+            "最后完整回滚后，这次新写入的两条记录应是什么状态？",
+            "After the final full rollback, what should happen to the two newly inserted records?"
+          ],
+          "material": [
+            "同一连接、同一数据库，初始没有批次B4或明细D9。步骤：BEGIN；插入批次B4；SAVEPOINT details；插入明细D9；RELEASE details；ROLLBACK。已知RELEASE只释放该保存点，不提交外层事务；最后ROLLBACK成功完成，且没有其它写入或外部效果。",
+            "One connection and one database initially contain neither batch B4 nor detail D9. Steps: BEGIN; insert B4; SAVEPOINT details; insert D9; RELEASE details; ROLLBACK. RELEASE removes the savepoint without committing the outer transaction. The final ROLLBACK completes successfully, with no other writes or external effects."
+          ],
+          "sourceIds": [
+            "tx"
+          ],
+          "explanation": [
+            "RELEASE没有提交外层事务；最后完整ROLLBACK撤销BEGIN以来的B4和D9。保存点已释放，不代表其内部写入已经独立提交。",
+            "RELEASE did not commit the outer transaction; the final full ROLLBACK removes B4 and D9 written since BEGIN. Releasing a savepoint does not independently commit the writes made inside it."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "D9已永久提交，B4不存在",
+                "D9 is permanently committed and B4 is absent"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "B4和D9都不存在",
+                "Neither B4 nor D9 exists"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "B4存在，D9不存在",
+                "B4 exists and D9 is absent"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "email-outside-database",
+          "family": "email-outside-database",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "识别数据库事务不能回滚的外部效果",
+            "Identify an external effect a database transaction cannot roll back"
+          ],
+          "prompt": [
+            "哪项陈述正确？",
+            "Which statement is correct?"
+          ],
+          "material": [
+            "一个事务先更新订阅表，再调用外部邮件API发确认邮件，最后COMMIT失败。邮件API已经返回已发送。没有邮件撤回接口。",
+            "A transaction updates a subscription table,calls an external email API to send confirmation,and then COMMIT fails. The email API already reported sent;there is no recall API."
+          ],
+          "sourceIds": [
+            "tx"
+          ],
+          "explanation": [
+            "外部邮件不是该数据库事务中的写入；数据库的全有或全无保证不能自动覆盖它。通知交付和重试还需单独设计。",
+            "The external email is not a write in that database transaction;its all-or-nothing guarantee does not automatically extend to it. Notification delivery and retry need a separate design."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "数据库回滚会自动撤回邮件",
+                "Database rollback automatically recalls the email"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "COMMIT失败意味着邮件从未发送",
+                "A failed COMMIT means the email was never sent"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "数据库可回滚表写入，但无法撤回邮件；需另设计可恢复的通知流程",
+                "The database can roll back table writes but cannot unsend the email;design a recoverable notification flow separately"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "savepoint-subtask",
+          "family": "savepoint-subtask",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "按契约选择局部回滚范围",
+            "Choose a partial rollback scope from the contract"
+          ],
+          "prompt": [
+            "按此业务规则，发生第二行校验失败后应怎样处理？",
+            "Under this business rule,what should happen after validation of the second row fails?"
+          ],
+          "material": [
+            "导入任务允许逐行处理：合法第一行应保留，非法第二行必须不写入，批次元数据仍可提交。已经BEGIN；第一行完成；第二行前设SAVEPOINT row2。",
+            "The import permits per-row handling:keep the valid first row,write nothing for the invalid second row,and allow batch metadata to commit. BEGIN has run;row1 is complete;SAVEPOINT row2 precedes row2."
+          ],
+          "sourceIds": [
+            "tx"
+          ],
+          "explanation": [
+            "契约允许部分行成功，保存点可撤销第二行以来的效果且保留第一行。该规则不同于整批全有或全无，应明确区分。",
+            "The contract permits some rows to succeed;a savepoint can undo effects since row2 while retaining row1. Distinguish this rule from all-or-nothing for the whole batch."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "ROLLBACK TO row2，再继续合法批次工作并最终COMMIT",
+                "ROLLBACK TO row2,continue valid batch work,then COMMIT"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "忽略失败并提交第二行的部分写入",
+                "Ignore failure and commit part of row2"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "必须删除所有历史导入记录",
+                "Delete all historical import records"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "missing-destination-guard",
+          "family": "missing-destination-guard",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "把受影响行数纳入业务成功条件",
+            "Include affected-row counts in business success"
+          ],
+          "prompt": [
+            "为何数据库没有抛异常仍不能提交为成功？",
+            "Why is success invalid even though the database threw no exception?"
+          ],
+          "material": [
+            "同库转账事务从钱包W1扣10成功；给不存在的W9加10，UPDATE影响0行但未报错；代码直接COMMIT。业务要求存在的两钱包同时完成。",
+            "A same-database transfer debits W1 by10;crediting nonexistent W9 affects0 rows without throwing. Code commits directly. The business requires both existing wallets to be updated."
+          ],
+          "sourceIds": [
+            "tx"
+          ],
+          "explanation": [
+            "SQL语句成功执行不表示业务目标完成。目标钱包不存在时应拒绝，并回滚已经扣除的金额。",
+            "Successful SQL execution does not establish business completion. Reject a nonexistent destination and roll back the debit."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "0行永远等于成功",
+                "Zero rows always means success"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "应要求两次更新各影响1行；0行作为业务失败回滚整次转账",
+                "Require each update to affect1 row;treat0 as a business failure and roll back"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "只需把COMMIT放到日志之前",
+                "Only move COMMIT before logging"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "swallowed-insert-failure",
+          "family": "swallowed-insert-failure",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "识别吞掉异常后错误提交",
+            "Detect an incorrect commit after swallowing an error"
+          ],
+          "prompt": [
+            "本例中哪项修复必要？",
+            "Which repair is necessary here?"
+          ],
+          "material": [
+            "约定数据库允许应用捕获插入异常后继续事务。代码BEGIN→余额扣5→插入支付凭证报唯一键错误→catch只打印→COMMIT。契约要求凭证与扣款同时存在，失败则都不变。",
+            "Assume this database lets the app continue a transaction after catching an insert error. Code:BEGIN→debit5→receipt insert raises a unique-key error→catch only logs→COMMIT. The contract requires debit and receipt together,or no change."
+          ],
+          "sourceIds": [
+            "tx"
+          ],
+          "explanation": [
+            "捕获不是恢复一致性。按明确契约，凭证失败必须使该业务事务不提交；不能用隐藏错误或去约束代替。",
+            "Catching is not consistency recovery. Under this contract,a failed receipt must prevent business commit;hiding the error or dropping the constraint is not a repair."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "失败路径回滚或重新抛出给事务管理器，禁止继续提交部分业务效果",
+                "Roll back on failure or rethrow to the transaction manager;do not commit partial effects"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "把错误日志改为debug级别",
+                "Change the error log to debug"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "删掉唯一约束以保证永远插入",
+                "Remove the unique constraint to force insertion"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "retry-unknown-commit",
+          "family": "retry-unknown-commit",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "区分原子性与重复操作识别",
+            "Distinguish atomicity from duplicate-operation identification"
+          ],
+          "prompt": [
+            "为什么每次都有事务仍可能重复扣款？",
+            "Why can duplicate debits occur even when each call uses a transaction?"
+          ],
+          "material": [
+            "客户端发送操作OP-72，服务端事务已提交，回包丢失。客户端用全新操作号再次请求相同扣款，服务端又成功提交。无操作号去重规则。",
+            "The client sends operation OP-72;the server transaction commits but its response is lost. The client retries the same debit with a new operation ID and the server commits again. There is no operation-ID deduplication rule."
+          ],
+          "sourceIds": [
+            "tx"
+          ],
+          "explanation": [
+            "原子性不自动提供跨请求幂等。未知提交结果应按同一业务操作身份查明，避免用新身份制造第二次扣款。",
+            "Atomicity does not automatically provide cross-request idempotency. Resolve an unknown commit using the same business-operation identity instead of creating a second debit."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "事务会自动知道两个不同号是同一业务",
+                "A transaction automatically knows the two IDs refer to the same business"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "第一次未回包证明第一次回滚了",
+                "No first response proves the first transaction rolled back"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "每次事务内部原子，但两次合法提交仍会叠加；应使用稳定业务操作号查询/去重",
+                "Each transaction is atomic,but two valid commits accumulate;use a stable business-operation ID for status lookup/deduplication"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "wallet-rollback-vector",
+          "family": "wallet-rollback-vector",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "按成功与失败路径给出状态向量",
+            "Produce state vectors for success and failure"
+          ],
+          "prompt": [
+            "每个场景均从初态独立开始；填写两个场景的A/B余额。",
+            "Each scenario resets independently;enter A/B balances for success and for credit failure."
+          ],
+          "material": [
+            "同库钱包A=120、B=40。转账30：BEGIN，A减30，B加30，成功才COMMIT；任一步失败ROLLBACK。场景S两步成功。场景F在A扣款后，B更新明确失败且回滚完成。没有外部费用或其它并发。",
+            "Same-database wallets A=120,B=40. Transfer30:BEGIN,debit30 from A,credit30 to B,COMMIT only if both succeed;ROLLBACK on either failure. S:both succeed. F:B update explicitly fails after A debit and rollback completes. No external fees or concurrency."
+          ],
+          "sourceIds": [
+            "tx"
+          ],
+          "explanation": [
+            "S为90/70；F回滚本次全部写入，回到120/40。每场景重新初始化，不能把S的结果带入F。这是契约推演，真实事务行为需临时库验证。",
+            "S yields90/70;F rolls back all writes to120/40. Reset before each scenario;do not carry S into F. This is contract reasoning;verify actual transaction behavior in a temporary database."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "success-a",
+              "label": [
+                "S的A余额",
+                "A balance in S"
+              ],
+              "placeholder": [
+                "数字",
+                "Number"
+              ]
+            },
+            {
+              "id": "success-b",
+              "label": [
+                "S的B余额",
+                "B balance in S"
+              ],
+              "placeholder": [
+                "数字",
+                "Number"
+              ]
+            },
+            {
+              "id": "failure-a",
+              "label": [
+                "F的A余额",
+                "A balance in F"
+              ],
+              "placeholder": [
+                "数字",
+                "Number"
+              ]
+            },
+            {
+              "id": "failure-b",
+              "label": [
+                "F的B余额",
+                "B balance in F"
+              ],
+              "placeholder": [
+                "数字",
+                "Number"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "success-a": {
+                "numeric": 90,
+                "tolerance": 0.000001
+              },
+              "success-b": {
+                "numeric": 70,
+                "tolerance": 0.000001
+              },
+              "failure-a": {
+                "numeric": 120,
+                "tolerance": 0.000001
+              },
+              "failure-b": {
+                "numeric": 40,
+                "tolerance": 0.000001
+              }
+            }
+          }
+        },
+        {
+          "id": "batch-savepoint-output",
+          "family": "batch-savepoint-output",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "按行保存点计算可提交产物",
+            "Calculate committed artifacts with row savepoints"
+          ],
+          "prompt": [
+            "按约定填写已提交行数、金额、失败行数与批次状态代码。",
+            "Enter committed row count,amount,failed row count and batch-state code under the stated rule."
+          ],
+          "material": [
+            "导入开始目标表空。三行U1金额12合法、U2金额-4非法、U3金额8合法。每行先设保存点，非法行在任何写入前拒绝并ROLLBACK TO该行保存点，其余行写入。最终COMMIT成功；批次状态规则：全部成功为OK，有拒绝但合法行提交为PARTIAL。",
+            "The target table starts empty. Rows:U1 amount12 valid,U2 amount-4 invalid,U3 amount8 valid. Set a savepoint per row;reject an invalid row before any write and ROLLBACK TO its savepoint;insert valid rows. Final COMMIT succeeds. Batch code:OK if all succeed,PARTIAL if rejections coexist with committed valid rows."
+          ],
+          "sourceIds": [
+            "tx"
+          ],
+          "explanation": [
+            "U1与U3提交，两行合计20；U2拒绝一行，状态PARTIAL。不能把本例允许逐行成功的规则泛化为所有导入。",
+            "U1 and U3 commit:2 rows,total20. U2 is rejected:1 row,PARTIAL. Do not generalize this per-row success rule to every import."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "rows",
+              "label": [
+                "提交行数",
+                "Committed rows"
+              ],
+              "placeholder": [
+                "整数",
+                "Integer"
+              ]
+            },
+            {
+              "id": "amount",
+              "label": [
+                "提交金额合计",
+                "Committed amount"
+              ],
+              "placeholder": [
+                "数字",
+                "Number"
+              ]
+            },
+            {
+              "id": "failed",
+              "label": [
+                "拒绝行数",
+                "Rejected rows"
+              ],
+              "placeholder": [
+                "整数",
+                "Integer"
+              ]
+            },
+            {
+              "id": "state",
+              "label": [
+                "批次状态",
+                "Batch state"
+              ],
+              "placeholder": [
+                "OK/PARTIAL",
+                "OK/PARTIAL"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "rows": {
+                "numeric": 2,
+                "tolerance": 0.000001
+              },
+              "amount": {
+                "numeric": 20,
+                "tolerance": 0.000001
+              },
+              "failed": {
+                "numeric": 1,
+                "tolerance": 0.000001
+              },
+              "state": {
+                "accepted": [
+                  "PARTIAL"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "paired-ledger-posting",
+          "family": "paired-ledger-posting",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "核对成对记账的原子效果",
+            "Check atomic effects of paired ledger posting"
+          ],
+          "prompt": [
+            "分别填成功与失败后的分录数和账户余额。",
+            "Enter entry count and account balance after success and after failure."
+          ],
+          "material": [
+            "初始余额50，账本0行。一次业务入账9要求同一事务追加一条+9分录并把余额加9。场景S两步成功并提交。独立场景F从同一初态开始，分录插入成功后更新余额失败，整事务回滚完成。没有触发器或其它写入。",
+            "Initial balance50,ledger0 rows. A posting of9 must append one+9 entry and increase balance9 in the same transaction. S:both succeed and commit. Independent F resets to the same initial state;the entry inserts but balance update fails and the whole transaction rolls back. No triggers or other writes."
+          ],
+          "sourceIds": [
+            "tx"
+          ],
+          "explanation": [
+            "S留下1条分录且余额59；F撤销已插入分录，仍0行、余额50。这里只推演本题明确的单库原子边界。",
+            "S leaves1 entry and balance59;F removes the inserted entry,leaving0 rows and50. This reasons only about the stated single-database atomic boundary."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "success-rows",
+              "label": [
+                "S账本行数",
+                "Ledger rows in S"
+              ],
+              "placeholder": [
+                "整数",
+                "Integer"
+              ]
+            },
+            {
+              "id": "success-balance",
+              "label": [
+                "S余额",
+                "Balance in S"
+              ],
+              "placeholder": [
+                "数字",
+                "Number"
+              ]
+            },
+            {
+              "id": "failure-rows",
+              "label": [
+                "F账本行数",
+                "Ledger rows in F"
+              ],
+              "placeholder": [
+                "整数",
+                "Integer"
+              ]
+            },
+            {
+              "id": "failure-balance",
+              "label": [
+                "F余额",
+                "Balance in F"
+              ],
+              "placeholder": [
+                "数字",
+                "Number"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "success-rows": {
+                "numeric": 1,
+                "tolerance": 0.000001
+              },
+              "success-balance": {
+                "numeric": 59,
+                "tolerance": 0.000001
+              },
+              "failure-rows": {
+                "numeric": 0,
+                "tolerance": 0.000001
+              },
+              "failure-balance": {
+                "numeric": 50,
+                "tolerance": 0.000001
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "career": "testing",
+      "skill": "boundary",
+      "bankVersion": "2026-11-28.1",
+      "title": [
+        "边界分析的新情境检验",
+        "Boundary analysis in new situations"
+      ],
+      "scope": [
+        "依据明确的类型、单位与包含关系设计边界输入和预期；题内推演不等于已执行被测程序。",
+        "Design boundary inputs and outcomes from explicit types, units and inclusivity; reasoning here does not execute the program."
+      ],
+      "sources": [
+        {
+          "id": "ctfl",
+          "publisher": "ISTQB",
+          "title": "CTFL Syllabus v4.0.1 section 4.2.2",
+          "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+          "reviewedOn": "2026-11-28"
+        }
+      ],
+      "items": [
+        {
+          "id": "closed-range-neighbors",
+          "family": "closed-range-neighbors",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "覆盖整数闭区间的内外边界",
+            "Cover inner and outer boundaries of a closed integer range"
+          ],
+          "prompt": [
+            "哪组输入同时覆盖下界、上界和各自最近的界外整数？",
+            "Which inputs cover the lower/upper bounds and the nearest outside integer at each end?"
+          ],
+          "material": [
+            "批量数量只接受整数2到7，含2和7；不讨论类型转换。要求至少有上下两端的有效和无效输入。",
+            "Batch quantity accepts only integers 2 through 7, inclusive. Type coercion is out of scope. Include valid and invalid inputs at both ends."
+          ],
+          "sourceIds": [
+            "ctfl"
+          ],
+          "explanation": [
+            "1在下界外、2在下界内；7在上界内、8在上界外。仅选2到7内的值无法检查拒绝边界。",
+            "1 is below and 2 is at the lower bound; 7 is at and 8 above the upper bound. Only in-range values cannot test rejection at the boundaries."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "2,3,6,7",
+                "2,3,6,7"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "1,2,7,8",
+                "1,2,7,8"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "3,4,5,6",
+                "3,4,5,6"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "quota-state-boundary",
+          "family": "quota-state-boundary",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "根据已提交操作更新剩余额度边界",
+            "Update a remaining-quota boundary from committed operations"
+          ],
+          "prompt": [
+            "按顺序，三次新增请求的正确结果及最后占用量是什么？",
+            "In order, what are the outcomes of the three add requests and final occupancy?"
+          ],
+          "material": [
+            "文件夹最多10个文件，初态8个。新增批次仅在现有数+新增数<=10时整体成功；拒绝不改变数量。依次执行：新增2个；新增1个；成功删除3个；新增3个。各操作已按顺序完成，没有并发。A=允许，R=拒绝；结果向量只列三次新增。",
+            "A folder holds at most 10 files and initially has 8. An add batch succeeds wholly only if current count + added count <=10; rejection changes nothing. Execute in order: add 2; add 1; successfully delete 3; add 3. Operations complete sequentially without concurrency. A=allow, R=reject; list only the three add outcomes."
+          ],
+          "sourceIds": [
+            "ctfl"
+          ],
+          "explanation": [
+            "第一次8+2=10成功；第二次10+1越限拒绝且仍10；删除后为7，第三次7+3=10成功。边界依据每步已提交状态变化，不能一直沿用初态剩余2个额度。",
+            "First 8+2=10 succeeds. Then 10+1 is rejected, retaining 10. Deletion leaves 7, so 7+3=10 succeeds. The boundary follows committed state, not the initial remaining capacity of 2."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "A,R,A；最后10个",
+                "A,R,A; final count 10"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "A,A,R；最后8个",
+                "A,A,R; final count 8"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "R,R,A；最后8个",
+                "R,R,A; final count 8"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "tier-specific-boundaries",
+          "family": "tier-specific-boundaries",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "按业务分支分别选取边界",
+            "Select boundaries separately for business branches"
+          ],
+          "prompt": [
+            "哪份边界计划分别覆盖两个套餐的有效上限和最邻近拒绝值？",
+            "Which plan covers each plan tier allowed maximum and nearest rejected value?"
+          ],
+          "material": [
+            "合同规定Basic每次最多附3个文件，Plus每次最多附5个文件；均允许0。数量是非负整数，每个请求从空附件列表独立开始。套餐来自可信账户，不由请求自行声明。此题只检查数量上限分支，不考虑字节大小。",
+            "The contract allows at most 3 attachments per request for Basic and 5 for Plus; both allow 0. Counts are nonnegative integers and each request independently starts empty. The tier comes from the trusted account, not a request declaration. Check the tier-specific count caps, not byte sizes."
+          ],
+          "sourceIds": [
+            "ctfl"
+          ],
+          "explanation": [
+            "上限随可信套餐分支变化，必须分别验证；4在Basic拒绝，在Plus却允许。共同字段名不意味着共用同一个边界。本题不涉及编码长度。",
+            "The trusted tier selects the cap, so verify each branch. 4 is rejected for Basic but allowed for Plus. A shared field name does not imply a shared boundary; encoded length is out of scope."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "Basic和Plus都只测3允许、4拒绝",
+                "For both tiers, test only 3 allowed and 4 rejected"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "只测Plus的5允许、6拒绝，Basic无需测",
+                "Test only Plus at 5 allowed and 6 rejected; skip Basic"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "Basic测3允许、4拒绝；Plus测5允许、6拒绝",
+                "Test Basic at 3 allowed/4 rejected, and Plus at 5 allowed/6 rejected"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "or-range-bug",
+          "family": "or-range-bug",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "用界外值发现布尔条件错误",
+            "Expose a boolean range defect with an outside value"
+          ],
+          "prompt": [
+            "哪个输入最直接揭示此实现错误？",
+            "Which input directly exposes this defect?"
+          ],
+          "material": [
+            "契约只接受整数1..9，含端点。实现valid(n){return Number.isInteger(n)&&(n>=1||n<=9)}。候选输入5、0、4。",
+            "Accept only integers 1..9 inclusive. Implementation: valid(n){return Number.isInteger(n)&&(n>=1||n<=9)}. Candidates: 5, 0, 4."
+          ],
+          "sourceIds": [
+            "ctfl"
+          ],
+          "explanation": [
+            "OR使0通过其中一侧；上下界应同时满足。5和4未区分正确与错误实现。",
+            "OR lets 0 pass one side; both bounds must hold. 5 and 4 do not distinguish the implementations."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "5，预期与实际都允许",
+                "5, allowed by both contract and code"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "0，预期拒绝，实际因0<=9而允许",
+                "0, expected rejected but allowed because 0<=9"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "4，预期与实际都允许",
+                "4, allowed by both"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "inclusive-cap-off-by-one",
+          "family": "inclusive-cap-off-by-one",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "定位包含上界被错误排除",
+            "Locate an incorrectly excluded upper bound"
+          ],
+          "prompt": [
+            "应优先补哪项用例来发现错误？",
+            "Which case should be added first?"
+          ],
+          "material": [
+            "退款金额为整数分，合法范围0..500，含500。实现先确认整数，再判断amount>=0&&amount<500。现有测试仅100允许、-1拒绝。",
+            "Refund amounts are integer cents, valid 0..500 inclusive. After checking integer type, code uses amount>=0&&amount<500. Existing cases: 100 allowed, -1 rejected."
+          ],
+          "sourceIds": [
+            "ctfl"
+          ],
+          "explanation": [
+            "实现把<=500写成<500，恰好500能发现错误。内部值无法区分。",
+            "Code uses <500 instead of <=500; exactly 500 exposes it. An interior value cannot distinguish it."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "500预期允许，实际拒绝",
+                "500 expected allowed but actually rejected"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "再增加200允许",
+                "Add 200 allowed"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "删掉金额上限",
+                "Remove the amount cap"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "rounding-before-validation",
+          "family": "rounding-before-validation",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "区分原始值校验与有损预处理",
+            "Distinguish raw-value validation from lossy preprocessing"
+          ],
+          "prompt": [
+            "哪个检查能发现先舍入再校验违反原值契约？",
+            "Which check exposes a violation caused by rounding before validation?"
+          ],
+          "material": [
+            "传感器比例只接受原始实数0<=x<=1，允许区间内小数；不能先修改x。错误实现y=Math.round(x)，再返回y>=0&&y<=1。给定Math.round(1.1)=1。候选输入0、0.6、1.1；本题不要求记忆舍入算法。",
+            "A sensor ratio accepts raw real values 0<=x<=1, including interior fractions; x must not be modified first. Defect: y=Math.round(x), then return y>=0&&y<=1. Given Math.round(1.1)=1. Candidates: 0, 0.6, 1.1; no knowledge of the rounding algorithm is required."
+          ],
+          "sourceIds": [
+            "ctfl"
+          ],
+          "explanation": [
+            "本契约允许区间内小数，但不允许把界外1.1舍入成合法值。应先按原值验证范围，不能把有损预处理当作输入有效的证据；区间内0.6仍是合法输入。",
+            "This contract allows interior fractions but does not permit rounding an outside 1.1 into a valid value. Validate the raw range before lossy processing; the interior value 0.6 remains valid."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "0应允许，实际允许，足以发现该缺陷",
+                "0 is expected and actually allowed, revealing the defect"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "0.6是小数，所以原契约也必须拒绝",
+                "0.6 is fractional, so the contract must reject it"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "1.1原值越限应拒绝，舍入为1后被误收",
+                "1.1 is outside and should be rejected, but rounding to 1 incorrectly accepts it"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "ticket-decision-vector",
+          "family": "ticket-decision-vector",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "制作边界与小数输入的结果向量",
+            "Produce an outcome vector for boundaries and a fractional input"
+          ],
+          "prompt": [
+            "按顺序填A/R向量，A=允许，R=拒绝，用逗号分隔。另填整数约束反例。",
+            "Enter the ordered A/R vector: A=allow, R=reject, comma-separated. Also enter the integer-constraint counterexample."
+          ],
+          "material": [
+            "接口只接受数值类型的整数1到5，含端点。顺序[0,1,2,5,6,1.5]。缺陷代码只判断n>=1&&n<=5。",
+            "Accept only numeric integers 1..5 inclusive. Order: [0,1,2,5,6,1.5]. Defective code only checks n>=1&&n<=5."
+          ],
+          "sourceIds": [
+            "ctfl"
+          ],
+          "explanation": [
+            "0、6界外；1、2、5合法；1.5非整数。R,A,A,A,R,R及1.5能发现缺失约束。",
+            "0 and 6 are outside; 1,2,5 valid; 1.5 is fractional. R,A,A,A,R,R and 1.5 reveal the missing check."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "vector",
+              "label": [
+                "六项预期",
+                "Six outcomes"
+              ],
+              "placeholder": [
+                "例如A,R,...",
+                "For example A,R,..."
+              ]
+            },
+            {
+              "id": "counterexample",
+              "label": [
+                "整数约束反例",
+                "Integer counterexample"
+              ],
+              "placeholder": [
+                "材料中的数字",
+                "A supplied number"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "vector": {
+                "accepted": [
+                  "R,A,A,A,R,R"
+                ]
+              },
+              "counterexample": {
+                "numeric": 1.5,
+                "tolerance": 0.000001
+              }
+            }
+          }
+        },
+        {
+          "id": "reservation-time-vector",
+          "family": "reservation-time-vector",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "制作半开窗口的端点用例",
+            "Produce endpoint cases for a half-open window"
+          ],
+          "prompt": [
+            "填预期向量和包含的端点；A=允许，R=拒绝。",
+            "Enter outcomes and the included endpoint; A=allow, R=reject."
+          ],
+          "material": [
+            "预订只在当天08:00<=t<16:00开放，按分钟计算。检查顺序[07:59,08:00,15:59,16:00]，前后端用同一时区，无跨日。",
+            "Reservations are open for 08:00<=t<16:00 on the same day, in whole minutes. Check [07:59,08:00,15:59,16:00]. Both sides use the same zone, with no date change."
+          ],
+          "sourceIds": [
+            "ctfl"
+          ],
+          "explanation": [
+            "08:00包含，16:00排除，向量R,A,A,R。包含关系来自契约。",
+            "08:00 is included, 16:00 excluded: R,A,A,R. Inclusivity comes from the contract."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "vector",
+              "label": [
+                "结果向量",
+                "Outcome vector"
+              ],
+              "placeholder": [
+                "例如A,R,A,R",
+                "For example A,R,A,R"
+              ]
+            },
+            {
+              "id": "included",
+              "label": [
+                "包含的端点",
+                "Included endpoint"
+              ],
+              "placeholder": [
+                "HH:MM",
+                "HH:MM"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "vector": {
+                "accepted": [
+                  "R,A,A,R"
+                ]
+              },
+              "included": {
+                "accepted": [
+                  "08:00"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "encoded-size-vector",
+          "family": "encoded-size-vector",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "按已知字节长度核对大小边界",
+            "Check a size boundary using supplied byte lengths"
+          ],
+          "prompt": [
+            "填结果向量及éé和ééa的字节数。A=允许，R=拒绝。",
+            "Enter outcomes and the byte counts of éé and ééa. A=allow, R=reject."
+          ],
+          "material": [
+            "标签最多4个UTF-8字节，允许空串。给定a=1、é=2、😀=4字节。顺序[空串,éé,ééa,😀]，不按字符数计。",
+            "A label allows at most 4 UTF-8 bytes, including empty. Given a=1, é=2, 😀=4 bytes. Order: [empty,éé,ééa,😀]. Do not count characters."
+          ],
+          "sourceIds": [
+            "ctfl"
+          ],
+          "explanation": [
+            "字节数为0、4、5、4，只有5越限。给定长度避免额外编码门槛。",
+            "Sizes are 0,4,5,4; only 5 exceeds the cap. Supplied sizes avoid an unrelated encoding barrier."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "vector",
+              "label": [
+                "结果向量",
+                "Outcome vector"
+              ],
+              "placeholder": [
+                "例如A,R,A,R",
+                "For example A,R,A,R"
+              ]
+            },
+            {
+              "id": "at-limit",
+              "label": [
+                "éé字节数",
+                "Bytes in éé"
+              ],
+              "placeholder": [
+                "整数",
+                "Integer"
+              ]
+            },
+            {
+              "id": "over-limit",
+              "label": [
+                "ééa字节数",
+                "Bytes in ééa"
+              ],
+              "placeholder": [
+                "整数",
+                "Integer"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "vector": {
+                "accepted": [
+                  "A,A,R,A"
+                ]
+              },
+              "at-limit": {
+                "numeric": 4,
+                "tolerance": 0.000001
+              },
+              "over-limit": {
+                "numeric": 5,
+                "tolerance": 0.000001
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "career": "software",
+      "skill": "unit-tests",
+      "bankVersion": "2026-11-28.1",
+      "title": [
+        "单元测试的新情境检验",
+        "Unit tests in new situations"
+      ],
+      "scope": [
+        "设计明确预期和能揭示给定错误的反例；本题库不执行学习者代码。",
+        "Design explicit expected values and counterexamples revealing supplied defects; this bank does not execute learner code."
+      ],
+      "sources": [
+        {
+          "id": "jest",
+          "publisher": "Jest",
+          "title": "Expect",
+          "url": "https://jestjs.io/docs/expect",
+          "reviewedOn": "2026-11-28"
+        },
+        {
+          "id": "jest-api",
+          "publisher": "Jest",
+          "title": "Globals / test.each",
+          "url": "https://jestjs.io/docs/api",
+          "reviewedOn": "2026-11-28"
+        },
+        {
+          "id": "jest-timers",
+          "publisher": "Jest",
+          "title": "Timer Mocks",
+          "url": "https://jestjs.io/docs/timer-mocks",
+          "reviewedOn": "2026-11-28"
+        }
+      ],
+      "items": [
+        {
+          "id": "exact-result-or-truthy",
+          "family": "exact-result-or-truthy",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "用具体值替代真值断言",
+            "Use an exact value instead of truthiness"
+          ],
+          "prompt": [
+            "哪条断言能直接发现错误结果6？",
+            "Which assertion directly detects an incorrect result of 6?"
+          ],
+          "material": [
+            "inc(n)契约为返回n+1。输入4应返回5；错误实现返回6。",
+            "inc(n) must return n+1. Input 4 should return 5; a defective implementation returns 6."
+          ],
+          "sourceIds": [
+            "jest"
+          ],
+          "explanation": [
+            "6不等于5；真值断言会接受5和6，存在性不检查行为。",
+            "6 differs from 5; truthiness accepts both, and existence does not verify behavior."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "expect(inc(4)).toBeTruthy()",
+                "expect(inc(4)).toBeTruthy()"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "expect(inc(4)).toBe(5)",
+                "expect(inc(4)).toBe(5)"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "只断言typeof inc为function",
+                "Only assert typeof inc is function"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "throw-callback-contract",
+          "family": "throw-callback-contract",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "正确安排异常断言调用",
+            "Arrange an exception assertion call correctly"
+          ],
+          "prompt": [
+            "哪条Jest断言能核对异常类型？",
+            "Which Jest assertion checks the exception type?"
+          ],
+          "material": [
+            "parseLevel(\"bad\")按契约同步抛RangeError，需避免在断言开始前就抛出。",
+            "parseLevel(\"bad\") synchronously throws RangeError by contract; avoid throwing before the assertion begins."
+          ],
+          "sourceIds": [
+            "jest"
+          ],
+          "explanation": [
+            "函数包装让toThrow触发并检查异常。直接求值先抛错；吞异常不验证类型。",
+            "Wrapping lets toThrow trigger and check the exception. Direct evaluation throws first; swallowing it does not check type."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "expect(()=>parseLevel(\"bad\")).toThrow(RangeError)",
+                "expect(()=>parseLevel(\"bad\")).toThrow(RangeError)"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "expect(parseLevel(\"bad\")).toBeTruthy()",
+                "expect(parseLevel(\"bad\")).toBeTruthy()"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "catch后不做任何断言",
+                "Catch and make no assertion"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "input-mutation-contract",
+          "family": "input-mutation-contract",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "同时检查返回值和输入不变",
+            "Check result and unchanged input"
+          ],
+          "prompt": [
+            "哪项测试覆盖契约最完整？",
+            "Which test covers the contract most fully?"
+          ],
+          "material": [
+            "sortedCopy(xs)须返回升序副本且不修改原数组。输入[3,1]，预期结果[1,3]，输入仍[3,1]。",
+            "sortedCopy(xs) must return a sorted copy without mutating input. For [3,1], expect result [1,3] and input still [3,1]."
+          ],
+          "sourceIds": [
+            "jest"
+          ],
+          "explanation": [
+            "原地sort也能返回正确排序，须另验输入未变并防止用例共享数组。",
+            "In-place sort can return correct order; separately verify unchanged input and avoid shared test arrays."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "只检查结果长度2",
+                "Only check result length 2"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "只检查结果[1,3]",
+                "Only check result [1,3]"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "分别检查结果和原数组，并为每例新建输入",
+                "Check result and original array separately, creating a fresh input per case"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "unawaited-rejection-test",
+          "family": "unawaited-rejection-test",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "发现未等待的异步断言",
+            "Detect an unawaited async assertion"
+          ],
+          "prompt": [
+            "这条测试为何可能过早结束？",
+            "Why can this test end too early?"
+          ],
+          "material": [
+            "saveDraft()返回稍后reject Error(\"offline\")的Promise。test(\"offline\",()=>{expect(saveDraft()).rejects.toThrow(\"offline\");});",
+            "saveDraft() returns a Promise rejecting later with Error(\"offline\"). Test: test(\"offline\",()=>{expect(saveDraft()).rejects.toThrow(\"offline\");});"
+          ],
+          "sourceIds": [
+            "jest"
+          ],
+          "explanation": [
+            "运行器需收到或等待异步断言Promise，才能把稍后的拒绝纳入结果。",
+            "The runner must receive or await the assertion Promise to include the later rejection in the result."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "rejects会同步等待测试结束",
+                "rejects synchronously keeps the test running"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "需return断言Promise或用async并await",
+                "Return the assertion Promise or use async and await"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "改成toBeTruthy即可",
+                "Use toBeTruthy instead"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "uncontrolled-clock-flake",
+          "family": "uncontrolled-clock-flake",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "控制时钟依赖以稳定核对时间规则",
+            "Control a clock dependency to check a time rule reliably"
+          ],
+          "prompt": [
+            "哪种修正能检验规则并去掉机器运行速度造成的偶发失败？",
+            "Which repair checks the rule while removing failures caused by machine timing?"
+          ],
+          "material": [
+            "契约isExpired(deadline)在当前时刻>=deadline时为true。测试用真实Date.now()+5ms创建deadline，稍后断言false；机器忙时该断言可能在5ms后执行。未提供任何时钟控制。规则本身不要求测试运行速度快于5ms。",
+            "isExpired(deadline) returns true when current time>=deadline. A test sets deadline=real Date.now()+5ms and later expects false; a busy machine may run the assertion after 5ms. No clock control is set. The rule does not require the test to execute within 5ms."
+          ],
+          "sourceIds": [
+            "jest",
+            "jest-timers"
+          ],
+          "explanation": [
+            "固定输入时间后，两项预期可重复，不取决于调度。略加真实等待余量仍受机器延迟影响；吞掉断言则不检验规则。应明确时间来源和每个时点的预期。",
+            "With controlled input time, both expectations are repeatable and independent of scheduling. A slightly larger real-time margin still depends on delays; swallowing assertions checks nothing. Specify the time source and expected result at each instant."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "注入或控制固定时钟，先在1000ms检查deadline1005为false，再把时钟推进到1005检查true",
+                "Inject or control a fixed clock: at 1000ms check deadline1005 is false, then advance to1005 and check true"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "只把deadline改为真实时钟+6ms就能保证稳定",
+                "Changing the real-clock offset to6ms guarantees stability"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "捕获所有失败并把测试记为通过",
+                "Catch all failures and mark the test passed"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "exception-swallowing-oracle",
+          "family": "exception-swallowing-oracle",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "避免吞异常导致假通过",
+            "Avoid a false pass from swallowed exceptions"
+          ],
+          "prompt": [
+            "应怎样修正该测试？",
+            "How should the test be repaired?"
+          ],
+          "material": [
+            "loadConfig(\"missing\")应抛MissingConfig。测试try调用，catch只打印；不抛异常也通过。",
+            "loadConfig(\"missing\") should throw MissingConfig. A test calls it in try and only logs in catch; it also passes if nothing is thrown."
+          ],
+          "sourceIds": [
+            "jest"
+          ],
+          "explanation": [
+            "日志不是断言，不能证明异常存在或类型正确。",
+            "Logging is not an assertion and establishes neither the exception nor its type."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "把log改warn",
+                "Change log to warn"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "保留，结束就是成功",
+                "Keep it; any completion is success"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "断言异常类型，未抛或类型错都应失败",
+                "Assert the exception type; no throw or the wrong type must fail"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "inclusive-mutant-counterexample",
+          "family": "inclusive-mutant-counterexample",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "构造发现端点错误的反例",
+            "Construct a counterexample revealing an endpoint defect"
+          ],
+          "prompt": [
+            "选一个反例，填契约和错误实现结果；T=true，F=false。",
+            "Choose a counterexample and enter contract/defective results; T=true, F=false."
+          ],
+          "material": [
+            "整数x契约0<=x<=10，错误实现x>0&&x<10。候选0、5、10。",
+            "For integer x the contract is 0<=x<=10; defect: x>0&&x<10. Candidates: 0,5,10."
+          ],
+          "sourceIds": [
+            "jest"
+          ],
+          "explanation": [
+            "0或10应true却false；5两边都true。仅核对反例设计，未运行用户测试。",
+            "0 or 10 should be true but is false; 5 is true in both. This checks counterexample design, not a learner test run."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "input",
+              "label": [
+                "反例输入",
+                "Counterexample"
+              ],
+              "placeholder": [
+                "候选数字",
+                "Candidate number"
+              ]
+            },
+            {
+              "id": "expected",
+              "label": [
+                "契约结果",
+                "Contract result"
+              ],
+              "placeholder": [
+                "T/F",
+                "T/F"
+              ]
+            },
+            {
+              "id": "actual",
+              "label": [
+                "错误结果",
+                "Defective result"
+              ],
+              "placeholder": [
+                "T/F",
+                "T/F"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "input": {
+                "accepted": [
+                  "0",
+                  "10"
+                ]
+              },
+              "expected": {
+                "accepted": [
+                  "T"
+                ]
+              },
+              "actual": {
+                "accepted": [
+                  "F"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "first-spelling-preserved",
+          "family": "first-spelling-preserved",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "为保留原拼写的去重设计反例",
+            "Design a counterexample for spelling-preserving deduplication"
+          ],
+          "prompt": [
+            "选用例编号，填预期和错误输出；使用[Red]格式，不加引号。",
+            "Choose a case ID and enter expected/defective output; use format [Red], without quotes."
+          ],
+          "material": [
+            "uniqueTags不分大小写去重，保留首次原拼写和顺序。错误实现先全转小写再Set。A输入[a,b]，B输入[Red,red]，C输入[x,x]。",
+            "uniqueTags deduplicates case-insensitively, retaining first original spelling/order. The defect lowercases all values before Set. A:[a,b], B:[Red,red], C:[x,x]."
+          ],
+          "sourceIds": [
+            "jest"
+          ],
+          "explanation": [
+            "B应保留Red，错误结果red。A/C原本小写，无法发现丢失拼写。",
+            "B should retain Red but produces red; A/C are lowercase and cannot reveal lost spelling."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "case",
+              "label": [
+                "用例",
+                "Case"
+              ],
+              "placeholder": [
+                "A/B/C",
+                "A/B/C"
+              ]
+            },
+            {
+              "id": "expected",
+              "label": [
+                "预期输出",
+                "Expected output"
+              ],
+              "placeholder": [
+                "[...]",
+                "[...]"
+              ]
+            },
+            {
+              "id": "actual",
+              "label": [
+                "错误输出",
+                "Defective output"
+              ],
+              "placeholder": [
+                "[...]",
+                "[...]"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "case": {
+                "accepted": [
+                  "B"
+                ]
+              },
+              "expected": {
+                "accepted": [
+                  "[Red]"
+                ]
+              },
+              "actual": {
+                "accepted": [
+                  "[red]"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "empty-count-rejected",
+          "family": "empty-count-rejected",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "区分缺失输入与合法零",
+            "Distinguish missing input from valid zero"
+          ],
+          "prompt": [
+            "填反例编号、预期代码和错误返回数值。",
+            "Enter counterexample ID, expected code and defective numeric return."
+          ],
+          "material": [
+            "parseCount只接受非空十进制非负整数字符串；空串应抛InputError，合法\"0\"返回0。错误实现Number(s||0)。候选A空串，B字符串\"2\"，C字符串\"0\"。THROW=抛InputError，VALUE=返回数字。",
+            "parseCount accepts nonempty decimal nonnegative-integer strings. Empty throws InputError; valid \"0\" returns 0. Defect: Number(s||0). Candidates A:empty, B:\"2\", C:\"0\". THROW=InputError, VALUE=numeric return."
+          ],
+          "sourceIds": [
+            "jest"
+          ],
+          "explanation": [
+            "A被||0误转为0，应拒绝；B/C不能检出此错误。",
+            "A is incorrectly converted to 0 by ||0 and should be rejected; B/C cannot expose this defect."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "case",
+              "label": [
+                "反例",
+                "Counterexample"
+              ],
+              "placeholder": [
+                "A/B/C",
+                "A/B/C"
+              ]
+            },
+            {
+              "id": "expected",
+              "label": [
+                "预期代码",
+                "Expected code"
+              ],
+              "placeholder": [
+                "THROW/VALUE",
+                "THROW/VALUE"
+              ]
+            },
+            {
+              "id": "actual",
+              "label": [
+                "错误数值",
+                "Defective value"
+              ],
+              "placeholder": [
+                "数字",
+                "Number"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "case": {
+                "accepted": [
+                  "A"
+                ]
+              },
+              "expected": {
+                "accepted": [
+                  "THROW"
+                ]
+              },
+              "actual": {
+                "numeric": 0,
+                "tolerance": 0.000001
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "career": "delivery",
+      "skill": "uat",
+      "bankVersion": "2026-11-28.1",
+      "title": [
+        "业务验收的新情境检验",
+        "Business acceptance in new situations"
+      ],
+      "scope": [
+        "按给定角色、业务门槛和证据判断；题内通过不等于真实签收或上线授权。",
+        "Decide using supplied roles, business gates and evidence; passing here is not real acceptance or deployment authority."
+      ],
+      "sources": [
+        {
+          "id": "uat",
+          "publisher": "ISTQB",
+          "title": "Certified Tester Acceptance Testing",
+          "url": "https://istqb.org/certifications/certified-tester-acceptance-testing/",
+          "reviewedOn": "2026-11-28"
+        }
+      ],
+      "items": [
+        {
+          "id": "business-outcome-or-uptime",
+          "family": "business-outcome-or-uptime",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "围绕业务结果做验收",
+            "Assess the business outcome"
+          ],
+          "prompt": [
+            "哪项业务验收符合需求？",
+            "Which acceptance check matches the need?"
+          ],
+          "material": [
+            "月末报销负责人须核对本人团队已批准报销金额。页面能打开、API健康绿，但未检查团队过滤或金额。",
+            "At month end an expense owner must reconcile approved expenses for their own team. The page opens and API health is green, but team filtering and amounts are unchecked."
+          ],
+          "sourceIds": [
+            "uat"
+          ],
+          "explanation": [
+            "需检查业务流程和约定结果；可用性不证明过滤与金额正确。",
+            "Check the business process and agreed outcome; availability does not establish correct filtering or amounts."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "只看HTTP200和截图",
+                "Only inspect HTTP200 and a screenshot"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "业务负责人用已知样本完成团队/状态过滤和金额对账，留下可追溯结果",
+                "Have the business owner use known samples to filter team/status and reconcile amounts, retaining traceable results"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "只让管理员浏览任意列表",
+                "Only have an admin browse any list"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "uat-test-identity",
+          "family": "uat-test-identity",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "按业务角色验证允许和拒绝",
+            "Verify allow/deny paths under business roles"
+          ],
+          "prompt": [
+            "哪种安排覆盖这一验收要求？",
+            "Which arrangement covers this acceptance requirement?"
+          ],
+          "material": [
+            "普通客服可建单但不能批准退款，主管可批准。组织已授权隔离演练账号。需求包含普通客服拒绝路径。",
+            "Regular agents can create tickets but not approve refunds; supervisors can approve. Authorized isolated rehearsal accounts exist. Cover agent denial."
+          ],
+          "sourceIds": [
+            "uat"
+          ],
+          "explanation": [
+            "两角色对应不同预期，管理员代跑无法覆盖客服拒绝。",
+            "The roles require different outcomes; an admin run cannot cover agent denial."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "分别用客服和主管账户，记录身份与允许/拒绝结果",
+                "Use agent and supervisor accounts, recording identity and allow/deny results"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "只用超级管理员",
+                "Use only a super-admin"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "只隐藏按钮就算验证权限",
+                "Only hide the button"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "signoff-decision-evidence",
+          "family": "signoff-decision-evidence",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "把证据提交有权签收者",
+            "Submit evidence to the authorized acceptor"
+          ],
+          "prompt": [
+            "按约定下一步是什么？",
+            "What is the next step under the agreement?"
+          ],
+          "material": [
+            "协议指定运营O签收、研发D修复。必测场景完成且证据齐全，但O尚未作接受决定。",
+            "The agreement names operations O as acceptor and development D as fixer. Mandatory cases are complete with evidence, but O has not decided."
+          ],
+          "sourceIds": [
+            "uat"
+          ],
+          "explanation": [
+            "证据支持决定，不能代替签收权限；题内通过不自动变成真实签收。",
+            "Evidence supports a decision without replacing acceptance authority; passing here is not real sign-off."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "测试代O签字",
+                "The tester signs for O"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "工具绿即自动签收",
+                "Green tooling automatically accepts"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "提交范围、结果、未决问题和证据，由O决定",
+                "Submit scope, results, open issues and evidence to O for decision"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "ambiguous-report-acceptance",
+          "family": "ambiguous-report-acceptance",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "补足可观察的验收结果",
+            "Supply observable acceptance outcomes"
+          ],
+          "prompt": [
+            "脚本最需要补什么？",
+            "What does the script most need?"
+          ],
+          "material": [
+            "需求“主管看到逾期工单”。脚本只有“打开列表，感觉正常”，没有逾期定义、日期、样本、预期ID或角色。",
+            "Requirement: supervisors see overdue tickets. Script: open the list, it looks normal. No overdue definition, date, samples, expected IDs or role."
+          ],
+          "sourceIds": [
+            "uat"
+          ],
+          "explanation": [
+            "缺少输入和预期会造成不同判断，应可追溯到规则与样本。",
+            "Missing inputs and outcomes lead to inconsistent judgments; trace expectations to rules and samples."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "加粗“正常”",
+                "Bold normal"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "明确逾期规则、角色、固定日期、样本及应显示/不显示ID",
+                "Specify overdue rule, role, fixed date, samples and IDs to show/exclude"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "只增加编号",
+                "Only number steps"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "administrator-masks-denial",
+          "family": "administrator-masks-denial",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "识别错误角色掩盖拒绝缺口",
+            "Detect denial gaps masked by the wrong role"
+          ],
+          "prompt": [
+            "为何结果未覆盖需求？",
+            "Why does this result miss the requirement?"
+          ],
+          "material": [
+            "需求外包不得导出其它团队工单。记录“export返回200通过”，执行者管理员，未检查外包账户。",
+            "Contractors must not export other teams tickets. The record says export returned200, pass. The actor was an admin, with no contractor check."
+          ],
+          "sourceIds": [
+            "uat"
+          ],
+          "explanation": [
+            "身份、对象与动作共同决定预期；当前只覆盖管理员允许。",
+            "Identity, object and action determine expectations; this only covers admin allowance."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "管理员允许不证明外包拒绝，需按外包身份检查拒绝且无泄露",
+                "Admin allowance does not prove contractor denial; check refusal without leakage as a contractor"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "任何200都证明权限",
+                "Any200 proves permissions"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "管理员只改名外包即可",
+                "Just rename the admin contractor"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "critical-defect-gate",
+          "family": "critical-defect-gate",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "choice",
+          "objective": [
+            "按明确门槛判断验收阻塞",
+            "Apply an explicit acceptance gate"
+          ],
+          "prompt": [
+            "能否按协议签收？",
+            "Can acceptance proceed under the agreement?"
+          ],
+          "material": [
+            "协议要求REF-3通过且无开放P1，仅签收者可书面批准例外。REF-3失败、P1开放；研发说“不影响展示”，没有批准例外。",
+            "Agreement: REF-3 must pass and no P1 remain open; only the acceptor can approve written exceptions. REF-3 failed, a P1 is open, development says the demo is unaffected, no exception is approved."
+          ],
+          "sourceIds": [
+            "uat"
+          ],
+          "explanation": [
+            "两项门槛都未满足且无授权例外。本题根据此协议，不泛化为所有组织。",
+            "Both gates fail without an authorized exception. This applies this agreement, not a universal rule."
+          ],
+          "reviewStatus": "reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "能，展示正常",
+                "Yes, the demo is fine"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "能，口头说明足够",
+                "Yes, verbal reassurance suffices"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "不能，记录阻塞、修复后复验，例外交有权签收者",
+                "No; record the block, retest after repair, leave exceptions to the authorized acceptor"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "ticket-role-matrix",
+          "family": "ticket-role-matrix",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "将角色规则写成结果矩阵",
+            "Turn role rules into an outcome matrix"
+          ],
+          "prompt": [
+            "按顺序填A/R向量、拒绝路径账号及该动作新增退款行数。A=允许，R=拒绝。",
+            "Enter the ordered A/R vector, denial actor and new refund row count. A=allow, R=reject."
+          ],
+          "material": [
+            "账号AG7客服、SP2主管。客服可建单不能批准退款；主管可批准及看本团队。顺序：AG7建单、AG7批退款、SP2批退款、SP2看本团队。拒绝不得产生退款记录；不能用管理员代AG7。",
+            "AG7 is agent, SP2 supervisor. Agents create but cannot approve refunds; supervisors approve and view own team. Order: AG7 create, AG7 approve refund, SP2 approve refund, SP2 view own team. Denial creates no refund record; do not substitute an admin for AG7."
+          ],
+          "sourceIds": [
+            "uat"
+          ],
+          "explanation": [
+            "AG7批退款是唯一拒绝，A,R,A,A；新增0行。需实际按身份执行，题内只核对计划。",
+            "Only AG7 approval is denied: A,R,A,A, with 0 new rows. Execute under those identities; this checks the plan."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "vector",
+              "label": [
+                "四项预期",
+                "Four outcomes"
+              ],
+              "placeholder": [
+                "例如A,R,A,R",
+                "For example A,R,A,R"
+              ]
+            },
+            {
+              "id": "actor",
+              "label": [
+                "拒绝账号",
+                "Denial actor"
+              ],
+              "placeholder": [
+                "AG7/SP2",
+                "AG7/SP2"
+              ]
+            },
+            {
+              "id": "refund-rows",
+              "label": [
+                "新增退款行数",
+                "New refund rows"
+              ],
+              "placeholder": [
+                "整数",
+                "Integer"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "vector": {
+                "accepted": [
+                  "A,R,A,A"
+                ]
+              },
+              "actor": {
+                "accepted": [
+                  "AG7"
+                ]
+              },
+              "refund-rows": {
+                "numeric": 0,
+                "tolerance": 0.000001
+              }
+            }
+          }
+        },
+        {
+          "id": "migration-reconciliation-gate",
+          "family": "migration-reconciliation-gate",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "按对账决定是否验收",
+            "Decide acceptance from reconciliation"
+          ],
+          "prompt": [
+            "填缺失笔数、金额、HOLD/ACCEPT决定和修复后重验编号。",
+            "Enter missing count/amount, HOLD/ACCEPT and the post-repair check ID."
+          ],
+          "material": [
+            "CHK-M要求源/目标笔数金额一致。源100笔1000元，目标98笔980元；两笔遗漏共20元，无重复或其它差额。协议不允许差额签收。修复后需重跑CHK-M。",
+            "CHK-M requires equal source/target count and amount. Source100 records/1000, target98/980; two omissions total20, no duplicates or other differences. The agreement forbids acceptance with a discrepancy. Rerun CHK-M after repair."
+          ],
+          "sourceIds": [
+            "uat"
+          ],
+          "explanation": [
+            "差额2笔20元，门槛未满足则HOLD。补丁完成不替代CHK-M重新验收证据。",
+            "The gap is2 records/20; the failed gate means HOLD. Patch completion does not replace fresh CHK-M evidence."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "count-gap",
+              "label": [
+                "缺失笔数",
+                "Missing count"
+              ],
+              "placeholder": [
+                "整数",
+                "Integer"
+              ]
+            },
+            {
+              "id": "amount-gap",
+              "label": [
+                "缺失金额",
+                "Missing amount"
+              ],
+              "placeholder": [
+                "元数字",
+                "Numeric amount"
+              ]
+            },
+            {
+              "id": "decision",
+              "label": [
+                "当前决定",
+                "Current decision"
+              ],
+              "placeholder": [
+                "HOLD/ACCEPT",
+                "HOLD/ACCEPT"
+              ]
+            },
+            {
+              "id": "retest",
+              "label": [
+                "重验编号",
+                "Retest ID"
+              ],
+              "placeholder": [
+                "检查ID",
+                "Check ID"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "count-gap": {
+                "numeric": 2,
+                "tolerance": 0.000001
+              },
+              "amount-gap": {
+                "numeric": 20,
+                "tolerance": 0.000001
+              },
+              "decision": {
+                "accepted": [
+                  "HOLD"
+                ]
+              },
+              "retest": {
+                "accepted": [
+                  "CHK-M"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "release-acceptance-decision",
+          "family": "release-acceptance-decision",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "type": "fields",
+          "objective": [
+            "连接门槛、失败用例与决策人",
+            "Connect gates, failed cases and decision owner"
+          ],
+          "prompt": [
+            "填决定、阻塞用例、签收人和修复后动作。",
+            "Enter decision, blocking case, acceptor and post-repair action."
+          ],
+          "material": [
+            "BO5业务负责人签收。门槛PAY-2可支付且OPEN-P1=0。结果PAY-2失败、OPEN-P1=1；SEARCH-1通过，部署健康绿。无例外批准。RETEST=按同一门槛复验，SKIP=忽略门槛。",
+            "BO5 business owner accepts. Gates: PAY-2 completes payment and OPEN-P1=0. PAY-2 failed, OPEN-P1=1; SEARCH-1 passed, deployment health green. No approved exception. RETEST=recheck the same gates; SKIP=ignore them."
+          ],
+          "sourceIds": [
+            "uat"
+          ],
+          "explanation": [
+            "搜索通过和健康绿不能抵消支付/P1门槛。HOLD、修复后RETEST、交BO5决定；不授予真实发布权限。",
+            "Passing search and green health do not cancel payment/P1 gates. HOLD, RETEST after repair, submit to BO5; this grants no deployment authority."
+          ],
+          "reviewStatus": "reviewed",
+          "fields": [
+            {
+              "id": "decision",
+              "label": [
+                "决定",
+                "Decision"
+              ],
+              "placeholder": [
+                "HOLD/ACCEPT",
+                "HOLD/ACCEPT"
+              ]
+            },
+            {
+              "id": "case",
+              "label": [
+                "阻塞用例",
+                "Blocking case"
+              ],
+              "placeholder": [
+                "用例ID",
+                "Case ID"
+              ]
+            },
+            {
+              "id": "owner",
+              "label": [
+                "签收人",
+                "Acceptor"
+              ],
+              "placeholder": [
+                "角色ID",
+                "Role ID"
+              ]
+            },
+            {
+              "id": "action",
+              "label": [
+                "修复后动作",
+                "Post-repair action"
+              ],
+              "placeholder": [
+                "RETEST/SKIP",
+                "RETEST/SKIP"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "decision": {
+                "accepted": [
+                  "HOLD"
+                ]
+              },
+              "case": {
+                "accepted": [
+                  "PAY-2"
+                ]
+              },
+              "owner": {
+                "accepted": [
+                  "BO5"
+                ]
+              },
+              "action": {
+                "accepted": [
+                  "RETEST"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+.horizontal-pane-stage { position:relative; min-width:0; }
+.horizontal-pane-stage > [data-slide-pane] { min-width:0; }
+.horizontal-pane-stage[data-pane-sliding] { overflow:clip; }
+.horizontal-pane-stage[data-pane-sliding] > [data-slide-pane][inert] { position:absolute; inset:0 0 auto; pointer-events:none; }
+.horizontal-pane-stage[data-pane-sliding] > [data-slide-pane]:not([inert]) { position:relative; z-index:1; }
+@media (prefers-reduced-motion: reduce), print {
+  .horizontal-pane-stage > [data-slide-pane][inert] { display:none !important; }
+}

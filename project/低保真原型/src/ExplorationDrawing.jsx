@@ -24,6 +24,6 @@ export default function ExplorationDrawing({stage=0,hero=false}){
   </>:<>
    <g transform="translate(165 38) rotate(-5 185 190)"><rect x="14" y="17" width="370" height="380" fill="#d2d2cc" stroke="#bbb"/><rect x="7" y="8" width="370" height="380" fill="#e3e3df" stroke="#bbb"/><rect width="370" height="380" rx="3" fill="white" stroke="#bbb"/><text x="28" y="42" fontSize="13" fill="#777">{words[0]} / 04</text><path d="M28 60H342" stroke="#ccc"/><text x="28" y="111" fontSize="34" fill="#292929">{words[3]}</text><path d="M28 142H342" stroke="#ccc"/>{[182,244,306].map((y,i)=><g key={y}><text x="28" y={y} fontSize="13" fill="#777">0{i+1} / {words[[5,2,6][i]]}</text><path d={`M28 ${y+17}H342M28 ${y+29}H260`} stroke="#bbb"/></g>)}</g>
   </>}
-  <g fill="#777" fontSize="11"><text x="26" y="445">{en?'ILLUSTRATED EXPLORATION':'探索过程图解'}</text><text x="694" y="445" textAnchor="end">{en?'SAMPLE / NOT PERSONAL RESULTS':'合成示例 · 非本人成果'}</text></g>
+  <g fill="#777" fontSize="11"><text x="26" y="445">{en?'ILLUSTRATED EXPLORATION':'探索过程图解'}</text><text x="694" y="445" textAnchor="end">{en?'FICTIONAL CASE STUDY':'虚构案例'}</text></g>
  </svg>;
 }

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 350" role="img" aria-label="五档倾斜滑块实施前状态示意">
+ <defs>
+   <linearGradient id="rail"><stop stop-color="#8db0d8"/><stop offset=".25" stop-color="#bdd4ec"/><stop offset=".5" stop-color="#e5eaf0"/><stop offset=".75" stop-color="#b8d9ce"/><stop offset="1" stop-color="#86baaa"/></linearGradient>
+   <g id="ruler">
+     <rect x="-280" y="-5" width="560" height="10" rx="5" fill="url(#rail)"/>
+     <g stroke-width="2"><circle cx="-280" r="7" fill="#fff" stroke="#355f99"/><circle cx="-140" r="7" fill="#fff" stroke="#628fbc"/><circle cx="140" r="7" fill="#fff" stroke="#519681"/><circle cx="280" r="7" fill="#fff" stroke="#2c7964"/></g>
+     <circle r="15" fill="#fffefa" stroke="#9aafc3"/>
+     <image href="../../../public/brand/chee-favicon.png" x="-10" y="-10" width="20" height="20"/>
+   </g>
+ </defs>
+ <rect width="820" height="350" rx="16" fill="#f9f8f3"/>
+ <g fill="#14263e" font-family="Microsoft YaHei,sans-serif" font-size="15">
+   <text x="105" y="38">先做一个小样，再边做边调整</text><text x="715" y="38" text-anchor="end">先想清步骤，再着手实施</text>
+   <g transform="translate(410 103) rotate(-4)"><use href="#ruler"/><circle cx="-280" r="13" fill="#315f9d" stroke="#fff" stroke-width="3"/></g>
+   <g transform="translate(410 178)"><use href="#ruler"/><circle r="16" fill="none" stroke="#ae7926" stroke-width="2"/></g>
+   <g transform="translate(410 253) rotate(2)"><use href="#ruler"/><circle cx="140" r="13" fill="#538d7c" stroke="#fff" stroke-width="3"/></g>
+   <text x="410" y="320" text-anchor="middle" font-size="13">点按五档或拖动滑块 · 中间为相当</text>
+ </g>
+</svg>

@@ -1,0 +1,97 @@
+{
+  "title": {
+    "zh": "业务界面完整交付 · 发布验收工作台",
+    "en": "Frontend release delivery · release review desk"
+  },
+  "brief": {
+    "zh": "你负责一个合成的服务请求列表与详情。修复在刷新或从评审链接直达时丢失目标页面、旧接口版本被误判为可发布，以及路由切换后键盘焦点遗失的问题。交付可运行界面和一份有证据的上线决策。",
+    "en": "Own the service-request list and details for a synthetic product. Fix deep links and reloads, block unsupported API contracts, and restore keyboard focus after navigation. Deliver a runnable interface and an evidence-backed release decision."
+  },
+  "steps": [
+    {
+      "zh": "先以评审人身份从列表打开「Workshop check-in」。在评审链接输入 #/requests/REQ-102 并打开，再点「Reopen current route」。记录故障出现在哪一步。",
+      "en": "As a reviewer, open Workshop check-in from the list. Enter #/requests/REQ-102 in Review link, open it, then choose Reopen current route. Record where the starter diverges."
+    },
+    {
+      "zh": "让列表、详情和未知链接有各自的状态。站内用重开按钮验证路由解析，离线单独打开 HTML 后用浏览器刷新、后退和前进验证真实地址。",
+      "en": "Implement separate list, detail and missing-route states. In the embedded lab, use Reopen current route. With the HTML open on its own, verify the real address with browser reload, Back and Forward."
+    },
+    {
+      "zh": "切换到 API v1 验证详情显示 Release blocked，且原详情不再展示。恢复 v2 后确认仍能在原路由读到向同一请求的详情。",
+      "en": "Select API v1 and verify that the detail is blocked and old details are cleared. Restore API v2 and confirm the same request is readable on the same route."
+    },
+    {
+      "zh": "用键盘进入详情和返回列表，检查焦点、选中导航和状态提示；在 390 px 复验。保存当前 HTML，并在项目 notes.md 中记录通过与阻断的场景、复现步骤、产物位置和交接人如何决定回滚。",
+      "en": "Use a keyboard to open details and return to the list. Check focus, active navigation and feedback, then repeat at 390 px. Save your HTML and record the pass/block scenarios, steps, artifact location and rollback guidance in project notes.md."
+    }
+  ],
+  "cases": [
+    {
+      "id": "list-detail",
+      "title": {"zh": "从列表打开请求详情并返回", "en": "Open a request from the list and return"},
+      "actions": [
+        {"type": "assert", "selector": "#request-list li", "count": 3},
+        {"type": "click", "selector": "#REQ-102"},
+        {"type": "assert", "selector": "#page-title", "text": "Workshop check-in"},
+        {"type": "assert", "selector": "#request-details", "text": "REQ-102"},
+        {"type": "assert", "selector": "#release-status", "attribute": "data-state", "equals": "ready"},
+        {"type": "click", "selector": "#back-to-list"},
+        {"type": "assert", "selector": "#page-title", "text": "Service requests"},
+        {"type": "assert", "selector": "#home", "attribute": "aria-current", "equals": "page"}
+      ]
+    },
+    {
+      "id": "direct-reopen",
+      "title": {"zh": "评审深链接与重开保留同一请求", "en": "A deep link and reopening keep the same request"},
+      "actions": [
+        {"type": "fill", "selector": "#review-link", "value": "#/requests/REQ-103"},
+        {"type": "click", "selector": "#open-route button"},
+        {"type": "assert", "selector": "#page-title", "text": "Venue signage"},
+        {"type": "click", "selector": "#reopen"},
+        {"type": "assert", "selector": "#request-details", "text": "REQ-103"},
+        {"type": "assert", "selector": "#review-link", "value": "#/requests/REQ-103"}
+      ]
+    },
+    {
+      "id": "contract-and-recovery",
+      "title": {"zh": "旧接口版本阻断发布，恢复后保持路由", "en": "An old API blocks release; recovery keeps the route"},
+      "actions": [
+        {"type": "click", "selector": "#REQ-102"},
+        {"type": "select", "selector": "#contract", "value": "1"},
+        {"type": "click", "selector": "#reopen"},
+        {"type": "assert", "selector": "#page-title", "text": "Release blocked"},
+        {"type": "assert", "selector": "#release-status", "attribute": "data-state", "equals": "contract"},
+        {"type": "assert", "selector": "#request-details", "count": 0},
+        {"type": "assert", "selector": "#review-link", "value": "#/requests/REQ-102?api=1"},
+        {"type": "select", "selector": "#contract", "value": "2"},
+        {"type": "assert", "selector": "#request-details", "text": "REQ-102"}
+      ]
+    },
+    {
+      "id": "missing-request",
+      "title": {"zh": "失效请求有单独的失败状态", "en": "A missing request has a distinct failure state"},
+      "actions": [
+        {"type": "fill", "selector": "#review-link", "value": "#/requests/REQ-999"},
+        {"type": "click", "selector": "#open-route button"},
+        {"type": "assert", "selector": "#page-title", "text": "Request unavailable"},
+        {"type": "assert", "selector": "#release-status", "attribute": "data-state", "equals": "missing"},
+        {"type": "assert", "selector": "#request-details", "count": 0},
+        {"type": "click", "selector": "#back-to-list"},
+        {"type": "assert", "selector": "#request-list li", "count": 3}
+      ]
+    },
+    {
+      "id": "narrow-focus",
+      "title": {"zh": "390 px 下路由后的焦点和布局", "en": "Route focus and layout at 390 px"},
+      "width": 390,
+      "actions": [
+        {"type": "focus", "selector": "#REQ-101"},
+        {"type": "click", "selector": "#REQ-101"},
+        {"type": "assert", "selector": "#page-title", "focusRequested": true, "text": "Badge printer setup"},
+        {"type": "assert", "selector": "html", "maxScrollWidth": 390},
+        {"type": "click", "selector": "#back-to-list"},
+        {"type": "assert", "selector": "#page-title", "focusRequested": true, "text": "Service requests"}
+      ]
+    }
+  ]
+}

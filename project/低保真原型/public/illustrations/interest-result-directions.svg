@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120">
+  <defs>
+    <linearGradient id="snow" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#b8d3ec"/><stop offset="1" stop-color="#eaf4fc"/>
+    </linearGradient>
+  </defs>
+  <path d="M63 55c0-7 5-11 12-11 1-7 6-10 13-10 8 0 12 4 14 10 8 0 13 4 13 11z" fill="#e6f1fa"/>
+  <path d="M0 120 52 94c16-8 32-9 47-2l16 7 43 21z" fill="#eaf2f9"/>
+  <path d="m57 120 42-33c8-6 15-6 22 0l14 13 43-53 62 66v7z" fill="url(#snow)"/>
+  <path d="m157 73 21-26 27 29-15-5-6 7-10-12-7 8-5-2z" fill="#fbfdff"/>
+  <path d="M178 47V16" fill="none" stroke="#e4a738" stroke-width="3" stroke-linecap="round"/>
+  <path d="M178 16q13-2 25 5l-8 5 8 4q-13-1-25 4z" fill="#ffd56d"/>
+</svg>

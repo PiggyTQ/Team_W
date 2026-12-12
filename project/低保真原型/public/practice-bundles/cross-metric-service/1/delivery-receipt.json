@@ -1,0 +1,21 @@
+{
+  "projectId": "cross-metric-service",
+  "version": 1,
+  "deliveryVersion": 2,
+  "materialManifestSha256": "677ececffc9b0d10a1cf6920810ca9f154d148bff46a846c8d6437e48562fcf5",
+  "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+  "scope": "Frozen material and runnable local learning files.",
+  "replaces": {
+    "deliveryVersion": 1,
+    "sha256": "c5bc894bc2c4068ff8ffeeefb06b1bc7d6e654f4923e4e93ca6f1546d46bd321"
+  },
+  "sha256": "8588b034c785009a2f481fc6b4992d470f1f2c1a47914334d4489a6e38df7547",
+  "bytes": 58843,
+  "files": 38,
+  "allExtractedMaterialHashesVerified": true,
+  "actualExtractedReference": {
+    "exit": 0,
+    "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"cross-metric-service\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:12.253Z\"}\n"
+  },
+  "originalMaterialVersionUnchanged": true
+}

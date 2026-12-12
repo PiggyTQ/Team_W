@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 3,
+  "projectId": "cross-security-remediation",
+  "version": 2,
+  "status": "frozen-local-delivery-candidate",
+  "files": [
+    {
+      "path": "assignment.en.md",
+      "bytes": 555,
+      "sha256": "25d3f8964c8419db41ade9cf8fd7a4f5ee12ea1b07c929a8044cbf3a7d45d79b"
+    },
+    {
+      "path": "assignment.md",
+      "bytes": 529,
+      "sha256": "b5dcb16aa46b3bac7ed0db2c7fedb5268c5be0d8c2e36e1ec0b0d94ba856df11"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 95,
+      "sha256": "a447a699d27e6904cf1c99297842721d6802021c8355cbd1f66e13700f3e4fea"
+    },
+    {
+      "path": "input/dictionary.md",
+      "bytes": 349,
+      "sha256": "8d76c3568bbe4199b4f753baeb7242b7eb46ad663f31e6bbbb9aaf04cbd8a7a6"
+    },
+    {
+      "path": "input/fixture.json",
+      "bytes": 1356,
+      "sha256": "5e36d0fef505231791cca7908b68c4a0e9e1c286f9a331bb57c7ab69125a2757"
+    },
+    {
+      "path": "input/handoff-1.json",
+      "bytes": 331,
+      "sha256": "9fdfcc9566ee3ad1f602df97061cb6b9893ae1c632246d8ddce72dc34b59ec73"
+    },
+    {
+      "path": "input/handoff-2.json",
+      "bytes": 287,
+      "sha256": "0a096840b1fd91d164ba1ffdf8cb67154aab8c37a5a8907efa29da47a7813cf0"
+    },
+    {
+      "path": "input/handoff-3.json",
+      "bytes": 326,
+      "sha256": "6b1de8ef55cda2177ea31b88b24b157ced55ab7231ec49748c30b3f5be1a6c2f"
+    },
+    {
+      "path": "project.json",
+      "bytes": 6202,
+      "sha256": "17a5ff503252b98246d4bcebe7a18b2e4e8fc67d18f263803afac8bc5cf94d7d"
+    },
+    {
+      "path": "project.zip",
+      "bytes": 10559,
+      "sha256": "a28407a7b3f4085e49b22408b422b85e7c1c2415b05f32c687cd5b8107c230ea"
+    },
+    {
+      "path": "reference/artifact.json",
+      "bytes": 2846,
+      "sha256": "5adff8ebaa1f7c7ce170626d2c8c54daa8d3d49026883dec49329bb36b280b30"
+    },
+    {
+      "path": "reference/counterexample.json",
+      "bytes": 1865,
+      "sha256": "d12cd380592b6c49b29b8a983c6b0125eff1e3d41adfa7232b63318a9640cf70"
+    },
+    {
+      "path": "reference/execution.json",
+      "bytes": 181,
+      "sha256": "c68c4daac6a1d13a0c934007dbee46ea3858c5e5cbb1c8d724d03c6243efb9ef"
+    },
+    {
+      "path": "reference/handoff-counterexample.json",
+      "bytes": 2798,
+      "sha256": "6d96c5ece96873264cdd766ab9219b9418c4d583828c22b49012f04b88e61ec5"
+    },
+    {
+      "path": "reference/result.json",
+      "bytes": 868,
+      "sha256": "dfb0b3b14c2f4ca5656d8f51b59e3dab743eb6fc4dab7cc91ab9803fe50dbc13"
+    },
+    {
+      "path": "reference/solution.mjs",
+      "bytes": 594,
+      "sha256": "262b3aebd653e63b6f2f22c658384252b8baa045037542c28868421c2ea86500"
+    },
+    {
+      "path": "rubric.json",
+      "bytes": 505,
+      "sha256": "bec850f784786d49e916601ade5338f55883c473339712982e05b31b28e9ebd6"
+    },
+    {
+      "path": "RUN.md",
+      "bytes": 366,
+      "sha256": "6418b9e08e260a52e8750663637da64c830892136a2030a78f5a6afc79f472b4"
+    },
+    {
+      "path": "sources.json",
+      "bytes": 380,
+      "sha256": "4d172c2a18349459c0654dd7ed3013165e2796088e9ca386d706c5b51d9ac1f1"
+    },
+    {
+      "path": "verify.mjs",
+      "bytes": 719,
+      "sha256": "2e5123e0a48a3307af7fd4aebfd74b3cd43a552d8c7ad4dfe892542e31a62913"
+    }
+  ]
+}

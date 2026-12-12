@@ -1,0 +1,53 @@
+/* One final shell rule replaces the old 190/196/220/224/244px assumptions.
+   The existing grid, footer and collapse hook continue to use sidebar-size. */
+@media(min-width:721px) {
+ html body #root:has(>#workspace-sidebar.sidebar) {--sidebar-expanded:240px;}
+ html body #root:has(>#workspace-sidebar)>#workspace-sidebar.sidebar[data-collapsed="false"] {
+  padding-inline:12px;
+  & .sidebar-toolbar {margin:0 4px 10px;}
+  & .sidebar-links {scroll-padding-block:8px;}
+  & .nav-group>a {display:flex;align-items:center;gap:12px;min-height:48px;margin:2px 0;padding:11px 12px;box-sizing:border-box;white-space:normal;line-height:1.45;}
+  & .sidebar-nav-icon {width:22px;height:22px;flex:0 0 22px;}
+  & .sidebar-item-label {min-width:0;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:none;overflow:visible;text-overflow:clip;line-height:1.45;}
+  & .nav-group>a>.sidebar-item-label {flex:1;}
+  & .nav-label {margin:14px 0 7px;padding-left:12px;letter-spacing:0;line-height:1.5;}
+  & .sidebar-bottom {margin-top:10px;padding-top:10px;}
+  & .sidebar-goal {padding:10px 12px;margin-bottom:8px;}
+  & .sidebar-goal p {margin:4px 0 0;line-height:1.5;}
+  & .sidebar-switch {justify-content:flex-start;gap:12px;min-height:48px;padding:11px 12px;margin:0;line-height:1.45;}
+ }
+ /* Keep search aligned with the expanded rail. */
+ html body #root:has(>#workspace-sidebar[data-collapsed="false"])>.app-header {
+  column-gap:18px;
+  &>.brand {width:calc(var(--sidebar-size) - 42px);flex:0 0 calc(var(--sidebar-size) - 42px);min-width:0;}
+ }
+ /* Give the compact brand icon a full-size link target. */
+ html body #root:has(>#workspace-sidebar[data-collapsed="true"])>.app-header {
+  column-gap:18px;
+  &>.brand {width:44px;flex:0 0 44px;min-width:0;min-height:44px;justify-content:center;}
+ }
+}
+@media(min-width:1024px) {html body #root:has(>#workspace-sidebar.sidebar) {--sidebar-expanded:256px;}}
+@media(min-width:1280px) {html body #root:has(>#workspace-sidebar.sidebar) {--sidebar-expanded:280px;}}
+@media(min-width:1600px) {html body #root:has(>#workspace-sidebar.sidebar) {--sidebar-expanded:296px;}}
+@media(min-width:1920px) {html body #root:has(>#workspace-sidebar.sidebar) {--sidebar-expanded:320px;}}
+
+/* Short desktop windows prioritise destinations over decorative vertical space. */
+@media(min-width:721px) and (max-height:1050px) {
+ html body #root:has(>#workspace-sidebar)>#workspace-sidebar.sidebar[data-collapsed="false"] {
+  padding-top:10px;padding-bottom:10px;
+  & .sidebar-toolbar {margin-bottom:6px;}
+  & .nav-group>a {min-height:44px;padding-block:9px;}
+  & .nav-label {margin:10px 0 5px;}
+  & .sidebar-bottom {margin-top:8px;padding-top:8px;}
+  & .sidebar-switch {min-height:44px;padding-block:9px;}
+
+ }
+}
+@layer type-system {
+ html body #root>#workspace-sidebar.sidebar {
+  & :is(.nav-group>a,.sidebar-switch) {font-size:var(--ui-type-nav)!important;}
+  & :is(.nav-label,.sidebar-toolbar) {font-size:var(--ui-type-secondary)!important;}
+ }
+ .sidebar-tooltip {font-size:var(--ui-type-secondary)!important;}
+}

@@ -1,0 +1,132 @@
+{
+  "checks": [
+    {
+      "desktop": {
+        "box": {
+          "left": 296,
+          "top": 73,
+          "right": 1600,
+          "bottom": 1000
+        },
+        "area": {
+          "left": 296,
+          "top": 73,
+          "right": 1600,
+          "bottom": 1000
+        },
+        "header": {
+          "left": 0,
+          "top": 0,
+          "right": 1600,
+          "bottom": 73
+        },
+        "sidebar": {
+          "left": 0,
+          "top": 73,
+          "right": 296,
+          "bottom": 1000
+        },
+        "frame": {
+          "left": 316,
+          "top": 93,
+          "right": 1580,
+          "bottom": 980
+        },
+        "dialog": false,
+        "backdrop": null,
+        "blur": "blur(8px)",
+        "viewport": {
+          "width": 1600,
+          "height": 1000
+        }
+      }
+    },
+    {
+      "resized": {
+        "box": {
+          "left": 280,
+          "top": 73,
+          "right": 1366,
+          "bottom": 800
+        },
+        "area": {
+          "left": 280,
+          "top": 73,
+          "right": 1366,
+          "bottom": 800
+        },
+        "header": {
+          "left": 0,
+          "top": 0,
+          "right": 1366,
+          "bottom": 73
+        },
+        "sidebar": {
+          "left": 0,
+          "top": 73,
+          "right": 280,
+          "bottom": 800
+        },
+        "frame": {
+          "left": 296,
+          "top": 89,
+          "right": 1350,
+          "bottom": 784
+        },
+        "dialog": false,
+        "backdrop": null,
+        "blur": "blur(8px)",
+        "viewport": {
+          "width": 1366,
+          "height": 800
+        }
+      }
+    },
+    "工作台选择实际 PDF、拖放、拖离、移除、错误反馈、CSV 截取和仅附件发送均通过。",
+    {
+      "drawer": {
+        "box": {
+          "left": 806,
+          "top": 0,
+          "right": 1366,
+          "bottom": 800
+        },
+        "area": {
+          "left": 806,
+          "top": 0,
+          "right": 1366,
+          "bottom": 800
+        },
+        "header": {
+          "left": 0,
+          "top": 0,
+          "right": 1366,
+          "bottom": 73
+        },
+        "sidebar": {
+          "left": 0,
+          "top": 73,
+          "right": 280,
+          "bottom": 800
+        },
+        "frame": {
+          "left": 822,
+          "top": 16,
+          "right": 1350,
+          "bottom": 784
+        },
+        "dialog": true,
+        "backdrop": "none",
+        "blur": "blur(8px)",
+        "viewport": {
+          "width": 1366,
+          "height": 800
+        }
+      }
+    },
+    "同一会话在侧栏拖放只加一次。关闭后重开保留草稿，发送后文件名随原对话恢复，原文未再次提交。"
+  ],
+  "providerCalls": 3,
+  "externalModelCalls": 0,
+  "pageErrors": []
+}

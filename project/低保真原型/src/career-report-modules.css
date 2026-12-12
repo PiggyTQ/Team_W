@@ -1,0 +1,539 @@
+html body #root#root#root#root #main .career-report.report-full.career-report-modules {
+  --report-ink: #103d68;
+  --report-copy: #405c76;
+  --report-line: #d9e5ef;
+  --report-blue: #eff7ff;
+  --report-cream: #fff9ed;
+  --report-paper: #fffefa;
+  --report-radius: 16px;
+  --report-space: clamp(14px, 2.4cqi, 26px);
+  container: report-modules / inline-size;
+  min-width: 0;
+
+  & .career-report-layout { gap: var(--report-space); }
+
+  & .career-report-nav.career-report-module-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 5px;
+    border-radius: 15px;
+    border-color: #e8e0d2;
+    background: #faf6ed;
+  }
+
+  & .career-report-module-tabs > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 54px;
+    padding: 8px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    line-height: 1.35;
+    color: var(--report-copy);
+    overflow-wrap: normal;
+  }
+
+  & .career-report-module-tabs > button:hover { background: var(--report-paper); }
+
+  & .career-report-module-tabs > button[aria-selected=true] {
+    background: #e7f2fb;
+    border-color: #ccdeed;
+    color: var(--report-ink);
+    font-weight: 700;
+  }
+
+  & .career-report-module-tabs > button[aria-selected=true]::after {
+    position: absolute;
+    inset: auto calc(50% - 14px) 3px;
+    background: #b58216;
+    border-radius: 3px;
+    height: 2px;
+  }
+
+  & .career-report-module-tabs :is(svg, img) { flex: none; width: 19px; height: 19px; }
+
+  & .career-report-module-tabs > button:focus-visible { outline-offset: -3px; }
+
+  & .career-report-section.career-report-module {
+    display: grid;
+    gap: var(--report-space);
+    padding: var(--report-space);
+    background: var(--report-paper);
+    border-color: #e8e0d2;
+    border-radius: 20px;
+  }
+
+  & .career-report-section.career-report-module > header {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  & .career-report-section.career-report-module:focus-visible { outline: 2px solid #438cd0; outline-offset: 2px; }
+
+  & .career-report-module > header h2 { line-height: 1.4; }
+
+  & .career-report-module > header p {
+    max-width: 64ch;
+    margin: 0;
+    color: var(--report-copy);
+    line-height: 1.6;
+  }
+
+  & .career-report-module-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--report-space);
+  }
+
+  & .career-report-module-grid[data-layout=ability] {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+
+  & .career-report-module-grid[data-layout=interest] {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  & .career-report-module-grid[data-layout=single] { grid-template-columns: minmax(0, 1fr); }
+
+  & .career-report-candidates {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & :is(.career-report-module-card, .career-report-candidate) {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    min-width: 0;
+    padding: clamp(16px, 2.2cqi, 24px);
+    background: #fff;
+    border: 1px solid var(--report-line);
+    border-radius: var(--report-radius);
+  }
+
+  & .career-report-module-card[data-tone=warm] {
+    background: var(--report-cream);
+    border-color: #ebdec3;
+  }
+
+  & :is(.career-report-module-card[data-tone=blue], .career-report-candidate[data-recommendation-basis=combined]) {
+    background: var(--report-blue);
+    border-color: #d8e6f3;
+  }
+
+  & :is(.career-report-module-card, .career-report-candidate) :is(p, li, dd) {
+    color: var(--report-copy);
+  }
+
+  & :is(.career-report-module-card, .career-report-candidate) > header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    min-width: 0;
+  }
+
+  & .career-report-module-card-title {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    min-width: 0;
+  }
+
+  & .career-report-module-card-title :is(svg, img) { flex: none; width: 22px; height: 22px; }
+
+  & :is(.career-report-module-card, .career-report-candidate) :is(h3, h4, p) { margin: 0; }
+
+  & :is(.career-report-module-card, .career-report-candidate) :is(h3, h4) {
+    color: var(--report-ink);
+    overflow-wrap: anywhere;
+  }
+
+  & .career-report-module-link,
+  & .career-report-candidate-actions a:not(.button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #1b5a8a;
+    text-underline-offset: .2em;
+  }
+
+  & :is(.career-report-module-facts, .career-report-candidate-basis) {
+    display: grid;
+    gap: 0;
+    min-width: 0;
+    margin: 0;
+  }
+
+  & :is(.career-report-module-facts, .career-report-candidate-basis) > div {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    padding-block: 10px;
+    border-top: 1px solid #c5d7e478;
+  }
+
+  & :is(.career-report-module-facts, .career-report-candidate-basis) dt {
+    color: var(--report-ink);
+    font-weight: 650;
+  }
+
+  & :is(.career-report-module-facts, .career-report-candidate-basis) dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+  }
+
+  & .career-report-skill-heading,
+  & .career-report-skill-group > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  & .career-report-skill-heading > span {
+    --ui-type-body: .875rem;
+    color: var(--report-copy);
+  }
+
+  & .career-report-skill-groups {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  & .career-report-skill-group {
+    --skill-panel: #f7fbff;
+    --skill-border: #c9deee;
+    --skill-status: #e2eff9;
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    padding: clamp(10px, 1.5cqi, 16px);
+    border: 1px solid var(--skill-border);
+    border-radius: 12px;
+    background: var(--skill-panel);
+  }
+
+  & .career-report-skill-group[data-mastered=true] {
+    --skill-panel: #fff9eb;
+    --skill-border: #eddaab;
+    --skill-status: #f7e8bf;
+  }
+
+  & .career-report-skill-group h5 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    margin: 0;
+    --ui-type-body: 1rem;
+    color: var(--report-ink);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  & .career-report-skill-group h5 > svg {
+    flex: none;
+    box-sizing: content-box;
+    padding: 5px;
+    border-radius: 7px;
+    background: var(--skill-status);
+  }
+
+  & .career-report-skill-group .career-report-module-count {
+    background: var(--skill-status);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .career-report-skill-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.125rem), 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & .career-report-skill-tiles > li {
+    display: grid;
+    align-content: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--skill-border);
+    border-radius: 8px;
+    background: #fff;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  & .career-report-skill-name { --ui-type-body: .9375rem; color: var(--report-ink); font-weight: 650; }
+  & .career-report-skill-level { --ui-type-body: .8125rem; color: var(--report-copy); }
+
+  & .career-report-module-count {
+    display: inline-block;
+    min-width: 1.6em;
+    padding-inline: 5px;
+    text-align: center;
+    color: var(--report-ink);
+    background: #dfedf9;
+    border-radius: 7px;
+  }
+
+  & .career-report-module-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-inline-start: 1.12em;
+  }
+
+  & .career-report-module-list li::marker { color: #4d7998; }
+
+  & .career-report-education-notes {
+    padding-block: 10px;
+    border-top: 1px solid #c5d7e478;
+    overflow-wrap: anywhere;
+  }
+
+  & .career-report-module-list :is(.report-status, time) { margin-inline-start: 8px; }
+
+  & .career-report-interest-type {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px 12px;
+  }
+
+  & .career-report-interest-type > strong {
+    padding: 3px 10px;
+    color: var(--report-ink);
+    background: #f7eccd;
+    border-radius: 7px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .career-report-interest-directions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & .career-report-interest-directions > li {
+    padding: 4px 10px;
+    color: var(--report-ink);
+    background: var(--report-paper);
+    border: 1px solid #e4d9c1;
+    border-radius: 8px;
+  }
+
+  & .career-report-interest-scores {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & .career-report-interest-scores > li {
+    display: grid;
+    align-items: center;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .career-report-interest-scores > li > div:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px 10px;
+  }
+
+  & .career-report-interest-track {
+    display: block;
+    height: 6px;
+    border-radius: 99px;
+    background: #dce7f1;
+    overflow: hidden;
+  }
+
+  & .career-report-interest-track > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--interest-color, #457fa7);
+  }
+
+  & .career-report-candidate { grid-template-rows: auto 1fr auto; }
+
+  & .career-report-candidate > header {
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  & .career-report-candidate > header svg { flex: none; }
+
+  & .career-report-candidate-status {
+    display: block;
+    margin-bottom: 3px;
+    color: #366483;
+    line-height: 1.4;
+  }
+
+  & .career-report-candidate-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 7px;
+    margin: 4px 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & .career-report-candidate-counts > li {
+    padding: 2px 8px;
+    background: #e6eff6;
+    border-radius: 7px;
+    line-height: 1.5;
+    --ui-type-body: .875rem;
+  }
+
+  & .career-report-candidate-sources { margin: 8px 0 2px; padding-inline-start: 1.15em; }
+  & .career-report-candidate-sources a { text-underline-offset: .2em; }
+
+  & .career-report-candidate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    margin-block-start: auto;
+  }
+
+  & .career-report-candidate-actions > :is(button, .button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 12px;
+  }
+
+  & .career-report-candidate-actions svg { flex: none; }
+
+  & .career-report-saved-goal {
+    margin: 0 0 12px;
+    padding: 12px 15px;
+    background: var(--report-cream);
+    border: 1px solid #ebdec3;
+    border-radius: 12px;
+  }
+
+  & .career-report-recommendation-intro { margin: 0 0 12px; color: var(--report-copy); }
+
+  & .career-report-module-empty {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 14px 16px;
+    background: var(--report-blue);
+    border: 1px dashed #c2d4e3;
+    border-radius: 12px;
+    color: var(--report-copy);
+  }
+
+  & .career-report-module-empty p { margin: 0; color: var(--report-copy); }
+
+  & details.career-report-module-detail {
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 1px solid var(--report-line);
+    border-radius: 12px;
+    background: var(--report-paper);
+  }
+
+  & .career-report-module-detail > summary {
+    padding: 12px 16px;
+    color: var(--report-ink);
+    font-weight: 650;
+  }
+
+  & .career-report-module-detail > summary:hover { background: #eaf3fb; border-radius: 11px; }
+  & .career-report-module-detail > summary:focus-visible { outline-offset: -3px; }
+
+  & .career-report-module-detail[open] > summary { border-bottom: 1px solid var(--report-line); }
+
+  & .career-report-module-detail > div { min-width: 0; padding: 16px; }
+
+  & .report-work-style-summary {
+    display: grid;
+    min-width: 0;
+    gap: 10px;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--report-line);
+  }
+
+  & .report-work-style-summary > p { margin: 0; color: var(--report-copy); line-height: 1.7; overflow-wrap: anywhere; }
+
+  & .report-work-style-actions { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+  & .report-work-style-actions:empty { display: none; }
+  & .report-work-style-actions > button { min-height: 44px; }
+
+  & .report-work-style-actions > .report-work-style-disable {
+    padding-inline: 0;
+    border: 0;
+    background: transparent;
+    color: #1b5a8a;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+}
+
+@container report-modules (max-width: 660px) {
+  html body #root#root#root#root #main .career-report.report-full.career-report-modules {
+    & .career-report-module-grid,
+    & .career-report-module-grid:is([data-layout=ability], [data-layout=interest]),
+    & .report-requirement-branches { grid-template-columns: minmax(0, 1fr); }
+
+    & .career-report-module-tabs > button { flex-direction: column; gap: 3px; padding: 7px 4px; }
+    & .career-report-module-detail > div { padding: 12px; }
+    & .report-outcome > header { flex-wrap: wrap; }
+  }
+}
+
+@container report-modules (max-width: 420px) {
+  html body #root#root#root#root #main .career-report.report-full.career-report-modules {
+    & .career-report-module-tabs > button { --ui-type-body: .875rem; }
+    & .career-report-module-tabs > button > span { overflow-wrap: anywhere; }
+    & .report-requirement-branches :is(header, li) { flex-wrap: wrap; }
+    & .report-role-selector { flex-wrap: wrap; }
+    & .report-role-selector select { min-width: 0; }
+  }
+}
+
+@container report-modules (max-width: 300px) {
+  html:lang(en) body #root#root#root#root #main .career-report.report-full.career-report-modules .career-report-module-tabs > button {
+    --ui-type-body: .8125rem;
+    padding-inline: 2px;
+  }
+}

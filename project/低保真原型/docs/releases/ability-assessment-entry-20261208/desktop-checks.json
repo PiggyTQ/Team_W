@@ -1,0 +1,294 @@
+{
+  "before": [
+    {
+      "width": 1600,
+      "language": "zh",
+      "layoutWidth": 1196,
+      "toolbar": {
+        "left": 930,
+        "top": 189,
+        "width": 611,
+        "height": 62
+      },
+      "entry": {
+        "left": 345,
+        "top": 201,
+        "width": 195,
+        "height": 50
+      },
+      "detail": {
+        "left": 345,
+        "top": 309,
+        "width": 550,
+        "height": 360
+      },
+      "board": {
+        "left": 930,
+        "top": 267,
+        "width": 611,
+        "height": 443
+      },
+      "entryToDetail": 58,
+      "alignedCenter": 6,
+      "alignedLeft": 0,
+      "alignedRight": 0,
+      "boardBesideDetail": true,
+      "overflow": false,
+      "clipped": false
+    },
+    {
+      "width": 2200,
+      "language": "zh",
+      "layoutWidth": 1772,
+      "toolbar": {
+        "left": 1232,
+        "top": 189,
+        "width": 909,
+        "height": 62
+      },
+      "entry": {
+        "left": 369,
+        "top": 201,
+        "width": 195,
+        "height": 50
+      },
+      "detail": {
+        "left": 369,
+        "top": 417,
+        "width": 819,
+        "height": 360
+      },
+      "board": {
+        "left": 1232,
+        "top": 267,
+        "width": 909,
+        "height": 661
+      },
+      "entryToDetail": 166,
+      "alignedCenter": 6,
+      "alignedLeft": 0,
+      "alignedRight": 0,
+      "boardBesideDetail": true,
+      "overflow": false,
+      "clipped": false
+    },
+    {
+      "width": 1280,
+      "language": "en",
+      "layoutWidth": 892,
+      "toolbar": {
+        "left": 766,
+        "top": 155,
+        "width": 455,
+        "height": 96
+      },
+      "entry": {
+        "left": 329,
+        "top": 201,
+        "width": 287,
+        "height": 50
+      },
+      "detail": {
+        "left": 329,
+        "top": 267,
+        "width": 410,
+        "height": 379
+      },
+      "board": {
+        "left": 766,
+        "top": 291,
+        "width": 455,
+        "height": 331
+      },
+      "entryToDetail": 16,
+      "alignedCenter": 23,
+      "alignedLeft": 0,
+      "alignedRight": 0,
+      "boardBesideDetail": true,
+      "overflow": false,
+      "clipped": false
+    },
+    {
+      "width": 1024,
+      "language": "zh",
+      "layoutWidth": 660,
+      "toolbar": {
+        "left": 628,
+        "top": 155,
+        "width": 337,
+        "height": 96
+      },
+      "entry": {
+        "left": 305,
+        "top": 201,
+        "width": 195,
+        "height": 50
+      },
+      "detail": {
+        "left": 305,
+        "top": 267,
+        "width": 303,
+        "height": 375
+      },
+      "board": {
+        "left": 628,
+        "top": 332,
+        "width": 337,
+        "height": 245
+      },
+      "entryToDetail": 16,
+      "alignedCenter": 23,
+      "alignedLeft": 0,
+      "alignedRight": 0,
+      "boardBesideDetail": true,
+      "overflow": false,
+      "clipped": false
+    }
+  ],
+  "after": [
+    {
+      "width": 1600,
+      "language": "zh",
+      "layoutWidth": 1196,
+      "toolbar": {
+        "left": 930,
+        "top": 210,
+        "width": 611,
+        "height": 62
+      },
+      "entry": {
+        "left": 345,
+        "top": 205,
+        "width": 550,
+        "height": 72
+      },
+      "detail": {
+        "left": 345,
+        "top": 291,
+        "width": 550,
+        "height": 360
+      },
+      "board": {
+        "left": 930,
+        "top": 291,
+        "width": 611,
+        "height": 443
+      },
+      "entryToDetail": 14,
+      "alignedCenter": 0,
+      "alignedLeft": 0,
+      "alignedRight": 0,
+      "boardBesideDetail": true,
+      "overflow": false,
+      "clipped": false
+    },
+    {
+      "width": 2200,
+      "language": "zh",
+      "layoutWidth": 1772,
+      "toolbar": {
+        "left": 1232,
+        "top": 210,
+        "width": 909,
+        "height": 62
+      },
+      "entry": {
+        "left": 369,
+        "top": 205,
+        "width": 819,
+        "height": 72
+      },
+      "detail": {
+        "left": 369,
+        "top": 291,
+        "width": 819,
+        "height": 468
+      },
+      "board": {
+        "left": 1232,
+        "top": 291,
+        "width": 909,
+        "height": 661
+      },
+      "entryToDetail": 14,
+      "alignedCenter": 0,
+      "alignedLeft": 0,
+      "alignedRight": 0,
+      "boardBesideDetail": true,
+      "overflow": false,
+      "clipped": false
+    },
+    {
+      "width": 1280,
+      "language": "en",
+      "layoutWidth": 892,
+      "toolbar": {
+        "left": 766,
+        "top": 205,
+        "width": 455,
+        "height": 96
+      },
+      "entry": {
+        "left": 329,
+        "top": 205,
+        "width": 410,
+        "height": 96
+      },
+      "detail": {
+        "left": 329,
+        "top": 314,
+        "width": 410,
+        "height": 379
+      },
+      "board": {
+        "left": 766,
+        "top": 338,
+        "width": 455,
+        "height": 331
+      },
+      "entryToDetail": 14,
+      "alignedCenter": 0,
+      "alignedLeft": 0,
+      "alignedRight": 0,
+      "boardBesideDetail": true,
+      "overflow": false,
+      "clipped": false
+    },
+    {
+      "width": 1024,
+      "language": "zh",
+      "layoutWidth": 660,
+      "toolbar": {
+        "left": 628,
+        "top": 205,
+        "width": 337,
+        "height": 96
+      },
+      "entry": {
+        "left": 305,
+        "top": 205,
+        "width": 303,
+        "height": 96
+      },
+      "detail": {
+        "left": 305,
+        "top": 314,
+        "width": 303,
+        "height": 375
+      },
+      "board": {
+        "left": 628,
+        "top": 380,
+        "width": 337,
+        "height": 245
+      },
+      "entryToDetail": 14,
+      "alignedCenter": 0,
+      "alignedLeft": 0,
+      "alignedRight": 0,
+      "boardBesideDetail": true,
+      "overflow": false,
+      "clipped": false
+    }
+  ]
+}

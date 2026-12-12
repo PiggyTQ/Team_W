@@ -2,14 +2,36 @@ import {confirmed} from './model.js';
 import {educationFacts,jdRequirements,tailoringError} from './completion-model.js';
 import {reportRows,reportReferencesUnavailable} from './alignment-model.js';
 
-export function resumeStudioDraft(s){
+function resumeStudioSettings(s){
  const d=s.resumeStudioDraft||{},seed=s.resumeTarget||'',seedChanged=d.targetSeed!==undefined&&d.targetSeed!==seed;
- return {name:d.name||'',sourceResumeId:d.sourceResumeId||null,includeProfile:d.includeProfile!==false,placements:d.placements||{},target:seedChanged?seed:(d.target??seed),targetSeed:seed,claimIds:(d.claimIds??confirmed(s).map(c=>c.id)).filter(id=>confirmed(s).some(c=>c.id===id)),educationIds:(d.educationIds??educationFacts(s).map(e=>e.id)).filter(id=>educationFacts(s).some(e=>e.id===id)),tailoring:seedChanged?{}:(d.tailoring||{})};
+ return {name:typeof d.name==='string'?d.name:'',sourceResumeId:d.sourceResumeId||null,includeProfile:d.includeProfile!==false,
+  templateEdits:d.templateEdits,templateLanguage:d.templateLanguage,
+  placements:d.placements||{},target:seedChanged?seed:(d.target??seed),targetSeed:seed,tailoring:seedChanged?{}:(d.tailoring||{})};
+}
+export function resumeStudioDraft(s){
+ const claims=new Set(confirmed(s).map(c=>c.id)),education=new Set(educationFacts(s).map(e=>e.id));
+ const {claimIds,educationIds}=s.resumeStudioDraft||{};
+ return {...resumeStudioSettings(s),claimIds:claimIds?.filter(id=>claims.has(id))??[...claims],
+  educationIds:educationIds?.filter(id=>education.has(id))??[...education]};
 }
 export function orderedResumeFacts(s,d){const facts=confirmed(s);return [...d.claimIds.map(id=>facts.find(c=>c.id===id)).filter(Boolean),...facts.filter(c=>!d.claimIds.includes(c.id))];}
+export function changeResumeStudioDraft(s,patch){
+ // Keep omitted selections linked to the latest confirmed materials.
+ return {...s,resumeStudioDraft:{...s.resumeStudioDraft,...resumeStudioSettings(s),...patch}};
+}
 export function targetResumeStudio(s,target){
- const d=resumeStudioDraft(s);
- return {...s,resumeTarget:target,resumeStudioDraft:{...d,target,targetSeed:target,tailoring:d.target===target?d.tailoring:{}}};
+ const {target:current,tailoring}=resumeStudioSettings(s);
+ return {...changeResumeStudioDraft(s,{target,targetSeed:target,tailoring:current===target?tailoring:{}}),resumeTarget:target};
+}
+export function reviseResumeStudio(s,resume){
+ const next=targetResumeStudio(s,resume.target||''),facts=confirmed(s),education=educationFacts(s);
+ const templateEdits=resume.templateSnapshot?.photo?{...resume.templateEdits,photo:resume.templateSnapshot.photo}:resume.templateEdits;
+ const name=resume.nameOverride??(resume.name===resume.profileSnapshot?.name?'':resume.name||'');
+ return {...next,resumeStudioDraft:{...next.resumeStudioDraft,name,sourceResumeId:resume.id,
+   claimIds:resume.claimIds.filter(id=>facts.some(fact=>fact.id===id)),
+   educationIds:(resume.educationFacts||[]).filter(record=>education.some(fact=>fact.id===record.id)).map(record=>record.id),
+   templateEdits,templateLanguage:resume.templateLanguage,
+   placements:resume.placements||{},includeProfile:!!resume.profileSnapshot,tailoring:{}}};
 }
 export function selectResumeFact(d,id,selected){
  const ids=selected?[...new Set([...d.claimIds,id])]:d.claimIds.filter(x=>x!==id);

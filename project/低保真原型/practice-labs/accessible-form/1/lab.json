@@ -1,0 +1,123 @@
+{
+  "title": {"zh": "动手实现可访问的报名表", "en": "Build an accessible sign-up form"},
+  "brief": {
+    "zh": "为活动协调员修好报名表。使用合成输入与确定性模拟响应，交付可以用键盘纠错、能保留输入并可重试的 HTML。",
+    "en": "Repair a registration form for an activity coordinator. Use synthetic inputs and deterministic mock responses to deliver an HTML form with keyboard error recovery, input retention and retry."
+  },
+  "steps": [
+    {
+      "zh": "先运行初始页面并尝试空提交。给邮箱关联可见标签、格式提示及错误文字。提交失败时标出首个错误字段并将焦点移到它。",
+      "en": "Start with a blank submission. Connect the email field to its visible label, format hint and error text. On invalid submission, mark the invalid fields and focus the first one."
+    },
+    {
+      "zh": "让按钮区分空闲、提交中和响应结束。提交期间只允许一个请求。模拟失败或超时时保留原输入，允许重试。",
+      "en": "Represent idle, pending and finished states. Permit one request while a submission is pending. Keep the input when a mock response fails or times out so the learner can retry."
+    },
+    {
+      "zh": "等待时修改邮箱，确保过时的响应无法覆盖表单或当前状态。补上暂存与恢复，说明草稿只在当前页面内有效。",
+      "en": "Edit the email while waiting and prevent an obsolete response from changing the form or its status. Add save and restore for an in-page draft and explain its scope."
+    },
+    {
+      "zh": "记录各状态的复现操作和页面位置。用键盘复核一次。自动检查覆盖固定浏览器路径，读屏体验需要另行确认。",
+      "en": "Record reproduction steps and where each state appears. Repeat the path with the keyboard. Automated checks cover fixed browser paths. Review screen-reader behavior separately."
+    }
+  ],
+  "cases": [
+    {
+      "id": "invalid-focus",
+      "title": {"zh": "关联标签和错误，并请求聚焦错误字段", "en": "Link labels and errors and request focus on the invalid field"},
+      "actions": [
+        {"type": "assert", "selector": "label[for=email]", "count": 1},
+        {"type": "assert", "selector": "#email", "attribute": "aria-describedby", "equals": "email-hint email-error"},
+        {"type": "fill", "selector": "#name", "value": "Sample learner"},
+        {"type": "fill", "selector": "#email", "value": "bad-address"},
+        {"type": "click", "selector": "#submit"},
+        {"type": "assert", "selector": "#email", "attribute": "aria-invalid", "equals": "true", "focusRequested": true},
+        {"type": "assert", "selector": "#email-error:not(:empty)", "count": 1},
+        {"type": "assert", "selector": "#form-status", "attribute": "data-state", "equals": "invalid"},
+        {"type": "assert", "selector": "#request-count", "text": "0"}
+      ]
+    },
+    {
+      "id": "one-request",
+      "title": {"zh": "提交中阻止重复请求并宣布成功", "en": "Prevent duplicate requests and announce success"},
+      "actions": [
+        {"type": "fill", "selector": "#name", "value": "Sample learner"},
+        {"type": "fill", "selector": "#email", "value": "learner@example.test"},
+        {"type": "click", "selector": "#submit"},
+        {"type": "assert", "selector": "#submit", "disabled": true},
+        {"type": "assert", "selector": "#form-status", "attribute": "data-state", "equals": "pending"},
+        {"type": "assert", "selector": "#form-status", "attribute": "role", "equals": "status"},
+        {"type": "wait", "ms": 400},
+        {"type": "assert", "selector": "#form-status", "attribute": "data-state", "equals": "success"},
+        {"type": "assert", "selector": "#request-count", "text": "1"},
+        {"type": "assert", "selector": "#submit", "disabled": false}
+      ]
+    },
+    {
+      "id": "retry",
+      "title": {"zh": "失败时保留两项输入并允许重试", "en": "Retain both fields after failure and allow a retry"},
+      "actions": [
+        {"type": "fill", "selector": "#name", "value": "Sample learner"},
+        {"type": "fill", "selector": "#email", "value": "learner@example.test"},
+        {"type": "select", "selector": "#mock", "value": "fail-once"},
+        {"type": "click", "selector": "#submit"},
+        {"type": "wait", "ms": 400},
+        {"type": "assert", "selector": "#form-status", "attribute": "data-state", "equals": "error"},
+        {"type": "assert", "selector": "#name", "value": "Sample learner"},
+        {"type": "assert", "selector": "#email", "value": "learner@example.test"},
+        {"type": "click", "selector": "#submit"},
+        {"type": "wait", "ms": 400},
+        {"type": "assert", "selector": "#form-status", "attribute": "data-state", "equals": "success"},
+        {"type": "assert", "selector": "#request-count", "text": "2"}
+      ]
+    },
+    {
+      "id": "timeout-retry",
+      "title": {"zh": "超时保持可编辑且不会清空表单", "en": "Keep the form editable and intact after a timeout"},
+      "actions": [
+        {"type": "fill", "selector": "#name", "value": "Sample learner"},
+        {"type": "fill", "selector": "#email", "value": "learner@example.test"},
+        {"type": "select", "selector": "#mock", "value": "timeout-once"},
+        {"type": "click", "selector": "#submit"},
+        {"type": "wait", "ms": 400},
+        {"type": "assert", "selector": "#form-status", "attribute": "data-state", "equals": "timeout"},
+        {"type": "assert", "selector": "#email", "value": "learner@example.test", "disabled": false},
+        {"type": "assert", "selector": "#submit", "disabled": false}
+      ]
+    },
+    {
+      "id": "obsolete-response",
+      "title": {"zh": "晚到的旧响应跳过最新表单", "en": "A late response leaves the current form alone"},
+      "actions": [
+        {"type": "fill", "selector": "#name", "value": "Sample learner"},
+        {"type": "fill", "selector": "#email", "value": "old@example.test"},
+        {"type": "select", "selector": "#mock", "value": "fail-once"},
+        {"type": "click", "selector": "#submit"},
+        {"type": "fill", "selector": "#email", "value": "new@example.test"},
+        {"type": "wait", "ms": 400},
+        {"type": "assert", "selector": "#form-status", "attribute": "data-state", "equals": "edited"},
+        {"type": "assert", "selector": "#email", "value": "new@example.test"},
+        {"type": "click", "selector": "#submit"},
+        {"type": "wait", "ms": 400},
+        {"type": "assert", "selector": "#form-status", "attribute": "data-state", "equals": "success"},
+        {"type": "assert", "selector": "#email", "value": "new@example.test"}
+      ]
+    },
+    {
+      "id": "resume-draft",
+      "title": {"zh": "恢复本页草稿并请求聚焦相应控件", "en": "Restore an in-page draft and request focus on the relevant controls"},
+      "actions": [
+        {"type": "fill", "selector": "#name", "value": "Draft learner"},
+        {"type": "fill", "selector": "#email", "value": "draft@example.test"},
+        {"type": "click", "selector": "#save-draft"},
+        {"type": "assert", "selector": "#registration[hidden]", "count": 1},
+        {"type": "assert", "selector": "#open-draft", "focusRequested": true},
+        {"type": "click", "selector": "#open-draft"},
+        {"type": "assert", "selector": "#name", "value": "Draft learner", "focusRequested": true},
+        {"type": "assert", "selector": "#email", "value": "draft@example.test"},
+        {"type": "assert", "selector": "#form-status", "attribute": "data-state", "equals": "restored"}
+      ]
+    }
+  ]
+}

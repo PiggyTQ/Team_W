@@ -1,0 +1,296 @@
+{
+  "title": {
+    "zh": "数据工作台与接口异常",
+    "en": "Data workbench and API faults"
+  },
+  "brief": {
+    "zh": "运营同事会频繁切换查询条件。修复一张可分页的工作台，让筛选、页码和结果始终对应当前操作，并让失败可以原条件重试。",
+    "en": "Operators change filters frequently. Repair a paginated workbench and keep the filter, page and results in sync. Retry failures using the original query."
+  },
+  "steps": [
+    {
+      "zh": "先运行起始页面的检查，观察较慢的 A 组请求如何覆盖较快的 B 组。",
+      "en": "Run the starter checks and observe a slow A request repaint the faster B result."
+    },
+    {
+      "zh": "把分组和页码作为一次查询的输入，给请求建立身份。只有最新请求可以提交成功或失败状态。",
+      "en": "Treat the group and page as one query. Give requests an identity so only the latest request can commit success or failure."
+    },
+    {
+      "zh": "切换分组时回到第一页。处理加载、空表和错误，关闭不可用的翻页操作。重试时保留分组和页码。",
+      "en": "Return to page one on a filter change. Handle loading, empty and error states, disable unavailable paging, and keep the query on retry."
+    },
+    {
+      "zh": "检查通过后用 Tab 和 Enter 验证操作，将实现与复现记录一并交付。",
+      "en": "After the checks pass, verify the flow with Tab and Enter. Deliver the implementation and your reproduction notes together."
+    }
+  ],
+  "cases": [
+    {
+      "id": "stale-response",
+      "title": {
+        "zh": "较慢的旧请求到达后，仍显示当前 B 组",
+        "en": "A late response never replaces the current group"
+      },
+      "actions": [
+        {
+          "type": "select",
+          "selector": "#group",
+          "value": "empty"
+        },
+        {
+          "type": "select",
+          "selector": "#group",
+          "value": "A"
+        },
+        {
+          "type": "select",
+          "selector": "#group",
+          "value": "B"
+        },
+        {
+          "type": "wait",
+          "ms": 430
+        },
+        {
+          "type": "assert",
+          "selector": "#group",
+          "value": "B"
+        },
+        {
+          "type": "assert",
+          "selector": "#rows tr[data-group=B]",
+          "count": 3
+        },
+        {
+          "type": "assert",
+          "selector": "#rows tr[data-group=A]",
+          "count": 0
+        },
+        {
+          "type": "assert",
+          "selector": "#status",
+          "text": "5 records"
+        }
+      ]
+    },
+    {
+      "id": "paging-filter",
+      "title": {
+        "zh": "到末页后禁用下一页，切换分组回到第一页",
+        "en": "Bound paging and reset the page on filter change"
+      },
+      "actions": [
+        {
+          "type": "select",
+          "selector": "#group",
+          "value": "B"
+        },
+        {
+          "type": "wait",
+          "ms": 360
+        },
+        {
+          "type": "assert",
+          "selector": "#previous",
+          "disabled": true
+        },
+        {
+          "type": "click",
+          "selector": "#next"
+        },
+        {
+          "type": "wait",
+          "ms": 100
+        },
+        {
+          "type": "assert",
+          "selector": "#page",
+          "text": "2 / 2"
+        },
+        {
+          "type": "assert",
+          "selector": "#rows tr",
+          "count": 2
+        },
+        {
+          "type": "assert",
+          "selector": "#next",
+          "disabled": true
+        },
+        {
+          "type": "select",
+          "selector": "#group",
+          "value": "A"
+        },
+        {
+          "type": "wait",
+          "ms": 350
+        },
+        {
+          "type": "assert",
+          "selector": "#page",
+          "text": "1 / 3"
+        },
+        {
+          "type": "assert",
+          "selector": "#rows",
+          "text": "A-1"
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "title": {
+        "zh": "空分组清掉旧数据，禁用翻页且播报结果",
+        "en": "Clear old rows and announce the empty group"
+      },
+      "actions": [
+        {
+          "type": "wait",
+          "ms": 340
+        },
+        {
+          "type": "select",
+          "selector": "#group",
+          "value": "empty"
+        },
+        {
+          "type": "wait",
+          "ms": 110
+        },
+        {
+          "type": "assert",
+          "selector": "#rows tr",
+          "count": 0
+        },
+        {
+          "type": "assert",
+          "selector": "#status",
+          "text": "No records"
+        },
+        {
+          "type": "assert",
+          "selector": "#status",
+          "attribute": "role",
+          "equals": "status"
+        },
+        {
+          "type": "assert",
+          "selector": "#next",
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "id": "retry",
+      "title": {
+        "zh": "故障重试保持原有分组并恢复表格",
+        "en": "Retry the same query and recover after failure"
+      },
+      "actions": [
+        {
+          "type": "wait",
+          "ms": 340
+        },
+        {
+          "type": "select",
+          "selector": "#group",
+          "value": "retry"
+        },
+        {
+          "type": "wait",
+          "ms": 100
+        },
+        {
+          "type": "assert",
+          "selector": "#fault:not([hidden]) [role=alert]",
+          "count": 1
+        },
+        {
+          "type": "assert",
+          "selector": "#results",
+          "attribute": "data-state",
+          "equals": "error"
+        },
+        {
+          "type": "click",
+          "selector": "#retry"
+        },
+        {
+          "type": "wait",
+          "ms": 380
+        },
+        {
+          "type": "assert",
+          "selector": "#group",
+          "value": "retry"
+        },
+        {
+          "type": "assert",
+          "selector": "#rows",
+          "text": "Recovered record"
+        },
+        {
+          "type": "assert",
+          "selector": "#fault[hidden]",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "busy",
+      "title": {
+        "zh": "读取期间标记忙状态并关闭翻页",
+        "en": "Announce loading and lock paging until data arrives"
+      },
+      "actions": [
+        {
+          "type": "select",
+          "selector": "#group",
+          "value": "B"
+        },
+        {
+          "type": "wait",
+          "ms": 100
+        },
+        {
+          "type": "select",
+          "selector": "#group",
+          "value": "A"
+        },
+        {
+          "type": "assert",
+          "selector": "#results",
+          "attribute": "aria-busy",
+          "equals": "true"
+        },
+        {
+          "type": "assert",
+          "selector": "#status",
+          "text": "Loading"
+        },
+        {
+          "type": "assert",
+          "selector": "#next",
+          "disabled": true
+        },
+        {
+          "type": "wait",
+          "ms": 360
+        },
+        {
+          "type": "assert",
+          "selector": "#results",
+          "attribute": "aria-busy",
+          "equals": "false"
+        },
+        {
+          "type": "assert",
+          "selector": "#rows tr[data-group=A]",
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

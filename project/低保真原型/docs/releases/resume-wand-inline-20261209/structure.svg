@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 182" role="img" aria-labelledby="title">
+  <title id="title">简历文本框原位对比线框</title>
+  <rect x="1" y="1" width="738" height="180" rx="12" fill="#fff" stroke="#bbb"/>
+  <g font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#333">
+    <text x="22" y="27">项目目标或问题</text>
+    <rect x="22" y="42" width="635" height="115" rx="8" fill="#fafafa" stroke="#aaa"/>
+    <text x="36" y="72">保留的原文字句</text>
+    <text x="161" y="72" text-decoration="line-through">删除的文字</text>
+    <text x="256" y="72" text-decoration="underline">新增的文字</text>
+    <rect x="667" y="42" width="44" height="44" rx="8" fill="#efefef" stroke="#999"/>
+    <rect x="667" y="94" width="44" height="44" rx="8" fill="#fff" stroke="#999"/>
+    <path d="m680 64 6 6 12-13m-16 52 14 14m0-14-14 14" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

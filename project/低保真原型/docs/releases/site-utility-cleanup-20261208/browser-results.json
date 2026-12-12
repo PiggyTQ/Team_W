@@ -1,0 +1,25 @@
+{
+  "results": {
+    "demo": {
+      "stagesRemoved": true,
+      "legacyStagesLinkOpens": true,
+      "primaryLanguageOperates": true,
+      "secondaryDialogsInherit": true,
+      "legacySettingsLinkOpens": true
+    },
+    "englishNarrow": {
+      "width": 390,
+      "routes": 26,
+      "secondaryPages": [
+        "/companion",
+        "/assessment/interest"
+      ]
+    },
+    "account": {
+      "width": 1600,
+      "routes": 25,
+      "securityAndAuthorization": true
+    }
+  },
+  "errors": []
+}

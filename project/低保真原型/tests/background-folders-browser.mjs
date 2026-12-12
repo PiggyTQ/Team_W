@@ -4,7 +4,7 @@ import {mkdir, writeFile} from 'node:fs/promises';
 import {KEY, scenarioState} from '../src/model.js';
 
 const origin = process.env.CAREER_PREVIEW_ORIGIN || 'http://127.0.0.1:5184';
-const output = 'checks/gray-folder-entry-20261107';
+const output = process.env.CAREER_CHECK_OUTPUT || 'checks/gray-folder-entry-20261107';
 const browser = await chromium.launch({channel: process.env.CAREER_BROWSER_CHANNEL || 'msedge', headless: true});
 const results = [], errors = [];
 await mkdir(output, {recursive: true});
@@ -30,6 +30,8 @@ async function setup({width = 1440, reducedMotion = 'no-preference', language = 
   return {context, page};
 }
 const trigger = (page, id) => page.locator(id.includes(':') ? `.folder-trigger[data-folder="${id}"]` : `.folder-entry-button[data-action="${id}"]`);
+const projectBinders = scope => scope.locator('.folder-trigger[data-folder^="project:"]');
+const personalBinders = scope => scope.locator('.folder-trigger[data-folder^="claim:"]');
 const sheet = page => page.locator('.folder-document:visible');
 const phase = (page, value) => page.waitForFunction(value => document.querySelector('.folder-stage')?.dataset.phase === value, value);
 async function choose(page) {
@@ -59,6 +61,62 @@ async function check(name, options, run) {
 }
 
 try {
+  await check('education-summary-editor-round-trip', {}, async page => {
+    const summary = page.getByRole('region', {name: '学历背景'});
+    const entries = summary.locator('.education-summary-link');
+    assert.equal(await entries.count(), 3);
+    assert.equal(await entries.locator('[data-product-icon="graduation"]').count(), 3);
+    assert.equal(await summary.getByRole('textbox').count(), 0);
+    assert.equal(await summary.getByText('填写曾获奖项', {exact: true}).count(), 0);
+    await entries.nth(1).press('Enter');
+    await page.waitForURL(url => url.pathname === '/assessment/education' && url.searchParams.get('field') === 'entry2');
+    const fields = page.locator('.education-background-editor input');
+    await fields.last().waitFor();
+    assert.equal(await fields.count(), 3);
+    await page.waitForFunction(() => document.activeElement?.id === 'education-entry2');
+    const values = ['福州大学', '研究生 · 自定义学历', '博士 · 自定义学历'];
+    for (const [index,value] of values.entries()) await fields.nth(index).fill(value);
+    await page.reload();
+    await fields.last().waitFor();
+    assert.deepEqual(await fields.evaluateAll(items => items.map(input => input.value)), values);
+    await page.getByRole('link', {name: '返回背景评估', exact: true}).click();
+    await page.waitForFunction(() => document.activeElement?.id === 'assessment-review');
+    assert.deepEqual(await summary.locator('.education-summary-text').allTextContents(), values);
+  });
+
+  await check('awards-card-align-and-save', {}, async page => {
+    const education = page.locator('.background-education');
+    const awards = page.getByRole('region', {name: '获奖经历'});
+    const projects = page.locator('.background-folders');
+    const assertAlignment = async () => {
+      const [a, b, c] = await Promise.all([education.boundingBox(), awards.boundingBox(), projects.boundingBox()]);
+      assert.ok(Math.abs(a.y - c.y) < 2);
+      assert.ok(Math.abs(a.x - b.x) < 2 && Math.abs(a.width - b.width) < 2);
+      assert.ok(a.y + a.height < b.y && b.x + b.width < c.x);
+      assert.ok(Math.abs(b.y + b.height - c.y - c.height) < 2);
+    };
+    await assertAlignment();
+    const openAward = awards.getByRole('button', {name: '填写曾获奖项'});
+    await openAward.press('Enter');
+    const awardName = awards.getByRole('textbox', {name: '奖项名称'});
+    await awardName.waitFor();
+    await assertAlignment();
+    const before = await read(page);
+    await awardName.fill('浏览器验证奖项');
+    await awards.getByRole('textbox', {name: '获奖说明（选填）'}).fill('本人填写的奖项说明');
+    await awards.getByRole('button', {name: '保存奖项'}).click();
+    await awards.getByText('浏览器验证奖项', {exact: true}).waitFor();
+    const after = await read(page);
+    const saved = after.claims.at(-1);
+    assert.equal(saved.type, '荣誉奖项');
+    assert.equal(saved.status, '待确认');
+    assert.equal(saved.text, '本人填写的奖项说明');
+    assert.deepEqual(after.claimDraft, before.claimDraft);
+    await page.reload();
+    await awards.getByText('浏览器验证奖项', {exact: true}).waitFor();
+    await assertAlignment();
+  });
+
   await check('gray-folder-chooser-hover-cancel-keyboard', {}, async page => {
     const before = await read(page), bounds = await geometry(page), add = page.locator('.folder-create-trigger');
     assert.equal(await page.locator('.folder-desk-heading .folder-entry-button').count(), 0);
@@ -97,19 +155,26 @@ try {
     assert.deepEqual(await read(page), before);
   });
 
-  await check('demo-default-actions-draft-save', {}, async page => {
+  await check('built-in-projects-and-draft-save', {}, async page => {
     const before = await read(page), bounds = await geometry(page);
-    const left = await page.locator('.background-review-sidebar').boundingBox();
-    const right = await page.locator('.background-folders').boundingBox();
-    assert.ok(Math.abs(right.width / left.width - 2) < .05);
-    assert.ok(bounds.height < 550);
-    assert.equal(await page.locator('.folder-trigger[data-demo="true"]').count(), 4);
+    const review = page.locator('#assessment-review');
+    const archive = review.locator(':scope > .background-folders');
+    const archiveBounds = await archive.boundingBox();
+    const educationBounds = await review.getByRole('region', {name: '学历背景'}).boundingBox();
+    assert.ok(educationBounds.x + educationBounds.width < archiveBounds.x);
+    assert.ok(Math.abs(educationBounds.y - archiveBounds.y) < 2);
+    assert.equal(await review.locator('.background-review-sidebar, .background-review-layout').count(), 0);
+    for (const obsoleteText of ['处理队列', '核对经历与个人贡献', '查看全部材料与处置', '收起全部材料']) {
+      assert.equal(await review.getByText(obsoleteText, {exact: true}).count(), 0);
+    }
+    assert.ok(archiveBounds.height < 550);
+    assert.equal(await projectBinders(archive).count(), 4);
     assert.equal(await page.locator('.folder-trigger .binder-ring').count(), 4);
     assert.equal(await page.locator('.folder-create-trigger .binder-ring').count(), 1);
     const practice = await page.locator('.folder-practice-link').boundingBox();
-    assert.ok(practice.x > right.x + right.width / 2 && practice.y > right.y + right.height - 60);
+    assert.ok(practice.x > archiveBounds.x + archiveBounds.width / 2 && practice.y > archiveBounds.y + archiveBounds.height - 60);
     assert.equal(await page.getByText('记录自己的部分，未知也可以先留空。', {exact: true}).count(), 0);
-    await page.locator('#assessment-review').screenshot({animations: 'disabled', path: `${output}/four-demo-binders.png`});
+    await page.locator('#assessment-review').screenshot({animations: 'disabled', path: `${output}/four-project-binders.png`});
     await choose(page);
     await trigger(page, 'manual').click();
     await phase(page, 'opening');
@@ -132,43 +197,48 @@ try {
     const after = await read(page);
     assert.equal(after.claims.length, before.claims.length + 1);
     assert.equal(after.claims.at(-1).status, '待确认');
-    assert.equal(await page.locator('.folder-trigger').count(), 1);
+    assert.equal(await personalBinders(archive).count(), 1);
+    assert.equal(await projectBinders(archive).count(), 4);
     await open(page, 'claim:' + after.claims.at(-1).id);
     assert.equal(await sheet(page).locator('.folder-document-title').innerText(), '档案袋交互验证');
     assert.match(await sheet(page).locator('.folder-experience').innerText(), /本人整理了活动报名表/);
     await close(page);
     for (const key of ['tasks', 'preferences', 'goal', 'budget', 'resumes']) assert.deepEqual(after[key], before[key]);
-    const filter = page.locator('.background-review-sidebar select');
+    const filter = archive.getByRole('combobox', {name: '按个人经历状态筛选'});
+    assert.equal(await filter.inputValue(), '全部');
     await filter.selectOption('已确认');
-    assert.equal(await page.locator('.background-review-sidebar .record').count(), 0);
-    await page.locator('.background-review-sidebar').getByRole('button', {name: '查看操作步骤', exact: true}).click();
-    assert.ok(await page.locator('[popover]:popover-open').count() + await page.getByText('准备一段课程项目、作品或实际经历。', {exact: true}).count() > 0);
-    await page.keyboard.press('Escape');
+    assert.equal(await personalBinders(archive).count(), 0);
+    assert.equal(await projectBinders(archive).count(), 4);
+    assert.equal(await archive.locator('.folder-empty').innerText(), '当前状态下没有个人经历');
+    assert.equal(await archive.locator('.folder-create-trigger').isVisible(), true);
     await filter.selectOption('全部');
-    assert.equal(await page.locator('.background-review-sidebar .record').count(), 1);
+    assert.equal(await personalBinders(archive).count(), 1);
   });
 
-  await check('four-readonly-demo-experiences', {}, async page => {
+  await check('four-readonly-built-in-projects', {}, async page => {
     const before = await read(page), bounds = await geometry(page);
-    const examples = [['demo:campus-web', '校园活动网站'], ['demo:data-course', '数据分析课程'],
-      ['demo:club-event', '社团活动策划'], ['demo:product-intern', '产品设计实习']];
-    for (const [id, title] of examples) {
+    const projects = [['project:campus-web', '校园活动网站'], ['project:data-course', '数据分析课程'],
+      ['project:club-event', '社团活动策划'], ['project:product-intern', '产品设计实习']];
+    for (const [id, title] of projects) {
+      assert.equal(await trigger(page, id).locator('.folder-stamp').innerText(), '项目经历');
       await open(page, id); sameGeometry(bounds, await geometry(page));
       assert.equal(await sheet(page).locator('.folder-document-title').innerText(), title);
-      assert.equal(await sheet(page).locator('.folder-demo-content dd').count(), 4);
-      assert.ok((await sheet(page).locator('.folder-demo-content dd').allTextContents()).every(text => text.length > 20));
+      assert.equal(await sheet(page).locator('.folder-project-content dd').count(), 4);
+      assert.ok((await sheet(page).locator('.folder-project-content dd').allTextContents()).every(text => text.length > 20));
       assert.equal(await sheet(page).locator('.folder-experience,form').count(), 0);
-      assert.match(await sheet(page).locator('.folder-demo-notice').innerText(), /不计入个人评估/);
-      if (id === 'demo:campus-web') await page.locator('#assessment-review').screenshot({animations: 'disabled', path: `${output}/demo-experience-details.png`});
+      assert.equal(await sheet(page).getByText('项目经历', {exact: true}).count(), 1);
+      assert.equal(await sheet(page).getByText(/不计入个人评估/).count(), 0);
+      if (id === 'project:campus-web') await page.locator('#assessment-review').screenshot({animations: 'disabled', path: `${output}/built-in-project-details.png`});
       await close(page);
       await page.waitForFunction(id => document.activeElement?.dataset.folder === id, id);
     }
-    assert.deepEqual(await read(page), before, 'Demo browsing must not create claims or change assessment data.');
+    assert.deepEqual(await read(page), before, 'Opening built-in projects must not create personal records.');
   });
 
   await check('existing-records-hover-details-confirm', {scene: 'PT03'}, async page => {
     const before = await read(page), bounds = await geometry(page);
-    assert.equal(await page.locator('.folder-trigger').count(), before.claims.length);
+    assert.equal(await personalBinders(page).count(), before.claims.length);
+    assert.equal(await projectBinders(page).count(), 4);
     const target = 'claim:' + before.claims[0].id, binder = await trigger(page, target).boundingBox();
     assert.ok(binder.width / binder.height < .5);
     await page.locator('#assessment-review').screenshot({animations: 'disabled', path: `${output}/experience-folders.png`});
@@ -188,6 +258,10 @@ try {
       await page.waitForFunction(id => document.activeElement?.dataset.folder === id, 'claim:' + claim.id);
     }
     assert.deepEqual(await read(page), before, 'Opening folders must not change records.');
+    const review = page.locator('#assessment-review');
+    const filter = review.getByRole('combobox', {name: '按个人经历状态筛选'});
+    assert.deepEqual(new Set(await filter.locator('option').evaluateAll(options => options.map(option => option.value))),
+      new Set(['全部', '待确认', '疑似重复', '矛盾', '已拒绝', '已确认', '已撤回', '已关联重复']));
     await open(page, 'claim:claim-conflict');
     await sheet(page).getByRole('button', {name: '修正 / 确认此项', exact: true}).click();
     const modal = page.locator('dialog:modal');
@@ -199,12 +273,30 @@ try {
     assert.match(await sheet(page).locator('.section-head').innerText(), /已确认/);
     await close(page);
     assert.equal(await trigger(page, 'claim:claim-conflict').locator('.folder-stamp').innerText(), '已确认');
+    const receipt = review.getByText(/^确认回执：claim-conflict/);
+    const receiptBounds = await receipt.boundingBox();
+    const archiveBounds = await review.locator('.background-folders').boundingBox();
+    assert.ok(receiptBounds.y >= archiveBounds.y + archiveBounds.height);
+    await filter.selectOption('疑似重复');
+    assert.deepEqual(await personalBinders(review).evaluateAll(folders => folders.map(folder => folder.dataset.folder)), ['claim:claim-dup']);
+    await open(page, 'claim:claim-dup');
+    await sheet(page).getByRole('button', {name: '修正 / 确认此项', exact: true}).click();
+    await modal.getByRole('combobox', {name: '重复 / 矛盾处置', exact: true}).selectOption('关联已有材料，不重复计数');
+    await modal.getByRole('button', {name: '确认这一项并查看回执', exact: true}).click();
+    await page.waitForFunction(key => JSON.parse(localStorage.getItem(key)).claims.find(c => c.id === 'claim-dup').status === '已关联重复', KEY);
+    assert.match(await sheet(page).locator('.section-head').innerText(), /已关联重复/);
+    await close(page);
+    await filter.and(page.locator(':focus')).waitFor();
+    assert.equal(await personalBinders(review).count(), 0);
+    assert.equal(await projectBinders(review).count(), 4);
+    await filter.selectOption('已关联重复');
+    assert.deepEqual(await personalBinders(review).evaluateAll(folders => folders.map(folder => folder.dataset.folder)), ['claim:claim-dup']);
     const saved = await read(page);
-    await page.locator('.folder-collection-toggle').click();
-    assert.equal(await page.locator('.folder-trigger[data-demo="true"]').count(), 4);
-    await open(page, 'demo:campus-web'); await close(page);
-    await page.locator('.folder-collection-toggle').click();
-    assert.equal(await page.locator('.folder-trigger[data-demo="false"]').count(), saved.claims.length);
+    await open(page, 'project:campus-web'); await close(page);
+    assert.equal(await filter.inputValue(), '已关联重复');
+    await filter.selectOption('全部');
+    assert.equal(await personalBinders(review).count(), saved.claims.length);
+    assert.equal(await projectBinders(review).count(), 4);
     assert.deepEqual(await read(page), saved);
   });
 
@@ -229,7 +321,8 @@ try {
       await phase(page, 'closed');
       assert.equal((await read(page)).claims.filter(item => item.importKey === 'folder-demo.pdf').length, 1);
     }
-    assert.equal(await page.locator('.folder-trigger').count(), 1);
+    assert.equal(await personalBinders(page).count(), 1);
+    assert.equal(await projectBinders(page).count(), 4);
     const imported = (await read(page)).claims.find(c => c.importKey === 'folder-demo.pdf');
     await open(page, 'claim:' + imported.id);
     assert.equal(await sheet(page).locator('.folder-experience p[translate="no"]').innerText(), imported.text);
@@ -278,7 +371,12 @@ try {
         assert.equal(await page.locator('.background-folders').evaluate(el => el.scrollWidth > el.clientWidth + 1), false);
       };
       await noOverflow();
-      assert.equal(await page.locator('.folder-trigger').count(), 10);
+      const [education, awards, projects] = await Promise.all(
+        ['.background-education', '.background-awards', '.background-folders'].map(selector => page.locator(selector).boundingBox()));
+      assert.ok(education.y + education.height < awards.y && awards.y + awards.height < projects.y);
+      assert.ok(Math.abs(education.x - projects.x) < 2 && Math.abs(awards.width - projects.width) < 2);
+      assert.equal(await personalBinders(page).count(), 10);
+      assert.equal(await projectBinders(page).count(), 4);
       assert.equal(await page.locator('.folder-row').evaluate(el => el.scrollWidth > el.clientWidth), true);
       if (width === 390) {
         await page.locator('.background-folders').evaluate(el => el.scrollIntoView({block: 'center'}));
@@ -300,18 +398,11 @@ try {
         }
         await close(page); sameGeometry(bounds, await geometry(page));
       }
-      await page.locator('.folder-collection-toggle').click();
-      assert.equal(await page.locator('.folder-trigger[data-demo="true"]').count(), 4);
-      await noOverflow();
-      if (width === 390) {
-        await page.locator('.background-folders').evaluate(el => el.scrollIntoView({block: 'center'}));
-        await page.locator('.background-folders').screenshot({animations: 'disabled', path: `${output}/mobile-demo-binders-${language}.png`});
-      }
-      await open(page, 'demo:product-intern'); await noOverflow();
-      assert.equal(await sheet(page).locator('.folder-demo-content dd').count(), 4);
+      await open(page, 'project:product-intern'); await noOverflow();
+      assert.equal(await sheet(page).locator('.folder-project-content dd').count(), 4);
       if (width === 390) {
         await sheet(page).evaluate(el => el.scrollIntoView({block: 'center'}));
-        await sheet(page).screenshot({animations: 'disabled', path: `${output}/mobile-demo-details-${language}.png`});
+        await sheet(page).screenshot({animations: 'disabled', path: `${output}/mobile-project-details-${language}.png`});
       }
       await close(page);
       assert.deepEqual(await read(page), before);

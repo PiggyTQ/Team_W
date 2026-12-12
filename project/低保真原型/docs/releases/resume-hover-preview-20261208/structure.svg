@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="515" viewBox="0 0 1140 515" role="img" aria-labelledby="title">
+  <title id="title">简历编辑页悬浮按钮收起与展开线框</title>
+  <style>text{font:16px sans-serif;fill:#242424}.caption{font-size:21px;font-weight:bold}.subtle{fill:#646464;font-size:14px}.frame{fill:#f8f8f8;stroke:#c4c4c4}.card{fill:#fff;stroke:#c4c4c4}.box{fill:#e7e7e7;stroke:#c4c4c4}.button{fill:#3b3b3b}.button-text{fill:white;font-size:14px}</style>
+  <text x="24" y="35" class="caption">收起</text>
+  <text x="594" y="35" class="caption">向左下方展开</text>
+  <g transform="translate(24 58)">
+    <rect class="frame" width="520" height="397" rx="12"/>
+    <path d="M0 37H520M98 37V397" fill="none" stroke="#c4c4c4"/>
+    <text x="118" y="83">岗位求职简历</text>
+    <rect class="card" x="118" y="110" width="383" height="60" rx="8"/><text x="134" y="144">个人信息</text>
+    <rect class="card" x="118" y="182" width="383" height="59" rx="8"/><text x="134" y="216">学历背景</text>
+    <rect class="card" x="118" y="253" width="383" height="59" rx="8"/><text x="134" y="287">项目经历</text>
+    <rect class="card" x="118" y="324" width="383" height="54" rx="8"/>
+    <rect class="button" x="134" y="335" width="122" height="32" rx="5"/><text x="148" y="356" class="button-text">生成专属简历</text>
+    <rect class="button" x="391" y="49" width="110" height="34" rx="8"/>
+    <path d="M405 57h8l4 4v13h-12zM408 65h6M408 70h6" fill="none" stroke="white" stroke-linejoin="round"/>
+    <text x="425" y="71" class="button-text">成稿预览</text>
+  </g>
+  <g transform="translate(594 58)">
+    <rect class="frame" width="520" height="397" rx="12"/>
+    <path d="M0 37H520M98 37V397" fill="none" stroke="#c4c4c4"/>
+    <text x="118" y="83">岗位求职简历</text>
+    <rect class="card" x="118" y="110" width="383" height="60" rx="8"/><text x="134" y="144">个人信息</text>
+    <rect class="card" x="118" y="182" width="383" height="59" rx="8"/><text x="134" y="216">学历背景</text>
+    <rect class="card" x="118" y="253" width="383" height="59" rx="8"/><text x="134" y="287">项目经历</text>
+    <rect class="card" x="118" y="324" width="383" height="54" rx="8"/>
+    <rect class="button" x="134" y="335" width="122" height="32" rx="5"/><text x="148" y="356" class="button-text">生成专属简历</text>
+    <rect class="card" x="327" y="49" width="174" height="254" rx="12"/>
+    <path d="M405 57h8l4 4v13h-12zM408 65h6M408 70h6" fill="none" stroke="#3b3b3b" stroke-linejoin="round"/>
+    <text x="425" y="71">成稿预览</text>
+    <rect class="box" x="340" y="91" width="148" height="84" rx="4"/>
+    <rect class="box" x="340" y="184" width="148" height="28" rx="4"/>
+    <rect class="box" x="340" y="221" width="148" height="28" rx="4"/>
+    <rect class="box" x="340" y="258" width="148" height="28" rx="4"/>
+  </g>
+  <text x="24" y="490" class="subtle">独立成稿页由编辑区底部进入</text>
+  <text x="594" y="490" class="subtle">悬停预览宽度约为页面的三分之一</text>
+</svg>

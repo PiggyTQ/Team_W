@@ -1,0 +1,122 @@
+{
+  "id": "app-authorization-retest",
+  "version": 2,
+  "legacy": false,
+  "career": "security",
+  "relatedCareers": [],
+  "level": 2,
+  "kind": "career-core",
+  "title": {
+    "zh": "应用权限整改复验",
+    "en": "Application authorization retest"
+  },
+  "next": [
+    "detection-response-handoff"
+  ],
+  "prior": "log",
+  "adapter": "policy-review",
+  "estimatedHours": [
+    2,
+    4
+  ],
+  "effortMeasured": false,
+  "status": "local_trial",
+  "maintainer": {
+    "role": "practice-content-editor",
+    "person": null
+  },
+  "skills": [
+    "authorization"
+  ],
+  "brief": {
+    "zh": "依据给定权限表和六条合成观察记录，逐项核对允许和拒绝决策。",
+    "en": "Compare six synthetic observations against the supplied permissions table."
+  },
+  "outputs": {
+    "zh": [
+      "权限核对表",
+      "差异与复核说明"
+    ],
+    "en": [
+      "Permission review table",
+      "Discrepancy and review notes"
+    ]
+  },
+  "checks": {
+    "zh": [
+      "六条记录和策略编号完整",
+      "正确应用默认拒绝并据实给出结论"
+    ],
+    "en": [
+      "All six records reconcile to policy identifiers",
+      "Default denial and the final review status are applied consistently"
+    ]
+  },
+  "failure": {
+    "zh": "漏掉任何记录或把尚未核对的范围写成通过，需要修订。",
+    "en": "Revise any omitted record or claim that exceeds the review scope."
+  },
+  "review": {
+    "zh": [
+      "保留记录编号和预期策略。",
+      "写明结果能支持的结论与保留事项。"
+    ],
+    "en": [
+      "Keep observation IDs and expected policy.",
+      "Document supported conclusions and unresolved scope."
+    ]
+  },
+  "environment": {
+    "runtime": "Node.js 24 / modern desktop browser",
+    "installNetwork": false,
+    "runtimeNetwork": false,
+    "accountsRequired": false,
+    "paidServicesRequired": false,
+    "memoryMeasuredMB": null,
+    "diskMeasuredMB": null,
+    "scope": "An offline policy review of six original synthetic records."
+  },
+  "hints": {
+    "zh": [
+      "先找适用的策略编号，没有适用条目时写 default-deny。",
+      "逐项比较预期与合成观察。",
+      "在说明中列出需复核的差异和覆盖边界。"
+    ],
+    "en": [
+      "Identify the policy ID or default-deny.",
+      "Compare each expected result with the synthetic observation.",
+      "Record discrepancies and coverage limits."
+    ]
+  },
+  "variants": {
+    "ruleVersion": 2,
+    "scope": "Fixed offline policy review records",
+    "allowed": [
+      "reviewed-base"
+    ],
+    "status": "fixed-base"
+  },
+  "handoffs": [],
+  "requiredFiles": [
+    "result.json",
+    "notes.md"
+  ],
+  "materialIdentity": "original-synthetic",
+  "sourceDescription": {
+    "zh": "使用固定原创样本做离线策略审查，结论只覆盖六条输入。",
+    "en": "An offline policy review of six original synthetic records."
+  },
+  "skillLinks": [
+    {
+      "career": "security",
+      "branch": "identity",
+      "skill": "authorization",
+      "state": "learning-link",
+      "evidence": [
+        "result.json",
+        "notes.md"
+      ],
+      "scope": "Related task practice only; no completion or mastery award"
+    }
+  ]
+}

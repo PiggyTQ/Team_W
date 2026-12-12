@@ -1,0 +1,61 @@
+{
+  "checks": [
+    "Reproduced the overgrown welcome illustration and offscreen composer."
+  ],
+  "blank": {
+    "dialog": {
+      "x": 1040,
+      "y": 0,
+      "right": 1600,
+      "bottom": 1000,
+      "width": 560,
+      "height": 1000
+    },
+    "intro": {
+      "x": 1069,
+      "y": 151,
+      "right": 2843,
+      "bottom": 1038,
+      "width": 1774,
+      "height": 887
+    },
+    "input": {
+      "x": 1069,
+      "y": 1126.1875,
+      "right": 1571,
+      "bottom": 1240.5625,
+      "width": 502,
+      "height": 114.375
+    },
+    "send": {
+      "x": 1182,
+      "y": 1246.65625,
+      "right": 1232,
+      "bottom": 1288.65625,
+      "width": 50,
+      "height": 42
+    },
+    "mascot": {
+      "x": 1077,
+      "y": 95.5,
+      "right": 1147,
+      "bottom": 140.5,
+      "width": 70,
+      "height": 45
+    },
+    "thread": {
+      "x": 1069,
+      "y": 1126.1875,
+      "right": 1571,
+      "bottom": 1126.1875,
+      "width": 502,
+      "height": 0
+    },
+    "threadScroll": 0,
+    "outerScroll": null,
+    "horizontal": 1244,
+    "focus": "使用中文"
+  },
+  "pageErrors": [],
+  "externalModelCalls": 0
+}

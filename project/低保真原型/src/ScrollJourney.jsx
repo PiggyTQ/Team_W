@@ -45,7 +45,7 @@ export default function ScrollJourney({open}){
      {steps.map((item,i)=><article key={item.title} className="spread-plate" data-spread-step={i} data-active={active===i} hidden={pinned&&active!==i}>
       <header><h3>{item.out}</h3><span>0{i+1} / 04</span></header>
       <div className="cheese-drawing-wrap"><ExplorationDrawing stage={i}/><CheeseMascot pose={i} className="journey-paper-mascot"/><DetailedJourneyArt stage={i}/></div>
-      <div className="spread-caption"><StageArtifact index={i}/><div className="spread-description"><p>{item.detail}</p><button onClick={()=>open('example',{step:item.example})}>查看这一段合成示例 <span aria-hidden="true">↗</span></button></div></div>
+      <div className="spread-caption"><StageArtifact index={i}/><div className="spread-description"><p>{item.detail}</p><button onClick={()=>open('example',{step:item.example})}>查看这一段案例 <span aria-hidden="true">↗</span></button></div></div>
      </article>)}
     </div>
    </div>

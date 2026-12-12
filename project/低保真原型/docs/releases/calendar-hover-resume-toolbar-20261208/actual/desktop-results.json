@@ -1,0 +1,51 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "normal": {
+        "clientWidth": 1100,
+        "scrollWidth": 1100,
+        "overflowPixels": 0,
+        "dateOverflow": -0.016,
+        "scale": "none",
+        "animations": []
+      },
+      "hovering": {
+        "clientWidth": 1100,
+        "scrollWidth": 1100,
+        "overflowPixels": 0,
+        "dateOverflow": -0.016,
+        "scale": "none",
+        "animations": []
+      },
+      "passed": true,
+      "daySwitch": true,
+      "resumeToolbarAndDraft": true,
+      "constrainedCalendarCanScroll": true
+    },
+    {
+      "width": 1600,
+      "normal": {
+        "clientWidth": 1244,
+        "scrollWidth": 1244,
+        "overflowPixels": 0,
+        "dateOverflow": -0.016,
+        "scale": "none",
+        "animations": []
+      },
+      "hovering": {
+        "clientWidth": 1244,
+        "scrollWidth": 1244,
+        "overflowPixels": 0,
+        "dateOverflow": -0.016,
+        "scale": "none",
+        "animations": []
+      },
+      "passed": true,
+      "daySwitch": true,
+      "resumeToolbarAndDraft": true,
+      "constrainedCalendarCanScroll": true
+    }
+  ],
+  "errors": []
+}

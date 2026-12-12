@@ -1,4 +1,6 @@
+import {resumeEditorPath} from './route-model.js';
 import React,{useState} from 'react';
+import {taskCopy} from './native-task-copy.js';
 import {cname} from './model';
 import {workspacePath} from './workspace-guidance';
 import './workspace-home.css';
@@ -32,7 +34,7 @@ export default function WorkspaceHome({s,link,open,startTask,update,tell,action,
   jobs:[
    ['search','企业与岗位','阅读岗位要求，记录要准备的技能与材料。','/careers?tab=企业与岗位','研究岗位要求'],
    ['plan','我的机会','跟进关注的岗位，记录本人投递与面试。','/careers?tab=我的机会','跟进我的机会'],
-   ['file','岗位简历','选择确认过的经历，准备通用或岗位简历。','/reports?tab=岗位简历','整理岗位简历'],
+   ['file','岗位简历','选择确认过的经历，准备通用或岗位简历。',resumeEditorPath,'整理岗位简历'],
    ['search','薪酬参考','先查看来源、样本与适用范围。','/careers?tab=薪酬参考','核对薪酬参考']
   ],
   tools:[
@@ -50,11 +52,11 @@ export default function WorkspaceHome({s,link,open,startTask,update,tell,action,
   <div className="workbench-grid">
    <section className={'home-next home-action-panel workbench-focus '+(fresh?'home-first-action':'home-current')} aria-labelledby="home-next-title">
     <div className="home-focus-main">
-    <div className="home-section-title"><h2 id="home-next-title">{fresh?'整理你的第一段经历':next.title}</h2>{!fresh&&<span className="status-chip">{s.analysisStale?'需要更新':pending.length?'资料待确认':next.task?next.task.status:'职业准备'}</span>}</div>
-    <div className="home-next-content"><p>{fresh?'从课程项目、实习或自主作品开始，写清自己负责的部分，再逐项确认。':next.desc}</p>
+    <div className="home-section-title"><h2 id="home-next-title">{fresh?'整理你的第一段经历':next.task?taskCopy(next.task,'title'):next.title}</h2>{!fresh&&<span className="status-chip">{s.analysisStale?'需要更新':pending.length?'资料待确认':next.task?next.task.status:'职业准备'}</span>}</div>
+    <div className="home-next-content"><p>{fresh?'从课程项目、实习或自主作品开始，写清自己负责的部分，再逐项确认。':next.task?taskCopy(next.task,'purpose'):next.desc}</p>
      {!s.analysisStale&&pending.length>0&&<ul className="home-pending-items">{pending.slice(0,2).map(item=><li key={item.id}>{item.title||'未命名材料'}</li>)}{pending.length>2&&<li>另有 {pending.length-2} 项待核对</li>}</ul>}
      {next.task?.status==='受阻'&&<p className="home-task-blocked">先记录困难，或调整任务安排后再继续。</p>}
-     {next.task?.standard&&<dl className="home-task-standard"><dt>交付要求</dt><dd>{next.task.standard}</dd></dl>}
+     {next.task?.standard&&<dl className="home-task-standard"><dt>交付要求</dt><dd>{taskCopy(next.task,'standard')}</dd></dl>}
     </div>
     <div className="actions">{fresh?<>{link('/assessment?tab=资料经历','整理已有经历 →','button primary')}{link('/learning','先预览一次小实践 →','button')}</>:<>
      {next.task?.status==='受阻'?link('/plan?tab=执行&task='+encodeURIComponent(next.task.id),next.label+' →','button primary'):next.task?<button className="primary" onClick={()=>startTask(next.task)}>{next.label}<Icon name="arrow" size={18}/></button>:link(next.to,next.label+' →','button primary')}
@@ -65,14 +67,22 @@ export default function WorkspaceHome({s,link,open,startTask,update,tell,action,
     </div>
     <HomeActionContext s={s} task={next.task} fresh={fresh}/>
    </section>
-   <aside className="workbench-panel workbench-week" aria-labelledby="home-week-title"><header className="workbench-panel-heading"><h2 id="home-week-title" className="workbench-panel-title">本周安排</h2><div className="workbench-goal"><Icon name="compass" size={18}/><span>{s.goal?cname(s.goal):'方向尚未确定'}</span>{link('/plan','调整')}</div></header><BudgetCapacity s={s} compact/><p className="capacity-note">预计投入，不代表实际学习时长。</p><HomeWeekSummary s={s} link={link}/>{link('/plan?tab=执行&view=calendar','查看本周日程 →','workbench-week-link')}</aside>
+   <aside className="workbench-panel workbench-week" aria-labelledby="home-week-title">
+    <header className="workbench-panel-heading"><h2 id="home-week-title" className="workbench-panel-title">本周安排</h2><div className="workbench-goal"><Icon name="compass" size={18}/><span>{s.goal?cname(s.goal):'方向尚未确定'}</span>{link('/plan','调整')}</div></header>
+    <BudgetCapacity s={s} compact/>
+    <HomeWeekSummary s={s} link={link}/>
+    <div className="capability-actions">
+     {link('/plan?tab=执行&view=calendar','查看本周日程 →','workbench-week-link')}
+     <button type="button" data-workspace-detail="actions" aria-haspopup="dialog" onClick={()=>setDetail('actions')}>行动状态</button>
+    </div>
+   </aside>
   </div>
   {suggestions}
-  <WorkspaceModules s={s} link={link} open={open} showDetail={setDetail}/>
+  <WorkspaceModules s={s} link={link} showDetail={setDetail}/>
   <details className="home-catalogue workbench-all-tools"><summary><span>全部功能</span><Icon name="chevron" size={20}/></summary><div>
    <SegmentedControl as="div" className="home-catalogue-tabs" role="group" aria-label="功能分组">{groups.map(([id,title])=><button key={id} aria-pressed={section===id} onClick={()=>setSection(id)}>{title}</button>)}</SegmentedControl>
    <div className="home-entry-grid" id="home-catalogue-items">{catalogue[section].map(([icon,title,desc,to,cta])=>React.cloneElement(link(to,<><Icon name={icon} size={20}/><span className="home-entry-copy"><span className="home-entry-heading">{title}</span><span className="home-entry-description">{desc}</span><span className="home-entry-cta">{cta} →</span></span></>,'home-entry'),{key:title}))}</div>
-   {section==='tools'&&<div className="home-tool-shortcuts">{link('/settings?tab=资料授权','资料授权')}{link('/settings?tab=反馈状态','反馈状态')}{link('/settings?tab=导出与删除','导出与删除')}<button onClick={()=>open('aiEntry')}>打开 AI 侧栏</button></div>}
+   {section==='tools'&&<div className="home-tool-shortcuts">{link('/settings?tab=资料授权','资料授权')}{link('/settings?tab=反馈状态','反馈状态')}{link('/settings?tab=导出与删除','导出与删除')}</div>}
    <div className="home-map-entry"><div><Icon name="map" size={22}/><h3>工作、技能与成果</h3></div><nav className="home-map-route" aria-label="工作、工具与成果入口">{link('/careers?career='+(s.goal||'data'),'工作内容')}{link('/career-map?career='+(s.goal||'data')+'&tab=技能先修','技能工具')}{link('/assessment?tab=成果档案#assessment-profile','我的成果')}{link('/career-map?career='+(s.goal||'data'),'打开职业与技能地图 →')}</nav></div>
   </div></details>
   {detail&&<DetailDrawer title={detailTitles[detail]} onClose={()=>setDetail(null)} className="workspace-detail-drawer">

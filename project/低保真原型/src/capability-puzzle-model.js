@@ -14,6 +14,15 @@ export function capabilityMastery(preferences = {}) {
   return Object.fromEntries(Object.entries(saved).filter(([id, value]) => knownSkills.has(id) && typeof value === 'boolean'));
 }
 
+export function capabilityPuzzleState(careerId, preferences) {
+  const mastery = capabilityMastery(preferences);
+  const skills = capabilitySkills(careerId).map(skill => ({...skill, selfRating: mastery[skill.id]}));
+  const masteredCount = skills.filter(skill => skill.selfRating === true).length;
+  // Unrated pieces are unmastered on the board, while progress counts explicit self-ratings.
+  const recordedCount = skills.filter(skill => typeof skill.selfRating === 'boolean').length;
+  return {skills, masteredCount, unmasteredCount: skills.length - masteredCount, recordedCount};
+}
+
 export function setCapabilityMastery(preferences = {}, id, mastered) {
   if (!knownSkills.has(id) || typeof mastered !== 'boolean') return preferences;
   return {...preferences, capabilityMastery: {...capabilityMastery(preferences), [id]: mastered}};

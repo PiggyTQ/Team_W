@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="590" viewBox="0 0 1040 590" role="img" aria-labelledby="title description">
+  <title id="title">分支课程的初始材料线框</title>
+  <desc id="description">课程目录在顶部，其下常显课前准备、适用范围、外部参考资料与关联项目，讲解和案例接在材料后。</desc>
+  <style>
+    text { font: 16px "Microsoft YaHei", sans-serif; fill: #303030 }
+    .title { font-size: 23px; font-weight: 650 }
+    .quiet { font-size: 14px; fill: #505050 }
+    .surface { fill: #fcfcfc; stroke: #c3c3c3 }
+    .line { stroke: #aaa; stroke-width: 3; stroke-linecap: round }
+  </style>
+  <rect width="1040" height="590" fill="#f5f5f5"/>
+  <rect class="surface" x="24" y="24" width="202" height="524" rx="12"/>
+  <text x="44" y="63" class="quiet">前端开发</text><text x="44" y="94" class="title">组件与工程化</text>
+  <path class="line" d="M44 120h151M44 137h130"/>
+  <circle cx="56" cy="180" r="13" fill="none" stroke="#aaa" stroke-width="3"/><text x="77" y="185">0/3 已通过</text>
+  <text x="45" y="228">1　组件状态归属</text><text x="45" y="275">2　依赖锁定与构建</text><text x="45" y="322">3　端到端交互检查</text>
+  <rect class="surface" x="244" y="24" width="772" height="542" rx="12"/>
+  <rect x="266" y="45" width="728" height="46" rx="8" fill="#eee" stroke="#ccc"/>
+  <text x="291" y="73">01　概念与原理</text><text x="550" y="73">02　完整示范</text><text x="793" y="73">03　自己试一遍</text>
+  <rect x="266" y="109" width="728" height="278" rx="11" fill="#f4f4f4" stroke="#c3c3c3"/>
+  <text x="286" y="147" class="title">初始材料</text>
+  <text x="286" y="185">课前准备</text><text x="286" y="213" class="quiet">依赖锁定与构建　→</text>
+  <path class="line" d="M286 237h285"/>
+  <text x="286" y="272">适用范围</text><path class="line" d="M286 292h291M286 312h269M286 332h230"/>
+  <path d="M625 164v198" stroke="#c5c5c5"/>
+  <text x="649" y="185">参考资料</text><text x="649" y="215" class="quiet">Playwright · Best practices　↗</text>
+  <text x="649" y="244" class="quiet">W3C WAI · Easy Checks　↗</text>
+  <text x="649" y="291">关联项目与扩展</text><text x="649" y="320" class="quiet">可访问表单与状态恢复　→</text>
+  <text x="267" y="436" class="title">端到端交互检查</text>
+  <path class="line" d="M269 462h530M269 483h628M269 505h475"/>
+</svg>

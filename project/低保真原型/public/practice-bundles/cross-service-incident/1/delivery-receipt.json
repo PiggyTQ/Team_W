@@ -1,0 +1,21 @@
+{
+  "projectId": "cross-service-incident",
+  "version": 1,
+  "deliveryVersion": 2,
+  "materialManifestSha256": "db8acdcae893bc86616b2d772ab4f7e55845d76b97ef5ce5efb3932d33404599",
+  "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+  "scope": "Frozen material and runnable local learning files.",
+  "replaces": {
+    "deliveryVersion": 1,
+    "sha256": "2a1b29fa06ce4c0c85d8d86b34a30885a2d71e553be30e29a7fb249152ea504e"
+  },
+  "sha256": "344d3852b6aee32cd853044ec34c0b7ec514764814db55cfe29a78c677bb6dc1",
+  "bytes": 54776,
+  "files": 34,
+  "allExtractedMaterialHashesVerified": true,
+  "actualExtractedReference": {
+    "exit": 0,
+    "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"cross-service-incident\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:12.778Z\"}\n"
+  },
+  "originalMaterialVersionUnchanged": true
+}

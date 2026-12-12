@@ -1,0 +1,930 @@
+{
+  "results": [
+    {
+      "name": "扁平基色与小波浪遮罩",
+      "status": "pass",
+      "styles": [
+        {
+          "background": "rgb(232, 241, 250)",
+          "image": "none",
+          "shadow": "none",
+          "perspective": "none",
+          "transform": "none",
+          "cover": "rgb(246, 223, 145)",
+          "coverImage": "none"
+        },
+        {
+          "background": "rgb(232, 241, 250)",
+          "image": "none",
+          "shadow": "none",
+          "perspective": "none",
+          "transform": "none",
+          "cover": "rgb(246, 223, 145)",
+          "coverImage": "none"
+        }
+      ],
+      "mask": {
+        "edges": [
+          305,
+          303,
+          302,
+          304,
+          307,
+          310,
+          311,
+          310,
+          308
+        ],
+        "amplitude": 9
+      }
+    },
+    {
+      "name": "我的计划独占总览模块",
+      "status": "pass",
+      "geometry": {
+        "module": {
+          "x": 304,
+          "y": 181,
+          "width": 1102,
+          "height": 320.390625
+        },
+        "stage": {
+          "x": 304,
+          "y": 181,
+          "width": 1102,
+          "height": 320.390625
+        },
+        "records": {
+          "x": 325,
+          "y": 258,
+          "width": 522,
+          "height": 162.390625
+        },
+        "preview": {
+          "x": 863,
+          "y": 258,
+          "width": 522,
+          "height": 160
+        },
+        "cards": [
+          {
+            "x": 325,
+            "y": 258,
+            "width": 522,
+            "height": 48.796875
+          },
+          {
+            "x": 325,
+            "y": 314.796875,
+            "width": 522,
+            "height": 48.796875
+          },
+          {
+            "x": 325,
+            "y": 371.59375,
+            "width": 522,
+            "height": 48.796875
+          }
+        ],
+        "icons": [
+          {
+            "x": 1129,
+            "y": 182,
+            "width": 264,
+            "height": 318.390625
+          }
+        ],
+        "buttons": [
+          {
+            "x": 325,
+            "y": 436.390625,
+            "width": 148,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "整卡日历背景与悬停黄描边",
+      "status": "pass",
+      "patterns": [
+        {
+          "id": "actions",
+          "tone": "blue",
+          "hidden": "true",
+          "focusable": "false",
+          "pointer": "none",
+          "shapeCount": 8,
+          "fill": "rgb(218, 231, 246)",
+          "contained": true
+        },
+        {
+          "id": "actions",
+          "tone": "yellow",
+          "hidden": "true",
+          "focusable": "false",
+          "pointer": "none",
+          "shapeCount": 8,
+          "fill": "rgb(249, 233, 178)",
+          "contained": true
+        },
+        {
+          "id": "progress",
+          "tone": "blue",
+          "hidden": "true",
+          "focusable": "false",
+          "pointer": "none",
+          "shapeCount": 8,
+          "fill": "rgb(218, 231, 246)",
+          "contained": true
+        },
+        {
+          "id": "progress",
+          "tone": "yellow",
+          "hidden": "true",
+          "focusable": "false",
+          "pointer": "none",
+          "shapeCount": 8,
+          "fill": "rgb(249, 233, 178)",
+          "contained": true
+        },
+        {
+          "id": "completed",
+          "tone": "blue",
+          "hidden": "true",
+          "focusable": "false",
+          "pointer": "none",
+          "shapeCount": 8,
+          "fill": "rgb(218, 231, 246)",
+          "contained": true
+        },
+        {
+          "id": "completed",
+          "tone": "yellow",
+          "hidden": "true",
+          "focusable": "false",
+          "pointer": "none",
+          "shapeCount": 8,
+          "fill": "rgb(249, 233, 178)",
+          "contained": true
+        }
+      ],
+      "footer": [
+        {
+          "before": "\"\"",
+          "after": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "点击后波浪先覆盖文字再右滑回弹",
+      "status": "pass",
+      "samples": [
+        {
+          "id": "actions",
+          "sample": {
+            "waveEnd": 360,
+            "labelStart": 360,
+            "labelEnd": 720,
+            "start": {
+              "waveX": -549.078,
+              "waveFront": 294.0553125,
+              "labelX": 339,
+              "labelRight": 411,
+              "countX": 798.5,
+              "counterError": 0.014000000000010004
+            },
+            "middle": {
+              "waveX": -148.606,
+              "waveFront": 694.5279229736328,
+              "labelX": 339,
+              "labelRight": 411,
+              "countX": 798.5,
+              "counterError": 0.003999999999990678
+            },
+            "beforeSlide": {
+              "waveX": 0,
+              "waveFront": 843.1334375,
+              "labelX": 339,
+              "labelRight": 411,
+              "countX": 798.5,
+              "counterError": 0
+            },
+            "end": {
+              "waveX": 0,
+              "waveFront": 843.1334375,
+              "labelX": 714.5,
+              "labelRight": 786.5,
+              "countX": 798.5,
+              "counterError": 0
+            },
+            "peak": {
+              "waveX": 0,
+              "waveFront": 843.1334375,
+              "labelX": 717.7811279296875,
+              "labelRight": 789.7811279296875,
+              "countX": 798.5,
+              "counterError": 0
+            },
+            "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+          }
+        },
+        {
+          "id": "progress",
+          "sample": {
+            "waveEnd": 360,
+            "labelStart": 360,
+            "labelEnd": 720,
+            "start": {
+              "waveX": -549.078,
+              "waveFront": 294.0553125,
+              "labelX": 339,
+              "labelRight": 411,
+              "countX": 798.5,
+              "counterError": 0.014000000000010004
+            },
+            "middle": {
+              "waveX": -148.606,
+              "waveFront": 694.5279229736328,
+              "labelX": 339,
+              "labelRight": 411,
+              "countX": 798.5,
+              "counterError": 0.003999999999990678
+            },
+            "beforeSlide": {
+              "waveX": 0,
+              "waveFront": 843.1334375,
+              "labelX": 339,
+              "labelRight": 411,
+              "countX": 798.5,
+              "counterError": 0
+            },
+            "end": {
+              "waveX": 0,
+              "waveFront": 843.1334375,
+              "labelX": 714.5,
+              "labelRight": 786.5,
+              "countX": 798.5,
+              "counterError": 0
+            },
+            "peak": {
+              "waveX": 0,
+              "waveFront": 843.1334375,
+              "labelX": 717.7811279296875,
+              "labelRight": 789.7811279296875,
+              "countX": 798.5,
+              "counterError": 0
+            },
+            "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+          }
+        },
+        {
+          "id": "completed",
+          "sample": {
+            "waveEnd": 360,
+            "labelStart": 360,
+            "labelEnd": 720,
+            "start": {
+              "waveX": -549.078,
+              "waveFront": 294.0553125,
+              "labelX": 339,
+              "labelRight": 411,
+              "countX": 798.5,
+              "counterError": 0.014000000000010004
+            },
+            "middle": {
+              "waveX": -148.606,
+              "waveFront": 694.5279229736328,
+              "labelX": 339,
+              "labelRight": 411,
+              "countX": 798.5,
+              "counterError": 0.003999999999990678
+            },
+            "beforeSlide": {
+              "waveX": 0,
+              "waveFront": 843.1334375,
+              "labelX": 339,
+              "labelRight": 411,
+              "countX": 798.5,
+              "counterError": 0
+            },
+            "end": {
+              "waveX": 0,
+              "waveFront": 843.1334375,
+              "labelX": 714.5,
+              "labelRight": 786.5,
+              "countX": 798.5,
+              "counterError": 0
+            },
+            "peak": {
+              "waveX": 0,
+              "waveFront": 843.1334375,
+              "labelX": 717.7811279296875,
+              "labelRight": 789.7811279296875,
+              "countX": 798.5,
+              "counterError": 0
+            },
+            "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+          }
+        }
+      ]
+    },
+    {
+      "name": "状态按钮悬停按下与点击时尺寸稳定",
+      "status": "pass"
+    },
+    {
+      "name": "覆盖中切换与详情焦点返回",
+      "status": "pass"
+    },
+    {
+      "name": "真实状态清单及数量",
+      "status": "pass"
+    },
+    {
+      "name": "有目标但没有任务也可查看目标",
+      "status": "pass"
+    },
+    {
+      "name": "恰好三项任务时隐藏查看更多",
+      "status": "pass"
+    },
+    {
+      "name": "超过三项只预览前三项并可查看完整清单",
+      "status": "pass"
+    },
+    {
+      "name": "开始及完成行动时同步状态与数量",
+      "status": "pass"
+    },
+    {
+      "name": "键盘与快速移入移出",
+      "status": "pass"
+    },
+    {
+      "name": "中文窄桌面",
+      "status": "pass",
+      "geometry": {
+        "module": {
+          "x": 280,
+          "y": 237,
+          "width": 710,
+          "height": 350
+        },
+        "stage": {
+          "x": 280,
+          "y": 237,
+          "width": 710,
+          "height": 350
+        },
+        "records": {
+          "x": 299,
+          "y": 314,
+          "width": 328,
+          "height": 162.390625
+        },
+        "preview": {
+          "x": 643,
+          "y": 314,
+          "width": 328,
+          "height": 192
+        },
+        "cards": [
+          {
+            "x": 299,
+            "y": 314,
+            "width": 328,
+            "height": 48.796875
+          },
+          {
+            "x": 299,
+            "y": 370.796875,
+            "width": 328,
+            "height": 48.796875
+          },
+          {
+            "x": 299,
+            "y": 427.59375,
+            "width": 328,
+            "height": 48.796875
+          }
+        ],
+        "icons": [
+          {
+            "x": 713,
+            "y": 238,
+            "width": 264,
+            "height": 348
+          }
+        ],
+        "buttons": [
+          {
+            "x": 299,
+            "y": 522,
+            "width": 148,
+            "height": 44
+          }
+        ]
+      },
+      "sample": {
+        "waveEnd": 360,
+        "labelStart": 360,
+        "labelEnd": 720,
+        "start": {
+          "waveX": -348,
+          "waveFront": 280.12,
+          "labelX": 313,
+          "labelRight": 385,
+          "countX": 578.5,
+          "counterError": 0
+        },
+        "middle": {
+          "waveX": -94.1846,
+          "waveFront": 533.9353839111328,
+          "labelX": 313,
+          "labelRight": 385,
+          "countX": 578.5,
+          "counterError": 0
+        },
+        "beforeSlide": {
+          "waveX": 0,
+          "waveFront": 628.12,
+          "labelX": 313,
+          "labelRight": 385,
+          "countX": 578.5,
+          "counterError": 0
+        },
+        "end": {
+          "waveX": 0,
+          "waveFront": 628.12,
+          "labelX": 494.5,
+          "labelRight": 566.5,
+          "countX": 578.5,
+          "counterError": 0
+        },
+        "peak": {
+          "waveX": 0,
+          "waveFront": 628.12,
+          "labelX": 496.0859375,
+          "labelRight": 568.0859375,
+          "countX": 578.5,
+          "counterError": 0
+        },
+        "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+      }
+    },
+    {
+      "name": "英文窄桌面",
+      "status": "pass",
+      "geometry": {
+        "module": {
+          "x": 280,
+          "y": 237,
+          "width": 710,
+          "height": 350
+        },
+        "stage": {
+          "x": 280,
+          "y": 237,
+          "width": 710,
+          "height": 350
+        },
+        "records": {
+          "x": 299,
+          "y": 314,
+          "width": 328,
+          "height": 162.390625
+        },
+        "preview": {
+          "x": 643,
+          "y": 314,
+          "width": 328,
+          "height": 192
+        },
+        "cards": [
+          {
+            "x": 299,
+            "y": 314,
+            "width": 328,
+            "height": 48.796875
+          },
+          {
+            "x": 299,
+            "y": 370.796875,
+            "width": 328,
+            "height": 48.796875
+          },
+          {
+            "x": 299,
+            "y": 427.59375,
+            "width": 328,
+            "height": 48.796875
+          }
+        ],
+        "icons": [
+          {
+            "x": 713,
+            "y": 238,
+            "width": 264,
+            "height": 348
+          }
+        ],
+        "buttons": [
+          {
+            "x": 299,
+            "y": 522,
+            "width": 148,
+            "height": 44
+          }
+        ]
+      },
+      "sample": {
+        "waveEnd": 360,
+        "labelStart": 360,
+        "labelEnd": 720,
+        "start": {
+          "waveX": -348,
+          "waveFront": 280.12,
+          "labelX": 313,
+          "labelRight": 461.015625,
+          "countX": 565.25,
+          "counterError": 0
+        },
+        "middle": {
+          "waveX": -94.1846,
+          "waveFront": 533.9353839111328,
+          "labelX": 313,
+          "labelRight": 461.015625,
+          "countX": 565.25,
+          "counterError": 0
+        },
+        "beforeSlide": {
+          "waveX": 0,
+          "waveFront": 628.12,
+          "labelX": 313,
+          "labelRight": 461.015625,
+          "countX": 565.25,
+          "counterError": 0
+        },
+        "end": {
+          "waveX": 0,
+          "waveFront": 628.12,
+          "labelX": 405.234375,
+          "labelRight": 553.25,
+          "countX": 565.25,
+          "counterError": 0
+        },
+        "peak": {
+          "waveX": 0,
+          "waveFront": 628.12,
+          "labelX": 406.0403137207031,
+          "labelRight": 554.055908203125,
+          "countX": 565.25,
+          "counterError": 0
+        },
+        "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+      }
+    },
+    {
+      "name": "宽桌面",
+      "status": "pass",
+      "geometry": {
+        "module": {
+          "x": 344,
+          "y": 181,
+          "width": 1542,
+          "height": 350
+        },
+        "stage": {
+          "x": 344,
+          "y": 181,
+          "width": 1542,
+          "height": 350
+        },
+        "records": {
+          "x": 365,
+          "y": 258,
+          "width": 742,
+          "height": 162.390625
+        },
+        "preview": {
+          "x": 1123,
+          "y": 258,
+          "width": 742,
+          "height": 192
+        },
+        "cards": [
+          {
+            "x": 365,
+            "y": 258,
+            "width": 742,
+            "height": 48.796875
+          },
+          {
+            "x": 365,
+            "y": 314.796875,
+            "width": 742,
+            "height": 48.796875
+          },
+          {
+            "x": 365,
+            "y": 371.59375,
+            "width": 742,
+            "height": 48.796875
+          }
+        ],
+        "icons": [
+          {
+            "x": 1609,
+            "y": 182,
+            "width": 264,
+            "height": 348
+          }
+        ],
+        "buttons": [
+          {
+            "x": 365,
+            "y": 466,
+            "width": 148,
+            "height": 44
+          }
+        ]
+      },
+      "sample": {
+        "waveEnd": 360,
+        "labelStart": 360,
+        "labelEnd": 720,
+        "start": {
+          "waveX": -782.266,
+          "waveFront": 320.0640625,
+          "labelX": 379,
+          "labelRight": 451,
+          "countX": 1058.5,
+          "counterError": 0.0019999999999527063
+        },
+        "middle": {
+          "waveX": -211.717,
+          "waveFront": 890.6130432128906,
+          "labelX": 379,
+          "labelRight": 451,
+          "countX": 1058.5,
+          "counterError": 0.0010000000000047748
+        },
+        "beforeSlide": {
+          "waveX": 0,
+          "waveFront": 1102.3296875,
+          "labelX": 379,
+          "labelRight": 451,
+          "countX": 1058.5,
+          "counterError": 0
+        },
+        "end": {
+          "waveX": 0,
+          "waveFront": 1102.3296875,
+          "labelX": 974.5,
+          "labelRight": 1046.5,
+          "countX": 1058.5,
+          "counterError": 0
+        },
+        "peak": {
+          "waveX": 0,
+          "waveFront": 1102.3296875,
+          "labelX": 979.7034301757812,
+          "labelRight": 1051.703369140625,
+          "countX": 1058.5,
+          "counterError": 0
+        },
+        "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+      }
+    },
+    {
+      "name": "中文窄屏",
+      "status": "pass",
+      "geometry": {
+        "module": {
+          "x": 18,
+          "y": 274,
+          "width": 354,
+          "height": 522
+        },
+        "stage": {
+          "x": 18,
+          "y": 274,
+          "width": 354,
+          "height": 522
+        },
+        "records": {
+          "x": 37,
+          "y": 351,
+          "width": 316,
+          "height": 160
+        },
+        "preview": {
+          "x": 37,
+          "y": 523,
+          "width": 316,
+          "height": 192
+        },
+        "cards": [
+          {
+            "x": 37,
+            "y": 351,
+            "width": 316,
+            "height": 48
+          },
+          {
+            "x": 37,
+            "y": 407,
+            "width": 316,
+            "height": 48
+          },
+          {
+            "x": 37,
+            "y": 463,
+            "width": 316,
+            "height": 48
+          }
+        ],
+        "icons": [
+          {
+            "x": 218.203125,
+            "y": 611,
+            "width": 140.796875,
+            "height": 148
+          }
+        ],
+        "buttons": [
+          {
+            "x": 37,
+            "y": 731,
+            "width": 148,
+            "height": 44
+          }
+        ]
+      },
+      "sample": {
+        "waveEnd": 360,
+        "labelStart": 360,
+        "labelEnd": 720,
+        "start": {
+          "waveX": -336,
+          "waveFront": 18.839999999999975,
+          "labelX": 51,
+          "labelRight": 123,
+          "countX": 305.796875,
+          "counterError": 0
+        },
+        "middle": {
+          "waveX": -90.9369,
+          "waveFront": 263.90312561035154,
+          "labelX": 51,
+          "labelRight": 123,
+          "countX": 305.796875,
+          "counterError": 0
+        },
+        "beforeSlide": {
+          "waveX": 0,
+          "waveFront": 354.84,
+          "labelX": 51,
+          "labelRight": 123,
+          "countX": 305.796875,
+          "counterError": 0
+        },
+        "end": {
+          "waveX": 0,
+          "waveFront": 354.84,
+          "labelX": 221.796875,
+          "labelRight": 293.796875,
+          "countX": 305.796875,
+          "counterError": 0
+        },
+        "peak": {
+          "waveX": 0,
+          "waveFront": 354.84,
+          "labelX": 223.28927612304688,
+          "labelRight": 295.2892761230469,
+          "countX": 305.796875,
+          "counterError": 0
+        },
+        "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+      }
+    },
+    {
+      "name": "英文窄屏",
+      "status": "pass",
+      "geometry": {
+        "module": {
+          "x": 18,
+          "y": 294,
+          "width": 354,
+          "height": 522
+        },
+        "stage": {
+          "x": 18,
+          "y": 294,
+          "width": 354,
+          "height": 522
+        },
+        "records": {
+          "x": 37,
+          "y": 371,
+          "width": 316,
+          "height": 160
+        },
+        "preview": {
+          "x": 37,
+          "y": 543,
+          "width": 316,
+          "height": 192
+        },
+        "cards": [
+          {
+            "x": 37,
+            "y": 371,
+            "width": 316,
+            "height": 48
+          },
+          {
+            "x": 37,
+            "y": 427,
+            "width": 316,
+            "height": 48
+          },
+          {
+            "x": 37,
+            "y": 483,
+            "width": 316,
+            "height": 48
+          }
+        ],
+        "icons": [
+          {
+            "x": 218.203125,
+            "y": 631,
+            "width": 140.796875,
+            "height": 148
+          }
+        ],
+        "buttons": [
+          {
+            "x": 37,
+            "y": 751,
+            "width": 148,
+            "height": 44
+          }
+        ]
+      },
+      "sample": {
+        "waveEnd": 360,
+        "labelStart": 360,
+        "labelEnd": 720,
+        "start": {
+          "waveX": -336,
+          "waveFront": 18.839999999999975,
+          "labelX": 51,
+          "labelRight": 199.015625,
+          "countX": 292.546875,
+          "counterError": 0
+        },
+        "middle": {
+          "waveX": -90.9369,
+          "waveFront": 263.90312561035154,
+          "labelX": 51,
+          "labelRight": 199.015625,
+          "countX": 292.546875,
+          "counterError": 0
+        },
+        "beforeSlide": {
+          "waveX": 0,
+          "waveFront": 354.84,
+          "labelX": 51,
+          "labelRight": 199.015625,
+          "countX": 292.546875,
+          "counterError": 0
+        },
+        "end": {
+          "waveX": 0,
+          "waveFront": 354.84,
+          "labelX": 132.53125,
+          "labelRight": 280.546875,
+          "countX": 292.546875,
+          "counterError": 0
+        },
+        "peak": {
+          "waveX": 0,
+          "waveFront": 354.84,
+          "labelX": 133.24366760253906,
+          "labelRight": 281.25927734375,
+          "countX": 292.546875,
+          "counterError": 0
+        },
+        "mask": "url(\"http://127.0.0.1:5202/illustrations/plan-wave-mask.svg\")"
+      }
+    },
+    {
+      "name": "减少动态效果",
+      "status": "pass"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="584" viewBox="0 0 1220 584" role="img" aria-labelledby="title description">
+  <title id="title">行动建议波浪悬停局部设计</title>
+  <desc id="description">桌面和手机各显示五条浅蓝色行动链接，配细边框、圆环、三个圆点和两道斜线。桌面首行演示金黄波浪从左向右掠过。查看建议依据和忽略按钮位于链接外。</desc>
+  <defs>
+    <path id="pattern-rings" d="M250-13a57 57 0 1 1-114 0 57 57 0 0 1 114 0ZM298 50a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z"/>
+    <path id="pattern-lines" d="M239-13a46 46 0 1 1-92 0 46 46 0 0 1 92 0Zm-11 0a35 35 0 1 1-70 0 35 35 0 0 1 70 0ZM117 48l22-22m-12 22 18-18"/>
+    <g id="pattern-dots"><circle cx="174" cy="35" r="1.5"/><circle cx="182" cy="35" r="1.5"/><circle cx="190" cy="35" r="1.5"/></g>
+    <symbol id="blue-pattern" viewBox="0 0 280 48" preserveAspectRatio="none">
+      <rect width="280" height="48" fill="#e8f1fa"/>
+      <use href="#pattern-rings" fill="#dae7f6"/>
+      <use href="#pattern-lines" fill="none" stroke="#c0d5eb"/>
+      <use href="#pattern-dots" fill="#b1cce5"/>
+    </symbol>
+    <path id="wave-front" d="M0 0h157c20 8 23 17 9 26-10 7-12 14 4 22H0Z"/>
+    <clipPath id="wave-clip"><use href="#wave-front"/></clipPath>
+    <symbol id="hover-wave" viewBox="0 0 280 48" preserveAspectRatio="none">
+      <use href="#wave-front" fill="#f6df91"/>
+      <g clip-path="url(#wave-clip)" transform-origin="center">
+        <use href="#pattern-rings" x="-72" fill="#f9e9b2"/>
+        <use href="#pattern-lines" x="-72" fill="none" stroke="#dfc26e"/>
+        <use href="#pattern-dots" x="-72" fill="#d7b55c"/>
+      </g>
+    </symbol>
+    <clipPath id="desktop-link-clip"><rect width="534" height="48" rx="6"/></clipPath>
+    <clipPath id="mobile-link-clip"><rect width="306" height="48" rx="6"/></clipPath>
+    <g id="desktop-link">
+      <use href="#blue-pattern" width="534" height="48" clip-path="url(#desktop-link-clip)"/>
+      <rect class="link-border" x=".5" y=".5" width="533" height="47" rx="6"/>
+      <use href="#arrow" x="505" y="16" class="icon"/>
+    </g>
+    <g id="mobile-link">
+      <use href="#blue-pattern" width="306" height="48" clip-path="url(#mobile-link-clip)"/>
+      <rect class="link-border" x=".5" y=".5" width="305" height="47" rx="6"/>
+      <use href="#arrow" x="277" y="16" class="icon"/>
+    </g>
+    <path id="compass" d="M10 1.9a8.1 8.1 0 1 0 0 16.2 8.1 8.1 0 0 0 0-16.2Zm3 5.1-1.7 4.3L7 13l1.7-4.3L13 7Z"/>
+    <path id="archive" d="M2.5 5.4A1.4 1.4 0 0 1 3.9 4h4.5l2 2h5.7a1.4 1.4 0 0 1 1.4 1.4v7.2a1.4 1.4 0 0 1-1.4 1.4H3.9a1.4 1.4 0 0 1-1.4-1.4Z"/>
+    <path id="cap" d="m2 8 8-4 8 4-8 4-8-4Zm3 1.5V14c3 2.6 7 2.6 10 0V9.5m3-1.5v5"/>
+    <path id="calendar" d="M3 7h14M6 2.5v4m8-4v4M4 4.5h12A1 1 0 0 1 17 5.5v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Z"/>
+    <path id="heart" d="M10 16.6 3.8 10.5a3.7 3.7 0 0 1 5.2-5.2l1 1 1-1a3.7 3.7 0 0 1 5.2 5.2L10 16.6Z"/>
+    <path id="refresh" d="M16.9 8.1a7.1 7.1 0 0 0-12-3.2L3 7m0-4v4h4m-3.9 4.9a7.1 7.1 0 0 0 12 3.2L17 13m-4 0h4v4"/>
+    <path id="arrow" d="M3 8h10m-4-4 4 4-4 4"/>
+    <path id="down" d="m4 6 4 4 4-4"/>
+    <g id="controls">
+      <text class="control" y="0">查看建议依据</text>
+      <use href="#down" x="81" y="-10" class="icon"/>
+      <text class="control" x="111" y="0">忽略此建议</text>
+    </g>
+    <g id="career"><use href="#compass" x="14" y="14" class="icon"/><text class="action" x="45" y="30">比较职业方向</text></g>
+    <g id="record"><use href="#archive" x="14" y="14" class="icon"/><text class="action" x="45" y="30">记录已有经历或作品</text></g>
+    <g id="practice"><use href="#cap" x="14" y="14" class="icon"/><text class="action" x="45" y="30">预览一次小实践</text></g>
+    <g id="schedule"><use href="#calendar" x="14" y="14" class="icon"/><text class="action" x="45" y="30">规划本周行动</text></g>
+    <g id="interest"><use href="#heart" x="14" y="14" class="icon"/><text class="action" x="45" y="30">梳理职业兴趣</text></g>
+  </defs>
+  <style>
+    text { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .caption { fill: #586b84; font-size: 13px; }
+    .panel { fill: #fffdf9; stroke: #ede5d6; }
+    .heading { fill: #142f50; font-size: 22px; font-weight: 700; }
+    .action { fill: #264d75; font-size: 15px; font-weight: 650; }
+    .control { fill: #526680; font-size: 13px; }
+    .link-border { fill: none; stroke: #c9dceb; }
+    .icon { fill: none; stroke: #264d75; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+    .is-hovered .action { fill: #503b10; }
+    .is-hovered .icon { stroke: #503b10; }
+  </style>
+  <rect width="1220" height="584" fill="#faf7ef"/>
+  <text class="caption" x="24" y="28">实施前局部设计 · 桌面悬停中</text>
+  <text class="caption" x="844" y="28">实施前局部设计 · 手机</text>
+  <g transform="translate(24 45)">
+    <rect class="panel" width="794" height="394" rx="24"/>
+    <text class="heading" x="20" y="46">行动建议</text>
+    <use href="#refresh" class="icon" x="744" y="26"/>
+    <g transform="translate(20 73)">
+      <use href="#desktop-link"/>
+      <use href="#hover-wave" width="534" height="48" clip-path="url(#desktop-link-clip)"/>
+      <rect class="link-border" x=".5" y=".5" width="533" height="47" rx="6"/>
+      <use href="#career" class="is-hovered"/>
+      <use href="#controls" x="551" y="29"/>
+    </g>
+    <g transform="translate(20 133)"><use href="#desktop-link"/><use href="#record"/><use href="#controls" x="551" y="29"/></g>
+    <g transform="translate(20 193)"><use href="#desktop-link"/><use href="#practice"/><use href="#controls" x="551" y="29"/></g>
+    <g transform="translate(20 253)"><use href="#desktop-link"/><use href="#schedule"/><use href="#controls" x="551" y="29"/></g>
+    <g transform="translate(20 313)"><use href="#desktop-link"/><use href="#interest"/><use href="#controls" x="551" y="29"/></g>
+  </g>
+  <g transform="translate(844 45)">
+    <rect class="panel" width="346" height="516" rx="24"/>
+    <text class="heading" x="20" y="46">行动建议</text>
+    <use href="#refresh" class="icon" x="297" y="26"/>
+    <g transform="translate(20 73)"><use href="#mobile-link"/><use href="#career"/><use href="#controls" x="8" y="69"/></g>
+    <g transform="translate(20 159)"><use href="#mobile-link"/><use href="#record"/><use href="#controls" x="8" y="69"/></g>
+    <g transform="translate(20 245)"><use href="#mobile-link"/><use href="#practice"/><use href="#controls" x="8" y="69"/></g>
+    <g transform="translate(20 331)"><use href="#mobile-link"/><use href="#schedule"/><use href="#controls" x="8" y="69"/></g>
+    <g transform="translate(20 417)"><use href="#mobile-link"/><use href="#interest"/><use href="#controls" x="8" y="69"/></g>
+  </g>
+</svg>

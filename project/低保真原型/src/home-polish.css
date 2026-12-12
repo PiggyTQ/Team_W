@@ -21,7 +21,7 @@
 #root #main.publicmain.publicmain :is(a,summary){transition:color var(--jimo-feedback) ease,background-color var(--jimo-feedback) ease;text-underline-offset:.25em}
 #root #main.publicmain.publicmain :is(button.primary,a.button.primary,.publicnav>button,.archive-actions button.primary,.hero-import-actions .primary){background:#153657;border-color:#153657;color:#fffdf8;box-shadow:none}
 #root #main.publicmain.publicmain :is(button,.button):disabled{transform:none;opacity:.45;cursor:not-allowed}
-#root #main.publicmain.publicmain :is(button,.button):not(:disabled):not(.problem-card-face):not(.auth-nook-scene):active{transform:scale(.97);transition-duration:100ms}
+#root #main.publicmain.publicmain :is(button,.button):not(:disabled):not(.problem-card-face):not(.auth-nook-scene):not(:where([aria-expanded],[data-disclosure-trigger])):active{transform:scale(.97);transition-duration:100ms}
 #root #main.publicmain.publicmain :is(.hero-import-actions a,.os-reveal,.archive-method button,.direction-preview){background:#fffdf8;border-color:#cbd2c6;color:#153657;box-shadow:none}
 #root #main.publicmain.publicmain .publicnav{background:transparent;color:#153657;border-color:#dedfd4}
 #root #main.publicmain.publicmain .publicnav :is(.brand,.brand-mark){color:#153657}

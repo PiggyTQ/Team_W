@@ -1,0 +1,78 @@
+{
+  "results": [
+    {
+      "case": "native report, pointer and keyboard",
+      "reportOpen": {
+        "start": 52,
+        "end": 871,
+        "intermediateHeights": 59
+      },
+      "reportClose": {
+        "start": 796,
+        "end": 52,
+        "intermediateHeights": 51
+      }
+    },
+    {
+      "case": "custom settings, both directions and interrupted reversal",
+      "customOpen": {
+        "start": 0,
+        "end": 685,
+        "intermediateHeights": 59
+      },
+      "customClose": {
+        "start": 685,
+        "end": 0,
+        "intermediateHeights": 58
+      },
+      "reversal": {
+        "before": 108,
+        "after": 108
+      },
+      "bounds": [
+        390,
+        390
+      ]
+    },
+    {
+      "case": "native bulk FAQ and reduced motion",
+      "faqOpen": {
+        "start": 106,
+        "end": 280,
+        "intermediateHeights": 3
+      },
+      "faqClose": {
+        "start": 280,
+        "end": 106,
+        "intermediateHeights": 3
+      }
+    },
+    {
+      "case": "simulated browser without intrinsic CSS size transitions",
+      "fallbackOpen": {
+        "start": 52,
+        "end": 871,
+        "intermediateHeights": 5
+      },
+      "fallbackClose": {
+        "start": 871,
+        "end": 52,
+        "intermediateHeights": 5
+      }
+    },
+    {
+      "case": "legacy fallback for rapid bulk FAQ activation",
+      "fallbackFaqOpen": {
+        "start": 106,
+        "end": 280,
+        "intermediateHeights": 4
+      },
+      "fallbackFaqClose": {
+        "start": 280,
+        "end": 106,
+        "intermediateHeights": 4
+      }
+    }
+  ],
+  "pageErrors": []
+}

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="626" viewBox="0 0 1020 626" role="img" aria-labelledby="title description">
+  <title id="title">技能课自己试一遍结构线框</title>
+  <desc id="description">在示范之后的自己试一遍直接开始独立任务，读本次材料、填写、核对结果并记录复核，资料与知识自查排在任务之后。</desc>
+  <style>
+    text { font: 16px "Microsoft YaHei", sans-serif; fill: #262626 }
+    .heading { font-size: 23px; font-weight: 650 }
+    .quiet { font-size: 14px; fill: #505050 }
+    .line { stroke: #ababab; stroke-width: 4; stroke-linecap: round }
+    .paper { fill: #fefefe; stroke: #bdbdbd }
+  </style>
+  <rect width="1020" height="626" fill="#f4f4f4"/>
+  <rect class="paper" x="24" y="22" width="190" height="572" rx="12"/>
+  <text x="41" y="57" class="quiet">运维工程</text>
+  <text x="41" y="90" class="heading">变更、回滚与复盘</text>
+  <text x="41" y="136">灰度发布与门槛</text>
+  <text x="41" y="165" class="quiet">独立练习产物</text>
+  <path class="line" d="M41 187h139M41 204h109"/>
+  <rect x="235" y="22" width="761" height="46" rx="7" fill="#e8e8e8" stroke="#bdbdbd"/>
+  <text x="257" y="51">01　概念与原理</text><text x="513" y="51">02　完整示范</text><text x="774" y="51">03　自己试一遍</text>
+  <rect class="paper" x="235" y="84" width="761" height="510" rx="10"/>
+  <text x="255" y="119" class="quiet">独立任务 · 与动手练习共用一份稿件</text>
+  <text x="255" y="156" class="heading">用候选组和稳定组的数据作发布判断</text>
+  <rect x="255" y="176" width="720" height="90" rx="8" fill="#ededed" stroke="#ccc"/>
+  <text x="273" y="205">同一观察窗的组别、请求数、失败数和 p95</text>
+  <path class="line" d="M273 226h433M273 243h378"/>
+  <rect class="paper" x="255" y="283" width="720" height="132" rx="8"/>
+  <text x="273" y="312">计算组别失败率并按题目门槛作决定</text>
+  <rect x="273" y="331" width="211" height="38" rx="5" fill="#fafafa" stroke="#bbb"/>
+  <rect x="498" y="331" width="211" height="38" rx="5" fill="#fafafa" stroke="#bbb"/>
+  <rect x="723" y="331" width="227" height="38" rx="5" fill="#fafafa" stroke="#bbb"/>
+  <text x="273" y="396" class="quiet">检查计算与决定，写入可复核的发布记录</text>
+  <text x="255" y="453">补齐产物，记录复核</text>
+  <path class="line" d="M255 471h562"/>
+  <text x="255" y="517">记录阅读并在动手练习续做</text>
+  <path d="M255 539h720" stroke="#bbb"/>
+  <text x="255" y="570" class="quiet">本课资料与可选知识自查接在任务之后</text>
+</svg>

@@ -1,0 +1,666 @@
+[
+  {
+    "projectId": "multi-source-analysis",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "0fb701a8f31cc9edcec36133a38983958fc1516407aac58b2e3f2072ec3926c7",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "67a71818f20a57dadcb7a41bb6c0a633542dc7064bd107f45e5a803a8650fb38"
+    },
+    "sha256": "8ffc0dbf93e90d0282c9bfefd7bdb156289b330895458d2ba4e51c7c4b2f8117",
+    "bytes": 47444,
+    "files": 35,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"multi-source-analysis\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:05.987Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "analysis-change-handoff",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "a13b2af5098244f093451cb3eb133d50246dbffc8f6266a16fc296f51d2ac18e",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "c7e652f1c2cdb4a7d42da6ea2ae06a141d7dee5ed639d98563cb8597cb776f9a"
+    },
+    "sha256": "03cf5e031a1adcc05fef48df820e969b4dab1858b8f241cfa09619621e8e3051",
+    "bytes": 43227,
+    "files": 33,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"analysis-change-handoff\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:06.232Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "baseline-evaluation",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "ddf8b3c4260c6a09b92bf390fbba7a1072196352128deab37b216e2af8a5f3d7",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "02c4a714c931e3ba562245c8bac7207804dea708e8d9f65c9709e63ec23071b9"
+    },
+    "sha256": "13cd0d6e6caecd0ae155b667d95689dce7a52febcd8e2bd81ac4f993fd38b035",
+    "bytes": 40921,
+    "files": 28,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"baseline-evaluation\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:06.482Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "grounded-assistant-delivery",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "df250603eeba4628eb96b8c9bbe59d0030d3e00bba6322799c1fee24d94d9b25",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "805c343dddb7331d46f2a5fc20b679a037661602ed754c1ebb08feb33b61ee01"
+    },
+    "sha256": "30205c6d209919002232f2bd0bf55901641b79cb8af165facf3270da347e5838",
+    "bytes": 41364,
+    "files": 28,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"grounded-assistant-delivery\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:06.725Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "app-authorization-retest",
+    "version": 2,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "dddacf5465e7a3d4ac1b987ce03fbc1addb089b07716fe7d4a62584c878e373e",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "sha256": "71337775b50858092bf378a611a9709614ada23d21b9a797ea32882db016a923",
+    "bytes": 16994,
+    "files": 20,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"passed\":true,\"records\":6,\"review\":\"needs-review\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "detection-response-handoff",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "f99c31c4343ed179982d3275a57be1a8bead8f34662ee6483011055a104509f4",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "ffcaa3f8a61a8004efeb7f52d745175a00aeccd658cd925b18c0345993b5e6ad"
+    },
+    "sha256": "f0d5eed1b8da0f9a3da31cc5e6c30ee2c5bdffe1ffe309b0afe69ef99b323ec2",
+    "bytes": 42208,
+    "files": 28,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"detection-response-handoff\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:07.137Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "alert-rule-regression",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "3d3b3d2f7e16d73ec4417d6508a3ca646ce273dd9747b20fee3512a03aea5b8d",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "0487a2ca92eaa8dd4fe2a87b21d007d4af2a3c95b6e7f014ecd08368102865e6"
+    },
+    "sha256": "0f93215550dea8c9ab60575bb1817c904f87ba0dd22e23f4fe65e88fb73842c9",
+    "bytes": 47916,
+    "files": 34,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"alert-rule-regression\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:07.463Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "reliability-release-drill",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "138e748747749f45e7e3d790bb37aa3b51aa8511c69562bffa520cba34fd89c9",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "6c3bf3cc86170742c4ee2df335f855ef6142f3f02d3e8c4351b8cdbb194325c9"
+    },
+    "sha256": "bffcd8b2fc8556edeeee59cf40b405c40e8dc448d61c566d1d22a7b113577341",
+    "bytes": 40534,
+    "files": 29,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"reliability-release-drill\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:07.670Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "accessible-form",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "2a6b1795545fc4fdd2a839fe2b844d83028523aff07880b617e972f69a2da573",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "3c3e20cbccccd4309e52d5af2982ef62c7edf1eec5215a5a045360dd2d8dbe38"
+    },
+    "sha256": "2dd6bea09ac15084d513e1cbee88dd481c7cfb6116e3975a7ce7838511a2a462",
+    "bytes": 50866,
+    "files": 30,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"accessible-form\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:07.962Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "data-workbench",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "8514db311a9b03b7aa9829669180809596278075b0b2ccad5961a65185b97119",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "b9934ab387f02e75d025f46f1bb49b78bd205d00579be6c07f3209121aa0a756"
+    },
+    "sha256": "58206a8f4c8fe55cbdfa5e54201d80b1559dbf9aa41d5cb942fc38f5c2cd4040",
+    "bytes": 48075,
+    "files": 30,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"data-workbench\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:08.201Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "frontend-release-delivery",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "a6767bffe825f440c5b5ca8f4167a1d5d244a796e6688704894f93112491b34f",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "6bd2c319e8f0ffbcb4278bf730cb726ff92b1d02835a70ee03339e42fc22a646"
+    },
+    "sha256": "f2caed96d1c14b879d33c26dae6448af8a518a83eaae5a8ad5878378a07b961e",
+    "bytes": 46143,
+    "files": 30,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"frontend-release-delivery\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:08.398Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "contract-api",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "df0baa22b4284142097acc8030e185f370825d9d82ee86574c9060ec82d8e054",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "783c58c095743ba87ebac9a509e032cb94b4b506124c18dce4856d6284c3b6d1"
+    },
+    "sha256": "aeaa9016dd0fa1c0746a9ae530b6ac632c55881b3d3d5a26765a0fe98b8fa6c2",
+    "bytes": 45979,
+    "files": 31,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"contract-api\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:08.634Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "retry-concurrency",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "871f813c53e4bc1432789cade3e8540f0195ea08fb75fc1950dce3857984c6d2",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "2b50a54bf70c8b164b0aeba843e5249dcaefbdf76adb61599adb00cc60f17204"
+    },
+    "sha256": "1400e46e1363a62b3ee0f5b1bc5442f50e48ceb3d050af0fe042f9a38888f889",
+    "bytes": 50915,
+    "files": 33,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"retry-concurrency\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:08.892Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "service-evolution-delivery",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "0604841289e5983df8152474ec30d24f98bf92c7a198665a7a96cfce4fa69481",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "d6ef686af0c26cf39b07fc912af1004b0fe7c7996eab000b0737bb2b34360580"
+    },
+    "sha256": "c771d5025a03ae50da6e09cedc23e2750c8d36e9add5722ccea98b0e0f13ffe8",
+    "bytes": 47047,
+    "files": 31,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"service-evolution-delivery\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:09.114Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "relational-model",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "64eb0da93de764f020b73fef2bf7747444cda63b97b948fcf3576828d619f3e7",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "8410f0274445096617887625737339fbf803360c13f295d63056251522ad6a10"
+    },
+    "sha256": "e309b0a883d968337c66b19be00296172309bbf03ebdcefe628675fc803b9a95",
+    "bytes": 43407,
+    "files": 33,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"relational-model\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:09.329Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "partition-replay",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "bf152c1f76c48cb1c3ff31e9f181166ca17c944a671c8ce521925ecb106f362b",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "8e23f01caaeab83bfd07d04afef56975579804ee2f9b012639fdf13e80675e9d"
+    },
+    "sha256": "a7aabc3fd0e25612bd406aef0c20e5ad56c52ff981bdc7c51ff130f4133acf29",
+    "bytes": 43542,
+    "files": 33,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"partition-replay\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:09.584Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "data-contract-evolution",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "3e493d4938d5af342826c67f03cb5f963469b651b857854282068200ac264916",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "b8a222019254d78a75497b04e7172e9cb0fb21eae8137cd2a859f625217ab395"
+    },
+    "sha256": "a8a23d2c47c610a24892633afca5e1bbebeb39f9c2d1e51a64875edd5d5a4b50",
+    "bytes": 43815,
+    "files": 33,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"data-contract-evolution\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:09.831Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "defect-evidence",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "bab7d4813e465c4256cdecf99f16797ddfc283260228f48b8333a6d77af85199",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "93ccb162b05e391b81175df092d3f8defe2fb866093a792beedf4e7164b49e5b"
+    },
+    "sha256": "d15d7141719276e05ca85abad16e58aa237bdbd04fe06082c473b39545b72017",
+    "bytes": 40665,
+    "files": 28,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"defect-evidence\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:10.002Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "api-ui-regression",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "dba2befb4a04ed20c23cb196b0d0b67f171c371455a668dfb9a0d1232151b091",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "4bd2ad459aa90d7e0a472f80de28bd377e39db15715b6ab341cb5ff7d20fb38e"
+    },
+    "sha256": "24b745f216155d932cd5317a47b20a676b49aa74f776f4675418c18dce688120",
+    "bytes": 41030,
+    "files": 28,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"api-ui-regression\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:10.212Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "release-risk-review",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "61ba7ca670b346ca444c4ef564fe33bf0b50b16538ca8f34651dc4958a1471e4",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "33705579eb538e63406d1f14c74f7fdb2fc612319cc09ea6da1afc28ba003a8c"
+    },
+    "sha256": "2f988b44055ae304e292a2c64f8e169107074eb8f8dbb131de396c5be4338221",
+    "bytes": 40954,
+    "files": 28,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"release-risk-review\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:10.396Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "rule-tool",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "a7c7cb01d7c3568df5bc0616bfd1853056c94c74763f4c14964a696c74560342",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "32b88a87317f634aa83235bcd382e74a3c85185ae86e7975b841afe9d45c91a7"
+    },
+    "sha256": "3cb6d9472c3b520ec96e2916791bdd5e781465f3a4794023e321f92854e861b4",
+    "bytes": 40221,
+    "files": 28,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"rule-tool\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:10.584Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "legacy-change",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "1f491a113c72be7bfb1b2c5fe885b1167b3f273d2fe83d93f14c3c0e2955c1df",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "c0fa2effcb92a147c4e7f4791c4ea6c4d90cc5e579e49bef64c92b4862a4d986"
+    },
+    "sha256": "0e987c00ab453cb941025cbe987869ce8fdf24613c17078e0c4bd5adae4e3c0f",
+    "bytes": 40434,
+    "files": 28,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"legacy-change\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:10.800Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "versioned-toolkit",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "315bb5648ab9687ca6bc6f5bf0aca855aed80ec3f81f754a946b93e67f945df1",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "fd7ec61babbe79540fc0666b791ff1ed6406c897566df02207801d019f5f06f4"
+    },
+    "sha256": "6c9569cdfccbf85c426d46b523765ca993d9c800a5c185189174bb84c93f5752",
+    "bytes": 42474,
+    "files": 30,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"versioned-toolkit\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:10.995Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "config-acceptance",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "abff579f512949ba1fb15fdf9b05f7c6043c6cd5a3c01a0c53dc51924e9be196",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "4484e19ef58fa8bb79681a99b29710003df072cfb88a54595f3549a000cb23c4"
+    },
+    "sha256": "4709c9f4f8a1486c526444fe6a229b9315f0bd5d907579d396c9c0687c8d5a60",
+    "bytes": 40533,
+    "files": 29,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"config-acceptance\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:11.246Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "migration-reconciliation",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "eb0cdd1f553ac67f575669ee25bfc311176dfa63ddd709062c9b23069562088e",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "13cf69ce23254e6696e04b85979571acb68834171f16452fe2062728ac6de5be"
+    },
+    "sha256": "90b5d61e7f8e4ce82a0cfcc944f350e4b54a5f1865fffb48d5aee3e38b851350",
+    "bytes": 42067,
+    "files": 28,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"migration-reconciliation\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:11.443Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "rollout-support-handoff",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "5ca62cf1a38f1b2fea045c0b2307a217d8aeef25593e513dad0ae68b9c801598",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "5ad6a6ac204ecef6159a574de835b194c6c4ccf81d32f781826f9fdd79fdf603"
+    },
+    "sha256": "f479a4b239d9c2140d991f08f5ebdc73414500e465c47bef35371e169360dbe9",
+    "bytes": 42067,
+    "files": 28,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"rollout-support-handoff\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:11.648Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "cross-registration-service",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "ad981c12d6d7c34616c2516e15c804b4e5c2fa9d29b1d6b7fc654119415d65f3",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "d81b8571b529278a1e144236565461d667705fb80f075054a8cd0f7d43c0a1a5"
+    },
+    "sha256": "abd3c426133ee828757aa5f2c91aba30cfed453317f3e3a2c63f2f8b839823a1",
+    "bytes": 71487,
+    "files": 39,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"cross-registration-service\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:11.996Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "cross-metric-service",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "677ececffc9b0d10a1cf6920810ca9f154d148bff46a846c8d6437e48562fcf5",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "c5bc894bc2c4068ff8ffeeefb06b1bc7d6e654f4923e4e93ca6f1546d46bd321"
+    },
+    "sha256": "8588b034c785009a2f481fc6b4992d470f1f2c1a47914334d4489a6e38df7547",
+    "bytes": 58843,
+    "files": 38,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"cross-metric-service\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:12.253Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "cross-knowledge-assistant",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "e36840786abffe9b5472cd1d291837c594268ad69c7953b1db75c24b6f35bea1",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "ae03df4c5745199f99adaee9728d0f998c5a179ea2dd4bb3e39a87e8b0513e02"
+    },
+    "sha256": "a4f37bdb5e6f1024897613d90305696aec01a3ce9cfad8c0085f9e878ae6293b",
+    "bytes": 55875,
+    "files": 33,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"cross-knowledge-assistant\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:12.489Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "cross-service-incident",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "db8acdcae893bc86616b2d772ab4f7e55845d76b97ef5ce5efb3932d33404599",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "2a1b29fa06ce4c0c85d8d86b34a30885a2d71e553be30e29a7fb249152ea504e"
+    },
+    "sha256": "344d3852b6aee32cd853044ec34c0b7ec514764814db55cfe29a78c677bb6dc1",
+    "bytes": 54776,
+    "files": 34,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"cross-service-incident\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:12.778Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "cross-security-remediation",
+    "version": 2,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "a77c487e2127bda79a7e8b701454b454510a87d2622bcf0b2af8e6b7719e848e",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "sha256": "9e3f4f900f47dd1d1a161a26be23c832ddec59b6d9e11ec5b7b46237f841317c",
+    "bytes": 24504,
+    "files": 24,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"passed\":true,\"records\":6,\"review\":\"ready\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  },
+  {
+    "projectId": "cross-migration-launch",
+    "version": 1,
+    "deliveryVersion": 2,
+    "materialManifestSha256": "3ce02876246747448a9151c0276a2bbe94c51ee6d3e4bb093f969a287976e060",
+    "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+    "scope": "Frozen material and runnable local learning files.",
+    "replaces": {
+      "deliveryVersion": 1,
+      "sha256": "f600ef549cb9da43b6a271bed18d3e8d3d469d0b11e399423a1263f055a250e0"
+    },
+    "sha256": "fcbef392c40a32584e9a3c1bbed057320fdda9255afc569e4bdab9f71f930a59",
+    "bytes": 57328,
+    "files": 33,
+    "allExtractedMaterialHashesVerified": true,
+    "actualExtractedReference": {
+      "exit": 0,
+      "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"cross-migration-launch\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:13.315Z\"}\n"
+    },
+    "originalMaterialVersionUnchanged": true
+  }
+]

@@ -17,9 +17,43 @@ test('ambiguous network failure retries the same idempotency key before newer ed
   await sync.connect('alice');sync.enqueue({...fresh(),budget:4});await assert.rejects(sync.flush());sync.enqueue({...fresh(),budget:6});await sync.retry();
   assert.equal(bodies[0].mutationId,bodies[1].mutationId);assert.equal(bodies[0].state.budget,bodies[1].state.budget);assert.equal(bodies[2].state.budget,6);assert.equal(sync.current().dirty,false);sync.destroy();
 });
+test('discarding an explicit failed form patch preserves other edits without replaying the discarded data',async()=>{
+  const saved={...fresh(),resumeStudioDraft:{name:'Saved resume'}};
+  const writes=[];
+  const {sync}=setup(async(path,options)=>{
+    if(!options?.data)return {state:saved,revision:1};
+    writes.push(options.data);
+    if(writes.length===1)throw Object.assign(new Error('Temporary failure'),{code:'SERVICE_UNAVAILABLE'});
+    return {revision:2};
+  });
+  await sync.connect('alice');
+  sync.enqueue({...saved,resumeStudioDraft:{name:'Unconfirmed resume'}});
+  await assert.rejects(sync.flush(),{code:'SERVICE_UNAVAILABLE'});
+  sync.enqueue({...sync.current().state,budget:7});
+  sync.discardFailedPatch((latest,failed)=>failed.resumeStudioDraft.name==='Unconfirmed resume'?
+    {...latest,resumeStudioDraft:saved.resumeStudioDraft}:null);
+  await sync.retry();
+  assert.equal(writes.length,2);
+  assert.notEqual(writes[0].mutationId,writes[1].mutationId);
+  assert.equal(writes[1].state.resumeStudioDraft.name,'Saved resume');
+  assert.equal(writes[1].state.budget,7);
+  assert.equal(sync.current().dirty,false);
+  sync.destroy();
+});
 test('version conflict preserves local data and never silently overwrites server changes',async()=>{
   let reads=0;const {sync,snapshots}=setup(async(path,options)=>{if(!options?.data)return {state:{...fresh(),budget:++reads===1?3:8},revision:reads};throw Object.assign(Error(),{code:'VERSION_CONFLICT'});});
   await sync.connect('alice');sync.enqueue({...fresh(),budget:4});await assert.rejects(sync.flush());assert.equal(sync.current().state.budget,4);assert.equal(sync.current().status,'conflict');await assert.rejects(sync.retry());await sync.reload();assert.equal(snapshots.at(-1).budget,8);assert.equal(sync.current().dirty,false);sync.destroy();
+});
+test('refresh picks up a newer account schedule without overwriting an edit in progress',async()=>{
+  const first={state:fresh(),revision:1},second={state:{...fresh(),tasks:[{id:'rescheduled',due:'2026-12-08',scheduleTime:'09:00'}]},revision:2};
+  const later=deferred();let reads=0;
+  const {sync,snapshots}=setup(()=>[first,second,later.promise][reads++]);
+  await sync.connect('alice');await sync.refresh();
+  assert.deepEqual(snapshots.at(-1).tasks,second.state.tasks);
+  const pending=sync.refresh();sync.enqueue({...second.state,aiDraft:'local draft'});
+  later.resolve({state:{...second.state,goal:'other-device'},revision:3});await pending;
+  assert.equal(sync.current().revision,2);assert.equal(sync.current().state.aiDraft,'local draft');
+  assert.equal(snapshots.length,2);
 });
 test('late responses cannot replace another account; expired same-account drafts stay in memory',async()=>{
   const old=deferred();const {sync,snapshots}=setup(async(path,options)=>options?.data?{revision:1}:snapshots.length?{state:fresh(),revision:0}:old.promise);

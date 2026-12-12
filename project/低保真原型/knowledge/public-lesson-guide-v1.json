@@ -1,0 +1,649 @@
+{
+  "version": "public-lesson-guide-20261201-v1",
+  "reviewKind": "engineering_and_ai_assisted_not_expert",
+  "reviewedAt": "2026-12-01T00:00:00Z",
+  "items": [
+    {
+      "career": "data",
+      "branch": "metrics",
+      "skill": "sql-joins",
+      "lessonVersion": 2,
+      "title": {
+        "zh": "SQL 表关联",
+        "en": "SQL joins"
+      },
+      "aliases": {
+        "zh": [
+          "关联键",
+          "关系基数",
+          "行数展开",
+          "一对多",
+          "左连接"
+        ],
+        "en": [
+          "join keys",
+          "cardinality",
+          "one-to-many",
+          "duplicate rows",
+          "left join"
+        ]
+      },
+      "excerpt": {
+        "zh": "检查两侧关联键的唯一性与匹配数量。右侧同一个键有多条记录时，左侧记录可能在结果中展开。先约定输出是一行一个订单还是一行一条明细，再比较关联前后的行数及唯一键数量。",
+        "en": "Check join keys for uniqueness and count matches on each side. Multiple right-side matches can expand one left-side row. Decide whether the output needs one row per order or per line item. Then compare row counts and distinct keys before and after joining."
+      }
+    },
+    {
+      "career": "data",
+      "branch": "quality",
+      "skill": "missing",
+      "lessonVersion": 1,
+      "title": {
+        "zh": "缺失值与有效分母",
+        "en": "Missing values and denominators"
+      },
+      "aliases": {
+        "zh": [
+          "缺测",
+          "零值",
+          "空值",
+          "有效样本"
+        ],
+        "en": [
+          "missing measurement",
+          "null",
+          "missing data",
+          "valid count"
+        ]
+      },
+      "excerpt": {
+        "zh": "没有记录、缺少测量值和有效零是三种不同状态。计算平均值或比例时先说明纳入的人群和排除条件，同时报告原始记录数、有效分母及缺失数。",
+        "en": "An absent record, a missing measurement and an observed zero describe different situations. Before calculating a mean or rate, define the population and exclusion rule. Report the original row count, valid denominator and missing count together."
+      }
+    },
+    {
+      "career": "frontend",
+      "branch": "quality",
+      "skill": "web-vitals",
+      "lessonVersion": 1,
+      "title": {
+        "zh": "加载与交互体验",
+        "en": "Loading and interaction"
+      },
+      "aliases": {
+        "zh": [
+          "CLS",
+          "布局偏移",
+          "累计布局偏移",
+          "按钮被推开",
+          "布局跳动",
+          "LCP",
+          "INP"
+        ],
+        "en": [
+          "CLS",
+          "layout shift",
+          "cumulative layout shift",
+          "layout instability",
+          "LCP",
+          "INP"
+        ]
+      },
+      "excerpt": {
+        "zh": "主要内容的加载速度、交互响应和可见内容是否移动是三个问题。图片或异步内容占位变化会使下方内容移动，可在受控条件下检查布局稳定性，记录动画、占位及视口条件。现场用户数据用于核对真实体验，两类证据应分开说明。",
+        "en": "Main-content loading, interaction responsiveness and unexpected movement are separate questions. An image or asynchronous block without stable reserved space can move visible controls. Inspect layout stability under controlled conditions, record viewport and placeholder assumptions, and report field data separately when checking user experience."
+      }
+    },
+    {
+      "career": "frontend",
+      "branch": "web-core",
+      "skill": "dom-events",
+      "lessonVersion": 1,
+      "title": {
+        "zh": "事件委托与表单提交",
+        "en": "Event delegation and form submission"
+      },
+      "aliases": {
+        "zh": [
+          "DOM 事件",
+          "冒泡",
+          "事件传播",
+          "父节点监听",
+          "重复绑定"
+        ],
+        "en": [
+          "DOM",
+          "bubbling",
+          "event propagation",
+          "event delegation",
+          "listener cleanup"
+        ]
+      },
+      "excerpt": {
+        "zh": "事件目标代表触发位置，处理函数绑定的元素可能是其祖先。事件冒泡让容器处理一组子元素的操作；需要明确目标筛选、默认行为以及监听器的绑定和清理时机。",
+        "en": "An event target identifies where an action originated. The listener can belong to an ancestor. Bubbling lets the container handle a group of child controls; specify target selection, default behavior, and when listeners are attached and removed."
+      }
+    },
+    {
+      "career": "frontend",
+      "branch": "interaction",
+      "skill": "form-errors",
+      "lessonVersion": 2,
+      "title": {
+        "zh": "表单错误与提示",
+        "en": "Form errors and feedback"
+      },
+      "aliases": {
+        "zh": [
+          "输入保留",
+          "行内提示",
+          "字段校验",
+          "无障碍通知"
+        ],
+        "en": [
+          "field validation",
+          "inline feedback",
+          "input persistence",
+          "assistive technology"
+        ]
+      },
+      "excerpt": {
+        "zh": "表单校验让用户知道哪个字段需要修改、原因和重试方式。把文字错误关联到字段，保留已填输入。错误与状态变化应能被键盘及辅助技术感知。",
+        "en": "Form validation identifies the field to correct, explains the reason and gives a way to retry. Associate the message with the field and preserve prior input. Make the error and status change accessible by keyboard and assistive technology."
+      }
+    },
+    {
+      "career": "frontend",
+      "branch": "engineering",
+      "skill": "state-ownership",
+      "lessonVersion": 2,
+      "title": {
+        "zh": "组件状态归属",
+        "en": "Component state ownership"
+      },
+      "aliases": {
+        "zh": [
+          "共享状态",
+          "单一来源",
+          "筛选条件",
+          "派生数据"
+        ],
+        "en": [
+          "shared state",
+          "single source of truth",
+          "derived value",
+          "common owner"
+        ]
+      },
+      "excerpt": {
+        "zh": "多个组件共同读写一项状态时，先确定保存与更新的责任组件。把共享状态交给最近的共同拥有者，派生值可在渲染时计算，减少重复状态和同步冲突。",
+        "en": "When multiple components read or write a value, choose a responsible owner. Shared state belongs with the nearest common owner. Compute derived values during rendering where practical to avoid duplicated state and synchronization conflicts."
+      }
+    },
+    {
+      "career": "backend",
+      "branch": "data",
+      "skill": "atomicity",
+      "lessonVersion": 2,
+      "title": {
+        "zh": "事务与并发更新",
+        "en": "Transactions and concurrency"
+      },
+      "aliases": {
+        "zh": [
+          "原子性",
+          "并发写入",
+          "库存一致性",
+          "回滚"
+        ],
+        "en": [
+          "transaction",
+          "atomicity",
+          "concurrent writes",
+          "rollback",
+          "invariant"
+        ]
+      },
+      "excerpt": {
+        "zh": "需要同时成立的一组业务更新应在事务中一起提交或一起撤销。并发更新还要保护唯一性、总量等不变量，明确冲突时的行为并用并发情境核对。",
+        "en": "Use a transaction to commit or roll back interdependent business writes together. Concurrent updates also need to preserve invariants such as uniqueness and totals. Define the conflict behavior and check it under concurrent access."
+      }
+    },
+    {
+      "career": "backend",
+      "branch": "operations",
+      "skill": "timeouts-retry",
+      "lessonVersion": 1,
+      "title": {
+        "zh": "超时与重试边界",
+        "en": "Timeout and retry limits"
+      },
+      "aliases": {
+        "zh": [
+          "请求超时",
+          "退避",
+          "幂等",
+          "重复扣款",
+          "重复写入"
+        ],
+        "en": [
+          "timeout",
+          "retry",
+          "backoff",
+          "idempotency",
+          "duplicate write"
+        ]
+      },
+      "excerpt": {
+        "zh": "先区分暂时故障、明确失败和结果未知。重试要服从同一时间预算、退避和尝试上限。写请求如果已经生效，再次发送可能重复创建或扣款；先确认写操作具有可核对的幂等约定。",
+        "en": "Distinguish transient failures, definite rejections and unknown outcomes. Retries must honor a common deadline, backoff and attempt limit. A write may already have taken effect when its response is lost; establish how repeated requests map to the same operation and can be verified."
+      }
+    },
+    {
+      "career": "backend",
+      "branch": "api",
+      "skill": "api-contract",
+      "lessonVersion": 1,
+      "title": {
+        "zh": "OpenAPI 与错误契约",
+        "en": "OpenAPI and error contracts"
+      },
+      "aliases": {
+        "zh": [
+          "接口契约",
+          "HTTP 状态",
+          "请求响应结构",
+          "错误码"
+        ],
+        "en": [
+          "OpenAPI",
+          "API contract",
+          "error code",
+          "response schema",
+          "HTTP status"
+        ]
+      },
+      "excerpt": {
+        "zh": "接口契约应声明路径、参数、请求正文、响应结构、状态和权限。错误响应要能区分参数校验、无权限和服务不可用。保留具有代表性的示例，便于调用方核对接口行为。",
+        "en": "An API contract specifies routes, parameters, request bodies, response shapes, statuses and access requirements. Error responses should distinguish validation errors, missing permissions and service unavailability. Keep representative examples for consumers."
+      }
+    },
+    {
+      "career": "ops",
+      "branch": "recovery",
+      "skill": "canary-gate",
+      "lessonVersion": 1,
+      "title": {
+        "zh": "灰度发布与门槛",
+        "en": "Canary release gates"
+      },
+      "aliases": {
+        "zh": [
+          "灰度发布",
+          "对照组",
+          "停止线",
+          "回滚门槛",
+          "p95",
+          "候选组"
+        ],
+        "en": [
+          "canary release",
+          "control group",
+          "release gate",
+          "deployment health",
+          "p95"
+        ]
+      },
+      "excerpt": {
+        "zh": "放量之前预定义观测指标、样本要求、时间窗和暂停条件。用同一时间窗比较候选组与稳定组。总平均可能掩盖某一组的异常；结论需要保留分组数据和当时的证据范围。",
+        "en": "Define signals, sample requirements, observation window and pause criteria before expanding a release. Compare candidate and stable groups in the same time window. An overall average can hide a group-level regression; keep the group-level evidence and state its scope."
+      }
+    },
+    {
+      "career": "ops",
+      "branch": "recovery",
+      "skill": "rollback-verify",
+      "lessonVersion": 2,
+      "title": {
+        "zh": "回退与恢复验收",
+        "en": "Rollback and recovery verification"
+      },
+      "aliases": {
+        "zh": [
+          "回退验收",
+          "恢复验证",
+          "兼容性",
+          "用户路径"
+        ],
+        "en": [
+          "rollback",
+          "restore",
+          "recovery verification",
+          "user journey",
+          "compatibility"
+        ]
+      },
+      "excerpt": {
+        "zh": "回退需要确认目标版本、数据兼容性和执行条件。恢复验收应由关键用户路径和一段稳定观测共同支持，同时记录观察窗口及仍未确认的范围。",
+        "en": "Rollback requires a known target version, data compatibility and execution criteria. Verify recovery with a critical user journey and a stable observation window. Record the interval and anything that remains unverified."
+      }
+    },
+    {
+      "career": "ai",
+      "branch": "application",
+      "skill": "retrieval-grounding",
+      "lessonVersion": 1,
+      "title": {
+        "zh": "检索与出处",
+        "en": "Retrieval and grounding"
+      },
+      "aliases": {
+        "zh": [
+          "RAG",
+          "证据质量",
+          "来源引用",
+          "幻觉",
+          "召回"
+        ],
+        "en": [
+          "RAG",
+          "grounding",
+          "retrieval",
+          "citations",
+          "evidence"
+        ]
+      },
+      "excerpt": {
+        "zh": "先检查候选片段与问题相关，再逐条核对回答是否得到所引片段支持。保留来源、版本与片段位置，区分检索命中和内容得到证实；证据不足时说明未知范围。",
+        "en": "Check that retrieved passages are relevant, then verify that each cited passage supports the corresponding claim. Retain the source, version and excerpt location. A retrieved document is a candidate, and missing evidence should leave an explicit unknown."
+      }
+    },
+    {
+      "career": "ai",
+      "branch": "training",
+      "skill": "split-leakage",
+      "lessonVersion": 1,
+      "title": {
+        "zh": "数据切分与泄漏",
+        "en": "Splits and leakage"
+      },
+      "aliases": {
+        "zh": [
+          "评估泄漏",
+          "验证集",
+          "按时间切分",
+          "重复样本"
+        ],
+        "en": [
+          "train test split",
+          "data leakage",
+          "held-out evaluation",
+          "group split",
+          "preprocessing"
+        ]
+      },
+      "excerpt": {
+        "zh": "按人、组织、时间或其他实际样本来源划分数据，避免相关样本同时进入训练和测试。先切分，再只在训练份额上拟合预处理参数，独立记录评估数据的范围。",
+        "en": "Split by person, organization, time or other units that reflect your data source. Keep related records out of both the training and test sets. Split before fitting preprocessing and fit its parameters on training data only. Record the scope of evaluation separately."
+      }
+    },
+    {
+      "career": "engineering",
+      "branch": "governance",
+      "skill": "lineage",
+      "lessonVersion": 1,
+      "title": {
+        "zh": "数据血缘与影响分析",
+        "en": "Lineage and impact"
+      },
+      "aliases": {
+        "zh": [
+          "数据血缘",
+          "上下游",
+          "依赖影响",
+          "字段来源"
+        ],
+        "en": [
+          "lineage",
+          "upstream",
+          "downstream",
+          "impact analysis",
+          "provenance"
+        ]
+      },
+      "excerpt": {
+        "zh": "把数据集、作业和具体运行串成可验证的关系，记录输入输出及版本。变更前沿着实际依赖找可能受影响的结果，区分已核对和待确认的下游。",
+        "en": "Link datasets, jobs and actual runs with verifiable input and output versions. Before a change, trace the dependency path to find affected outputs. Separate confirmed downstream consumers from those still to be checked."
+      }
+    },
+    {
+      "career": "engineering",
+      "branch": "batch",
+      "skill": "idempotent-batch",
+      "lessonVersion": 1,
+      "title": {
+        "zh": "幂等写入与失败恢复",
+        "en": "Idempotent batch writes"
+      },
+      "aliases": {
+        "zh": [
+          "批处理重跑",
+          "重复追加",
+          "稳定主键",
+          "分区替换"
+        ],
+        "en": [
+          "idempotent batch",
+          "duplicate append",
+          "rerun",
+          "merge",
+          "partition replacement"
+        ]
+      },
+      "excerpt": {
+        "zh": "批处理失败后可能只留下部分结果。用稳定键或明确分区定义写入目标，重跑时按约定替换或合并已写结果。验收要比较预期键、分区与行数，确认没有重复和缺口。",
+        "en": "A failed batch can leave partial output. Use stable keys or explicit partitions to define the target. A rerun should replace or merge existing results under that contract. Compare expected keys, partitions and row counts for omissions or duplicates."
+      }
+    },
+    {
+      "career": "testing",
+      "branch": "design",
+      "skill": "boundary",
+      "lessonVersion": 1,
+      "title": {
+        "zh": "等价类与边界值",
+        "en": "Partitions and boundaries"
+      },
+      "aliases": {
+        "zh": [
+          "边界值",
+          "临界点",
+          "刚好超限",
+          "等价类"
+        ],
+        "en": [
+          "boundary values",
+          "threshold",
+          "equivalence partitions",
+          "off by one",
+          "inclusive limit"
+        ]
+      },
+      "excerpt": {
+        "zh": "先按预期行为划分有效与无效输入。对有序限制检查边界本身、紧邻的有效值及紧邻的无效值。预期结果要来自规则，并保留边界是否包含端点。",
+        "en": "Partition inputs by expected behavior into valid and invalid classes. For ordered limits, check the boundary itself and neighboring valid and invalid values. Derive the expected results from the rule, including whether the endpoint is allowed."
+      }
+    },
+    {
+      "career": "testing",
+      "branch": "automation",
+      "skill": "test-data",
+      "lessonVersion": 1,
+      "title": {
+        "zh": "测试数据与隔离",
+        "en": "Test data and isolation"
+      },
+      "aliases": {
+        "zh": [
+          "测试隔离",
+          "测试夹具",
+          "用例顺序",
+          "重置数据"
+        ],
+        "en": [
+          "test data",
+          "test isolation",
+          "fixtures",
+          "order dependence",
+          "reset"
+        ]
+      },
+      "excerpt": {
+        "zh": "用各用例可独立创建、清理和重置的测试数据。重复运行同一个用例应得到可比较结果，失败证据要能说明输入、环境和触发状态。参数化适合覆盖同一规则的不同值。",
+        "en": "Use data that each test can create, clean up and reset independently. Consecutive runs should have comparable conditions. Failure evidence should include the input, environment and triggering state. Parameterization helps cover several values under the same rule."
+      }
+    },
+    {
+      "career": "software",
+      "branch": "collaboration",
+      "skill": "code-review",
+      "lessonVersion": 2,
+      "title": {
+        "zh": "代码审查与反馈",
+        "en": "Code review"
+      },
+      "aliases": {
+        "zh": [
+          "代码评审",
+          "变更审查",
+          "审查意见",
+          "回归风险"
+        ],
+        "en": [
+          "code review",
+          "review feedback",
+          "regression",
+          "maintainability"
+        ]
+      },
+      "excerpt": {
+        "zh": "审查先关注变更会怎样影响正确性、测试、维护成本和范围。反馈应指出可定位的位置、具体影响和待核对的条件。可以区分阻塞的问题与后续改善建议。",
+        "en": "Review a change for correctness, tests, maintainability and scope. Point to the affected code and describe the consequence or condition to verify. Distinguish a blocking issue from an optional improvement."
+      }
+    },
+    {
+      "career": "software",
+      "branch": "collaboration",
+      "skill": "git-branches",
+      "lessonVersion": 2,
+      "title": {
+        "zh": "Git 分支与合并",
+        "en": "Git branches and merges"
+      },
+      "aliases": {
+        "zh": [
+          "合并冲突",
+          "版本控制",
+          "提交历史",
+          "分支评审"
+        ],
+        "en": [
+          "Git",
+          "merge conflict",
+          "branches",
+          "version control",
+          "resolve conflict"
+        ]
+      },
+      "excerpt": {
+        "zh": "把能独立审查的变更放在分支上。遇到冲突先读双方变更目的及原有行为，合并后用相关测试说明哪些路径仍符合约定。",
+        "en": "Use branches for independently reviewable changes. When a merge conflicts, understand the intentions of both changes and the behavior being preserved. Use relevant tests to verify the combined result."
+      }
+    },
+    {
+      "career": "delivery",
+      "branch": "launch",
+      "skill": "uat",
+      "lessonVersion": 2,
+      "title": {
+        "zh": "用户验收测试",
+        "en": "User acceptance testing"
+      },
+      "aliases": {
+        "zh": [
+          "UAT",
+          "业务验收",
+          "验收场景",
+          "业务用户"
+        ],
+        "en": [
+          "UAT",
+          "user acceptance testing",
+          "business acceptance",
+          "representative user"
+        ]
+      },
+      "excerpt": {
+        "zh": "用户验收关注代表性业务角色能否完成真实的关键任务。记录场景、角色、预期、执行结果和待办缺陷。上线批准要有负责人并说明剩余风险。",
+        "en": "User acceptance testing checks whether representative business users can complete critical scenarios. Record the role, expected outcome, result and defects. Name the approver and document residual risks."
+      }
+    },
+    {
+      "career": "delivery",
+      "branch": "launch",
+      "skill": "go-no-go",
+      "lessonVersion": 1,
+      "title": {
+        "zh": "上线判断与回退",
+        "en": "Go/no-go and rollback"
+      },
+      "aliases": {
+        "zh": [
+          "上线审批",
+          "切换门槛",
+          "回退条件",
+          "上线清单"
+        ],
+        "en": [
+          "go no go",
+          "cutover",
+          "rollback criteria",
+          "readiness checklist"
+        ]
+      },
+      "excerpt": {
+        "zh": "切换前确定继续上线、暂停或回退的门槛和批准人。核对原有数据兼容、可恢复性以及切换后的验收路径，记录每个门槛的证据和负责人。",
+        "en": "Before cutover, define go, pause and rollback criteria and who approves them. Check compatibility with existing data, ability to recover and how to verify the main scenarios after cutover. Keep evidence and owners for each gate."
+      }
+    },
+    {
+      "career": "security",
+      "branch": "foundations",
+      "skill": "authorized-scope",
+      "lessonVersion": 2,
+      "title": {
+        "zh": "测试范围与风险",
+        "en": "Authorized testing scope"
+      },
+      "aliases": {
+        "zh": [
+          "明确授权",
+          "资产清单",
+          "测试边界",
+          "停止条件"
+        ],
+        "en": [
+          "authorized testing",
+          "scope",
+          "asset list",
+          "stop conditions",
+          "approval"
+        ]
+      },
+      "excerpt": {
+        "zh": "在执行任何检查前明示资产、账户、允许动作、时间和停止条件。遇到未列出的资源或超出约定的迹象，应停止并与授权负责人核对。结论只描述核对范围内的证据。",
+        "en": "Before a check, document assets, account scope, permitted actions, time window and stop conditions. Pause and confirm with the responsible approver when an asset is unlisted or the agreed bounds no longer hold. Limit conclusions to evidence within that scope."
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+[
+  {
+    "file": "index.html",
+    "email": "learner@example.test",
+    "status": 422,
+    "request": {
+      "mail": "learner@example.test",
+      "key": "registration"
+    },
+    "body": {
+      "error": "contract_field_and_key_required",
+      "contract": 2
+    }
+  },
+  {
+    "file": "index.html",
+    "email": "second@example.test",
+    "status": 422,
+    "request": {
+      "mail": "second@example.test",
+      "key": "registration"
+    },
+    "body": {
+      "error": "contract_field_and_key_required",
+      "contract": 2
+    }
+  },
+  {
+    "file": "reference/ui.html",
+    "email": "learner@example.test",
+    "status": 201,
+    "request": {
+      "email": "learner@example.test",
+      "key": "registration"
+    },
+    "body": {
+      "count": 1,
+      "contract": 2
+    }
+  },
+  {
+    "file": "reference/ui.html",
+    "email": "second@example.test",
+    "status": 409,
+    "request": {
+      "email": "second@example.test",
+      "key": "registration"
+    },
+    "body": {
+      "error": "key_conflict"
+    }
+  }
+]

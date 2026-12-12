@@ -1,0 +1,104 @@
+{
+  "results": [
+    {
+      "case": "native report, pointer and keyboard",
+      "reportOpen": {
+        "start": 52,
+        "end": 871,
+        "intermediateHeights": 80
+      },
+      "reportClose": {
+        "start": 871,
+        "end": 52,
+        "intermediateHeights": 80
+      }
+    },
+    {
+      "case": "work-style pointer click, paced tall body, late content and reversal",
+      "motion": {
+        "closed": 51.59375,
+        "early": 369.96875,
+        "initialOpen": 1033.265625,
+        "beforeRetarget": 444.828125,
+        "afterRetarget": 444.8125,
+        "finalOpen": 1243.28125,
+        "beforeReverse": 800.90625,
+        "afterReverse": 800.890625
+      },
+      "interestsOpen": {
+        "start": 52,
+        "end": 1033,
+        "intermediateHeights": 80
+      },
+      "interestsClose": {
+        "start": 1033,
+        "end": 52,
+        "intermediateHeights": 81
+      }
+    },
+    {
+      "case": "English 390 px work-style disclosure by touch"
+    },
+    {
+      "case": "custom settings, both directions and interrupted reversal",
+      "customOpen": {
+        "start": 0,
+        "end": 685,
+        "intermediateHeights": 66
+      },
+      "customClose": {
+        "start": 685,
+        "end": 0,
+        "intermediateHeights": 66
+      },
+      "reversal": {
+        "before": 424,
+        "after": 424
+      },
+      "bounds": [
+        390,
+        390
+      ]
+    },
+    {
+      "case": "native bulk FAQ and reduced motion",
+      "faqOpen": {
+        "start": 106,
+        "end": 280,
+        "intermediateHeights": 5
+      },
+      "faqClose": {
+        "start": 280,
+        "end": 106,
+        "intermediateHeights": 5
+      }
+    },
+    {
+      "case": "simulated browser without intrinsic CSS size transitions",
+      "fallbackOpen": {
+        "start": 52,
+        "end": 871,
+        "intermediateHeights": 5
+      },
+      "fallbackClose": {
+        "start": 871,
+        "end": 52,
+        "intermediateHeights": 5
+      }
+    },
+    {
+      "case": "legacy fallback for rapid bulk FAQ activation",
+      "fallbackFaqOpen": {
+        "start": 106,
+        "end": 280,
+        "intermediateHeights": 5
+      },
+      "fallbackFaqClose": {
+        "start": 280,
+        "end": 106,
+        "intermediateHeights": 5
+      }
+    }
+  ],
+  "pageErrors": []
+}

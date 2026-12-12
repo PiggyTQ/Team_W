@@ -1,0 +1,3715 @@
+{
+  "skills": [
+    {
+      "career": "data",
+      "skill": "metric-definition",
+      "bankVersion": "2026-11-28.1",
+      "title": [
+        "指标口径",
+        "Metric definitions"
+      ],
+      "scope": [
+        "原创合成案例；检验对象、计数与口径判断，不证明已在真实业务落地。",
+        "Original synthetic cases assessing units, counts and definitions, not deployment in a real business."
+      ],
+      "sources": [
+        {
+          "id": "gov-dq",
+          "publisher": "Government Digital Service",
+          "title": "Government Data Quality Framework guidance",
+          "url": "https://www.gov.uk/government/publications/the-government-data-quality-framework/the-government-data-quality-framework-guidance",
+          "reviewedOn": "2026-11-28"
+        }
+      ],
+      "items": [
+        {
+          "id": "invite-conversion-unit",
+          "family": "invite-conversion-unit",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按业务契约确定统计对象、观察窗和分母",
+            "Identify the counting unit, observation window and denominator"
+          ],
+          "prompt": [
+            "哪份口径能回答本期受邀员工的激活比例？",
+            "Which definition answers the activation share among employees invited this period?"
+          ],
+          "material": [
+            "本期发出120封邀请，涉及100名不同员工；其中30名员工在邀请后7日内激活。重复邀请不产生新员工，所有人的7日观察窗均已结束。",
+            "This period, 120 invitations reached 100 distinct employees; 30 activated within seven days of invitation. Repeated invitations do not create additional employees, and every seven-day window has closed."
+          ],
+          "explanation": [
+            "问题按员工计；分母100名不同受邀员工，分子30名，得到30%。邮件数回答的是发送量。",
+            "The question counts employees: 30 of 100 distinct invitees, or 30%. The email count measures sending volume."
+          ],
+          "sourceIds": [
+            "gov-dq"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "30÷100，单位为员工。",
+                "30 / 100, counting employees."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "30÷120，单位混合员工与邮件。",
+                "30 / 120, mixing employees with emails."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "120÷100，衡量激活率。",
+                "120 / 100 as activation rate."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "repair-on-time-contract",
+          "family": "repair-on-time-contract",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按业务契约确定统计对象、观察窗和分母",
+            "Identify the counting unit, observation window and denominator"
+          ],
+          "prompt": [
+            "哪组记录应进入按时完工率的分母？",
+            "Which records belong in the on-time completion denominator?"
+          ],
+          "material": [
+            "契约：统计本周到期且未在开工前取消的维修工单。M1本周到期按时完成；M2本周到期逾期未完；M3下周到期已提前完工；M4本周到期但开工前取消。",
+            "Contract: count repair tickets due this week unless cancelled before work began. M1 is due this week and completed on time; M2 is due this week and overdue; M3 is due next week but finished early; M4 is due this week but cancelled before work began."
+          ],
+          "explanation": [
+            "分母由到期范围与取消规则决定，不由是否完成决定。M1/M2进入，1个按时、2个适用，比例50%。",
+            "Eligibility follows the due-date and cancellation rules, not completion status. M1/M2 qualify; one is on time out of two, yielding 50%."
+          ],
+          "sourceIds": [
+            "gov-dq"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "M1、M2、M3",
+                "M1, M2, M3"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "M1、M2",
+                "M1, M2"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "仅M1",
+                "M1 only"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "feature-adoption-window",
+          "family": "feature-adoption-window",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按业务契约确定统计对象、观察窗和分母",
+            "Identify the counting unit, observation window and denominator"
+          ],
+          "prompt": [
+            "要比较两个自然周的采用率，哪种处理符合既定口径？",
+            "Which comparison follows the defined weekly adoption measure?"
+          ],
+          "material": [
+            "采用率定义为当周至少使用一次新功能的不同活跃账户数÷当周不同活跃账户数。同一账户当周使用20次仍计1；两个周的活跃账户集合可以不同。",
+            "Adoption is distinct active accounts using the feature at least once that week divided by distinct active accounts that week. Twenty uses by one account still count once; the active-account sets may differ between weeks."
+          ],
+          "explanation": [
+            "周采用率的对象与分母均按当周定义。交集人群可另作固定队列分析，但不能不说明就替换指标。",
+            "Both unit and denominator are defined per week. An intersection cohort may support another analysis but must not silently replace this measure."
+          ],
+          "sourceIds": [
+            "gov-dq"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "把所有使用次数除以全站注册账户数。",
+                "Divide all uses by every registered account."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "只保留两个周都活跃的账户，仍称原采用率。",
+                "Keep accounts active in both weeks and call it the original measure."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "分别按每周活跃集合去重计算，并说明集合变化。",
+                "Deduplicate within each week's active set and disclose changes in that set."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "branch-ratio-weighting",
+          "family": "branch-ratio-weighting",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按业务契约确定统计对象、观察窗和分母",
+            "Identify the counting unit, observation window and denominator"
+          ],
+          "prompt": [
+            "重算总体通过率，并指出需要汇总的是哪两个计数。",
+            "Recompute the overall pass rate and identify the two counts to aggregate."
+          ],
+          "material": [
+            "培训A班通过18人/20人，B班通过6人/30人。简报把90%与20%平均成55%。本指标按学员计，每名学员仅属一个班；输入总通过数、总人数和总体百分数（不写%）。",
+            "Training cohort A passed 18 of 20 learners; B passed 6 of 30. A brief averages 90% and 20% as 55%. Count learners, with each belonging to one cohort. Enter total passes, total learners and the overall percentage without %."
+          ],
+          "explanation": [
+            "总通过24、总人数50，24/50=48%。两个班大小不同，不能等权平均班级比率。",
+            "There are 24 passes among 50 learners: 48%. Unequal cohort sizes make an unweighted average inappropriate."
+          ],
+          "sourceIds": [
+            "gov-dq"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "passes",
+              "label": [
+                "总通过数",
+                "Total passes"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "eligible",
+              "label": [
+                "总人数",
+                "Total learners"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "rate",
+              "label": [
+                "总体百分数",
+                "Overall percentage"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "passes": {
+                "numeric": 24,
+                "tolerance": 0
+              },
+              "eligible": {
+                "numeric": 50,
+                "tolerance": 0
+              },
+              "rate": {
+                "numeric": 48,
+                "tolerance": 0.000001
+              }
+            }
+          }
+        },
+        {
+          "id": "censored-follow-up-cohort",
+          "family": "censored-follow-up-cohort",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按业务契约确定统计对象、观察窗和分母",
+            "Identify the counting unit, observation window and denominator"
+          ],
+          "prompt": [
+            "哪项修改能避免把尚未观察满期者当成没有复发？",
+            "Which change avoids treating incomplete follow-up as no recurrence?"
+          ],
+          "material": [
+            "指标要求出院后30日内复发率。今天是12月2日；列表有11月1日和11月25日出院者。分析把全部出院者纳入分母，未见复发者一律记0。这里仅设计完整30日队列统计，不采用生存分析。",
+            "The measure is recurrence within 30 days after discharge. Today is December 2; the list includes November 1 and November 25 discharges. All are included, with no observed recurrence coded as zero. This task uses a completed 30-day cohort, not survival analysis."
+          ],
+          "explanation": [
+            "在指定的完整随访口径下，近期出院者尚未成熟，应另列未完成观察。未见记录不是30日无复发证据。",
+            "Under the specified completed-follow-up definition, recent discharges are immature and should be reported separately. No event so far is not evidence of a full event-free 30 days."
+          ],
+          "sourceIds": [
+            "gov-dq"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "只纳入30日观察期已经结束的出院者，并披露截点。",
+                "Include only discharges whose 30-day window has ended and disclose the cutoff."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "把未满30日者的复发数和分母都乘2。",
+                "Double both numerator and denominator for incomplete follow-up."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "全部保留；没有记录就证明没有复发。",
+                "Keep everyone; no record proves no recurrence."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "availability-denominator-change",
+          "family": "availability-denominator-change",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按业务契约确定统计对象、观察窗和分母",
+            "Identify the counting unit, observation window and denominator"
+          ],
+          "prompt": [
+            "两张月报能否直接作为同口径趋势，应该怎样处理？",
+            "Can these reports form a directly comparable trend, and what should be done?"
+          ],
+          "material": [
+            "10月可用率按全部服务请求计，11月改成仅登录成功后的请求，失败登录被移出分母。简报未披露变更，声称服务整体改善。",
+            "October availability used all service requests. November uses only requests after successful login, excluding failed logins. The brief omits the change and claims overall service improvement."
+          ],
+          "explanation": [
+            "改变适用请求集合可能排除失败事件。应先恢复同口径，或明确版本与不能比较的范围；名称相同不足以比较。",
+            "Changing eligible requests can exclude failures. Restore a common definition or clearly version the series and its comparison limits; a shared name is insufficient."
+          ],
+          "sourceIds": [
+            "gov-dq"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "可以；两个月指标名称相同。",
+                "Yes; the measure has the same name."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "不能直接比较；披露分母变化，按共同范围重算或并列分版本。",
+                "No; disclose the denominator change and recompute a common scope or report versioned series."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "把11月百分比保留一位小数即可消除变化。",
+                "Rounding November to one decimal removes the issue."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "attendance-person-artifact",
+          "family": "attendance-person-artifact",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按业务契约确定统计对象、观察窗和分母",
+            "Identify the counting unit, observation window and denominator"
+          ],
+          "prompt": [
+            "按口径交一份三项计数结果。",
+            "Produce the three counts required by the measure."
+          ],
+          "material": [
+            "活动到场率按已确认报名的不同人员计。报名：P1确认、P2确认、P3确认、P4候补。签到事件依次P1、P1、P3、P4。候补未转正，P1重复扫码不新增人员。输入适用人数、到场人数、百分数（不写%）。",
+            "Attendance is counted among distinct confirmed registrants. Registration: P1 confirmed, P2 confirmed, P3 confirmed, P4 waitlisted. Check-in events: P1, P1, P3, P4. P4 was not promoted; repeated P1 scans do not add people. Enter eligible people, attending people and percentage without %."
+          ],
+          "explanation": [
+            "分母P1/P2/P3共3；分子P1/P3共2；P4不适用，重复P1去重。2/3≈66.67%。",
+            "P1/P2/P3 form the denominator of three; P1/P3 form the numerator of two. Exclude P4 and deduplicate P1: about 66.67%."
+          ],
+          "sourceIds": [
+            "gov-dq"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "eligible",
+              "label": [
+                "适用人数",
+                "Eligible people"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "attended",
+              "label": [
+                "到场人数",
+                "Attending people"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "rate",
+              "label": [
+                "百分数，保留至少两位小数",
+                "Percentage, at least two decimals"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "eligible": {
+                "numeric": 3,
+                "tolerance": 0
+              },
+              "attended": {
+                "numeric": 2,
+                "tolerance": 0
+              },
+              "rate": {
+                "numeric": 66.66666666666667,
+                "tolerance": 0.01
+              }
+            }
+          }
+        },
+        {
+          "id": "inspection-unit-artifact",
+          "family": "inspection-unit-artifact",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按业务契约确定统计对象、观察窗和分母",
+            "Identify the counting unit, observation window and denominator"
+          ],
+          "prompt": [
+            "交付按件不合格率，同时保留缺陷事件总数。",
+            "Report the defective-unit rate while retaining the defect-event count."
+          ],
+          "material": [
+            "抽检同批10件产品，每件只检一次。缺陷事件表：U2划痕、U2裂纹、U7尺寸超限；其余8件未发现缺陷。契约按至少有一个缺陷的产品数计算不合格率。输入不合格件数、缺陷事件数和百分数。",
+            "Ten units from one batch are each inspected once. Defect events: U2 scratch, U2 crack, U7 size failure; the other eight units have none. The contract counts units with at least one defect. Enter defective units, defect events and the percentage."
+          ],
+          "explanation": [
+            "U2的两个缺陷仍是一件不合格产品。2件/10件=20%，另报3个缺陷事件，不能混成30%的按件率。",
+            "U2's two defects still count as one defective unit. Two of ten is 20%; retain three events separately, rather than calling 30% a unit rate."
+          ],
+          "sourceIds": [
+            "gov-dq"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "units",
+              "label": [
+                "不合格件数",
+                "Defective units"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "events",
+              "label": [
+                "缺陷事件数",
+                "Defect events"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "rate",
+              "label": [
+                "不合格百分数",
+                "Defective-unit percentage"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "units": {
+                "numeric": 2,
+                "tolerance": 0
+              },
+              "events": {
+                "numeric": 3,
+                "tolerance": 0
+              },
+              "rate": {
+                "numeric": 20,
+                "tolerance": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "renewal-cohort-artifact",
+          "family": "renewal-cohort-artifact",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按业务契约确定统计对象、观察窗和分母",
+            "Identify the counting unit, observation window and denominator"
+          ],
+          "prompt": [
+            "依据到期队列制作续约计数，不把未来到期者提前放入分母。",
+            "Build renewal counts for the due cohort without including future expiries."
+          ],
+          "material": [
+            "本题观察日为12月8日，以下均为12月7日宽限期结束时的结果快照。11月续约率：分母为11月到期且截至宽限期结束可确认结果的合同。C1 11月到期已续约；C2 11月到期未续约；C3 12月到期已提前续约；C4 11月到期已续约；C5 10月到期11月补续。每份合同只计一次。输入分母、分子、百分数。",
+            "The observation date in this task is December 8; all outcomes below are snapshots at the December 7 grace-period end. November renewal rate uses contracts expiring in November with observable outcomes at that cutoff. C1 expires in November and renewed; C2 expires in November and did not; C3 expires in December and renewed early; C4 expires in November and renewed; C5 expired in October and renewed late in November. Count each contract once. Enter denominator, numerator and percentage."
+          ],
+          "explanation": [
+            "11月到期合同为C1/C2/C4，其中C1/C4续约。C3和C5不属于该到期队列，结果2/3≈66.67%。",
+            "C1/C2/C4 are the November-expiry cohort; C1/C4 renewed. C3 and C5 are outside it: two of three, about 66.67%."
+          ],
+          "sourceIds": [
+            "gov-dq"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "denominator",
+              "label": [
+                "分母",
+                "Denominator"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "numerator",
+              "label": [
+                "分子",
+                "Numerator"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "rate",
+              "label": [
+                "百分数，保留至少两位小数",
+                "Percentage, at least two decimals"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "denominator": {
+                "numeric": 3,
+                "tolerance": 0
+              },
+              "numerator": {
+                "numeric": 2,
+                "tolerance": 0
+              },
+              "rate": {
+                "numeric": 66.66666666666667,
+                "tolerance": 0.01
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "career": "data",
+      "skill": "sql-joins",
+      "bankVersion": "2026-11-28.1",
+      "title": [
+        "SQL关联",
+        "SQL joins"
+      ],
+      "scope": [
+        "原创小表案例；SQL题核对所给SQLite数据的查询结果，其他题只核对关系推理。",
+        "Original small-table cases; SQL tasks check query results for supplied SQLite data, while other items assess relational reasoning."
+      ],
+      "sources": [
+        {
+          "id": "pg-join",
+          "publisher": "PostgreSQL",
+          "title": "Table expressions and qualified joins",
+          "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html",
+          "reviewedOn": "2026-11-28"
+        },
+        {
+          "id": "sqlite-agg",
+          "publisher": "SQLite",
+          "title": "Built-in aggregate functions",
+          "url": "https://www.sqlite.org/lang_aggfunc.html",
+          "reviewedOn": "2026-11-28"
+        }
+      ],
+      "items": [
+        {
+          "id": "lookup-nonunique-expansion",
+          "family": "lookup-nonunique-expansion",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "追踪连接基数、空匹配与聚合粒度",
+            "Trace join cardinality, unmatched rows and aggregation grain"
+          ],
+          "prompt": [
+            "预测连接结果的行数和合计，再指出应先核对的唯一性。",
+            "Predict output rows and total, then identify the uniqueness check needed."
+          ],
+          "material": [
+            "donations(id,dept,amount)：D1,A,40；D2,B,70。departments(dept,name)：A,Alpha；A,Alpha-old；B,Beta。执行SELECT d.id,d.amount FROM donations d LEFT JOIN departments p ON d.dept=p.dept。按结果行直接求amount合计。输入行数、合计；唯一性字段填departments.dept。",
+            "donations(id,dept,amount): D1,A,40; D2,B,70. departments(dept,name): A,Alpha; A,Alpha-old; B,Beta. Run SELECT d.id,d.amount FROM donations d LEFT JOIN departments p ON d.dept=p.dept. Sum amount across output rows. Enter row count, total and the uniqueness field departments.dept."
+          ],
+          "explanation": [
+            "D1匹配两条A，40被计两次；D2匹配一次70，三行合计150。需核对查询所需版本下departments.dept是否唯一，而非用DISTINCT金额掩盖。",
+            "D1 matches two A rows, repeating 40; D2 matches 70 once. Three rows total 150. Check uniqueness of departments.dept for the required version rather than hiding it with DISTINCT amounts."
+          ],
+          "sourceIds": [
+            "pg-join"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "rows",
+              "label": [
+                "结果行数",
+                "Output rows"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "amount",
+              "label": [
+                "结果金额合计",
+                "Output amount total"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "key",
+              "label": [
+                "应核对的字段",
+                "Field to check"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "rows": {
+                "numeric": 3,
+                "tolerance": 0
+              },
+              "amount": {
+                "numeric": 150,
+                "tolerance": 0
+              },
+              "key": {
+                "accepted": [
+                  "departments.dept"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "left-filter-retains-empty",
+          "family": "left-filter-retains-empty",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "追踪连接基数、空匹配与聚合粒度",
+            "Trace join cardinality, unmatched rows and aggregation grain"
+          ],
+          "prompt": [
+            "要保留无已完成预约的诊室，筛选条件应放在哪里？",
+            "Where should the filter go to retain rooms with no completed bookings?"
+          ],
+          "material": [
+            "rooms(id)：R1、R2。bookings(id,room,status)：B1,R1,done；B2,R2,cancelled。要求每个诊室一行，显示已完成预约ID；无匹配显示NULL。",
+            "rooms(id): R1, R2. bookings(id,room,status): B1,R1,done; B2,R2,cancelled. Return every room with its completed booking ID; use NULL where none matches."
+          ],
+          "explanation": [
+            "ON只控制右表匹配，R2仍以NULL扩展行保留。WHERE再要求右侧done会过滤掉R2。",
+            "The ON condition controls right-side matching, retaining R2 with NULLs. A post-join WHERE condition requiring done removes R2."
+          ],
+          "sourceIds": [
+            "pg-join"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "LEFT JOIN bookings b ON r.id=b.room AND b.status='done'",
+                "LEFT JOIN bookings b ON r.id=b.room AND b.status='done'"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "LEFT JOIN后使用WHERE b.status='done'",
+                "Apply WHERE b.status='done' after the LEFT JOIN"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "改成INNER JOIN，仍能保留所有诊室",
+                "Use INNER JOIN while retaining every room"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "distinct-amount-loses-entities",
+          "family": "distinct-amount-loses-entities",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "追踪连接基数、空匹配与聚合粒度",
+            "Trace join cardinality, unmatched rows and aggregation grain"
+          ],
+          "prompt": [
+            "为什么SUM(DISTINCT amount)不能普遍修复连接重复？",
+            "Why is SUM(DISTINCT amount) not a general fix for join duplication?"
+          ],
+          "material": [
+            "两笔不同捐款D10=25、D11=25，各自有两个标签。连接标签后各出现两行。原总额应按两笔不同捐款计。",
+            "Distinct donations D10=25 and D11=25 each have two tags. Joining tags repeats each donation twice. The original total must count both distinct donations."
+          ],
+          "explanation": [
+            "金额相等不表示同一实体。应在捐款粒度保留每笔或先聚合标签，再求两笔25的合计50。",
+            "Equal amounts do not mean the same entity. Preserve one row per donation, or aggregate tags first, then sum the two 25 donations to 50."
+          ],
+          "sourceIds": [
+            "pg-join",
+            "sqlite-agg"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "DISTINCT按捐款ID去重，必得50。",
+                "DISTINCT deduplicates by donation ID and must return 50."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "DISTINCT按金额值去重，会把两笔25压成一个25。",
+                "DISTINCT deduplicates amount values, collapsing two separate 25 donations into one 25."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "SUM永远会自动识别捐款实体。",
+                "SUM always identifies donation entities automatically."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "missing-team-inner-join",
+          "family": "missing-team-inner-join",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "追踪连接基数、空匹配与聚合粒度",
+            "Trace join cardinality, unmatched rows and aggregation grain"
+          ],
+          "prompt": [
+            "哪个修改能满足零成员团队也要出现的交付要求？",
+            "Which repair satisfies the requirement to show zero-member teams?"
+          ],
+          "material": [
+            "teams(id)：T1、T2。members(id,team)：U1,T1。现查询teams INNER JOIN members得到仅T1；需求每团队一行并显示成员数。",
+            "teams(id): T1,T2. members(id,team): U1,T1. The current INNER JOIN returns only T1. The requirement is one row per team with its member count."
+          ],
+          "explanation": [
+            "INNER JOIN已把T2删掉，改计数函数不能恢复。LEFT JOIN保留团队，COUNT右侧非空成员ID让T2计0。",
+            "INNER JOIN has already removed T2; changing count cannot restore it. LEFT JOIN retains teams, and counting non-null member IDs gives T2 zero."
+          ],
+          "sourceIds": [
+            "pg-join",
+            "sqlite-agg"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "保留INNER JOIN，仅把COUNT(*)改为COUNT(m.id)。",
+                "Keep INNER JOIN and only change COUNT(*) to COUNT(m.id)."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "只在结果末尾手填T2，下次继续手填。",
+                "Manually append T2 after every run."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "从teams做LEFT JOIN，按团队分组并COUNT(m.id)。",
+                "Start from teams with LEFT JOIN, group by team and COUNT(m.id)."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "count-star-null-row",
+          "family": "count-star-null-row",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "追踪连接基数、空匹配与聚合粒度",
+            "Trace join cardinality, unmatched rows and aggregation grain"
+          ],
+          "prompt": [
+            "修正设备事件数量表中的空匹配计数。",
+            "Correct event counts for devices with no matching events."
+          ],
+          "material": [
+            "devices(id)：A、B。events(id,device)：E1,A；E2,A。查询devices LEFT JOIN events后按device计COUNT(*)，得到A=2、B=1。输入正确A计数、B计数，以及应计数字段events.id。",
+            "devices(id): A,B. events(id,device): E1,A; E2,A. After a LEFT JOIN, COUNT(*) per device yields A=2,B=1. Enter the correct A and B counts and the field to count, events.id."
+          ],
+          "explanation": [
+            "B的NULL扩展行也被COUNT(*)计1。COUNT(events.id)忽略NULL，故A=2、B=0；该ID列在真实事件中不可为空。",
+            "COUNT(*) includes B's NULL-extended row. COUNT(events.id) ignores NULL, producing A=2,B=0; the ID is non-null on real events."
+          ],
+          "sourceIds": [
+            "pg-join",
+            "sqlite-agg"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "a",
+              "label": [
+                "A事件数",
+                "A events"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "b",
+              "label": [
+                "B事件数",
+                "B events"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "field",
+              "label": [
+                "应计数字段",
+                "Field to count"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "a": {
+                "numeric": 2,
+                "tolerance": 0
+              },
+              "b": {
+                "numeric": 0,
+                "tolerance": 0
+              },
+              "field": {
+                "accepted": [
+                  "events.id",
+                  "e.id"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "two-child-products",
+          "family": "two-child-products",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "追踪连接基数、空匹配与聚合粒度",
+            "Trace join cardinality, unmatched rows and aggregation grain"
+          ],
+          "prompt": [
+            "计算错误连接产生的行数，并交付修复后的两项合计。",
+            "Compute the erroneous joined row count and the two correct totals."
+          ],
+          "material": [
+            "一个演出S1有票务记录T1=30、T2=50，另有费用记录C1=10、C2=20、C3=5。把演出同时连接票务与费用后按S1聚合，两侧每行互相组合。输入错误结果行数、正确票款合计、正确费用合计。",
+            "Show S1 has ticket rows T1=30,T2=50 and expense rows C1=10,C2=20,C3=5. Joining both children to the show combines every ticket with every expense. Enter joined rows, correct ticket total and correct expense total."
+          ],
+          "explanation": [
+            "2×3=6行会重复两侧金额。票务先按S1汇总为80、费用先汇总为35，再以每演出一行连接。",
+            "Two by three yields six rows and duplicates both sides. Aggregate tickets to 80 and expenses to 35 per show before joining."
+          ],
+          "sourceIds": [
+            "pg-join",
+            "sqlite-agg"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "rows",
+              "label": [
+                "错误连接的行数",
+                "Erroneous joined rows"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "tickets",
+              "label": [
+                "正确票款合计",
+                "Correct ticket total"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "cost",
+              "label": [
+                "正确费用合计",
+                "Correct expense total"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "rows": {
+                "numeric": 6,
+                "tolerance": 0
+              },
+              "tickets": {
+                "numeric": 80,
+                "tolerance": 0
+              },
+              "cost": {
+                "numeric": 35,
+                "tolerance": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "library-active-loans",
+          "family": "library-active-loans",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按实体关系生成可核对的结果表",
+            "Produce a checkable result table from entity relationships"
+          ],
+          "prompt": [
+            "写一条SELECT，交付每本书的未归还借阅数。",
+            "Write one SELECT returning the unreturned-loan count for every book."
+          ],
+          "material": [
+            "SQLite表books(id TEXT PRIMARY KEY)：K1、K2、K3。loans(id TEXT PRIMARY KEY,book_id TEXT,returned INTEGER)：L1,K1,0；L2,K1,1；L3,K2,1。returned=0表示未归还。必须保留零借阅书，输出列book_id、active_loans，按book_id升序；未归还数为整数。",
+            "SQLite books(id TEXT PRIMARY KEY): K1,K2,K3. loans(id TEXT PRIMARY KEY,book_id TEXT,returned INTEGER): L1,K1,0; L2,K1,1; L3,K2,1. returned=0 means unreturned. Include books with zero active loans. Return book_id,active_loans ordered by book_id ascending, with integer counts."
+          ],
+          "explanation": [
+            "在ON里筛未归还，COUNT非空loan ID。结果K1=1、K2=0、K3=0；不能用WHERE删除无匹配书，也不能COUNT(*)计空行。",
+            "Filter unreturned loans in ON and count non-null loan IDs. K1=1,K2=0,K3=0; a WHERE filter can remove unmatched books and COUNT(*) counts their placeholder rows."
+          ],
+          "sourceIds": [
+            "pg-join",
+            "sqlite-agg"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "sql",
+          "scoring": {
+            "sql": {
+              "seed": "CREATE TABLE books(id TEXT PRIMARY KEY);CREATE TABLE loans(id TEXT PRIMARY KEY,book_id TEXT,returned INTEGER);INSERT INTO books VALUES('K1'),('K2'),('K3');INSERT INTO loans VALUES('L1','K1',0),('L2','K1',1),('L3','K2',1);",
+              "query": "SELECT b.id AS book_id,COUNT(l.id) AS active_loans FROM books b LEFT JOIN loans l ON b.id=l.book_id AND l.returned=0 GROUP BY b.id ORDER BY b.id",
+              "columns": [
+                "book_id",
+                "active_loans"
+              ],
+              "rows": [
+                [
+                  "K1",
+                  1
+                ],
+                [
+                  "K2",
+                  0
+                ],
+                [
+                  "K3",
+                  0
+                ]
+              ],
+              "ordered": true
+            }
+          }
+        },
+        {
+          "id": "clinic-distinct-patients",
+          "family": "clinic-distinct-patients",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按实体关系生成可核对的结果表",
+            "Produce a checkable result table from entity relationships"
+          ],
+          "prompt": [
+            "写一条SELECT，交付每诊所已完成就诊的不同患者数。",
+            "Write one SELECT returning distinct patients with completed visits at every clinic."
+          ],
+          "material": [
+            "SQLite表clinics(id TEXT PRIMARY KEY)：C1、C2、C3。visits(id TEXT PRIMARY KEY,clinic_id TEXT,patient_id TEXT,status TEXT)：V1,C1,P1,done；V2,C1,P1,done；V3,C1,P2,cancelled；V4,C2,P3,done。所有真实patient_id非NULL。同一患者在同一诊所重复就诊只计1，取消不计；保留零患者诊所。输出clinic_id、patients，按clinic_id升序。",
+            "SQLite clinics(id TEXT PRIMARY KEY): C1,C2,C3. visits(id TEXT PRIMARY KEY,clinic_id TEXT,patient_id TEXT,status TEXT): V1,C1,P1,done; V2,C1,P1,done; V3,C1,P2,cancelled; V4,C2,P3,done. All real patient IDs are non-null. Count a patient once per clinic, exclude cancelled visits and retain zero-patient clinics. Return clinic_id,patients ordered by clinic_id."
+          ],
+          "explanation": [
+            "连接时只匹配done，按患者ID去重，不按访问行计人数。结果C1=1、C2=1、C3=0。这里只核对所给表的查询结果。",
+            "Join only done visits and count distinct patient IDs rather than visit rows. C1=1,C2=1,C3=0. This checks results for the supplied tables only."
+          ],
+          "sourceIds": [
+            "pg-join",
+            "sqlite-agg"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "sql",
+          "scoring": {
+            "sql": {
+              "seed": "CREATE TABLE clinics(id TEXT PRIMARY KEY);CREATE TABLE visits(id TEXT PRIMARY KEY,clinic_id TEXT,patient_id TEXT,status TEXT);INSERT INTO clinics VALUES('C1'),('C2'),('C3');INSERT INTO visits VALUES('V1','C1','P1','done'),('V2','C1','P1','done'),('V3','C1','P2','cancelled'),('V4','C2','P3','done');",
+              "query": "SELECT c.id AS clinic_id,COUNT(DISTINCT v.patient_id) AS patients FROM clinics c LEFT JOIN visits v ON c.id=v.clinic_id AND v.status='done' GROUP BY c.id ORDER BY c.id",
+              "columns": [
+                "clinic_id",
+                "patients"
+              ],
+              "rows": [
+                [
+                  "C1",
+                  1
+                ],
+                [
+                  "C2",
+                  1
+                ],
+                [
+                  "C3",
+                  0
+                ]
+              ],
+              "ordered": true
+            }
+          }
+        },
+        {
+          "id": "regional-composite-key",
+          "family": "regional-composite-key",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按实体关系生成可核对的结果表",
+            "Produce a checkable result table from entity relationships"
+          ],
+          "prompt": [
+            "写一条SELECT，把每份工单连接到正确地区的部门名称。",
+            "Write one SELECT joining each ticket to the department name in its own region."
+          ],
+          "material": [
+            "SQLite表tickets(id TEXT PRIMARY KEY,region TEXT,dept INTEGER)：J1,north,1；J2,south,1；J3,north,2。departments(region TEXT,dept INTEGER,name TEXT)：north,1,N-Desk；south,1,S-Desk。部门键是(region,dept)，同名dept不跨地区唯一。保留无匹配工单，名称为NULL。输出ticket_id、dept_name，按ticket_id升序。",
+            "SQLite tickets(id TEXT PRIMARY KEY,region TEXT,dept INTEGER): J1,north,1; J2,south,1; J3,north,2. departments(region TEXT,dept INTEGER,name TEXT): north,1,N-Desk; south,1,S-Desk. The key is (region,dept), not dept alone across regions. Retain unmatched tickets with NULL names. Return ticket_id,dept_name ordered by ticket_id."
+          ],
+          "explanation": [
+            "两个键共同决定部门。仅按dept会把J1/J2各匹配两次；LEFT JOIN完整复合键得到N-Desk、S-Desk、NULL。",
+            "Both key fields identify the department. Joining only dept matches J1/J2 twice each; the complete composite-key LEFT JOIN yields N-Desk,S-Desk,NULL."
+          ],
+          "sourceIds": [
+            "pg-join",
+            "sqlite-agg"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "sql",
+          "scoring": {
+            "sql": {
+              "seed": "CREATE TABLE tickets(id TEXT PRIMARY KEY,region TEXT,dept INTEGER);CREATE TABLE departments(region TEXT,dept INTEGER,name TEXT);INSERT INTO tickets VALUES('J1','north',1),('J2','south',1),('J3','north',2);INSERT INTO departments VALUES('north',1,'N-Desk'),('south',1,'S-Desk');",
+              "query": "SELECT t.id AS ticket_id,d.name AS dept_name FROM tickets t LEFT JOIN departments d ON t.region=d.region AND t.dept=d.dept ORDER BY t.id",
+              "columns": [
+                "ticket_id",
+                "dept_name"
+              ],
+              "rows": [
+                [
+                  "J1",
+                  "N-Desk"
+                ],
+                [
+                  "J2",
+                  "S-Desk"
+                ],
+                [
+                  "J3",
+                  null
+                ]
+              ],
+              "ordered": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "career": "ai",
+      "skill": "split-leakage",
+      "bankVersion": "2026-11-28.1",
+      "title": [
+        "数据切分与泄漏",
+        "Splitting data and preventing leakage"
+      ],
+      "scope": [
+        "原创合成记录；检验离线切分与处理边界，不构成模型上线效果证明。",
+        "Original synthetic records assessing offline split and preprocessing boundaries, not deployed model performance."
+      ],
+      "sources": [
+        {
+          "id": "sklearn-leak",
+          "publisher": "scikit-learn",
+          "title": "Common pitfalls and data leakage",
+          "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+          "reviewedOn": "2026-11-28"
+        },
+        {
+          "id": "sklearn-cv",
+          "publisher": "scikit-learn",
+          "title": "Cross-validation and grouped data",
+          "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+          "reviewedOn": "2026-11-28"
+        }
+      ],
+      "items": [
+        {
+          "id": "dispatch-future-resolution",
+          "family": "dispatch-future-resolution",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按预测时点、实体和训练边界识别数据泄漏",
+            "Identify leakage across prediction time, entities and training boundaries"
+          ],
+          "prompt": [
+            "派单时预测是否会升级，哪个字段在此时不可使用？",
+            "When predicting escalation at dispatch time, which feature is unavailable then?"
+          ],
+          "material": [
+            "工单在09:00派单。可用记录：created_at=08:55、channel='web'、past_customer_tickets=3均在09:00前已写入；resolved_at=16:00是在解决后才生成。目标为本次工单是否升级。",
+            "A ticket is dispatched at 09:00. created_at=08:55, channel='web' and past_customer_tickets=3 were written before 09:00. resolved_at=16:00 is generated after resolution. The target is whether this ticket will escalate."
+          ],
+          "explanation": [
+            "resolved_at晚于预测时点，训练使用它会获得派单时没有的信息。其余字段按给定写入时间可用；还需另验采集稳定性。",
+            "resolved_at occurs after prediction, providing information unavailable at dispatch. The other fields are available under the stated write times; collection reliability remains a separate check."
+          ],
+          "sourceIds": [
+            "sklearn-leak"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "channel",
+                "channel"
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "resolved_at",
+                "resolved_at"
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "past_customer_tickets",
+                "past_customer_tickets"
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "unseen-households-split",
+          "family": "unseen-households-split",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按预测时点、实体和训练边界识别数据泄漏",
+            "Identify leakage across prediction time, entities and training boundaries"
+          ],
+          "prompt": [
+            "为估计对从未见过家庭的效果，应采用哪种切分？",
+            "Which split estimates performance on previously unseen households?"
+          ],
+          "material": [
+            "每个家庭有多条用电周记录。H1第1周与第2周高度相关；目标部署到全新家庭，不是预测已见家庭的下一周。",
+            "Each household has multiple weekly energy records. H1's weeks 1 and 2 are strongly related. Deployment targets new households, not next-week prediction for known households."
+          ],
+          "explanation": [
+            "目标是新家庭，家庭应作为切分组。同一家庭跨集合会把家庭特征泄入评估；分组不自动保证时间或类别平衡。",
+            "The intended population is new households, so split on household groups. Overlapping households can inflate evaluation; grouping alone does not guarantee temporal or class balance."
+          ],
+          "sourceIds": [
+            "sklearn-cv"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "随机逐行切分，让同一家庭跨训练与测试。",
+                "Randomly split rows, allowing households in both sets."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "按用电值排序后前半训练。",
+                "Sort by usage and train on the first half."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "按家庭ID分组，训练与测试家庭不重叠。",
+                "Split by household ID so households do not overlap."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "training-imputation-fit",
+          "family": "training-imputation-fit",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按预测时点、实体和训练边界识别数据泄漏",
+            "Identify leakage across prediction time, entities and training boundaries"
+          ],
+          "prompt": [
+            "交付应拟合的均值和测试缺失值的替代值。",
+            "Report the fitted mean and the replacement for the missing test value."
+          ],
+          "material": [
+            "规则：均值填补器只能从训练非缺失值拟合，随后相同变换用于测试。训练温度为4、8、缺失；测试为100、缺失。输入拟合均值与测试缺失填补值。",
+            "Rule: fit mean imputation on non-missing training values only, then transform test data with that fitted imputer. Training temperatures: 4,8,missing. Test: 100,missing. Enter fitted mean and the replacement for the missing test value."
+          ],
+          "explanation": [
+            "训练非缺失(4+8)/2=6。测试100不能进入拟合，测试缺失也填6；这只是处理边界核对，不代表模型性能良好。",
+            "The training mean is (4+8)/2=6. Test value 100 must not affect fitting; the missing test value is also replaced by 6. This checks preprocessing boundaries, not model quality."
+          ],
+          "sourceIds": [
+            "sklearn-leak"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "mean",
+              "label": [
+                "训练拟合均值",
+                "Fitted training mean"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "fill",
+              "label": [
+                "测试缺失填补值",
+                "Test missing replacement"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "mean": {
+                "numeric": 6,
+                "tolerance": 0
+              },
+              "fill": {
+                "numeric": 6,
+                "tolerance": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "feature-selection-before-folds",
+          "family": "feature-selection-before-folds",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按预测时点、实体和训练边界识别数据泄漏",
+            "Identify leakage across prediction time, entities and training boundaries"
+          ],
+          "prompt": [
+            "哪种流程修正能避免特征选择泄漏到交叉验证？",
+            "Which correction prevents feature-selection leakage in cross-validation?"
+          ],
+          "material": [
+            "分析先使用整个训练开发集的标签选出相关性最高的5个字段，再把同一开发集分成5折报告分数。最终测试集尚未打开。",
+            "An analyst uses labels from the entire development set to select its five most correlated features, then performs five-fold validation on that same set. The final test set is still unopened."
+          ],
+          "explanation": [
+            "折内验证标签已参与全开发集的选择，导致泄漏。应将选择器纳入每折训练流程；最终测试集独立保留。",
+            "Validation-fold labels already influenced the selection. Fit feature selection within each training fold, while retaining the independent final test."
+          ],
+          "sourceIds": [
+            "sklearn-leak"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "每一折只在该折训练部分拟合选择器，再变换该折验证部分。",
+                "Fit the selector within each fold's training partition, then transform that fold's validation partition."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "只把最终测试集封存就足够，折内无需调整。",
+                "Keeping the final test set sealed is sufficient; no fold-level change is needed."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "先把全部标签随机排序再选字段，照旧报告。",
+                "Shuffle all labels before selecting features and report as before."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "heldout-model-shopping",
+          "family": "heldout-model-shopping",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按预测时点、实体和训练边界识别数据泄漏",
+            "Identify leakage across prediction time, entities and training boundaries"
+          ],
+          "prompt": [
+            "当前测试集应该怎样对待，才能给最终结果一个更可信的检验？",
+            "How should this test set be treated to obtain a more credible final evaluation?"
+          ],
+          "material": [
+            "团队对同一测试集试了40次阈值并选最好的一次，测试标签每次都看。现在声称这个最高分是未参与选择的独立测试结果。另有一批从未查看标签的新时间段数据。",
+            "The team tried 40 thresholds against the same test labels and kept the best. They call that maximum an independent test score. Another later-period dataset has never had its labels inspected."
+          ],
+          "explanation": [
+            "反复根据测试标签选择阈值会使用测试信息。原分数可作开发记录，不能冒称未参与选择的最终检验。",
+            "Repeated threshold selection uses information from test labels. The old score can remain a development result but not an untouched final evaluation."
+          ],
+          "sourceIds": [
+            "sklearn-leak",
+            "sklearn-cv"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "继续称原测试独立，只报告最高一次。",
+                "Keep calling the original test independent and report only the maximum."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "原测试已参与调参；固定方案后，在未查看的新时间段上评估并披露开发过程。",
+                "Treat the old test as used for tuning; fix the design and evaluate on the untouched period, disclosing the process."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "删掉较差的39次记录，独立性就恢复了。",
+                "Delete the other 39 runs to restore independence."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "duplicate-image-across-splits",
+          "family": "duplicate-image-across-splits",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按预测时点、实体和训练边界识别数据泄漏",
+            "Identify leakage across prediction time, entities and training boundaries"
+          ],
+          "prompt": [
+            "先处理什么，才适合检验新图片的识别效果？",
+            "What should be fixed before assessing recognition on new images?"
+          ],
+          "material": [
+            "文件I1和I9是同一原图的压缩副本，内容hash归入同一source_id。逐文件随机切分后I1在训练、I9在测试。部署目标是识别此前未见原图。",
+            "I1 and I9 are compressed copies of the same source image and share source_id. File-level random splitting places I1 in training and I9 in test. Deployment targets previously unseen source images."
+          ],
+          "explanation": [
+            "文件不同不等于独立样本。按共同来源分组防止近重复跨集；新的压缩参数不会创造未见原图。",
+            "Different files are not necessarily independent examples. Group common sources to keep near duplicates together; changed compression does not create an unseen original image."
+          ],
+          "sourceIds": [
+            "sklearn-cv"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "把测试文件名改掉即可。",
+                "Rename the test file."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "只比较文件大小，不管source_id。",
+                "Compare file sizes and ignore source_id."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "先按source_id归组，整个原图家族只进入一个集合。",
+                "Group by source_id and keep each source-image family in one set."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "cutoff-row-eligibility",
+          "family": "cutoff-row-eligibility",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按预测时点、实体和训练边界识别数据泄漏",
+            "Identify leakage across prediction time, entities and training boundaries"
+          ],
+          "prompt": [
+            "按明示时点规则列出可进入训练的记录，并单列不能进入者。",
+            "List training-eligible records under the stated timing rules and those excluded."
+          ],
+          "material": [
+            "用于预测次日设备停机。训练截止11月20日00:00，要求prediction_at早于截止，且label_ready_at不晚于截止。Q1：11月18日08:00/11月19日12:00；Q2：11月19日09:00/11月21日10:00；Q3：11月20日08:00/11月21日09:00；Q4：11月17日08:00/11月18日09:00。每对时间依次为prediction_at/label_ready_at，时区均UTC。ID升序用英文逗号分隔。",
+            "Predict next-day equipment downtime. Training cutoff is November 20 00:00 UTC: prediction_at must be earlier and label_ready_at no later than cutoff. Q1: Nov18 08:00 / Nov19 12:00; Q2: Nov19 09:00 / Nov21 10:00; Q3: Nov20 08:00 / Nov21 09:00; Q4: Nov17 08:00 / Nov18 09:00. Each pair is prediction_at/label_ready_at. Enter IDs in ascending order, comma-separated."
+          ],
+          "explanation": [
+            "Q1/Q4的预测与标签都满足截止；Q2虽预测早，但标签未到；Q3预测本身已晚于截止。不能用后来可见的标签改写当时训练快照。",
+            "Q1/Q4 satisfy both conditions. Q2's prediction is early but its label is late; Q3's prediction is also after cutoff. Later labels must not rewrite the historical training snapshot."
+          ],
+          "sourceIds": [
+            "sklearn-leak"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "train",
+              "label": [
+                "可进入训练的ID",
+                "Training-eligible IDs"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "exclude",
+              "label": [
+                "排除的ID",
+                "Excluded IDs"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "train": {
+                "accepted": [
+                  "Q1,Q4"
+                ]
+              },
+              "exclude": {
+                "accepted": [
+                  "Q2,Q3"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "group-assignment-manifest",
+          "family": "group-assignment-manifest",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按预测时点、实体和训练边界识别数据泄漏",
+            "Identify leakage across prediction time, entities and training boundaries"
+          ],
+          "prompt": [
+            "按指定客户切分交付行ID清单，并核对实体交集数。",
+            "Produce row-ID manifests for the assigned customer split and count entity overlap."
+          ],
+          "material": [
+            "目标是新客户效果。记录：R1客户A、R2客户B、R3客户A、R4客户C、R5客户B、R6客户D。分组清单已固定：训练客户A/C，测试客户B/D。要求行按ID升序、英文逗号分隔；交集数按不同客户计。",
+            "Target performance on new customers. Rows: R1 customer A, R2 B, R3 A, R4 C, R5 B, R6 D. Fixed group manifest: train customers A/C, test customers B/D. Return ascending row IDs, comma-separated; overlap counts distinct customers."
+          ],
+          "explanation": [
+            "训练R1/R3/R4，测试R2/R5/R6，客户交集0。这证明给定分配满足实体边界，尚未证明样本有代表性或模型能泛化。",
+            "Train rows are R1/R3/R4; test rows are R2/R5/R6, with zero customer overlap. This establishes the supplied entity boundary, not representativeness or generalization."
+          ],
+          "sourceIds": [
+            "sklearn-cv"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "train",
+              "label": [
+                "训练行ID",
+                "Training row IDs"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "test",
+              "label": [
+                "测试行ID",
+                "Test row IDs"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "overlap",
+              "label": [
+                "跨集客户交集数",
+                "Cross-set customer overlap"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "train": {
+                "accepted": [
+                  "R1,R3,R4"
+                ]
+              },
+              "test": {
+                "accepted": [
+                  "R2,R5,R6"
+                ]
+              },
+              "overlap": {
+                "numeric": 0,
+                "tolerance": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "fit-transform-manifest",
+          "family": "fit-transform-manifest",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按预测时点、实体和训练边界识别数据泄漏",
+            "Identify leakage across prediction time, entities and training boundaries"
+          ],
+          "prompt": [
+            "用冻结训练均值做中心化，交付新样本变换值和拟合清单。",
+            "Center new samples using the frozen training mean, returning transformed values and the fit manifest."
+          ],
+          "material": [
+            "规则仅做x减训练均值。训练行T1 x=2、T2 x=6、T3 x=10；待评估行E1 x=14、E2 x=0。不重新拟合，不除标准差。输入训练均值、E1/E2变换值，以及拟合行ID（英文逗号、升序）。",
+            "The transform is x minus the training mean only. Training rows: T1 x=2,T2 x=6,T3 x=10. Evaluation rows: E1 x=14,E2 x=0. Do not refit or divide by standard deviation. Enter training mean, transformed E1/E2 and fitted row IDs in ascending order, comma-separated."
+          ],
+          "explanation": [
+            "训练均值(2+6+10)/3=6；E1=14-6=8，E2=0-6=-6。评估行不参与拟合；这份清单能让同伴复核处理器来源。",
+            "The fitted mean is (2+6+10)/3=6; E1 becomes 8 and E2 -6. Evaluation rows do not enter fitting; the manifest makes the transform's origin checkable."
+          ],
+          "sourceIds": [
+            "sklearn-leak"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "mean",
+              "label": [
+                "训练均值",
+                "Training mean"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "e-one",
+              "label": [
+                "E1变换值",
+                "Transformed E1"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "e-two",
+              "label": [
+                "E2变换值",
+                "Transformed E2"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "fit",
+              "label": [
+                "拟合行ID",
+                "Fitted row IDs"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "mean": {
+                "numeric": 6,
+                "tolerance": 0
+              },
+              "e-one": {
+                "numeric": 8,
+                "tolerance": 0
+              },
+              "e-two": {
+                "numeric": -6,
+                "tolerance": 0
+              },
+              "fit": {
+                "accepted": [
+                  "T1,T2,T3"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "career": "security",
+      "skill": "authorization",
+      "bankVersion": "2026-11-28.1",
+      "title": [
+        "对象授权",
+        "Object authorization"
+      ],
+      "scope": [
+        "原创合成权限契约；核对允许/拒绝矩阵，不声称已验证生产系统或取得测试授权。",
+        "Original synthetic access contracts assessing allow/deny matrices, not production control verification or permission to test."
+      ],
+      "sources": [
+        {
+          "id": "owasp-auth",
+          "publisher": "OWASP",
+          "title": "Authorization Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+          "reviewedOn": "2026-11-28"
+        }
+      ],
+      "items": [
+        {
+          "id": "shared-view-not-edit",
+          "family": "shared-view-not-edit",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "根据可信主体、对象、动作和有效授权作访问判断",
+            "Decide access from trusted subject, object, action and effective grants"
+          ],
+          "prompt": [
+            "按此契约，哪组请求应被允许？",
+            "Which request set is allowed by this contract?"
+          ],
+          "material": [
+            "可信会话用户U1拥有文档F1；F2归U2，U2向U1授予read但未授予edit。契约：拥有者可read/edit；共享只允许明确列出的动作；没有其他角色。",
+            "Trusted-session user U1 owns F1. F2 belongs to U2, who grants U1 read but not edit. Owners may read/edit; sharing permits only explicitly listed actions. No other roles apply."
+          ],
+          "explanation": [
+            "授权细化到对象与动作。共享read不自动授予edit；登录只证明身份，不替代动作授权。",
+            "Authorization is object- and action-specific. A read grant does not imply edit; authentication alone does not authorize an action."
+          ],
+          "sourceIds": [
+            "owasp-auth"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "U1 read F1、U1 read F2；拒绝U1 edit F2。",
+                "Allow U1 read F1 and read F2; deny edit F2."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "U1能read F2，所以也能edit F2。",
+                "Reading F2 also permits editing it."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "只要已登录，F1/F2所有动作都允许。",
+                "Any logged-in user may perform every action on F1/F2."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "same-role-different-tenant",
+          "family": "same-role-different-tenant",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "根据可信主体、对象、动作和有效授权作访问判断",
+            "Decide access from trusted subject, object, action and effective grants"
+          ],
+          "prompt": [
+            "租户B的管理员读取租户A的工单，应怎样处理？",
+            "How should tenant B's administrator reading tenant A's ticket be handled?"
+          ],
+          "material": [
+            "工单按(tenant_id,ticket_id)归属。可信会话为tenant B、role admin。契约中admin只管理自己的租户；没有跨租户支持角色，也没有共享。请求tenant A/ticket 8。",
+            "Tickets belong to (tenant_id,ticket_id). The trusted session is tenant B, role admin. This admin role manages only its own tenant; there is no cross-tenant support role or sharing. Request: tenant A/ticket 8."
+          ],
+          "explanation": [
+            "角色名称相同不扩大作用域。可信租户和对象归属必须一起检查，不能只靠同名ID或admin字符串。",
+            "A role name does not enlarge its scope. Check trusted tenant and object ownership together, not just the numeric ID or admin string."
+          ],
+          "sourceIds": [
+            "owasp-auth"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "允许，因为admin全局有效。",
+                "Allow because admin is global."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "拒绝，admin作用域不包含tenant A。",
+                "Deny because this admin scope excludes tenant A."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "忽略tenant，只按ticket_id查到就返回。",
+                "Ignore tenant and return whichever ticket_id matches."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "unknown-operation-default",
+          "family": "unknown-operation-default",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "根据可信主体、对象、动作和有效授权作访问判断",
+            "Decide access from trusted subject, object, action and effective grants"
+          ],
+          "prompt": [
+            "新加入的archive操作没有配置任何授权规则，应默认怎样处理？",
+            "What should happen by default to a new archive operation with no authorization rule?"
+          ],
+          "material": [
+            "文档系统只定义read/edit规则。路由新增POST /archive，尚未列明谁能调用。契约采用默认拒绝；未授权的操作不得执行。",
+            "The document system defines read/edit rules only. A new POST /archive route has no specified permitted callers. The contract is deny by default: an operation without authorization must not run."
+          ],
+          "explanation": [
+            "未配置不能被解释为允许。归档改变状态，其授权也不能由read推导。",
+            "Missing configuration is not permission. Archiving changes state and cannot inherit authorization merely from read access."
+          ],
+          "sourceIds": [
+            "owasp-auth"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "所有已登录者允许，等以后补规则。",
+                "Allow all logged-in users until rules are added."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "复用read权限，因为能读就能归档。",
+                "Reuse read permission, as reading implies archiving."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "先拒绝；配置并验证明确动作授权后开放。",
+                "Deny until explicit action authorization is configured and verified."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "list-filter-single-endpoint",
+          "family": "list-filter-single-endpoint",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "根据可信主体、对象、动作和有效授权作访问判断",
+            "Decide access from trusted subject, object, action and effective grants"
+          ],
+          "prompt": [
+            "应优先补哪项验证来核实此修复？",
+            "Which verification should be added first to check this repair?"
+          ],
+          "material": [
+            "修复只在GET /files列表中按owner筛选。用户U3看不到F9链接，但GET /files/F9仍仅检查登录。F9属于U4、未共享，当前未提供直接访问测试记录。",
+            "A repair filters GET /files by owner. U3 cannot see a link to F9, but GET /files/F9 still checks login only. F9 belongs to U4 with no sharing, and no direct-access test evidence is supplied."
+          ],
+          "explanation": [
+            "列表过滤不能证明详情端点已授权。可猜测性与授权是不同问题，关键证据是未共享对象请求被服务端拒绝。",
+            "List filtering does not authorize the detail endpoint. Unpredictable IDs are distinct from access control; the needed evidence is server rejection of an unshared object request."
+          ],
+          "sourceIds": [
+            "owasp-auth"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "只截列表无F9的图就宣布修复完成。",
+                "A screenshot without F9 completes verification."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "以U3直接请求F9，验证服务端拒绝且不返回正文；再补同类端点。",
+                "Request F9 directly as U3 and verify server denial without content, then cover equivalent endpoints."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "把F9改成更长的随机ID，取消授权检查。",
+                "Use a longer random ID and remove authorization checks."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "client-owner-forged",
+          "family": "client-owner-forged",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "根据可信主体、对象、动作和有效授权作访问判断",
+            "Decide access from trusted subject, object, action and effective grants"
+          ],
+          "prompt": [
+            "哪个服务端取值方式能保留正确的授权边界？",
+            "Which server-side value source preserves the authorization boundary?"
+          ],
+          "material": [
+            "更新请求包含file_id=F5和owner_id=U7；可信会话subject=U6。数据库里F5真实归U7，未共享。当前代码直接用请求owner_id判断用户“属于拥有者”。",
+            "An update request supplies file_id=F5 and owner_id=U7; the trusted session subject is U6. F5 actually belongs to U7 in the database and is unshared. Current code uses the requested owner_id to treat the caller as owner."
+          ],
+          "explanation": [
+            "客户端可选择输入，不能选择自己的可信身份。应比较服务端可信主体与对象归属；本例U6没有F5更新授权。",
+            "The client controls inputs, not its trusted identity. Compare the trusted subject with object ownership; U6 has no update grant for F5."
+          ],
+          "sourceIds": [
+            "owasp-auth"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "从可信会话取U6，从真实对象取U7，按契约比较后拒绝。",
+                "Use U6 from the trusted session and U7 from the actual object, then deny under the contract."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "只要owner_id格式合法就信任U7。",
+                "Trust U7 if owner_id has valid syntax."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "先允许更新，再让用户确认是否越权。",
+                "Allow the update and ask later whether it was unauthorized."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "revoked-grant-cache",
+          "family": "revoked-grant-cache",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "根据可信主体、对象、动作和有效授权作访问判断",
+            "Decide access from trusted subject, object, action and effective grants"
+          ],
+          "prompt": [
+            "哪项验收能发现撤权后旧缓存仍放行的问题？",
+            "Which acceptance check detects stale-cache access after revocation?"
+          ],
+          "material": [
+            "授权缓存G1允许U1读取报告R1。12:00撤销该授权，契约规定撤权成功后的下一次请求应拒绝。页面隐藏了报告入口，缓存是否失效未知。",
+            "Cached grant G1 permits U1 to read R1. It is revoked at 12:00. The contract requires denial on the next request after successful revocation. The page hides the report link, but cache invalidation is unknown."
+          ],
+          "explanation": [
+            "撤权后必须按声明时效检验真实请求。隐藏入口或撤权前成功都不能覆盖旧缓存；具体缓存修复仍需系统实现与执行证据。",
+            "Test an actual request after revocation according to the stated timing contract. Hiding links or pre-revocation success does not cover stale caches; repairing it still requires implementation and execution evidence."
+          ],
+          "sourceIds": [
+            "owasp-auth"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "只测试撤权前U1能读取。",
+                "Test only that U1 could read before revocation."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "关闭标签页，认为缓存自然失效。",
+                "Close the tab and assume the cache expires."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "撤权确认后用原会话直接请求R1，核对拒绝且无正文，再检查缓存版本/失效。",
+                "After revocation is confirmed, request R1 using the existing session, verify denial without content and inspect cache version/invalidation."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "document-action-matrix",
+          "family": "document-action-matrix",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "根据可信主体、对象、动作和有效授权作访问判断",
+            "Decide access from trusted subject, object, action and effective grants"
+          ],
+          "prompt": [
+            "按请求顺序填写允许或拒绝，交付四格访问矩阵。",
+            "Complete the four-cell access matrix in request order with allow or deny."
+          ],
+          "material": [
+            "契约：文档owner可read/edit；有效共享仅read；不允许delete。可信用户A拥有D1，用户B拥有D2，D2只共享read给A。请求：r1 A read D1；r2 A edit D2；r3 A read D2；r4 A delete D1。每格填写allow/deny或允许/拒绝。",
+            "Contract: an owner may read/edit; a valid shared grant allows read only; delete is not permitted. Trusted user A owns D1. B owns D2 and grants A read only. Requests: r1 A read D1; r2 A edit D2; r3 A read D2; r4 A delete D1. Enter allow/deny in each cell."
+          ],
+          "explanation": [
+            "顺序为允许、拒绝、允许、拒绝。拥有者也只能执行契约列明的read/edit，不能从拥有关系推导delete。",
+            "The outcomes are allow,deny,allow,deny. Even an owner is limited to the specified read/edit actions; ownership does not imply delete under this contract."
+          ],
+          "sourceIds": [
+            "owasp-auth"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "r1",
+              "label": [
+                "r1结果",
+                "r1 outcome"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "r2",
+              "label": [
+                "r2结果",
+                "r2 outcome"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "r3",
+              "label": [
+                "r3结果",
+                "r3 outcome"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "r4",
+              "label": [
+                "r4结果",
+                "r4 outcome"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "r1": {
+                "accepted": [
+                  "allow",
+                  "允许"
+                ]
+              },
+              "r2": {
+                "accepted": [
+                  "deny",
+                  "拒绝"
+                ]
+              },
+              "r3": {
+                "accepted": [
+                  "allow",
+                  "允许"
+                ]
+              },
+              "r4": {
+                "accepted": [
+                  "deny",
+                  "拒绝"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "tenant-key-access-matrix",
+          "family": "tenant-key-access-matrix",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "根据可信主体、对象、动作和有效授权作访问判断",
+            "Decide access from trusted subject, object, action and effective grants"
+          ],
+          "prompt": [
+            "按完整租户键交付访问结果，不能只比较相同编号。",
+            "Return access outcomes using the complete tenant key, not the shared number alone."
+          ],
+          "material": [
+            "契约：租户内member仅可read自己工单；租户内admin可read该租户所有工单；均无跨租户权限。对象(TA,8)归TA的M1；对象(TB,8)归TB的M2。可信请求：r1 TA/member/M1读(TA,8)；r2 TA/member/M1读(TB,8)；r3 TB/admin/A2读(TB,8)；r4 TB/admin/A2读(TA,8)。",
+            "Contract: a tenant member may read own tickets; a tenant admin may read all tickets in that tenant; neither has cross-tenant authority. (TA,8) belongs to TA/M1; (TB,8) belongs to TB/M2. Trusted requests: r1 TA/member/M1 reads(TA,8); r2 TA/member/M1 reads(TB,8); r3 TB/admin/A2 reads(TB,8); r4 TB/admin/A2 reads(TA,8)."
+          ],
+          "explanation": [
+            "r1/r3允许，r2/r4拒绝。工单键必须带tenant，管理员作用域也受tenant限制；这份矩阵是预期，不是已运行测试。",
+            "Allow r1/r3 and deny r2/r4. Ticket identity includes tenant, and admin scope remains tenant-bound. This matrix is an expected result, not an executed test."
+          ],
+          "sourceIds": [
+            "owasp-auth"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "r1",
+              "label": [
+                "r1：本租户本人",
+                "r1: own ticket in own tenant"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "r2",
+              "label": [
+                "r2：跨租户同编号",
+                "r2: same ID across tenants"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "r3",
+              "label": [
+                "r3：本租户管理员",
+                "r3: admin in own tenant"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "r4",
+              "label": [
+                "r4：管理员跨租户",
+                "r4: admin across tenants"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "r1": {
+                "accepted": [
+                  "allow",
+                  "允许"
+                ]
+              },
+              "r2": {
+                "accepted": [
+                  "deny",
+                  "拒绝"
+                ]
+              },
+              "r3": {
+                "accepted": [
+                  "allow",
+                  "允许"
+                ]
+              },
+              "r4": {
+                "accepted": [
+                  "deny",
+                  "拒绝"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "temporary-grant-boundaries",
+          "family": "temporary-grant-boundaries",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "根据可信主体、对象、动作和有效授权作访问判断",
+            "Decide access from trusted subject, object, action and effective grants"
+          ],
+          "prompt": [
+            "按时间与动作边界完成授权矩阵。",
+            "Complete the authorization matrix at the time and action boundaries."
+          ],
+          "material": [
+            "临时授权：可信外部审阅者R可在UTC [10:00,11:00)内read包P，仅限staging；无其他授权。请求：r1 10:00 staging read P；r2 11:00 staging read P；r3 10:30 production read P；r4 10:30 staging edit P。区间左闭右开，每项填allow/deny。",
+            "Temporary grant: trusted reviewer R may read package P in staging during UTC [10:00,11:00), with no other grants. Requests: r1 10:00 staging read P; r2 11:00 staging read P; r3 10:30 production read P; r4 10:30 staging edit P. The interval includes its start and excludes its end. Enter allow/deny."
+          ],
+          "explanation": [
+            "只有r1同时满足主体、对象、环境、动作与有效期。11:00已到右开端点；环境和动作不能由同一对象授权自动扩展。",
+            "Only r1 satisfies subject, object, environment, action and validity period. At 11:00 the exclusive end has been reached; object access does not extend the environment or action."
+          ],
+          "sourceIds": [
+            "owasp-auth"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "r1",
+              "label": [
+                "r1：起点读",
+                "r1: read at start"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "r2",
+              "label": [
+                "r2：终点读",
+                "r2: read at end"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "r3",
+              "label": [
+                "r3：生产环境",
+                "r3: production"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "r4",
+              "label": [
+                "r4：编辑动作",
+                "r4: edit action"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "r1": {
+                "accepted": [
+                  "allow",
+                  "允许"
+                ]
+              },
+              "r2": {
+                "accepted": [
+                  "deny",
+                  "拒绝"
+                ]
+              },
+              "r3": {
+                "accepted": [
+                  "deny",
+                  "拒绝"
+                ]
+              },
+              "r4": {
+                "accepted": [
+                  "deny",
+                  "拒绝"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "career": "ops",
+      "skill": "signal-triage",
+      "bankVersion": "2026-11-28.1",
+      "title": [
+        "服务信号排查",
+        "Service-signal triage"
+      ],
+      "scope": [
+        "原创合成计数与日志；仅检验题内信号判断及规则结果，不把相关性称为根因或已恢复。",
+        "Original synthetic counts and logs assessing signal judgments and rule outcomes, not proven root cause or recovery."
+      ],
+      "sources": [
+        {
+          "id": "sre-monitor",
+          "publisher": "Google SRE",
+          "title": "Monitoring distributed systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "reviewedOn": "2026-11-28"
+        }
+      ],
+      "items": [
+        {
+          "id": "error-hidden-by-latency",
+          "family": "error-hidden-by-latency",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "把服务信号与用户影响、窗口和计数证据一起核对",
+            "Check service signals against user impact, windows and counts"
+          ],
+          "prompt": [
+            "对这次变化，哪个结论有当前证据支持？",
+            "Which conclusion is supported by the supplied change?"
+          ],
+          "material": [
+            "同一路径、同一分钟：昨天1000请求、5失败；今天1000请求、80失败。成功请求p95延迟都为180ms；今天失败请求多数立即返回错误。CPU正常。",
+            "Same path and one-minute window: yesterday 1,000 requests with 5 failures; today 1,000 with 80 failures. Successful-request p95 stays 180ms; most failures return immediately. CPU is normal."
+          ],
+          "explanation": [
+            "失败从5/1000到80/1000。快失败不会抬高成功请求延迟，但用户仍未完成请求。根因需要路径和错误证据。",
+            "Failures rise from 5/1,000 to 80/1,000. Fast failures do not raise successful-request latency, yet users fail to complete work. Root cause still requires path and error evidence."
+          ],
+          "sourceIds": [
+            "sre-monitor"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "延迟没变，用户体验没有退化。",
+                "Latency is unchanged, so user experience has not worsened."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "失败率从0.5%升到8%，需排查失败请求；正常成功延迟不能抵消。",
+                "Failure rate rose from 0.5% to 8%; investigate failures despite normal successful-request latency."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "CPU正常可证明不是服务问题。",
+                "Normal CPU proves this is not a service problem."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "queue-saturation-with-idle-cpu",
+          "family": "queue-saturation-with-idle-cpu",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "把服务信号与用户影响、窗口和计数证据一起核对",
+            "Check service signals against user impact, windows and counts"
+          ],
+          "prompt": [
+            "哪项后续检查最贴近当前饱和线索？",
+            "Which next check best follows the supplied saturation evidence?"
+          ],
+          "material": [
+            "图片处理服务CPU仅20%，但队列从40增到400，最老任务等待从1s增到50s，用户上传完成时间变慢。尚未提供worker数、存储耗时或下游限流记录。",
+            "An image service has 20% CPU, but its queue grows from 40 to 400 and oldest-job wait from 1s to 50s. User uploads complete slowly. Worker count, storage latency and downstream throttling are not supplied."
+          ],
+          "explanation": [
+            "队列与等待是饱和及用户影响线索；低CPU不排除受限worker或下游等待。数据不足以确定是哪一种原因。",
+            "Queue and wait growth indicate saturation and user impact. Low CPU does not rule out worker limits or downstream waits; the data does not identify which cause applies."
+          ],
+          "sourceIds": [
+            "sre-monitor"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "检查worker吞吐、排队与下游等待，把低CPU和队列饱和同时解释。",
+                "Inspect worker throughput, queuing and downstream waits, accounting for both low CPU and queue saturation."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "只因CPU低就关闭告警。",
+                "Close the alert solely because CPU is low."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "现有数据已经证明CPU过热是根因。",
+                "The data already proves CPU overheating as root cause."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "traffic-loss-not-recovery",
+          "family": "traffic-loss-not-recovery",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "把服务信号与用户影响、窗口和计数证据一起核对",
+            "Check service signals against user impact, windows and counts"
+          ],
+          "prompt": [
+            "错误数下降后，怎样解释服务状态最合理？",
+            "How should service state be interpreted after error counts fall?"
+          ],
+          "material": [
+            "一分钟流量从2000降到100，失败从100降到20；错误计数下降。入口访问量同期下降，但原因未知；成功率和用户入口仍需核对。",
+            "One-minute traffic drops from 2,000 to 100; failures fall from 100 to 20. Error counts decline. Entrance traffic also falls for an unknown reason; success rate and user entry paths need checking."
+          ],
+          "explanation": [
+            "100/2000=5%，20/100=20%。减少的分母会隐藏退化；入口流量下降还可能是需求变化或到达失败，需额外证据。",
+            "100/2,000=5%, while 20/100=20%. A shrinking denominator can hide deterioration; reduced entry traffic may reflect demand or failed access and needs additional evidence."
+          ],
+          "sourceIds": [
+            "sre-monitor"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "失败计数少了，所以一定恢复。",
+                "Fewer errors prove recovery."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "流量少了，20个失败可以忽略。",
+                "Low traffic makes 20 failures irrelevant."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "失败率实际从5%到20%；核查入口与流量变化，不能仅凭错误数宣布恢复。",
+                "Failure rate rose from 5% to 20%; inspect entry and traffic changes rather than declaring recovery from counts alone."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "route-weighted-error-rate",
+          "family": "route-weighted-error-rate",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "把服务信号与用户影响、窗口和计数证据一起核对",
+            "Check service signals against user impact, windows and counts"
+          ],
+          "prompt": [
+            "修正简单平均路径百分比得到的服务错误率。",
+            "Correct a service error rate obtained by averaging route percentages."
+          ],
+          "material": [
+            "同一5分钟、不重叠请求：路径A 4000请求/40失败，路径B 100请求/20失败。简报平均1%和20%为10.5%。服务指标定义为所有请求的失败比例。输入总请求、总失败和正确百分数（不写%）。",
+            "Same five-minute window, disjoint requests: route A has 4,000 requests/40 failures; route B has 100/20. A brief averages 1% and 20% as 10.5%. The service measure is failures among all requests. Enter total requests, total failures and the correct percentage without %."
+          ],
+          "explanation": [
+            "汇总为60/4100≈1.4634%，不是10.5%。总体比例并不消除路径B的20%局部影响，应同时保留路径视图。",
+            "Aggregate to 60/4,100, about 1.4634%, not 10.5%. The overall rate does not erase route B's local 20% impact; retain route-level views."
+          ],
+          "sourceIds": [
+            "sre-monitor"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "requests",
+              "label": [
+                "总请求数",
+                "Total requests"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "failures",
+              "label": [
+                "总失败数",
+                "Total failures"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "rate",
+              "label": [
+                "正确百分数",
+                "Correct percentage"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "requests": {
+                "numeric": 4100,
+                "tolerance": 0
+              },
+              "failures": {
+                "numeric": 60,
+                "tolerance": 0
+              },
+              "rate": {
+                "numeric": 1.4634146341463414,
+                "tolerance": 0.001
+              }
+            }
+          }
+        },
+        {
+          "id": "counter-reset-difference",
+          "family": "counter-reset-difference",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "把服务信号与用户影响、窗口和计数证据一起核对",
+            "Check service signals against user impact, windows and counts"
+          ],
+          "prompt": [
+            "针对负数“失败增量”，应该怎样修正排查？",
+            "How should triage handle the negative failure increment?"
+          ],
+          "material": [
+            "单实例累计failure_total采样：10:00=900；10:01=3。10:00:30实例重启，计数器重置。简报直接3-900=-897，认为错误减少897次。未给重启前最后一次采样。",
+            "One instance's cumulative failure_total is 900 at 10:00 and 3 at 10:01. It restarts and resets at 10:00:30. A brief reports 3-900=-897 as 897 fewer errors. No final pre-restart sample is supplied."
+          ],
+          "explanation": [
+            "累计计数器发生重置，两个端点不能直接相减。重置后可见3次，不足以恢复重置前未采样失败；应标识未知并检查采集方法。",
+            "The counter reset makes simple subtraction invalid. Three failures are visible after reset, but unsampled failures before it cannot be reconstructed; mark the gap and inspect collection."
+          ],
+          "sourceIds": [
+            "sre-monitor"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "负增量证明没有失败，可以置0并宣称完整计数。",
+                "A negative delta proves no failures; set it to zero and call the count complete."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "识别重置，使用按实例处理重置的增量/速率；缺失重启前区间不能凭空补全。",
+                "Handle the per-instance reset in increments/rates; do not invent the missing pre-restart interval."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "对-897取绝对值即可得到真实失败数。",
+                "Taking the absolute value gives the true failure count."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "mixed-window-rate",
+          "family": "mixed-window-rate",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "把服务信号与用户影响、窗口和计数证据一起核对",
+            "Check service signals against user impact, windows and counts"
+          ],
+          "prompt": [
+            "应先修正什么，才可以比较这两个错误率？",
+            "What must be fixed before comparing these error rates?"
+          ],
+          "material": [
+            "看板A把最近5分钟失败50次除以最近1分钟请求200次，展示25%。看板B按同一最近5分钟统计1000请求、50失败，展示5%。失败与请求范围、路径一致，只有窗口不同。",
+            "Dashboard A divides 50 failures from the last five minutes by 200 requests from the last minute, showing 25%. B uses 1,000 requests and 50 failures over the same five minutes, showing 5%. Scope and paths match; windows differ."
+          ],
+          "explanation": [
+            "25%混合了不同暴露时长。统一窗口后本例5%，还应保留短窗口趋势，而不能把窗口不一致当真实退化。",
+            "The 25% mixes different exposure durations. The supplied aligned rate is 5%; short-window trends can remain separate rather than treating a mismatch as actual degradation."
+          ],
+          "sourceIds": [
+            "sre-monitor"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "选择更大的25%，因为更保守即更准确。",
+                "Choose the larger 25%, as conservative means accurate."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "取25%与5%的平均15%。",
+                "Average them to 15%."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "把分子分母对齐到同一窗口；在给定5分钟里使用50/1000。",
+                "Align numerator and denominator windows; for the supplied five minutes, use 50/1,000."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "sustained-route-gate",
+          "family": "sustained-route-gate",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "把服务信号与用户影响、窗口和计数证据一起核对",
+            "Check service signals against user impact, windows and counts"
+          ],
+          "prompt": [
+            "按声明规则交付触发时点和该点错误率。",
+            "Apply the stated rule and report firing time and rate."
+          ],
+          "material": [
+            "同一路径每分钟一格。门槛：每格请求≥500且错误率>3%，连续两格满足才触发；缺任一条件即清零连续计数。m1=600请求/6失败；m2=600/24；m3=600/30；m4=100/10；m5=600/24。输入首次触发格（如m2）与该格百分数。",
+            "One route, one-minute buckets. A bucket qualifies only with requests >=500 and failure rate >3%; two consecutive qualifying buckets trigger. Any unmet condition resets the streak. m1=600 requests/6 failures; m2=600/24; m3=600/30; m4=100/10; m5=600/24. Enter first firing bucket (e.g. m2) and its percentage."
+          ],
+          "explanation": [
+            "m2为4%、m3为5%，连续两格，首次m3。m4虽10%却请求不足并重置；阈值与持续条件只是题内规则，不保证生产告警最优。",
+            "m2 is 4% and m3 5%, giving the first two-bucket streak at m3. m4 is 10% but below the traffic gate and resets it. This is the stated rule, not an optimized production alert."
+          ],
+          "sourceIds": [
+            "sre-monitor"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "first",
+              "label": [
+                "首次触发格",
+                "First firing bucket"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "rate",
+              "label": [
+                "触发格错误百分数",
+                "Failure percentage in that bucket"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "first": {
+                "accepted": [
+                  "m3"
+                ]
+              },
+              "rate": {
+                "numeric": 5,
+                "tolerance": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "latency-event-budget",
+          "family": "latency-event-budget",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "把服务信号与用户影响、窗口和计数证据一起核对",
+            "Check service signals against user impact, windows and counts"
+          ],
+          "prompt": [
+            "根据原始分桶计数判断哪个路径违反延迟契约。",
+            "Use bucket counts to identify the path violating the latency contract."
+          ],
+          "material": [
+            "契约：每路径同一10分钟内至少95%的请求耗时≤300ms；仅请求≥1000才作本题判定。A：≤300ms有1900，>300ms有100；B：≤300ms有940，>300ms有60；C：≤300ms有90，>300ms有10。输入A达标百分数、B达标百分数和唯一违反且样本达门槛的路径ID。",
+            "Contract: at least 95% of each route's requests in the same ten minutes must take <=300ms. Assess only routes with >=1,000 requests. A: 1,900 <=300ms,100 >300ms; B: 940/60; C: 90/10. Enter A's compliant percentage, B's percentage and the only violating route with sufficient traffic."
+          ],
+          "explanation": [
+            "A=1900/2000=95%达标；B=940/1000=94%违反。C只有100请求，按本题契约暂不判定，不能把它称为已验证健康。",
+            "A is 1,900/2,000=95% and complies; B is 940/1,000=94% and violates. C has only 100 requests and is unassessed under this contract, not verified healthy."
+          ],
+          "sourceIds": [
+            "sre-monitor"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "a",
+              "label": [
+                "A达标百分数",
+                "A compliant percentage"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "b",
+              "label": [
+                "B达标百分数",
+                "B compliant percentage"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "route",
+              "label": [
+                "违反且满足量门槛的路径",
+                "Violating route with sufficient traffic"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "a": {
+                "numeric": 95,
+                "tolerance": 0
+              },
+              "b": {
+                "numeric": 94,
+                "tolerance": 0
+              },
+              "route": {
+                "accepted": [
+                  "B"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "probe-business-scope",
+          "family": "probe-business-scope",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "把服务信号与用户影响、窗口和计数证据一起核对",
+            "Check service signals against user impact, windows and counts"
+          ],
+          "prompt": [
+            "制作用户请求影响计数，并保留需要另查的探针信号。",
+            "Report business-request impact while retaining probes as a separate signal."
+          ],
+          "material": [
+            "同一窗口：支付用户请求800次，成功760、业务失败40；健康探针200次，成功100、失败100。契约：支付错误率只按支付用户请求；探针另报，不混入。输入支付分母、支付失败百分数、探针失败数。",
+            "Same window: 800 payment-user requests, with 760 successes and 40 failures. Health probes: 200, with 100 successes and 100 failures. The payment error-rate contract includes payment-user requests only; report probes separately. Enter payment denominator, payment failure percentage and failed-probe count."
+          ],
+          "explanation": [
+            "支付40/800=5%；另留100次探针失败。探针可能提供额外线索，但混入支付分母会改变指标；这些信号仍不足以确认根因。",
+            "Payment failures are 40/800=5%; retain 100 failed probes separately. Probes may add evidence, but mixing them changes the payment measure. These signals alone do not establish root cause."
+          ],
+          "sourceIds": [
+            "sre-monitor"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "denominator",
+              "label": [
+                "支付分母",
+                "Payment denominator"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "rate",
+              "label": [
+                "支付失败百分数",
+                "Payment failure percentage"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "probe-failures",
+              "label": [
+                "探针失败数",
+                "Failed probes"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "denominator": {
+                "numeric": 800,
+                "tolerance": 0
+              },
+              "rate": {
+                "numeric": 5,
+                "tolerance": 0
+              },
+              "probe-failures": {
+                "numeric": 100,
+                "tolerance": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "career": "engineering",
+      "skill": "backfills",
+      "bankVersion": "2026-11-28.1",
+      "title": [
+        "历史数据更正与补跑",
+        "Historical corrections and backfills"
+      ],
+      "scope": [
+        "原创窗口与发布契约；检验影响范围和对账产物，不等于已运行生产补跑。",
+        "Original window and publication contracts assessing impact and reconciliation artifacts, not an executed production backfill."
+      ],
+      "sources": [
+        {
+          "id": "airflow-run",
+          "publisher": "Apache Airflow",
+          "title": "Dag Runs, intervals and reprocessing",
+          "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html",
+          "reviewedOn": "2026-11-28"
+        },
+        {
+          "id": "gov-dq",
+          "publisher": "Government Digital Service",
+          "title": "Government Data Quality Framework guidance",
+          "url": "https://www.gov.uk/government/publications/the-government-data-quality-framework/the-government-data-quality-framework-guidance",
+          "reviewedOn": "2026-11-28"
+        }
+      ],
+      "items": [
+        {
+          "id": "rolling-two-day-impact",
+          "family": "rolling-two-day-impact",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按固定逻辑窗口、依赖与版本修复历史结果",
+            "Repair historical outputs using fixed logical windows, dependencies and versions"
+          ],
+          "prompt": [
+            "更正6日输入后，哪些已发布窗口需要重算？",
+            "Which published windows need recomputation after correcting day 6?"
+          ],
+          "material": [
+            "本题明确规定：日期d的输出是d-1日和d日两天之和。已发布日期5、6、7、8；只更正6日输入，其他日期不变，所有窗口所需输入齐全。",
+            "Contract: output dated d is the sum for days d-1 and d. Published outputs are dated 5,6,7,8. Only day 6 input is corrected; other days are unchanged and every required input is present."
+          ],
+          "explanation": [
+            "输入6日出现在窗口[5,6]与[6,7]，对应输出6、7；输出5和8不含6。影响取决于显式窗口合同，不取决于任务今天何时运行。",
+            "Day 6 belongs to windows [5,6] and [6,7], producing outputs 6 and 7. Outputs 5 and 8 exclude it. The explicit window contract, not today's run time, determines impact."
+          ],
+          "sourceIds": [
+            "airflow-run"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "只重算6日输出。",
+                "Recompute only output 6."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "重算6日和7日输出。",
+                "Recompute outputs 6 and 7."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "重算5日至8日全部，且永远影响以后每一天。",
+                "Recompute all 5–8 outputs; every later day is affected forever."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "logical-window-not-start-time",
+          "family": "logical-window-not-start-time",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按固定逻辑窗口、依赖与版本修复历史结果",
+            "Repair historical outputs using fixed logical windows, dependencies and versions"
+          ],
+          "prompt": [
+            "这次补跑应该读取哪个输入区间？",
+            "Which input interval should this backfill read?"
+          ],
+          "material": [
+            "已冻结补跑合同为UTC [11月3日00:00,11月4日00:00)。任务因排队于11月8日14:00才实际开始。任务脚本当前用系统today()生成11月8日分区路径。",
+            "The frozen backfill contract is UTC [Nov3 00:00,Nov4 00:00). Queuing delays actual start until Nov8 14:00. The current script uses system today() to generate a Nov8 partition path."
+          ],
+          "explanation": [
+            "补跑应复现所需历史区间。运行时间与数据逻辑窗口分开；本题显式给出窗口，不假设任何调度器默认日历行为。",
+            "The backfill must reproduce its intended historical interval. Separate run time from the logical data window; this task supplies the window rather than assuming a scheduler default."
+          ],
+          "sourceIds": [
+            "airflow-run"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "读取冻结的11月3日区间，实际开始时间只作运行记录。",
+                "Read the frozen November 3 interval and record actual start separately."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "读取11月8日，因为任务那天才启动。",
+                "Read November 8 because that is when the task starts."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "把3日至8日都并成一格，仍写作3日输出。",
+                "Merge days 3–8 and still label the result November 3."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "event-date-late-arrival",
+          "family": "event-date-late-arrival",
+          "facet": "interpret",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按固定逻辑窗口、依赖与版本修复历史结果",
+            "Repair historical outputs using fixed logical windows, dependencies and versions"
+          ],
+          "prompt": [
+            "按该契约，应更正哪个每日输出？",
+            "Which daily output should be corrected under this contract?"
+          ],
+          "material": [
+            "日汇总按UTC事件时间分区，迟到更正允许回写历史新版本。事件X在11月10日23:55发生，因采集延迟11月12日09:00到达；当前10日输出缺X。只给定一个日汇总，无滚动下游。",
+            "Daily outputs are partitioned by UTC event time, with late corrections published as new historical versions. Event X occurred Nov10 23:55 and arrived Nov12 09:00; output 10 currently omits X. Only this daily aggregate is in scope, with no rolling downstream output."
+          ],
+          "explanation": [
+            "事件归属按给定event time，X属于10日；到达时间用于追踪迟到与处理。重复计入12日会改变口径。",
+            "The stated event-time contract assigns X to the 10th. Arrival time tracks lateness and processing; counting it again on the 12th changes the measure."
+          ],
+          "sourceIds": [
+            "airflow-run"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "只计入12日，因为数据12日才到。",
+                "Count it only on the 12th because it arrived then."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "同时计10日和12日，以免漏掉。",
+                "Count it on both dates to avoid omission."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "更正10日新版本，并保留12日到达的运行来源。",
+                "Correct the 10th as a new version and retain arrival-on-12th provenance."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "append-backfill-duplicates",
+          "family": "append-backfill-duplicates",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按固定逻辑窗口、依赖与版本修复历史结果",
+            "Repair historical outputs using fixed logical windows, dependencies and versions"
+          ],
+          "prompt": [
+            "怎样修正补跑发布方式，才能允许安全重跑同一更正？",
+            "Which publication change permits the same correction to be rerun safely?"
+          ],
+          "material": [
+            "按日一行的结果键是day。11月2日v1为60，更正重算应为80。当前补跑直接INSERT(day=2,total=80)而保留旧行60；读者求和得到140，再跑会再多80。",
+            "The daily output key is day. November 2 v1 is 60; corrected recomputation is 80. The backfill inserts (day=2,total=80) while retaining the old 60, so a reader sums to 140; another run adds another 80."
+          ],
+          "explanation": [
+            "同一逻辑键必须只有一份被读取的有效结果。更正值80是替代60，不是追加增量；重跑同版本也应保持80。",
+            "Readers need one effective result per logical key. The corrected 80 replaces 60 rather than adding to it; rerunning the same version must remain 80."
+          ],
+          "sourceIds": [
+            "airflow-run",
+            "gov-dq"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "每次重跑前先人工在报告减80，数据表照旧追加。",
+                "Manually subtract 80 in reports after each rerun, leaving appended rows."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "按day原子替换该分区或发布唯一新版本，并让读者只选一份有效结果。",
+                "Atomically replace the day partition or publish a unique new version with readers selecting one effective result."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "把补跑排程换成每月一次就不会重复。",
+                "Running monthly prevents duplication."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "b"
+          }
+        },
+        {
+          "id": "leaf-success-stale-consumer",
+          "family": "leaf-success-stale-consumer",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按固定逻辑窗口、依赖与版本修复历史结果",
+            "Repair historical outputs using fixed logical windows, dependencies and versions"
+          ],
+          "prompt": [
+            "在宣布历史结果已修复前，应该核对什么？",
+            "What must be checked before declaring the historical result repaired?"
+          ],
+          "material": [
+            "补跑A把日期分区写成v2；发布任务成功。报表B仍缓存v1，导出C依赖B；业务看到旧值。调度页最后节点全绿。未给B/C刷新或验收记录。",
+            "Backfill A writes a date partition as v2, and publication succeeds. Report B still caches v1; export C depends on B. Users see the old value, while final scheduler nodes are green. No B/C refresh or acceptance evidence is supplied."
+          ],
+          "explanation": [
+            "任务成功不等于消费者已读取更正。影响范围包括依赖与缓存；应保留输入/结果版本及读者复验记录。",
+            "A successful task does not prove consumers read the correction. Impact includes dependencies and caches; retain input/output versions and consumer verification records."
+          ],
+          "sourceIds": [
+            "airflow-run",
+            "gov-dq"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "沿A→B→C核对读者版本、刷新与业务结果，不能只看调度成功。",
+                "Trace A→B→C and verify reader versions, refresh and business results, not only scheduler success."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "最后节点绿就自动证明B/C读v2。",
+                "Green final nodes automatically prove B/C read v2."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "删除v1来源记录即可使缓存变成v2。",
+                "Deleting v1 provenance changes the cache to v2."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "a"
+          }
+        },
+        {
+          "id": "partial-publication-repair",
+          "family": "partial-publication-repair",
+          "facet": "diagnose",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按固定逻辑窗口、依赖与版本修复历史结果",
+            "Repair historical outputs using fixed logical windows, dependencies and versions"
+          ],
+          "prompt": [
+            "哪种发布流程能避免读者读取一半新、一半旧的更正？",
+            "Which publication process avoids readers seeing a mixture of old and new corrections?"
+          ],
+          "material": [
+            "一个业务更正同时影响分区D1和D2，报告总额必须来自同一批次。D1新结果已写，D2仍在计算。当前实现逐分区覆盖公共路径，报告可以在中间读取。",
+            "One correction affects D1 and D2, and the report total must come from one batch. New D1 is written while D2 is still computing. The implementation overwrites public paths one partition at a time, allowing reads in between."
+          ],
+          "explanation": [
+            "契约要求同批一致，应先完成并对账全部受影响分区，再以原子可见方式切换。重跑和失败回退也应沿批次身份追踪。",
+            "The contract requires a consistent batch: finish and reconcile affected partitions before one visible switch. Track reruns and failure recovery by batch identity."
+          ],
+          "sourceIds": [
+            "gov-dq",
+            "airflow-run"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "choice",
+          "options": [
+            {
+              "id": "a",
+              "text": [
+                "先把报告标为v2，即使D2仍为v1。",
+                "Label the report v2 while D2 is still v1."
+              ]
+            },
+            {
+              "id": "b",
+              "text": [
+                "允许混读，下一次刷新总会正确。",
+                "Allow mixed reads because a later refresh may be correct."
+              ]
+            },
+            {
+              "id": "c",
+              "text": [
+                "先暂存同批D1/D2，完成对账后一次切换读者使用的批次指针。",
+                "Stage D1/D2 together, reconcile the batch, then switch the reader's batch pointer once."
+              ]
+            }
+          ],
+          "scoring": {
+            "answer": "c"
+          }
+        },
+        {
+          "id": "two-corrections-window-artifact",
+          "family": "two-corrections-window-artifact",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按固定逻辑窗口、依赖与版本修复历史结果",
+            "Repair historical outputs using fixed logical windows, dependencies and versions"
+          ],
+          "prompt": [
+            "交付两项更正后的窗口结果，包含不受影响的对照。",
+            "Produce corrected window results and an unaffected control."
+          ],
+          "material": [
+            "日期d输出为最近两日d-1和d之和。已发布15、16、17、18日输出原来均为20。输入更正：16日增加8，17日减少3；其余输入不变。所有窗口输入齐全。输入15、16、17、18日更正后的输出。",
+            "Output dated d sums days d-1 and d. Published outputs 15,16,17,18 were each 20. Input corrections add 8 to day16 and subtract 3 from day17; other inputs are unchanged and all windows are complete. Enter corrected outputs for dates 15,16,17,18."
+          ],
+          "explanation": [
+            "15不含更正保持20；16含+8为28；17同时含+8/-3为25；18只含-3为17。多项更正应按每个窗口消费的输入求和，不按最后运行日期推断。",
+            "15 remains 20; 16 includes +8 and becomes 28; 17 includes +8-3 and becomes 25; 18 includes only -3 and becomes 17. Propagate each correction through the inputs consumed by each window."
+          ],
+          "sourceIds": [
+            "airflow-run"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "d15",
+              "label": [
+                "15日输出",
+                "Output 15"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "d16",
+              "label": [
+                "16日输出",
+                "Output 16"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "d17",
+              "label": [
+                "17日输出",
+                "Output 17"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "d18",
+              "label": [
+                "18日输出",
+                "Output 18"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "d15": {
+                "numeric": 20,
+                "tolerance": 0
+              },
+              "d16": {
+                "numeric": 28,
+                "tolerance": 0
+              },
+              "d17": {
+                "numeric": 25,
+                "tolerance": 0
+              },
+              "d18": {
+                "numeric": 17,
+                "tolerance": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "ratio-backfill-recompute",
+          "family": "ratio-backfill-recompute",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按固定逻辑窗口、依赖与版本修复历史结果",
+            "Repair historical outputs using fixed logical windows, dependencies and versions"
+          ],
+          "prompt": [
+            "重算更正后的合并比率，不沿用旧百分比。",
+            "Recompute the corrected combined rate rather than reusing the old percentage."
+          ],
+          "material": [
+            "两日汇总按成功件数÷适用件数合并。A日v1=2/10，更正v2=4/12；B日仍为3/20。报告必须使用A-v2与B-v1这一冻结组合。输入合并成功数、适用数、百分数（不写%），以及报告应记录的A版本v2。",
+            "Combine two days as successful units divided by eligible units. A-v1 was 2/10 and is corrected to A-v2=4/12; B-v1 remains 3/20. The report must use the frozen A-v2/B-v1 combination. Enter combined successes, eligible units, percentage without %, and A's version v2."
+          ],
+          "explanation": [
+            "更正同时影响分子与分母：4+3=7，12+20=32，7/32=21.875%。记录A-v2/B-v1，不能把旧A百分比或两日百分比等权平均。",
+            "Both counts change: 4+3=7 and 12+20=32, yielding 21.875%. Record A-v2/B-v1; do not reuse A's old percentage or average daily rates equally."
+          ],
+          "sourceIds": [
+            "gov-dq",
+            "airflow-run"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "success",
+              "label": [
+                "合并成功数",
+                "Combined successes"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "eligible",
+              "label": [
+                "合并适用数",
+                "Combined eligible units"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "rate",
+              "label": [
+                "合并百分数",
+                "Combined percentage"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "version",
+              "label": [
+                "A来源版本",
+                "A source version"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "success": {
+                "numeric": 7,
+                "tolerance": 0
+              },
+              "eligible": {
+                "numeric": 32,
+                "tolerance": 0
+              },
+              "rate": {
+                "numeric": 21.875,
+                "tolerance": 0.001
+              },
+              "version": {
+                "accepted": [
+                  "v2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "partition-replacement-reconciliation",
+          "family": "partition-replacement-reconciliation",
+          "facet": "apply",
+          "difficulty": "core",
+          "revision": 1,
+          "objective": [
+            "按固定逻辑窗口、依赖与版本修复历史结果",
+            "Repair historical outputs using fixed logical windows, dependencies and versions"
+          ],
+          "prompt": [
+            "交付补跑后的对账摘要与重跑预期。",
+            "Produce the post-backfill reconciliation summary and rerun expectation."
+          ],
+          "material": [
+            "只替换11月2日/3日两个分区，其他分区不在摘要内。旧结果：2日3条/金额60，3日2条/金额50。冻结更正输入重算：2日2条/金额40，3日3条/金额65。按(day,id)替换而非追加；同版本再跑不新增记录。输入更正两分区总条数、总金额、相对旧版金额变化，以及同版本再跑后的总金额。",
+            "Replace only the November 2/3 partitions; other partitions are outside this summary. Old outputs: day2 has 3 rows/amount60; day3 has 2 rows/amount50. Frozen corrected inputs produce day2=2 rows/40 and day3=3 rows/65. Replace by (day,id), never append; rerunning the same version adds nothing. Enter corrected total rows, total amount, amount change from old version and amount after rerun."
+          ],
+          "explanation": [
+            "新条数2+3=5，新金额40+65=105，旧金额110，差-5。按替换契约重跑应仍为105。实际发布还需行ID/版本与消费者验收，这里仅核对给定摘要。",
+            "New rows total 5 and amount 105, versus old amount 110: change -5. Replacement makes a same-version rerun remain 105. Actual publication still needs row-ID/version and consumer checks; this item checks only the supplied summary."
+          ],
+          "sourceIds": [
+            "airflow-run",
+            "gov-dq"
+          ],
+          "reviewStatus": "reviewed",
+          "type": "fields",
+          "fields": [
+            {
+              "id": "rows",
+              "label": [
+                "更正总条数",
+                "Corrected rows"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "amount",
+              "label": [
+                "更正总金额",
+                "Corrected amount"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "delta",
+              "label": [
+                "相对旧版金额变化",
+                "Amount change from old"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            },
+            {
+              "id": "rerun",
+              "label": [
+                "同版本重跑后总金额",
+                "Amount after same-version rerun"
+              ],
+              "placeholder": [
+                "按题目格式填写",
+                "Use the requested format"
+              ]
+            }
+          ],
+          "scoring": {
+            "fields": {
+              "rows": {
+                "numeric": 5,
+                "tolerance": 0
+              },
+              "amount": {
+                "numeric": 105,
+                "tolerance": 0
+              },
+              "delta": {
+                "numeric": -5,
+                "tolerance": 0
+              },
+              "rerun": {
+                "numeric": 105,
+                "tolerance": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

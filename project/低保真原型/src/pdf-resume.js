@@ -20,14 +20,24 @@ export async function extractResumePdf(file,signal,onProgress=()=>{}){
    if(signal.aborted)throw new DOMException('Cancelled','AbortError');
    onProgress(`正在提取第 ${n} / ${pdf.numPages} 页…`);
    const page=await pdf.getPage(n),content=await page.getTextContent();let line='',lastY=null;const lines=[];
+   const finishLine=()=>{
+    const value=line.trim();
+    if(value)lines.push(value);
+    line='';lastY=null;
+   };
    for(const item of content.items){
     if(!('str' in item))continue;
+    if(!item.str.trim()){
+     if(item.hasEOL)finishLine();
+     else if(line)line+=item.str;
+     continue;
+    }
     const y=item.transform[5];
-    if(lastY!==null&&Math.abs(lastY-y)>3&&line){lines.push(line);line='';}
-    line+=(line&&!/\s$/.test(line)?' ':'')+item.str;lastY=y;
-    if(item.hasEOL){lines.push(line);line='';lastY=null;}
+    if(lastY!==null&&Math.abs(lastY-y)>3)finishLine();
+    line+=(line&&!/\s$/.test(line)&&!/^\s/.test(item.str)?' ':'')+item.str;lastY=y;
+    if(item.hasEOL)finishLine();
    }
-   if(line)lines.push(line);
+   finishLine();
    const text=lines.join('\n');pages.push(text);length+=text.length;page.cleanup();
    if(length>MAX_RESUME_TEXT)throw Error('文件文字过多，请只保留简历页后重试。');
   }

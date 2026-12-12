@@ -1,0 +1,57 @@
+{
+  "viewport": 1600,
+  "checks": [
+    "New response begins with the correct indent during reveal and supports show full answer.",
+    "中文首行 32px、第二行齐左，正文段间 16px，列表、英文和用户文字仍齐左，手写全角缩进没有叠加。",
+    "原文完整保存。刷新旧回答、切换英文界面及 1366px 桌面视口均保留正文排版。"
+  ],
+  "layout": {
+    "paragraphs": [
+      {
+        "indent": "32px",
+        "font": "16px",
+        "lineHeight": "27.52px",
+        "firstOffset": 35,
+        "wrapOffset": 0,
+        "y": 404.59375,
+        "bottom": 487.140625
+      },
+      {
+        "indent": "32px",
+        "font": "16px",
+        "lineHeight": "27.52px",
+        "firstOffset": 32,
+        "wrapOffset": 0,
+        "y": 503.140625,
+        "bottom": 558.171875
+      },
+      {
+        "indent": "0px",
+        "font": "16px",
+        "lineHeight": "27.52px",
+        "firstOffset": 0,
+        "wrapOffset": null,
+        "y": 574.171875,
+        "bottom": 601.6875
+      },
+      {
+        "indent": "0px",
+        "font": "16px",
+        "lineHeight": "27.52px",
+        "firstOffset": 0,
+        "wrapOffset": null,
+        "y": 617.6875,
+        "bottom": 645.203125
+      }
+    ],
+    "gap": 16,
+    "userIndent": "0px",
+    "listIndent": "0px",
+    "actionGap": 12.25,
+    "overflow": 0
+  },
+  "provider": "local fixture",
+  "providerCalls": 1,
+  "externalModelCalls": 0,
+  "pageErrors": []
+}

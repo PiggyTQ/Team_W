@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 390" role="img" aria-labelledby="title desc">
+ <title id="title">Chee 页首入口与桌面并排边栏 · 实施前线框</title>
+ <desc id="desc">面包屑右侧打开助手。左栏导航、职业正文和右侧对话三列并排。窄屏使用覆盖式面板。</desc>
+ <rect width="1000" height="390" fill="#fff"/><g fill="#fafafa" stroke="#777">
+ <rect x="10" y="15" width="980" height="45"/><rect x="10" y="60" width="150" height="310"/><rect x="160" y="60" width="495" height="310"/><rect x="655" y="60" width="335" height="310"/>
+ <rect x="462" y="72" width="75" height="29" rx="6"/><rect x="546" y="72" width="95" height="29" rx="6"/><rect x="675" y="300" width="294" height="47" rx="7"/></g>
+ <g font-family="Microsoft YaHei, sans-serif" fill="#333" font-size="15">
+ <text x="26" y="44" font-size="22" font-weight="bold">chee</text><text x="205" y="44">搜索</text><text x="29" y="95">工作区首页</text><text x="29" y="140">职业探索</text><text x="29" y="185">AI 工作台</text><text x="29" y="345">账户与数据</text>
+ <text x="177" y="91">我的职业规划 / 职业探索</text><text x="471" y="92">问 Chee</text><text x="562" y="92">操作引导</text>
+ <text x="186" y="167" font-size="24" font-weight="bold">数据分析</text><text x="186" y="229">职业详情　工作案例　技能准备　…</text><text x="186" y="295">职责范围</text>
+ <text x="675" y="93" font-size="18" font-weight="bold">Chee</text><text x="813" y="93">进入工作台　关闭</text><text x="675" y="148">数据分析 · 职业详情</text><text x="689" y="329">输入问题…</text></g>
+</svg>

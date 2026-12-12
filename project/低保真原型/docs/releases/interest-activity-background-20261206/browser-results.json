@@ -1,0 +1,478 @@
+{
+  "browser": "Microsoft Edge",
+  "results": {
+    "zh1672": {
+      "geometry": {
+        ".iq-header": {
+          "box": [
+            0,
+            0,
+            1672,
+            69
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgb(255, 255, 255)",
+          "image": "none"
+        },
+        ".iq-brand": {
+          "box": [
+            46.8125,
+            22,
+            159,
+            24
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-header-actions": {
+          "box": [
+            1391.796875,
+            12,
+            233.390625,
+            44
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-sidebar": {
+          "box": [
+            46.8125,
+            113,
+            166,
+            797
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-heading": {
+          "box": [
+            257.109375,
+            113,
+            1368.078125,
+            75.5
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity-grid": {
+          "box": [
+            257.109375,
+            214.5,
+            1118.078125,
+            789.09375
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity-tray": {
+          "box": [
+            1411.1875,
+            214.5,
+            214,
+            789.09375
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity:first-child": {
+          "box": [
+            370.109375,
+            214.5,
+            214.015625,
+            148.21875
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity:last-child": {
+          "box": [
+            1048.15625,
+            855.375,
+            214.015625,
+            148.21875
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      },
+      "page": "activities",
+      "bodySize": [
+        1672,
+        1044
+      ],
+      "viewport": [
+        1672,
+        941,
+        1672
+      ],
+      "bg": "url(\"http://127.0.0.1:5195/illustrations/interest-activities-waves.svg\"), radial-gradient(at 51% 36%, rgb(255, 253, 250), rgba(0, 0, 0, 0) 70%)",
+      "bgColor": "rgb(253, 249, 246)",
+      "workStyleBackground": "radial-gradient(12px at calc(100% - 80px) 84px, rgb(245, 213, 125) 95%, rgba(0, 0, 0, 0) 100%), radial-gradient(17px at calc(100% - 36px) 124px, rgb(249, 217, 135) 94%, rgba(0, 0, 0, 0) 100%), radial-gradient(136px at 100% 52px, rgb(255, 235, 173) 99%, rgba(0, 0, 0, 0) 100%), radial-gradient(330px 111px at 28px 1006px, rgb(222, 235, 253) 99%, rgba(0, 0, 0, 0) 100%), radial-gradient(315px 128px at 185px 988px, rgb(255, 237, 191) 99%, rgba(0, 0, 0, 0) 100%), radial-gradient(355px 170px at 100% 998px, rgb(220, 234, 253) 99%, rgba(0, 0, 0, 0) 100%), linear-gradient(155deg, rgb(255, 248, 232) 0%, rgb(250, 244, 234) 35%, rgb(255, 250, 243) 100%)",
+      "selectionPersists": true,
+      "fullGeometryMatch": true
+    },
+    "zh1366": {
+      "geometry": {
+        ".iq-header": {
+          "box": [
+            0,
+            0,
+            1366,
+            69
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgb(255, 255, 255)",
+          "image": "none"
+        },
+        ".iq-brand": {
+          "box": [
+            38.234375,
+            22,
+            159,
+            24
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-header-actions": {
+          "box": [
+            1094.375,
+            12,
+            233.390625,
+            44
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-sidebar": {
+          "box": [
+            38.234375,
+            109.96875,
+            166,
+            709.015625
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-heading": {
+          "box": [
+            240.421875,
+            109.96875,
+            1087.34375,
+            75.5
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity-grid": {
+          "box": [
+            240.421875,
+            211.46875,
+            886.8125,
+            789.09375
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity-tray": {
+          "box": [
+            1160.015625,
+            211.46875,
+            167.75,
+            789.09375
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity:first-child": {
+          "box": [
+            330.296875,
+            211.46875,
+            167.765625,
+            148.21875
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity:last-child": {
+          "box": [
+            869.578125,
+            852.34375,
+            167.765625,
+            148.21875
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      },
+      "page": "activities",
+      "bodySize": [
+        1366,
+        1041
+      ],
+      "viewport": [
+        1366,
+        850,
+        1366
+      ],
+      "bg": "url(\"http://127.0.0.1:5195/illustrations/interest-activities-waves.svg\"), radial-gradient(at 51% 36%, rgb(255, 253, 250), rgba(0, 0, 0, 0) 70%)",
+      "bgColor": "rgb(253, 249, 246)",
+      "workStyleBackground": "radial-gradient(12px at calc(100% - 80px) 84px, rgb(245, 213, 125) 95%, rgba(0, 0, 0, 0) 100%), radial-gradient(17px at calc(100% - 36px) 124px, rgb(249, 217, 135) 94%, rgba(0, 0, 0, 0) 100%), radial-gradient(136px at 100% 52px, rgb(255, 235, 173) 99%, rgba(0, 0, 0, 0) 100%), radial-gradient(330px 111px at 28px 915px, rgb(222, 235, 253) 99%, rgba(0, 0, 0, 0) 100%), radial-gradient(315px 128px at 185px 897px, rgb(255, 237, 191) 99%, rgba(0, 0, 0, 0) 100%), radial-gradient(355px 170px at 100% 907px, rgb(220, 234, 253) 99%, rgba(0, 0, 0, 0) 100%), linear-gradient(155deg, rgb(255, 248, 232) 0%, rgb(250, 244, 234) 35%, rgb(255, 250, 243) 100%)",
+      "selectionPersists": true,
+      "fullGeometryMatch": true
+    },
+    "en1440": {
+      "geometry": {
+        ".iq-header": {
+          "box": [
+            0,
+            0,
+            1440,
+            69
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgb(255, 255, 255)",
+          "image": "none"
+        },
+        ".iq-brand": {
+          "box": [
+            40.3125,
+            22,
+            251.40625,
+            24
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-header-actions": {
+          "box": [
+            1046.28125,
+            12,
+            353.40625,
+            44
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-sidebar": {
+          "box": [
+            40.3125,
+            112.1875,
+            166,
+            756.796875
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-heading": {
+          "box": [
+            244.46875,
+            112.1875,
+            1155.21875,
+            75.5
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity-grid": {
+          "box": [
+            244.46875,
+            213.6875,
+            941.90625,
+            894.640625
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity-tray": {
+          "box": [
+            1220.921875,
+            213.6875,
+            178.765625,
+            894.640625
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity:first-child": {
+          "box": [
+            339.859375,
+            213.6875,
+            178.78125,
+            169.328125
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity:last-child": {
+          "box": [
+            912.203125,
+            939,
+            178.78125,
+            169.328125
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      },
+      "page": "activities",
+      "bodySize": [
+        1440,
+        1148
+      ],
+      "viewport": [
+        1440,
+        900,
+        1440
+      ],
+      "bg": "url(\"http://127.0.0.1:5195/illustrations/interest-activities-waves.svg\"), radial-gradient(at 51% 36%, rgb(255, 253, 250), rgba(0, 0, 0, 0) 70%)",
+      "bgColor": "rgb(253, 249, 246)",
+      "workStyleBackground": "radial-gradient(12px at calc(100% - 80px) 84px, rgb(245, 213, 125) 95%, rgba(0, 0, 0, 0) 100%), radial-gradient(17px at calc(100% - 36px) 124px, rgb(249, 217, 135) 94%, rgba(0, 0, 0, 0) 100%), radial-gradient(136px at 100% 52px, rgb(255, 235, 173) 99%, rgba(0, 0, 0, 0) 100%), radial-gradient(330px 111px at 28px 965px, rgb(222, 235, 253) 99%, rgba(0, 0, 0, 0) 100%), radial-gradient(315px 128px at 185px 947px, rgb(255, 237, 191) 99%, rgba(0, 0, 0, 0) 100%), radial-gradient(355px 170px at 100% 957px, rgb(220, 234, 253) 99%, rgba(0, 0, 0, 0) 100%), linear-gradient(155deg, rgb(255, 248, 232) 0%, rgb(250, 244, 234) 35%, rgb(255, 250, 243) 100%)",
+      "selectionPersists": true,
+      "fullGeometryMatch": true
+    },
+    "en1024": {
+      "geometry": {
+        ".iq-header": {
+          "box": [
+            0,
+            0,
+            1024,
+            69
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgb(255, 255, 255)",
+          "image": "none"
+        },
+        ".iq-brand": {
+          "box": [
+            28.671875,
+            22,
+            251.40625,
+            24
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-header-actions": {
+          "box": [
+            641.921875,
+            12,
+            353.40625,
+            44
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-sidebar": {
+          "box": [
+            28.671875,
+            99.71875,
+            146,
+            637.265625
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-heading": {
+          "box": [
+            192.671875,
+            99.71875,
+            802.65625,
+            75.5
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity-grid": {
+          "box": [
+            192.671875,
+            201.21875,
+            653.75,
+            1089.734375
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity-tray": {
+          "box": [
+            870.984375,
+            201.21875,
+            124.34375,
+            1089.734375
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity:first-child": {
+          "box": [
+            258.84375,
+            201.21875,
+            124.34375,
+            211.546875
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        },
+        ".iq-activity:last-child": {
+          "box": [
+            655.890625,
+            1079.40625,
+            124.34375,
+            211.546875
+          ],
+          "color": "rgb(20, 38, 62)",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none"
+        }
+      },
+      "page": "activities",
+      "bodySize": [
+        1024,
+        1331
+      ],
+      "viewport": [
+        1024,
+        768,
+        1024
+      ],
+      "bg": "url(\"http://127.0.0.1:5195/illustrations/interest-activities-waves.svg\"), radial-gradient(at 51% 36%, rgb(255, 253, 250), rgba(0, 0, 0, 0) 70%)",
+      "bgColor": "rgb(253, 249, 246)",
+      "workStyleBackground": "radial-gradient(12px at calc(100% - 80px) 84px, rgb(245, 213, 125) 95%, rgba(0, 0, 0, 0) 100%), radial-gradient(17px at calc(100% - 36px) 124px, rgb(249, 217, 135) 94%, rgba(0, 0, 0, 0) 100%), radial-gradient(136px at 100% 52px, rgb(255, 235, 173) 99%, rgba(0, 0, 0, 0) 100%), radial-gradient(330px 111px at 28px 833px, rgb(222, 235, 253) 99%, rgba(0, 0, 0, 0) 100%), radial-gradient(315px 128px at 185px 815px, rgb(255, 237, 191) 99%, rgba(0, 0, 0, 0) 100%), radial-gradient(355px 170px at 100% 825px, rgb(220, 234, 253) 99%, rgba(0, 0, 0, 0) 100%), linear-gradient(155deg, rgb(255, 248, 232) 0%, rgb(250, 244, 234) 35%, rgb(255, 250, 243) 100%)",
+      "selectionPersists": true,
+      "fullGeometryMatch": true
+    }
+  },
+  "errors": []
+}

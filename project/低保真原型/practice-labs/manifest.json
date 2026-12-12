@@ -1,0 +1,38 @@
+{
+  "accessible-form": {
+    "version": 1,
+    "courseVersion": 1,
+    "cases": 6,
+    "sha256": "1fc5c55c566b3064e5009908d4372f1d13437327c54d968d6623ec49d731336e"
+  },
+  "data-workbench": {
+    "version": 1,
+    "courseVersion": 1,
+    "cases": 5,
+    "sha256": "c0ae295cf1f31b257099bc6ebb692dd5a70eaec68b8b7c3de183b100039e8e51"
+  },
+  "frontend-release-delivery": {
+    "version": 1,
+    "courseVersion": 1,
+    "cases": 5,
+    "sha256": "bc3969e0b221f42ba4d5b851d6b35939ce5a668d965635780307ba29ede5ff78"
+  },
+  "cross-registration-service": {
+    "version": 1,
+    "courseVersion": 1,
+    "cases": 4,
+    "sha256": "453e662da6672eafc6f68ae12fca5d538a908ae693ac1017606d8922bf15e58a"
+  },
+  "cross-service-incident": {
+    "version": 1,
+    "courseVersion": 1,
+    "cases": 4,
+    "sha256": "8fd43a1d769c785736769611a0631c2d65a0ccc90d2b0c3b8cf6b3f9c71edf08"
+  },
+  "cross-security-remediation": {
+    "version": 1,
+    "courseVersion": 2,
+    "cases": 4,
+    "sha256": "09733514012ce681edebe0657b16667e7c94d3c69a271e19421c5bd95b2ea7d8"
+  }
+}

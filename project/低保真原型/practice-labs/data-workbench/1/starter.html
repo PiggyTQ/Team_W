@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>运营记录工作台 / Operations workbench</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f5f6; color: #1e2934; font: 15px/1.5 system-ui, sans-serif; }
+    main { width: min(100% - 28px, 720px); margin: 22px auto; }
+    h1 { margin: 0 0 14px; font-size: 24px; }
+    .panel { background: #fff; border: 1px solid #cbd3dd; border-radius: 8px; padding: 16px; }
+    #controls, nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    select, button { min-height: 42px; padding: 6px 12px; font: inherit; border: 1px solid #718298; border-radius: 5px; }
+    select { background: white; color: #1e2934; }
+    button { background: #e9eef4; color: #1e2934; cursor: pointer; }
+    button:disabled { opacity: .56; cursor: default; }
+    :focus-visible { outline: 3px solid #235faa; outline-offset: 3px; }
+    #status { margin: 12px 0; min-height: 1.5em; }
+    #fault { padding: 12px; margin: 12px 0; border: 1px solid #aa644d; background: #fff3ee; }
+    #fault p { margin: 0 0 8px; }
+    table { width: 100%; border-collapse: collapse; overflow-wrap: anywhere; }
+    caption { text-align: left; font-weight: 700; padding: 0 0 6px; }
+    th, td { text-align: left; border-top: 1px solid #dbe0e5; padding: 7px 4px; }
+    th { font-size: .92rem; }
+    nav { margin-top: 14px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>运营记录工作台 <span lang="en">/ Operations workbench</span></h1>
+    <div class="panel">
+      <div id="controls">
+        <label for="group">记录分组 <span lang="en">/ Record group</span></label>
+        <select id="group">
+          <option value="A">A 组 / Group A</option>
+          <option value="B">B 组 / Group B</option>
+          <option value="empty">空分组 / Empty group</option>
+          <option value="retry">首查故障 / First request fails</option>
+        </select>
+      </div>
+      <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div id="fault" hidden>
+        <p role="alert">本次请求失败。可以按原条件重试。 <span lang="en">Request failed. Retry the same query.</span></p>
+        <button id="retry" type="button">重试 <span lang="en">/ Retry</span></button>
+      </div>
+      <div id="results" aria-busy="false" data-state="loading">
+        <table id="records">
+          <caption>当前页记录 <span lang="en">/ Current page records</span></caption>
+          <thead><tr><th scope="col">编号 / ID</th><th scope="col">事项 / Record</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <nav aria-label="记录分页 / Record pagination">
+        <button id="previous" type="button" disabled>上一页 / Previous</button>
+        <output id="page">—</output>
+        <button id="next" type="button" disabled>下一页 / Next</button>
+      </nav>
+    </div>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const groupSelect = byId('group');
+    const rowsNode = byId('rows');
+    const status = byId('status');
+    const records = byId('records');
+    const results = byId('results');
+    const fault = byId('fault');
+    const previous = byId('previous');
+    const next = byId('next');
+    const pageSize = 3;
+
+    // 本机合成输入。在第一组人为制造慢响应，在故障分组只让第一次请求失败。
+    const fixture = {
+      A: ['Catalog', 'Capture', 'Inventory', 'Dispatch', 'Labels', 'Returns', 'Stocktake', 'Audit'],
+      B: ['Review', 'Archive', 'Reminder', 'Invoice', 'Approval'],
+      empty: [],
+      retry: ['Recovered record']
+    };
+    let failedOnce = false;
+    const query = (group, page) => new Promise((resolve, reject) => {
+      const willFail = group === 'retry' && !failedOnce;
+      if (group === 'retry') failedOnce = true;
+      const allRows = fixture[group];
+      const offset = (page - 1) * pageSize;
+      setTimeout(() => {
+        if (willFail) { reject(new Error('synthetic temporary failure')); return; }
+        resolve({
+          total: allRows.length,
+          rows: allRows.slice(offset, offset + pageSize).map((name, index) => (
+            {id: group + '-' + (1 + offset + index), name, group}
+          ))
+        });
+      }, group === 'A' ? 280 : 35);
+    });
+
+    let page = 1;
+    let newestRequest = 0;
+    let total = 0;
+
+    function render(state, rows = []) {
+      results.dataset.state = state;
+      results.setAttribute('aria-busy', String(state === 'loading'));
+      fault.hidden = state !== 'error';
+      records.hidden = state !== 'ready';
+      rowsNode.replaceChildren(...rows.map(row => {
+        const tr = document.createElement('tr');
+        tr.dataset.group = row.group;
+        for (const value of [row.id, row.name]) {
+          const td = document.createElement('td');
+          td.textContent = value;
+          tr.append(td);
+        }
+        return tr;
+      }));
+      const lastPage = Math.ceil(total / pageSize);
+      byId('page').textContent = state === 'ready' ? page + ' / ' + lastPage : '—';
+      // TODO: disable both directions at their respective pagination boundaries.
+      previous.disabled = state !== 'ready';
+      next.disabled = state !== 'ready';
+      const notice = {
+        loading: '正在加载 / Loading',
+        ready: '共 ' + total + ' 条记录 / ' + total + ' records',
+        empty: '当前分组没有记录 / No records in this group',
+        error: ''
+      };
+      status.textContent = notice[state];
+    }
+
+    async function load() {
+      const group = groupSelect.value;
+      const request = ++newestRequest;
+      render('loading');
+      try {
+        const response = await query(group, page);
+        // TODO: keep late success and failure responses from updating the screen.
+        total = response.total;
+        render(total ? 'ready' : 'empty', response.rows);
+      } catch {
+        // TODO: keep late success and failure responses from updating the screen.
+        total = 0;
+        render('error');
+      }
+    }
+
+    // TODO: make a new filter start on its own first page.
+    groupSelect.addEventListener('change', () => load());
+    previous.addEventListener('click', () => { page -= 1; load(); });
+    next.addEventListener('click', () => { page += 1; load(); });
+    // TODO: retry the same request. Do not replace the user's choices.
+    byId('retry').addEventListener('click', () => { groupSelect.value = 'A'; load(); });
+    load();
+  </script>
+</body>
+</html>

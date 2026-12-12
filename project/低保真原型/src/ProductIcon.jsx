@@ -1,7 +1,7 @@
 import React from 'react';
 import {iconPaths,resolveIcon} from './product-icon-paths';
 import './product-icons.css';
-const actions=new Set(['arrow','arrowUp','arrowBack','external','chevron','chevronDown','check','close','enter','plus','more']);
+const actions=new Set(['arrow','arrowUp','arrowBack','external','chevron','chevronDown','check','close','enter','plus','more','refresh','pushpin']);
 /** Decorative by default; the surrounding control retains its existing label. */
 export default function ProductIcon({name='file',size=24,className='',decorative=true,label,accent=true,filled=false,...props}){
  const key=resolveIcon(name),utility=actions.has(key),small=Number(size)<24;

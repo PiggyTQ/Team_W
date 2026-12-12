@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="665" viewBox="0 0 1080 665" role="img" aria-labelledby="title desc">
+  <title id="title">窄栏纵向学习导航线框</title>
+  <desc id="desc">左侧依次放置分支目标、技能路线和当课章节。切到动手练习后，同一位置显示练习步骤。右栏放课程与作答。</desc>
+  <style>
+    text { font: 16px "Microsoft YaHei", system-ui, sans-serif; fill: #303030 }
+    .head { font-size: 24px; font-weight: 650 }
+    .muted { font-size: 14px; fill: #535353 }
+    .card { fill: #fcfcfc; stroke: #b9b9b9 }
+    .line { stroke: #b6b6b6; stroke-width: 4; stroke-linecap: round }
+  </style>
+  <rect width="1080" height="665" fill="#f4f4f4"/>
+  <rect x="24" y="22" width="226" height="613" rx="12" class="card"/>
+  <text x="41" y="54" class="muted">前端开发</text>
+  <text x="41" y="86" class="head">性能与上线</text>
+  <text x="41" y="117" class="muted">分支目标原文</text>
+  <path class="line" d="M41 137h184M41 153h157"/>
+  <text x="41" y="184" class="muted">0/3 已通过</text>
+  <path class="line" d="M41 198h191"/>
+  <path d="M41 217h191M41 404h191M41 576h191" stroke="#b9b9b9"/>
+  <text x="42" y="255">1　加载与交互体验</text>
+  <text x="42" y="307">2　浏览器内容安全</text>
+  <rect x="35" y="329" width="204" height="54" rx="7" fill="#dedede"/>
+  <text x="42" y="361">3　上线验收与回归</text>
+  <text x="41" y="435" class="muted">本课目录</text>
+  <rect x="38" y="448" width="198" height="36" rx="5" fill="#e5e5e5"/>
+  <text x="49" y="472">概念与原理</text>
+  <text x="49" y="515">完整示范</text>
+  <text x="49" y="556">自己试一遍</text>
+  <text x="42" y="610">整树总览</text>
+  <rect x="270" y="22" width="786" height="138" rx="12" class="card"/>
+  <text x="292" y="68" class="head">上线验收与回归</text>
+  <text x="292" y="105" class="muted">学完能做什么</text>
+  <path class="line" d="M292 127h382"/>
+  <rect x="767" y="45" width="268" height="93" rx="9" fill="#ededed" stroke="#b9b9b9"/>
+  <text x="787" y="80">独立练习产物</text>
+  <path class="line" d="M787 105h215"/>
+  <text x="271" y="195">学习与示范　　　动手练习</text>
+  <rect x="270" y="218" width="786" height="366" rx="12" class="card"/>
+  <text x="292" y="264" class="head">上线验收与回归</text>
+  <path class="line" d="M292 302h570M292 325h549M292 348h409"/>
+  <rect x="292" y="390" width="743" height="154" rx="9" fill="#ededed"/>
+  <text x="313" y="427">案例材料、推演和作答</text>
+  <path class="line" d="M313 457h566M313 482h496"/>
+</svg>

@@ -38,11 +38,13 @@
 .complete-board-heading>div{min-width:0}.complete-board-heading h2{margin:0 0 5px;color:var(--complete-ink)}
 .complete-board-heading p{margin:0;color:var(--complete-muted);line-height:1.6}
 #root #main.workbench-home .workspace-complete .complete-board-heading>button{border:0;background:transparent;box-shadow:none;border-radius:8px;padding:5px 0;min-height:36px;color:#476d5b;white-space:normal;flex-shrink:0;line-height:1.6;text-align:right}
-.home-capability-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.home-growth-board{display:flex;flex-direction:column}
+.home-capability-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;flex:1}
 .home-capability{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--complete-line);min-width:0}
 .capability-art,.output-lane-art{display:flex;align-items:center;justify-content:center;flex:none;color:var(--art-ink);background:var(--art-surface);border-radius:13px;width:46px;height:46px}
 .tone-preparation{--art-ink:#a8624a;--art-surface:#f4e7dc}.tone-learning{--art-ink:#477a62;--art-surface:#e3ede3}.tone-plan{--art-ink:#8c753c;--art-surface:#f1ead7}.tone-assistant{--art-ink:#4d7776;--art-surface:#e6eeeb}.tone-reports{--art-ink:#8f7638;--art-surface:#f0ead7}
-.home-capability h3{margin:0 0 6px;color:var(--complete-ink)}.home-capability p{margin:0 0 8px;color:var(--complete-muted);line-height:1.7;max-width:42ch}
+.home-capability h3{display:flex;justify-content:space-between;gap:8px;margin:0 0 6px;color:var(--complete-ink)}.home-capability p{margin:0;color:var(--complete-muted);line-height:1.7;max-width:42ch}
+.home-capability h3>span{flex:none}
 .capability-actions{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}
 #root #main.workbench-home .workspace-complete .capability-actions>button{padding:0;min-height:30px;border:0;border-radius:5px;background:transparent;box-shadow:none;line-height:1.6;color:#476d5b;text-decoration:underline;text-underline-offset:4px}
 .capability-actions>a{display:inline-flex;align-items:center;min-height:30px;color:#476d5b;text-underline-offset:4px;line-height:1.6}

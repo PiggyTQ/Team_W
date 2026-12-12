@@ -1,0 +1,30 @@
+[
+  {
+    "id": "app-authorization-retest",
+    "version": 2,
+    "sample": "counterexample",
+    "passed": false,
+    "exit": 1
+  },
+  {
+    "id": "app-authorization-retest",
+    "version": 2,
+    "sample": "artifact",
+    "passed": true,
+    "exit": 0
+  },
+  {
+    "id": "cross-security-remediation",
+    "version": 2,
+    "sample": "counterexample",
+    "passed": false,
+    "exit": 1
+  },
+  {
+    "id": "cross-security-remediation",
+    "version": 2,
+    "sample": "artifact",
+    "passed": true,
+    "exit": 0
+  }
+]

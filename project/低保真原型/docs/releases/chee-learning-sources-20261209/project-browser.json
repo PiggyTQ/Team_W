@@ -1,0 +1,84 @@
+{
+  "records": [
+    {
+      "name": "catalogue",
+      "source": {
+        "kind": "project-list",
+        "id": "quality_2:multi-source-analysis_1:analysis-change-handoff_1:cross-metric-service_1:cross-migration-launch_1",
+        "part": "catalog",
+        "stamp": "3d2100db9b4150acf7c8319f3c2cbfdb295202e96b6e4d607efeddfd839e8af8"
+      },
+      "providerEvidence": 1,
+      "includedSample": false
+    },
+    {
+      "name": "public-resource",
+      "source": {
+        "kind": "resource",
+        "id": "frontend-html-structure",
+        "part": "v1",
+        "stamp": "b4f67888a6d0b9b4a7a609b0f1addca5a5819189517f3082430a3c635979c304"
+      },
+      "providerEvidence": 1,
+      "includedSample": false
+    },
+    {
+      "name": "course-chapter",
+      "source": {
+        "kind": "project",
+        "id": "quality",
+        "part": "v2:reading:2",
+        "stamp": "aeaa95331ef67ade441e6d347ddd08fe25e8d6ba1ae5cdd8647bbe33047d815b"
+      },
+      "providerEvidence": 1,
+      "includedSample": false
+    },
+    {
+      "name": "historical-course-practice",
+      "source": {
+        "kind": "project",
+        "id": "quality",
+        "part": "v1:practice",
+        "stamp": "1ae1deddce953a68cd7914a4ccc4636356201d31bb99d1c5488633e668219cc1"
+      },
+      "providerEvidence": 1,
+      "includedSample": true
+    },
+    {
+      "name": "project-step",
+      "source": {
+        "kind": "project",
+        "id": "quality",
+        "part": "v2:practice:evidence",
+        "stamp": "3eb17cbec752ccf1f82421d0034947c3b1ec6a734da52ad609cb401ff6a14d61"
+      },
+      "providerEvidence": 1,
+      "includedSample": true
+    },
+    {
+      "name": "growth-project",
+      "source": {
+        "kind": "project",
+        "id": "multi-source-analysis",
+        "part": "v1:practice",
+        "stamp": "ec636aa0c8fe9611393007c8ebe877349814670fca06a780ecec28662c38559c"
+      },
+      "providerEvidence": 1,
+      "includedSample": true
+    },
+    {
+      "name": "project-handoff",
+      "source": {
+        "kind": "project",
+        "id": "cross-registration-service",
+        "part": "v1:practice:handoff-2",
+        "stamp": "ba378a2de64cd88fd2bdc547bcd835f478f1af4bd9f9e7797845c95fc076a607"
+      },
+      "providerEvidence": 1,
+      "includedSample": true
+    }
+  ],
+  "providerCalls": 7,
+  "realModelCalls": 0,
+  "pageErrors": []
+}

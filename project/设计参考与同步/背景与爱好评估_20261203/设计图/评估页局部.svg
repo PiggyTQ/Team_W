@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1296" height="1110" viewBox="0 0 1296 1110" role="img" aria-labelledby="title description">
+  <title id="title">背景评估与爱好评估实施前线框</title>
+  <desc id="description">背景评估显示三条带博士帽的学历摘要。点击任一摘要进入填写学历页面，可编辑全部三条记录。学历下方是获奖经历。桌面上左列两张卡片的整体与右侧项目经历同高，手机依次展示学历、获奖和项目。</desc>
+  <style>
+    text { font: 15px "Microsoft YaHei", system-ui, sans-serif; fill: #25292e; }
+    .heading { font-size: 24px; font-weight: 700; }
+    .label { font-size: 17px; font-weight: 650; }
+    .note { fill: #515961; font-size: 14px; }
+    .panel { fill: #fff; stroke: #d4d7db; }
+    .select { fill: #fff; stroke: #a6aeb6; }
+    .placeholder { fill: #f3f4f5; stroke: #d4d7db; }
+    .icon { fill: none; stroke: #515961; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+  <defs>
+    <g id="graduation-cap" class="icon">
+      <path d="m3 9 9-5 9 5-9 5-9-5ZM6 13v5c4 3 8 3 12 0v-5M21 10v7"/>
+    </g>
+    <g id="education-summary-row">
+      <rect class="select" width="259" height="44" rx="8"/>
+      <use href="#graduation-cap" x="10" y="10"/>
+      <path class="icon" d="m239 17 5 5-5 5"/>
+    </g>
+    <g id="education-rows">
+      <use href="#education-summary-row"/>
+      <use href="#education-summary-row" y="52"/>
+      <use href="#education-summary-row" y="104"/>
+      <text x="47" y="28">福州大学</text>
+      <text class="note" x="47" y="80">填写学历</text>
+      <text class="note" x="47" y="132">填写学历</text>
+    </g>
+    <g id="awards-experience">
+      <text class="label" y="28">获奖经历</text>
+      <rect class="select" x="147" y="5" width="112" height="36" rx="8"/>
+      <text class="note" x="203" y="28" text-anchor="middle">填写曾获奖项</text>
+      <text class="note" y="67">暂无获奖记录</text>
+    </g>
+    <g id="folder">
+      <path class="placeholder" d="M1 27V10a9 9 0 0 1 9-9h35l16 15h60a8 8 0 0 1 8 8v111a10 10 0 0 1-10 10H11a10 10 0 0 1-10-10Z"/>
+      <path class="icon" d="M19 89h44m-44 16h27"/>
+    </g>
+  </defs>
+  <rect width="1296" height="1110" fill="#f3f4f5"/>
+  <text class="note" x="24" y="33">实施前局部设计 · 桌面</text>
+  <text class="note" x="932" y="33">实施前局部设计 · 手机</text>
+
+  <rect class="panel" x="24" y="52" width="884" height="438" rx="16"/>
+  <text class="heading" x="48" y="92">背景评估</text>
+  <rect class="panel" x="48" y="113" width="309" height="220" rx="12"/>
+  <text class="label" x="72" y="148">学历背景</text>
+  <use href="#education-rows" x="72" y="163"/>
+
+  <rect class="panel" x="48" y="347" width="309" height="117" rx="12"/>
+  <use href="#awards-experience" x="72" y="361"/>
+  <rect class="panel" x="375" y="113" width="509" height="351" rx="12"/>
+  <text class="label" x="395" y="148">项目经历</text>
+  <use href="#folder" x="395" y="234"/>
+  <use href="#folder" x="542" y="234"/>
+  <use href="#folder" x="689" y="234"/>
+  <text x="730" y="310">新增经历</text>
+  <rect x="395" y="395" width="446" height="12" rx="6" fill="#adb5bd"/>
+
+  <rect class="panel" x="24" y="510" width="884" height="105" rx="16"/>
+  <text class="heading" x="48" y="569">爱好评估</text>
+  <rect class="placeholder" x="681" y="538" width="88" height="44" rx="8"/>
+  <text class="note" x="725" y="565" text-anchor="middle">尚未选择</text>
+  <rect class="select" x="785" y="538" width="99" height="44" rx="8"/>
+  <text x="834" y="565" text-anchor="middle">测一测</text>
+
+  <rect class="panel" x="932" y="52" width="340" height="620" rx="16"/>
+  <text class="heading" x="950" y="91">背景评估</text>
+  <rect class="panel" x="950" y="111" width="304" height="220" rx="12"/>
+  <text class="label" x="972" y="146">学历背景</text>
+  <use href="#education-rows" x="972" y="161"/>
+  <rect class="panel" x="950" y="345" width="304" height="112" rx="12"/>
+  <use href="#awards-experience" x="972" y="359"/>
+  <rect class="panel" x="950" y="471" width="304" height="183" rx="12"/>
+  <text class="label" x="972" y="506">项目经历</text>
+  <use href="#folder" transform="translate(972 526) scale(.68)"/>
+  <use href="#folder" transform="translate(1071 526) scale(.68)"/>
+  <text class="note" x="1090" y="578">新增经历</text>
+  <rect x="972" y="622" width="259" height="9" rx="4.5" fill="#adb5bd"/>
+
+  <text class="note" x="24" y="743">实施前局部设计 · 填写学历</text>
+  <rect class="panel" x="24" y="761" width="884" height="312" rx="16"/>
+  <text class="heading" x="48" y="802">填写学历</text>
+  <text class="note" x="48" y="825">输入内容会自动保存。</text>
+  <text x="48" y="871">学历1</text>
+  <text x="48" y="923">学历2</text>
+  <text x="48" y="975">学历3</text>
+  <rect class="select" x="116" y="843" width="488" height="44" rx="7"/>
+  <rect class="select" x="116" y="895" width="488" height="44" rx="7"/>
+  <rect class="select" x="116" y="947" width="488" height="44" rx="7"/>
+  <text x="132" y="871">福州大学</text>
+  <rect class="placeholder" x="48" y="1008" width="142" height="44" rx="8"/>
+  <text x="119" y="1036" text-anchor="middle">返回背景评估</text>
+</svg>

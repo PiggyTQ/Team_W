@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-labelledby="title description">
+  <title id="title">行动建议模块局部线框</title>
+  <desc id="description">桌面版将执行入口与辅助操作放在同一行，窄屏将辅助操作移到下方。展开查看建议依据后显示对应原因。</desc>
+  <style>
+    text { font-family: "Microsoft YaHei", system-ui, sans-serif; fill: #123556; }
+    .note { fill: #52647b; font-size: 14px; }
+    .heading { font-size: 22px; font-weight: 700; }
+    .action { font-size: 16px; font-weight: 600; }
+    .control { fill: #254e77; font-size: 14px; }
+    .surface { fill: #ffffff; stroke: #e4ded1; }
+    .strip { fill: #fafcfe; stroke: #dbe4ee; }
+    .refresh { fill: #fffdf8; stroke: #e4ded1; }
+    .arrow { fill: none; stroke: #254e77; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+  <defs>
+    <g id="refresh">
+      <rect class="refresh" width="94" height="44" rx="12"/>
+      <text class="control" x="47" y="27" text-anchor="middle">刷新建议</text>
+    </g>
+    <g id="controls">
+      <text class="control" y="0">查看建议依据</text>
+      <text class="control" x="103" y="0">忽略此建议</text>
+      <text class="control" x="192" y="0">与我无关</text>
+    </g>
+    <path id="arrow" class="arrow" d="M0 0h12m-4-4 4 4-4 4"/>
+  </defs>
+  <rect width="1200" height="380" fill="#faf7ef"/>
+
+  <text class="note" x="24" y="32">实施前局部设计 · 桌面</text>
+  <rect class="surface" x="24" y="52" width="748" height="224" rx="18"/>
+  <text class="heading" x="48" y="96">行动建议</text>
+  <use href="#refresh" x="654" y="68"/>
+  <rect class="strip" x="48" y="124" width="700" height="58" rx="14"/>
+  <rect class="strip" x="48" y="192" width="700" height="58" rx="14"/>
+  <text class="action" x="64" y="159">比较职业方向</text>
+  <use href="#arrow" x="168" y="154"/>
+  <text class="action" x="64" y="227">记录已有经历或作品</text>
+  <use href="#arrow" x="216" y="222"/>
+  <use href="#controls" x="482" y="159"/>
+  <use href="#controls" x="482" y="227"/>
+
+  <text class="note" x="804" y="32">实施前局部设计 · 窄屏</text>
+  <rect class="surface" x="804" y="52" width="372" height="270" rx="18"/>
+  <text class="heading" x="822" y="96">行动建议</text>
+  <use href="#refresh" x="1064" y="68"/>
+  <rect class="strip" x="822" y="124" width="336" height="82" rx="14"/>
+  <rect class="strip" x="822" y="218" width="336" height="82" rx="14"/>
+  <text class="action" x="838" y="154">比较职业方向</text>
+  <use href="#arrow" x="942" y="149"/>
+  <text class="action" x="838" y="248">记录已有经历或作品</text>
+  <use href="#arrow" x="990" y="243"/>
+  <use href="#controls" x="838" y="185"/>
+  <use href="#controls" x="838" y="279"/>
+</svg>

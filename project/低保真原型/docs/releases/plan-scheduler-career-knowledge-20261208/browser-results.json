@@ -1,0 +1,101 @@
+{
+  "results": {
+    "zh": {
+      "layout": {
+        "viewport": 1600,
+        "document": 1600,
+        "cardLeft": 788.359375,
+        "cardWidth": 777.640625,
+        "detailLeft": 788.359375,
+        "detailWidth": 777.640625,
+        "gap": 16
+      },
+      "motion": {
+        "hovered": {
+          "parts": [
+            {
+              "scale": "none",
+              "transform": "none",
+              "animations": []
+            },
+            {
+              "scale": "none",
+              "transform": "none",
+              "animations": []
+            }
+          ],
+          "hover": true,
+          "active": false
+        },
+        "pressed": {
+          "parts": [
+            {
+              "scale": "none",
+              "transform": "none",
+              "animations": []
+            },
+            {
+              "scale": "none",
+              "transform": "none",
+              "animations": []
+            }
+          ],
+          "hover": true,
+          "active": true
+        }
+      },
+      "catalog": 200,
+      "keyboard": true,
+      "taskSaveAndReload": true
+    },
+    "en": {
+      "layout": {
+        "viewport": 390,
+        "document": 390,
+        "cardLeft": 18,
+        "cardWidth": 354,
+        "detailLeft": 18,
+        "detailWidth": 354,
+        "gap": 16
+      },
+      "motion": {
+        "hovered": {
+          "parts": [
+            {
+              "scale": "none",
+              "transform": "none",
+              "animations": []
+            },
+            {
+              "scale": "none",
+              "transform": "none",
+              "animations": []
+            }
+          ],
+          "hover": true,
+          "active": false
+        },
+        "pressed": {
+          "parts": [
+            {
+              "scale": "none",
+              "transform": "none",
+              "animations": []
+            },
+            {
+              "scale": "none",
+              "transform": "none",
+              "animations": []
+            }
+          ],
+          "hover": true,
+          "active": true
+        }
+      },
+      "catalog": 200,
+      "keyboard": true,
+      "taskSaveAndReload": false
+    }
+  },
+  "errors": []
+}

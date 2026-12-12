@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 294" role="img" aria-labelledby="title description">
+  <title id="title">职业报告能力背景局部线框</title>
+  <desc id="description">左侧按个人评估当前职业的能力拼图统计已掌握和未掌握。右侧在教育与经历卡内直接显示原有学历内容。</desc>
+  <rect width="920" height="294" fill="#f5f5f5"/>
+  <g font-family="'Microsoft YaHei',sans-serif" fill="#262626">
+    <text x="30" y="44" font-size="24" font-weight="700">职业报告 · 能力背景</text>
+    <text x="30" y="72" font-size="15" fill="#555">实施前局部线框</text>
+    <rect x="30" y="91" width="418" height="171" rx="16" fill="#fafafa" stroke="#bbb"/>
+    <rect x="472" y="91" width="418" height="171" rx="16" fill="#fff" stroke="#bbb"/>
+    <text x="50" y="124" font-size="18" font-weight="650">技能记录</text>
+    <text x="428" y="124" font-size="13" fill="#454545" text-anchor="end" text-decoration="underline">查看能力评估</text>
+    <text x="50" y="154" font-size="15" font-weight="600">能力拼图记录</text>
+    <rect x="50" y="169" width="181" height="55" rx="9" fill="#fff" stroke="#c6c6c6"/>
+    <rect x="246" y="169" width="182" height="55" rx="9" fill="#fff" stroke="#c6c6c6"/>
+    <text x="61" y="191" font-size="14">已掌握拼图</text>
+    <text x="257" y="191" font-size="14">未掌握拼图</text>
+    <text x="61" y="212" font-size="16" fill="#555">—</text>
+    <text x="257" y="212" font-size="16" fill="#555">—</text>
+    <text x="50" y="245" font-size="13" fill="#555">统计范围 · 个人评估当前职业的拼图</text>
+    <text x="492" y="124" font-size="18" font-weight="650">教育与经历</text>
+    <text x="870" y="124" font-size="13" fill="#454545" text-anchor="end" text-decoration="underline">查看背景评估</text>
+    <path d="M492 146H870" stroke="#ddd"/>
+    <circle cx="496" cy="174" r="2" fill="#555"/>
+    <text x="507" y="179" font-size="15">已保存的学历内容</text>
+  </g>
+</svg>

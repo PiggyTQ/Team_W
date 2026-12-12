@@ -1,0 +1,21 @@
+{
+  "projectId": "rollout-support-handoff",
+  "version": 1,
+  "deliveryVersion": 2,
+  "materialManifestSha256": "5ca62cf1a38f1b2fea045c0b2307a217d8aeef25593e513dad0ae68b9c801598",
+  "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+  "scope": "Frozen material and runnable local learning files.",
+  "replaces": {
+    "deliveryVersion": 1,
+    "sha256": "5ad6a6ac204ecef6159a574de835b194c6c4ccf81d32f781826f9fdd79fdf603"
+  },
+  "sha256": "f479a4b239d9c2140d991f08f5ebdc73414500e465c47bef35371e169360dbe9",
+  "bytes": 42067,
+  "files": 28,
+  "allExtractedMaterialHashesVerified": true,
+  "actualExtractedReference": {
+    "exit": 0,
+    "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"rollout-support-handoff\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:11.648Z\"}\n"
+  },
+  "originalMaterialVersionUnchanged": true
+}

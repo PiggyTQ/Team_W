@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 720" width="1250" height="720" role="img" aria-labelledby="title description">
+  <title id="title">岗位求职简历与独立成稿预览</title>
+  <desc id="description">左侧是单列编辑页，文稿入口悬浮在底部步骤栏上方。右侧是独立预览页，页头可返回编辑，居中显示完整稿件。</desc>
+  <style>
+    text {font: 16px "Microsoft YaHei UI", "PingFang SC", sans-serif; fill: #202020}
+    .title {font-size: 25px; font-weight: 700}
+    .small {font-size: 13px; fill: #555}
+    .page {fill: #f5f5f5; stroke: #bcbcbc}
+    .card {fill: #fff; stroke: #c5c5c5}
+    .field {fill: #f7f7f7; stroke: #d8d8d8}
+    .line {stroke: #bcbcbc; stroke-width: 2}
+  </style>
+  <rect width="1250" height="720" fill="#fff"/>
+  <text class="small" x="32" y="36">实施前灰阶线框</text>
+  <rect class="page" x="32" y="56" width="558" height="602" rx="13"/>
+  <text x="57" y="97" class="title">岗位求职简历</text>
+  <rect class="card" x="56" y="121" width="510" height="142" rx="10"/>
+  <text x="79" y="154">个人信息</text>
+  <rect class="field" x="79" y="176" width="191" height="28" rx="4"/>
+  <rect class="field" x="282" y="176" width="259" height="28" rx="4"/>
+  <text x="91" y="195" class="small">简历显示姓名</text>
+  <text x="295" y="195" class="small">目标岗位</text>
+  <text x="79" y="237" class="small">简历联系资料</text>
+  <rect class="card" x="56" y="274" width="510" height="96" rx="10"/>
+  <text x="79" y="307">学历背景</text>
+  <text x="79" y="342" class="small">选择已确认的学历记录</text>
+  <rect class="card" x="56" y="381" width="510" height="109" rx="10"/>
+  <text x="79" y="414">项目经历</text>
+  <text x="79" y="449" class="small">选择已确认的项目记录</text>
+  <rect class="card" x="56" y="501" width="510" height="63" rx="10"/>
+  <text x="79" y="539">已保存的简历版本</text>
+  <rect class="card" x="521" y="577" width="44" height="44" rx="13"/>
+  <path d="M534 587h12l6 6v17h-18z M546 587v6h6 M538 598h10m-10 5h10" fill="none" stroke="#333" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="425" y="605" class="small">悬浮预览入口</text>
+  <path d="M575 598h66m-10-7 10 7-10 7" fill="none" stroke="#777" stroke-width="2"/>
+  <path class="line" d="M56 628h510"/>
+  <text x="75" y="648" class="small">原底部步骤栏</text>
+
+  <rect class="page" x="650" y="56" width="568" height="602" rx="13"/>
+  <text x="683" y="99" class="title">成稿预览</text>
+  <text x="1011" y="97" class="small">← 返回编辑</text>
+  <text x="1115" y="97" class="small">保存版本</text>
+  <rect class="card" x="709" y="127" width="450" height="483" rx="9"/>
+  <text x="742" y="177" class="title">简历姓名</text>
+  <text x="742" y="209" class="small">求职目标</text>
+  <path class="line" d="M742 223h384"/>
+  <text x="742" y="265">学历背景</text>
+  <path class="line" d="M742 283h264m-264 17h311"/>
+  <text x="742" y="346">项目经历</text>
+  <path class="line" d="M742 366h353m-353 17h330m-330 17h300"/>
+  <path class="line" d="M742 436h353m-353 17h321m-321 17h281"/>
+</svg>

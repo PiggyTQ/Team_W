@@ -6,7 +6,7 @@ html body #root#root#root#root #main:is(.workbench-home,:has(.surface-U04)) {
  color:#0b3769;
  background:radial-gradient(ellipse at 90% 0%,#fff8e5a6,transparent 52%),#fcf9f1;
  & :is(h1,h2,h3,h4){color:#082f68;font-weight:650;letter-spacing:-.025em}
- & h1{font-size:32px!important;line-height:1.25;font-weight:750!important}
+ & h1{font-size:var(--ui-type-page)!important;line-height:1.25;font-weight:750!important}
  & :is(p,small,.muted,.available-index-label,.available-index-value,.workbench-intro){color:#637b9f}
  & :is(a,button){transition:background-color .18s,border-color .18s,box-shadow .18s}
  & a:not(.button){color:#0756a5;text-decoration:none}
@@ -15,7 +15,7 @@ html body #root#root#root#root #main:is(.workbench-home,:has(.surface-U04)) {
  & :is(button,.button):hover{border-color:#a8c8e8;box-shadow:0 4px 12px #2a638312}
  & :is(a,button,select,summary):focus-visible{outline:3px solid #3688da;outline-offset:3px}
  & :is(.home-complete-board,.workbench-week,.hub-section){border:1px solid #eee8dc;border-radius:19px;background:linear-gradient(130deg,#fffefd,#fffefaeb);box-shadow:0 5px 18px -10px #987e4e26,inset 0 1px 0 #fff}
- & :is(.complete-board-heading h2,.workbench-panel-title,.hub-section h2){font-size:23px!important;font-weight:700!important}
+ & :is(.complete-board-heading h2,.workbench-panel-title,.hub-section h2){font-size:var(--ui-type-section)!important;font-weight:700!important}
  & .home-available-index{gap:15px;background:none;border-radius:0}
  & .home-available-index>a{padding:20px 24px;border:1px solid #f0e9db;border-radius:17px;background:#fffdfaeb;box-shadow:inset 0 1px 0 #fff;gap:20px;min-height:104px}
  & .home-available-index>a:hover{background:#fffdf6}
@@ -33,19 +33,20 @@ html body #root#root#root#root #main:is(.workbench-home,:has(.surface-U04)) {
   border:1px solid #ffdc69;box-shadow:inset 0 1px 0 #fff7b1,0 6px 18px -15px #a97816;
  }
  & .workspace-complete .home-focus-main{align-self:start;padding:20px 0 80px;position:relative;z-index:1}
- & .workspace-complete .home-section-title h2{font-size:34px!important;line-height:1.25;font-weight:750!important;letter-spacing:-.035em}
- & .workspace-complete .home-next-content>p{font-size:16px!important;line-height:1.7;max-width:47ch}
+ & .workspace-complete .home-section-title h2{font-size:var(--ui-type-section)!important;line-height:1.25;font-weight:750!important;letter-spacing:-.035em}
+ & .workspace-complete .home-next-content>p{font-size:var(--ui-type-body)!important;line-height:1.7;max-width:47ch}
  & .workspace-complete .home-focus-main>.actions{gap:10px;margin-top:22px;flex-wrap:wrap}
  & .workbench-focus .actions .button{border:1px solid #ffffff80;border-radius:28px;padding:11px 18px;min-height:46px;background:#fffdf4;color:#064584;white-space:normal}
  & .workbench-focus .actions .primary{background:linear-gradient(120deg,#0089cc,#003c83)!important;border-color:#1b8cd2!important;box-shadow:inset 0 1px 1px #ffffff80,0 4px 10px #144e7d18}
  & .workspace-complete .home-action-context{position:relative;z-index:1;align-self:start;margin:0;padding:0 0 0 28px;border-left:1px solid #d4ab3b7d;gap:10px}
  & .workspace-complete .home-action-context h3{font-size:19px;font-weight:700;line-height:1.35}
- & .workspace-complete .home-action-context :is(ol,p){font-size:14px!important;line-height:1.65}
+ & .workspace-complete .home-action-context :is(ol,p){font-size:var(--ui-type-secondary)!important;line-height:1.65}
  & .workspace-complete .workbench-week{padding:24px 26px}
  & .capacity-plot{background:#f6f1e6;border-radius:20px;overflow:hidden}
  & .home-capability-layout{grid-template-columns:minmax(0,1.82fr) minmax(340px,1fr);gap:16px}
  & .home-capability-grid{gap:12px}
- & .home-capability{padding:17px 16px;border:1px solid #f0e9dc;border-radius:16px;background:#fffdf8b3;align-items:start;gap:15px}
+ & .home-capability{padding:17px 16px;border:1px solid #f0e9dc;border-radius:16px;background:#fffdf8b3;align-items:center;gap:15px}
+ & a.home-capability:hover{border-color:#a8c8e8;background:#f5faff;text-decoration:none}
  & .home-capability .capability-art{background:#edf6ff;border-radius:12px;color:#075294}
  & .home-capability h3{font-size:18px;color:#08386e}
  & .capability-actions :is(a,button){font-size:14px}
@@ -61,12 +62,53 @@ html body #root#root#root#root #main:is(.workbench-home,:has(.surface-U04)) {
  & .home-entry{border-color:#eee8dc;background:#fffefa;border-radius:14px}
  & .home-map-entry{background:#f2f8ff;border-color:#e3edf5}
  /* Preparation page: the same material extends through all lower sections. */
- & .hub-next{position:relative;isolation:isolate;overflow:hidden;min-height:112px;padding:24px 32px;margin:4px 0 14px;border:1px solid #f6df8e;border-radius:20px;background:radial-gradient(ellipse at 60% 100%,#fff0b5,transparent 55%),linear-gradient(110deg,#fff9e5,#fffdf3);box-shadow:0 5px 12px #a68b4b0b}
- & .hub-next>div{max-width:51%;position:relative;z-index:1}
- & .hub-next h2{font-size:21px!important;line-height:1.4;font-weight:750!important;margin-bottom:7px}
- & .hub-next p{font-size:13px;line-height:1.65}
- & .hub-next>.primary{z-index:1;border-radius:28px;padding:12px 25px;min-height:48px;background:linear-gradient(120deg,#ffd431,#ffc300)!important;border-color:#ffc413!important;font-weight:650}
- & .hub-peeking-cheese{position:absolute;width:330px;height:150px;object-fit:contain;object-position:center bottom;bottom:-10px;left:61%;transform:translateX(-50%);pointer-events:none;z-index:0}
+ & .surface-U04:has(>.assessment-mode-tabs){
+  background:
+   radial-gradient(ellipse 20% 150% at 43% 194%,#f4dfae22 98%,transparent 100%),
+   radial-gradient(ellipse 13% 140% at 68% 178%,#f4dfae24 98%,transparent 100%),
+   radial-gradient(ellipse 15% 135% at 87% 182%,#f4dfae28 98%,transparent 100%);
+  background-repeat:no-repeat;background-size:100% 60px;
+ }
+ & .surface-U04>.screen-heading:has(+.assessment-mode-tabs) h1::after{
+  content:"";display:inline-block;width:1.36em;height:1.14em;margin-inline-start:.13em;vertical-align:-.18em;
+  background:
+   radial-gradient(ellipse at 57% 120%,transparent 58%,#ffe4a1 61% 72%,transparent 76%) 0 96% / 100% 28% no-repeat,
+   linear-gradient(122deg,transparent 38%,#ffc655 41% 62%,transparent 65%) 39% 1% / 37% 60% no-repeat,
+   linear-gradient(145deg,transparent 40%,#ffc655 43% 62%,transparent 65%) 93% 36% / 41% 39% no-repeat;
+ }
+ & .surface-U04>.assessment-mode-tabs.segmented-control{
+  gap:2px;padding:3px;border:2px solid #fff;border-radius:28px;background:#f0f1f2;box-shadow:0 3px 9px #3f547215;
+ }
+ & .surface-U04>.assessment-mode-tabs.segmented-control>a{
+  border-radius:24px;min-height:40px;padding:8px clamp(13px,1.54vw,27px);color:#35536f;
+ }
+ & .surface-U04>.assessment-mode-tabs.segmented-control>a[aria-current=page]{color:#084279;font-weight:750}
+ & .surface-U04>.assessment-mode-tabs.segmented-control>.selection-plate{
+  border-radius:24px;background:linear-gradient(#edf6ff,#e0effe);box-shadow:0 2px 4px #1c589c24;
+ }
+ & .hub-next{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;
+  align-items:center;gap:clamp(12px,2vw,34px);min-height:118px;margin:0 0 14px;
+  padding:7px clamp(16px,2.4vw,36px);border:2px solid #fffefa;border-radius:20px;
+  background:linear-gradient(108deg,#fdf5df,#fffaf0 61%,#fcf5e3);box-shadow:0 5px 14px #9e752617,0 0 0 1px #eddbaf4d;
+ }
+ & .hub-next::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:
+   radial-gradient(ellipse 17% 115% at 57% 125%,#f8dc904a 97%,transparent 100%),
+   radial-gradient(ellipse 13% 105% at 71% 132%,#f8dc9048 97%,transparent 100%),
+   radial-gradient(ellipse 13% 115% at 83% 156%,#f8dc9040 97%,transparent 100%);
+ }
+ & .hub-next-copy{min-width:0;padding-block:11px}
+ & .hub-next h2{line-height:1.25;margin:0}
+ & .assessment-hub .hub-next p{margin:5px 0 0;color:#4c6075;font-size:var(--ui-type-secondary);line-height:1.5}
+ & .hub-next-illustration{display:block;align-self:end;justify-self:center;width:min(100%,380px);height:auto;pointer-events:none}
+ & .hub-next>.primary{
+  justify-self:end;border-radius:28px;padding:10px clamp(14px,1.6vw,23px);min-height:44px;
+  background:linear-gradient(180deg,#ffdf61,#ffc51b 88%)!important;border-color:#e9aa09!important;
+  color:#10385f;font-weight:750;text-align:center;box-shadow:inset 0 1px 1px #fff7c7,0 3px 5px #ac710b25;
+ }
+ & .hub-next>.primary:hover{background:linear-gradient(180deg,#ffe985,#ffce2c)!important}
  & .assessment-hub-jumps{gap:12px;background:none;border:0;margin-bottom:16px}
  & .assessment-hub-jumps>a{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:3px 12px;padding:15px 30px 15px 16px;border:1px solid #eeeae2;border-radius:16px;background:#fff;box-shadow:0 3px 10px #766f5010;min-height:78px}
  & .assessment-hub-jumps>a>.hub-jump-icon{grid-row:1 / 3;align-self:center;display:grid;place-items:center;border-radius:12px;background:#eff6ff;width:44px;height:44px;color:#07529a}
@@ -76,11 +118,11 @@ html body #root#root#root#root #main:is(.workbench-home,:has(.surface-U04)) {
  & .assessment-hub-jumps>a::after{content:'→';position:absolute;right:16px;top:50%;transform:translateY(-50%)}
  & .hub-section{padding:24px;margin:16px 0}
  & .hub-direction{margin-bottom:16px}
- & .hub-direction>.field>span{font-size:20px!important;font-weight:700!important;color:#0b3769}
+ & .hub-direction>.field>span{font-size:var(--ui-type-detail)!important;font-weight:700!important;color:#0b3769}
  & .hub-direction select{border-radius:12px;border-color:#eee8dc;background:#fffefa;min-height:42px}
  & .profile-insight{--profile-line:#e7edf4;--profile-muted:#687d9d;color:#0b3769}
  & .profile-insight-heading{border-bottom:0;padding-bottom:0}
- & .profile-insight h2{font-size:22px!important;font-weight:700!important;margin-bottom:4px}
+ & .profile-insight h2{font-size:var(--ui-type-section)!important;font-weight:700!important;margin-bottom:4px}
  & .profile-insight h3{font-weight:650}
  & .profile-insight-layout{grid-template-columns:260px minmax(0,1fr);padding:18px 0;gap:24px}
  & .profile-insight-dimensions{gap:12px}
@@ -128,18 +170,14 @@ html body:has(#main.workbench-home,.surface-U04) #root#root#root#root {
  & #workspace-sidebar{background:linear-gradient(145deg,#ffffffef,#fffcf5f2);border-color:#f0e9dc}
  & .sidebar-links a[aria-current=page]{background:linear-gradient(125deg,#008ad0,#004c9d 60%,#003b7d);color:white;box-shadow:inset 0 1px 2px #ffffff80,0 3px 8px #0865a51a}
  & .sidebar-links a[aria-current=page] *{color:inherit}
- & .sidebar-companion{background:linear-gradient(140deg,#fffefa,#fff8e7);border-color:#efe2c7;box-shadow:0 3px 12px #b1915010}
- & .sidebar-companion-name{color:#084383}
 }
 @media(max-width:1200px){
  html body #root#root#root#root #main:is(.workbench-home,:has(.surface-U04)) {
   & .workspace-complete .workbench-grid,& .home-capability-layout{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr)}
   & .workspace-complete .workbench-focus{padding:24px;gap:16px;grid-template-columns:minmax(0,1fr) 170px}
   & .workspace-complete .home-action-context{padding-left:18px}
-  & .workspace-complete .home-section-title h2{font-size:28px!important}
+  & .workspace-complete .home-section-title h2{font-size:var(--ui-type-section)!important}
   & .workspace-complete .home-focus-main{padding-top:4px}
-  & .hub-next>div{max-width:47%}
-  & .hub-peeking-cheese{width:180px;left:59%}
   & .assessment-hub-jumps>a{padding:14px 24px 14px 12px;gap:5px 9px;grid-template-columns:36px minmax(0,1fr)}
   & .assessment-hub-jumps>a>.hub-jump-icon{width:36px;height:40px}
  }
@@ -148,30 +186,60 @@ html body:has(#main.workbench-home,.surface-U04) #root#root#root#root {
  html body #root#root#root#root #main:is(.workbench-home,:has(.surface-U04)) {
   & .workspace-complete .workbench-grid,& .home-capability-layout{grid-template-columns:1fr}
   & .assessment-hub-jumps{grid-template-columns:repeat(2,minmax(0,1fr))}
-  & .hub-peeking-cheese{left:58%;width:150px}
-  & .hub-next>div{max-width:48%}
-  & .hub-next>.primary{max-width:28%;padding:10px 16px}
   & .profile-insight-layout{grid-template-columns:200px minmax(0,1fr);gap:16px}
   & .profile-insight-dimensions{grid-template-columns:1fr}
  }
 }
-@media(max-width:600px){
- html body #root#root#root#root #main:is(.workbench-home,:has(.surface-U04)) {
-  & h1{font-size:26px!important}
-  & .home-available-index{grid-template-columns:1fr;gap:10px}
-  & .home-available-index>a{min-height:80px;padding:14px 18px}
-  & .workspace-complete .workbench-focus{grid-template-columns:1fr;padding:22px;min-height:0;background-size:auto 100%!important}
+@container workspace (max-width:560px){
+ html body #root#root#root#root #main.workbench-home {
+  & .workspace-complete .workbench-grid,& .home-capability-layout{grid-template-columns:minmax(0,1fr)}
+  & .workspace-complete .workbench-focus{grid-template-columns:minmax(0,1fr);padding:22px;min-height:0;background-size:auto 100%!important}
   & .workspace-complete .home-focus-main{padding:4px 0 40px}
   & .workspace-complete .home-action-context{grid-column:1;grid-row:auto;border-left:0;border-top:1px solid #d4ab3b7d;padding:16px 0 0;background:#ffdf65cc;border-radius:12px;backdrop-filter:blur(4px)}
-  & .workspace-complete .home-section-title h2{font-size:28px!important}
+  & .workspace-complete .home-section-title h2{font-size:var(--ui-type-section)!important}
+ }
+}
+@container workspace (max-width:790px){
+ html body #root#root#root#root #main:has(.surface-U04){
+  & .hub-next{grid-template-columns:minmax(0,1fr) auto;padding:13px 18px;gap:8px 16px}
+  & .hub-next-copy{grid-column:1/-1;padding:0}
+  & .hub-next-illustration{width:min(100%,280px)}
+  & .hub-next>.primary{max-width:100%}
+ }
+}
+@container workspace (min-width:1150px){
+ html body #root#root#root#root #main:has(.surface-U04) .hub-next{
+  grid-template-columns:minmax(0,42fr) minmax(0,33fr) minmax(max-content,25fr);
+  column-gap:12px;
+ }
+}
+@container workspace (min-width:670px) and (max-width:1049px){
+ html body #root #main .surface-U04:has(>.assessment-mode-tabs){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:0 12px;
+  &>*{grid-column:1/-1;min-width:0}
+  &>.screen-heading:has(+.assessment-mode-tabs){grid-column:1;align-self:center;margin:0 0 14px}
+  &>.assessment-mode-tabs{grid-column:2;align-self:center;margin:0 0 14px}
+ }
+ html body #root#root#root#root #main .surface-U04>.assessment-mode-tabs.segmented-control>a{padding-inline:12px}
+}
+@container workspace (max-width:450px){
+ html body #root#root#root#root #main:has(.surface-U04){
+  & .surface-U04>.screen-heading:has(+.assessment-mode-tabs) h1::after{display:none}
+  & .surface-U04>.assessment-mode-tabs.segmented-control{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:none}
+  & .surface-U04>.assessment-mode-tabs.segmented-control>a{display:grid;place-items:center;text-align:center;white-space:normal}
+  & .hub-next{grid-template-columns:minmax(0,1fr);gap:10px;padding:15px}
+  & .hub-next::before{inset:38% 0 0}
+  & .hub-next-illustration{justify-self:center}
+  & .hub-next>.primary{justify-self:stretch}
+ }
+}
+@media(max-width:600px){
+ html body #root#root#root#root #main:is(.workbench-home,:has(.surface-U04)) {
+  & h1{font-size:var(--ui-type-page)!important}
+  & .home-available-index{grid-template-columns:1fr;gap:10px}
+  & .home-available-index>a{min-height:80px;padding:14px 18px}
   & .home-capability-grid,& .home-output-lanes{grid-template-columns:1fr}
   & .home-output-lanes>section{border:1px solid #f1e6ce}
-  & .hub-next{padding:22px;display:flex;flex-direction:column;align-items:start;gap:16px}
-  & .hub-next>div{max-width:100%}
-  & .hub-next h2{font-size:20px!important}
-  & .hub-next p{max-width:100%}
-  & .hub-next>.primary{max-width:68%;min-height:44px;padding:10px 14px;font-size:13px}
-  & .hub-peeking-cheese{left:auto;right:0;transform:none;width:105px;height:70px}
   & .assessment-hub-jumps{gap:9px}
   & .assessment-hub-jumps>a{padding:12px;grid-template-columns:30px minmax(0,1fr);gap:4px 8px}
   & .assessment-hub-jumps>a>.hub-jump-icon{width:30px;height:34px}
@@ -198,17 +266,17 @@ html body:has(#main.workbench-home,.surface-U04) #root#root#root#root {
 /* The existing named important type layer outranks all unlayered declarations. */
 @layer type-system {
  html body #root #main:is(.workbench-home,:has(.surface-U04)) {
-  & h1{font-size:32px!important;font-weight:750!important}
-  & .home-section-title #home-next-title{font-size:34px!important;font-weight:750!important;line-height:1.25!important}
-  & .home-next-content>p{font-size:16px!important}
-  & :is(.complete-board-heading h2,.workbench-panel-title){font-size:23px!important;font-weight:700!important}
-  & .home-action-context h3{font-size:19px!important;font-weight:700!important}
-  & .hub-next h2{font-size:21px!important;font-weight:750!important}
-  & .hub-direction>.field>span{font-size:20px!important;font-weight:700!important}
-  & .profile-insight h2{font-size:22px!important;font-weight:700!important}
-  & .profile-insight-code{font-size:14px!important}
+  & h1{font-size:var(--ui-type-page)!important;font-weight:750!important}
+  & .home-section-title #home-next-title{font-size:var(--ui-type-section)!important;font-weight:750!important;line-height:1.25!important}
+  & .home-next-content>p{font-size:var(--ui-type-body)!important}
+  & :is(.complete-board-heading h2,.workbench-panel-title){font-size:var(--ui-type-section)!important;font-weight:700!important}
+  & .home-action-context h3{font-size:var(--ui-type-card)!important;font-weight:700!important}
+  & .hub-next h2{font-size:var(--ui-type-section)!important;font-weight:750!important}
+  & .hub-direction>.field>span{font-size:var(--ui-type-detail)!important;font-weight:700!important}
+  & .profile-insight h2{font-size:var(--ui-type-section)!important;font-weight:700!important}
+  & .profile-insight-code{font-size:var(--ui-type-secondary)!important}
   & .profile-insight-dimension-name{font-weight:650!important}
  }
- @media(max-width:1200px){html body #root #main.workbench-home .home-section-title #home-next-title{font-size:28px!important}}
- @media(max-width:600px){html body #root #main:is(.workbench-home,:has(.surface-U04)) h1{font-size:26px!important}}
+ @media(max-width:1200px){html body #root #main.workbench-home .home-section-title #home-next-title{font-size:var(--ui-type-section)!important}}
+ @media(max-width:600px){html body #root #main:is(.workbench-home,:has(.surface-U04)) h1{font-size:var(--ui-type-page)!important}}
 }

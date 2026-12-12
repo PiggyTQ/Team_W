@@ -4,7 +4,7 @@ const limits=[5,20,50,100,250,500,1000,2500,5000,15000,60000];
 const exact=new Set(['/api/health','/api/ready','/api/workspace','/api/workspace/export','/api/commands','/api/system/capabilities','/api/ops/metrics',
  '/api/auth/session','/api/auth/me','/api/auth/login','/api/auth/register','/api/auth/recover','/api/auth/logout','/api/auth/refresh','/api/auth/sessions','/api/auth/change-password','/api/auth/revoke-others','/api/auth/clear-workspace','/api/auth/delete-account',
  '/api/agent/respond','/api/agent/analyse','/api/agent/propose','/api/agent/apply','/api/agent/feedback','/api/agent/memory','/api/agent/workflow','/api/agent/operations','/api/agent/personal-context','/api/agent/suggestions','/api/agent/suggestions/feedback','/api/agent/context-events','/api/agent/knowledge-status',
- '/api/services/assessment','/api/services/report','/api/services/report-preview']);
+ '/api/services/assessment','/api/services/report','/api/services/report-preview','/api/resume/rewrite']);
 export function operationRoute(raw){
   const path=String(raw||'').split('?')[0];if(exact.has(path))return path;
   for(const [pattern,label]of [[/^\/api\/commands\//,'/api/commands/:id'],[/^\/api\/catalog\//,'/api/catalog/:resource'],[/^\/api\/records\//,'/api/records/:collection/:id'],[/^\/api\/admin\//,'/api/admin/:action']])if(pattern.test(path))return label;

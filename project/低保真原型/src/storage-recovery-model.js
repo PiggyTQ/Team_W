@@ -1,4 +1,12 @@
+import {isResumePhoto} from './resume-photo-model.js';
 import {KEY, fresh} from './model.js';
+import {normalizeDiscussion} from './discussion-contract.js';
+import {normalizeSkillStudy} from './skill-tree-model.js';
+import {normalizeCareerLinks} from './career-material-links.js';
+import {normalizeCareerTrials} from './career-trial-model.js';
+import {normalizeComparisonNotes} from './career-comparison-notes.js';
+import {educationEntryFields,educationStages,educationStageStatuses,higherEducationStatuses} from './completion-model.js';
+import {normalizePlanWeekBudgets} from './plan-budget.js';
 
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const own=(value,key)=>Object.hasOwn(value,key);
@@ -43,15 +51,53 @@ function checkedRecord(value,defaults={},types={}){
   });
   return result;
 }
-function claim(value){return checkedRecord(value,{title:'',text:'',contribution:'',skill:'未知',aid:'未说明',status:'待确认',version:1});}
+function claim(value){return checkedRecord(value,{title:'',text:'',contribution:'',skill:'未知',aid:'未说明',status:'待确认',version:1},{careerLinks:normalizeCareerLinks,guidedParts:parts=>fields(parts,{context:'',action:'',outcome:''})});}
 function attempt(value){return checkedRecord(value,{text:'',contribution:'',aid:'未说明',result:'待检查',feedback:'',version:1});}
 function task(value){return checkedRecord(value,{title:'',purpose:'',note:'',draft:'',contribution:'',aid:'未说明',standard:'',check:'未检查',claimStatus:'未形成候选',completed:false,selfcheck:false,version:1,attempts:[],dependsOn:[]},{hours:numeric,completed:bool,selfcheck:bool,attempts:value=>records(value,attempt),dependsOn:strings,atlas:nullable(atlas)});}
-function conversation(value){return checkedRecord(value,{title:'',mode:'职业咨询',messages:[]},{messages:value=>records(value,item=>checkedRecord(item,{}, {scope:strings}),false)});}
+function conversation(value){return checkedRecord(value,{title:'',mode:'职业咨询',messages:[]},{discussion:normalizeDiscussion,messages:value=>records(value,item=>checkedRecord(item,{}, {scope:strings}),false)});}
 function report(value){return checkedRecord(value,{title:'',body:'',claimIds:[]},{sections:strings,sectionRecords:value=>records(value,item=>checkedRecord(item)),privateReflections:value=>records(value,item=>checkedRecord(item)),educationFacts:value=>records(value,item=>checkedRecord(item)),facts:value=>records(value,claim),placements:value=>mapping(value,string),tailoring,wording:string,profileSnapshot:nullable(item=>checkedRecord(item)),jobSnapshot:nullable(item=>checkedRecord(item))});}
-function resume(value){return {...report(value),facts:own(value,'facts')?records(value.facts,claim):[]};}
+const templateFields='name target phone email portfolio skills languages certifications summary';
+const templateRows={education:'school dates degree major details',projects:'title goal contribution result'};
+function templateLanguage(value){if(value!=='en'&&value!=='zh')invalid();return value;}
+function templatePhoto(value){if(value!==''&&!isResumePhoto(value))invalid();return value;}
+function templateSnapshot(value){
+  const result=fields(value,{}, {...textTypes(templateFields),photo:templatePhoto});
+  for(const key of templateFields.split(' '))string(result[key]);
+  for(const [section,keys] of Object.entries(templateRows)){
+    result[section]=records(result[section],row=>{
+      for(const key of keys.split(' '))string(row[key]);
+      return row;
+    });
+  }
+  return result;
+}
+function templateEdits(value){
+  const result=fields(value,{},{
+    photo:templatePhoto,fields:values=>mapping(values,item=>fields(item,{}, {value:string,refs:strings}))
+  });
+  for(const [section,keys] of Object.entries(templateRows))if(own(result,section)){
+    result[section]=records(result[section],row=>fields(row,{}, {
+      ref:string,removed:bool,values:item=>fields(item,{},textTypes(keys))
+    }));
+  }
+  return result;
+}
+function resume(value){
+  const result=report(value);
+  return fields(result,{facts:[]},{facts:items=>records(items,claim),templateSnapshot,templateLanguage,templateEdits});
+}
 function atlas(value){return checkedRecord(value,{}, {steps:strings});}
 function nullable(normalize){return value=>value===null?null:normalize(value);}
 function mapping(value,normalize){if(!object(value))invalid();return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,normalize(item)]));}
+function educationBackground(value){
+  const selections=mapping(value,string);
+  for(const [field,value] of Object.entries(selections)){
+    if(own(educationEntryFields,field))continue;
+    const options=field==='higherEducation'?higherEducationStatuses:own(educationStages,field)?educationStageStatuses:null;
+    if(!options||!own(options,value))invalid();
+  }
+  return selections;
+}
 function analysis(value){return checkedRecord(value,{}, {claims:refs,claimSnapshots:value=>records(value,claim),reviewRefs:refs});}
 function tailoring(value){return fields(value,{}, {jobText:string,rows:value=>mapping(value,row=>fields(row,{}, {claimIds:strings,claimRefs:value=>mapping(value,number),wording:string,confirmed:bool}))});}
 
@@ -65,7 +111,8 @@ export function normalizePrototypeState(value){
     audit:item=>checkedRecord(item),conversations:conversation,resumeImports:item=>checkedRecord(item),aiNotes:item=>checkedRecord(item),analysisHistory:analysis
   };
   const types={
-    budget:numeric,goal:nullable(string),backup:nullable(string),compare:strings,favorites:strings,aiScope:strings,
+    budget:numeric,weekBudgets:normalizePlanWeekBudgets,goal:nullable(string),backup:nullable(string),compare:strings,favorites:strings,aiScope:strings,skillStudy:normalizeSkillStudy,careerTrials:normalizeCareerTrials,comparisonNotes:normalizeComparisonNotes,
+    educationBackground,
     preferences:item=>fields(item,base.preferences),claimDraft:item=>fields(item,base.claimDraft,{guidedParts:parts=>fields(parts,{context:'',action:'',outcome:''}),rawText:string}),decision:item=>fields(item,base.decision),
     adminSource:item=>fields(item,base.adminSource),adminContent:item=>fields(item,base.adminContent),
     reading:item=>mapping(item,row=>fields(row,{}, {chapter:numeric})),analysis:nullable(analysis),
@@ -75,7 +122,7 @@ export function normalizePrototypeState(value){
     currentResumeByTarget:item=>mapping(item,string),reviewDrafts:item=>mapping(item,row=>checkedRecord(row)),
     atlasDrafts:item=>mapping(item,row=>checkedRecord(row,{}, {hours:numeric,atlas:nullable(atlas)})),
     resumeProfile:nullable(item=>checkedRecord(item)),aiClaimRefs:refs,
-    resumeStudioDraft:item=>checkedRecord(item,{}, {claimIds:strings,educationIds:strings,placements:value=>mapping(value,string),tailoring}),
+    resumeStudioDraft:item=>checkedRecord(item,{}, {claimIds:strings,educationIds:strings,placements:value=>mapping(value,string),tailoring,templateEdits,templateLanguage}),
     resumeTarget:string
   };
   for(const [key,normalize] of Object.entries(arrayModels))types[key]=items=>records(items,normalize);

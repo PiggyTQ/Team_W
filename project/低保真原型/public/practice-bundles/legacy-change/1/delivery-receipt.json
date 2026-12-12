@@ -1,0 +1,21 @@
+{
+  "projectId": "legacy-change",
+  "version": 1,
+  "deliveryVersion": 2,
+  "materialManifestSha256": "1f491a113c72be7bfb1b2c5fe885b1167b3f273d2fe83d93f14c3c0e2955c1df",
+  "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+  "scope": "Frozen material and runnable local learning files.",
+  "replaces": {
+    "deliveryVersion": 1,
+    "sha256": "c0fa2effcb92a147c4e7f4791c4ea6c4d90cc5e579e49bef64c92b4862a4d986"
+  },
+  "sha256": "0e987c00ab453cb941025cbe987869ce8fdf24613c17078e0c4bd5adae4e3c0f",
+  "bytes": 40434,
+  "files": 28,
+  "allExtractedMaterialHashesVerified": true,
+  "actualExtractedReference": {
+    "exit": 0,
+    "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"legacy-change\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:10.800Z\"}\n"
+  },
+  "originalMaterialVersionUnchanged": true
+}

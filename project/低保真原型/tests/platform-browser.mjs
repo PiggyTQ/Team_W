@@ -5,6 +5,7 @@ import {randomUUID} from 'node:crypto';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {localBusinessHarness} from './helpers/local-business-harness.mjs';
+import {signInAfterRegistration} from './helpers/auth-browser-fixture.mjs';
 import {loadGuidance} from '../server/agent/library.mjs';
 const out=path.resolve('checks/backend-completeness-20261030');await mkdir(out,{recursive:true});const sent=[],report={syntheticOnly:true,localOnly:true,realEmailsSent:0,realProviderCalls:0,checks:[],pageErrors:[],passed:false};let harness,browser,page;
 const check=s=>report.checks.push(s);
@@ -15,7 +16,8 @@ try{
  await context.addInitScript(()=>localStorage.setItem('career-prototype-operation-guide-v1',JSON.stringify({active:null,seen:[],enabled:false,neverPrompt:true})));
  await context.route('**/*',route=>{const url=new URL(route.request().url());return ['http:','https:'].includes(url.protocol)&&url.origin!==harness.base?route.abort():route.continue();});page=await context.newPage();page.setDefaultTimeout(20000);page.on('pageerror',e=>report.pageErrors.push(e.message));
  const email='platform-ui-'+randomUUID()+'@example.invalid',password='Synthetic platform UI 2026!';
- await page.goto(harness.base+'/auth');await page.getByRole('button',{name:'注册',exact:true}).click();await page.locator('#auth-email').fill(email);await page.locator('#auth-password').fill(password);await page.locator('[name=agree]').check();await page.locator('.auth-submit:not(:disabled)').click();await page.waitForURL(harness.base+'/app');await page.locator('.server-save-status[data-status="saved"]').waitFor();
+ await page.goto(harness.base+'/auth');await page.locator('.auth-switch button').click();await page.locator('#auth-email').fill(email);await page.locator('#auth-password').fill(password);await page.locator('[name=agree]').check();await page.locator('.auth-submit:not(:disabled)').click();
+ await signInAfterRegistration(page,password);await page.waitForURL(harness.base+'/app');await page.locator('.server-save-status[data-status="saved"]').waitFor();
  await page.goto(harness.base+'/admin/data');await page.getByRole('heading',{name:'此账户未开通管理权限',exact:true}).waitFor();check('student account cannot open content administration');
  assert.equal((await post('/api/auth/request-verification',{})).status,202);const verification=await delivered('verify');await page.goto(verification.url);await page.getByRole('button',{name:'确认操作',exact:true}).click();await page.getByText('已完成，请重新登录后继续。',{exact:true}).waitFor();assert.equal(await page.evaluate(async()=> (await(await fetch('/api/auth/me')).json()).user.emailVerified),true);check('verification email link completes the real UI flow using an injected mail receiver');
  assert.equal((await post('/api/auth/recover',{email})).status,202);const reset=await delivered('reset');await page.goto(reset.url);await page.getByLabel('新密码',{exact:true}).fill('Synthetic replacement UI 2026!');await page.getByRole('button',{name:'确认操作',exact:true}).click();await page.getByText('已完成，请重新登录后继续。',{exact:true}).waitFor();assert.equal(await page.evaluate(async()=> (await fetch('/api/auth/me')).status),401);await page.getByRole('button',{name:'返回登录',exact:true}).click();await page.locator('#auth-email').fill(email);await page.locator('#auth-password').fill('Synthetic replacement UI 2026!');await page.locator('.auth-submit:not(:disabled)').click();await page.waitForURL(harness.base+'/app');check('password reset invalidates the old session and the new password signs in');

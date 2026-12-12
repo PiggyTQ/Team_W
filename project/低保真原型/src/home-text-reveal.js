@@ -16,7 +16,7 @@ export const homeRevealSelector=[
 export function useHomeTextReveal(){
  useLayoutEffect(()=>{
   const root=document.querySelector('.publicmain');if(!root)return;
-  const intro=root.querySelector('.landing-intro'),nav=root.querySelector('.publicnav');
+  const intro=root.querySelector('.landing-first-screen'),nav=root.querySelector('.publicnav');
   const sizeOpening=()=>{if(!intro)return;const top=Math.max(0,intro.getBoundingClientRect().top+scrollY);root.style.setProperty('--home-intro-offset',`${top}px`);};
   sizeOpening();window.addEventListener('resize',sizeOpening);
   const openingResize=new ResizeObserver(sizeOpening);if(nav)openingResize.observe(nav);

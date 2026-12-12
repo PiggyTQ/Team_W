@@ -1,17 +1,33 @@
 /* Reference-calibrated roles, shared by operating pages and dialogs.
    A named important layer intentionally outranks legacy/unlayered sizes,
    including lazy page styles. This layer changes no icon or SVG coordinates. */
+:root {font-size:100%;}
 @layer type-system {
- :root{--ui-type-page:30px;--ui-type-section:22px;--ui-type-card:18px;--ui-type-body:14px;--ui-type-note:12px}
- #root .publicmain{--ui-type-page:36px;--ui-type-section:26px;--ui-type-card:20px;--ui-type-body:16px;--ui-type-note:13px}
+ :root {
+  --ui-type-display:2.5rem;
+  --ui-type-page:2rem;
+  --ui-type-section:1.5rem;
+  --ui-type-card:1.25rem;
+  --ui-type-detail:1.125rem;
+  --ui-type-reading:1.0625rem;
+  --ui-type-nav:1.0625rem;
+  --ui-type-control:1rem;
+  --ui-type-body:1rem;
+  --ui-type-secondary:.875rem;
+  --ui-type-note:.8125rem;
+ }
+ #root .publicmain{--ui-type-page:2.25rem;--ui-type-section:1.625rem}
  #root{font-size:var(--ui-type-body)!important}
  #root :where(*):not(:where(svg,svg *)){font-size:inherit!important}
  #root :is(p,li,td,th,label,input,textarea,select,button,summary,small,caption,figcaption,blockquote,pre,code,dt,dd){font-size:var(--ui-type-body)!important}
  #root :is(small,caption,figcaption){font-size:var(--ui-type-note)!important}
- #root :is(.caption,.breadcrumbs,.nav-label,.workbench-metric-note,.workbench-state,.capacity-note,.composer-disclaimer,.chat-scope-summary,.chat-toolbar>div>span,.profile-insight-limit,.output-document-foot){font-size:13px!important}
- #root h1{font-size:var(--ui-type-page)!important;line-height:1.35;font-weight:650!important}
+ #root :is(.caption,.breadcrumbs,.workbench-metric-note,.workbench-state,.capacity-note,.chat-scope-summary,.chat-toolbar>div>span,.profile-insight-limit,.workspace-local-label){font-size:var(--ui-type-secondary)!important}
+ #root :is(.composer-disclaimer,.output-document-foot){font-size:var(--ui-type-note)!important}
+ #root h1{font-size:var(--ui-type-page)!important;line-height:1.35;font-weight:700!important}
  #root h2{font-size:var(--ui-type-section)!important;line-height:1.45;font-weight:650!important}
- #root :is(h3,h4,h5,h6){font-size:var(--ui-type-card)!important;line-height:1.5;font-weight:600!important}
+ #root h3{font-size:var(--ui-type-card)!important;line-height:1.45;font-weight:650!important}
+ #root h4{font-size:var(--ui-type-detail)!important;line-height:1.5;font-weight:600!important}
+ #root :is(h5,h6){font-size:var(--ui-type-body)!important;line-height:1.5;font-weight:600!important}
  #root .publicmain :is(.section-heading h2,.showcase-heading h2,.archive-heading h2,#before-start h2,.tail-closing h2){font-size:var(--ui-type-page)!important;line-height:1.35!important}
  #root .publicmain .os-copy-body h3{font-size:var(--ui-type-section)!important}
  #root .career-book-cover strong{font-size:var(--ui-type-card)!important;font-weight:600!important}
@@ -24,9 +40,13 @@
 @layer type-system {
  #root #main.workbench-home .workbench-metric-value{font-size:var(--ui-type-page)!important}
  @media(max-width:720px){
-  #root{--ui-type-page:26px;--ui-type-section:22px;--ui-type-card:18px;--ui-type-body:15px;--ui-type-note:13px}
-  #root .publicmain{--ui-type-page:32px;--ui-type-section:24px;--ui-type-card:20px;--ui-type-body:16px}
-  #root :is(input,textarea,select){font-size:16px!important}
+  #root{--ui-type-display:2rem;--ui-type-page:1.75rem;--ui-type-section:1.375rem;--ui-type-nav:1rem}
+  #root .publicmain{--ui-type-page:2rem;--ui-type-section:1.5rem}
+  #root :is(input,textarea,select){font-size:var(--ui-type-control)!important}
+ }
+ @media print {
+  #root #printable {--ui-type-page:1.875rem;--ui-type-section:1.375rem;--ui-type-card:1.125rem;--ui-type-body:.875rem;--ui-type-note:.75rem}
+  #root #printable :is(h4,h5,h6){font-size:var(--ui-type-card)!important}
  }
 }
 /* Reflow controls rather than shrinking labels back to small type. */

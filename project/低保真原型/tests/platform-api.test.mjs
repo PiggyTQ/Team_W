@@ -14,6 +14,7 @@ test('HTTP platform boundaries: protected metrics, shared-IP refresh, durable ma
  async function request(path,{data,headers={}}={}){const r=await fetch(base+path,{method:data?'POST':'GET',headers:{Origin:origin,Cookie:[...jar].map(([k,v])=>`${k}=${v}`).join('; '),...(data?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{}),...headers},...(data?{body:JSON.stringify(data)}:{})});for(const c of r.headers.getSetCookie()){const [k,v]=c.split(';')[0].split('=');jar.set(k,v);}const body=await r.json();if(body.csrfToken)csrf=body.csrfToken;return {status:r.status,body};}
  assert.equal((await request('/api/ops/metrics')).status,404);await request('/api/auth/session');
  const email='platform@example.invalid',password='Synthetic platform secret 2026!';assert.equal((await request('/api/auth/register',{data:{email,password,agree:true,termsVersion:AUTH_POLICY.termsVersion}})).status,201);
+ assert.equal((await request('/api/auth/login',{data:{email,password}})).status,200);
  for(let i=0;i<70;i++)assert.equal((await request('/api/auth/refresh',{data:{}})).status,200);
  assert.equal((await request('/api/admin/status')).status,403);assert.equal((await request('/api/admin/operations')).status,403);assert.equal((await request('/api/system/capabilities')).body.ai,false);
  assert.equal((await request('/api/auth/recover',{data:{email}})).status,202);assert.equal((await request('/api/auth/recover',{data:{email:'unknown@example.invalid'}})).status,202);

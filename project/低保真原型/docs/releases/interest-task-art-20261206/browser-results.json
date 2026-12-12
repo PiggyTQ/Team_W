@@ -1,0 +1,51 @@
+{
+  "browser": "Microsoft Edge",
+  "results": {
+    "fresh": {
+      "cardSize": "599x427",
+      "assets": 30,
+      "all15": true,
+      "thumbnails": 15,
+      "rows": 1,
+      "editable": true,
+      "skillsScenesResult": true
+    },
+    "zh1366": {
+      "all15": true,
+      "cardSize": "520x349",
+      "legacyPages": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "documentWidth": 1366
+    },
+    "en1440": {
+      "all15": true,
+      "cardSize": "553x368",
+      "legacyPages": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "documentWidth": 1440
+    },
+    "en1024": {
+      "all15": true,
+      "cardSize": "384x324",
+      "legacyPages": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "documentWidth": 1024
+    }
+  },
+  "errors": []
+}

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {randomUUID} from 'node:crypto';
 import {fresh,makeTask} from '../src/model.js';
+import {planDateAt,planTimeZone,planWeekStart} from '../src/plan-budget.js';
 import {createBusinessStore} from '../server/business-store.mjs';
 import {createBusinessCommands} from '../server/business-commands.mjs';
 import {createAgentWorkflow} from '../server/agent/workflow.mjs';
@@ -10,6 +11,55 @@ import {scopedContextSignals} from '../server/agent/service.mjs';
 function setup(t){const db=new DatabaseSync(':memory:');db.exec("CREATE TABLE users(id TEXT PRIMARY KEY);INSERT INTO users VALUES('a'),('b')");const business=createBusinessStore(db);t.after(()=>db.close());
 const save=(state,user='a',mutationId=randomUUID())=>business.save(user,{state,baseVersion:business.read(user).revision,mutationId});
 const read=(user='a',digest='knowledge-v1')=>{const s=business.read(user);return business.personalContext.read(user,s.state,s.revision,digest);};return {db,business,save,read};}
+test('a new account gets distinct actionable suggestions with eligible replacements',t=>{
+ const f=setup(t),first=f.read();
+ assert.equal(first.ruleVersion,'personal-next-step-v1');
+ assert.deepEqual(first.suggestions.slice(0,5).map(row=>row.id),['explore-goal','collect-evidence','preview-practice','plan-weekly-time','explore-interests']);
+ assert.ok(first.suggestions.length>=7);
+ for(const field of ['route','label'])assert.equal(new Set(first.suggestions.map(row=>row.action[field])).size,first.suggestions.length);
+ assert.ok(first.suggestions.every(row=>row.action.route.startsWith('/')&&row.refs.length===0));
+ assert.equal(first.suggestions.find(row=>row.id==='explore-skill-prerequisites')?.action.route,'/career-map?view=overview');
+ assert.equal(first.suggestions.find(row=>row.id==='review-career-connections')?.action.route,'/careers?tab=比较');
+ assert.equal(first.automaticModelCalls,false);
+ assert.equal(first.providerCalled,false);
+
+ const {state,revision}=f.business.read('a');
+ for(const [suggestionId,status] of [['explore-goal','dismissed'],['collect-evidence','not_relevant'],['preview-practice','dismissed']]){
+  f.business.personalContext.feedback('a',state,revision,'knowledge-v1',{adviceKey:first.adviceKey,suggestionId,status});
+ }
+ const refreshed=f.read();
+ assert.equal(refreshed.adviceKey,first.adviceKey);
+ assert.deepEqual(refreshed.suggestions.slice(0,3).map(row=>row.status),['dismissed','not_relevant','dismissed']);
+ assert.equal(refreshed.suggestions.filter(row=>row.status==='new').length,5);
+ assert.ok(f.read('b').suggestions.every(row=>row.status==='new'));
+});
+test('existing active-task rules stay ahead of fallbacks and confirmed evidence has its own action',t=>{
+ const f=setup(t),state={...fresh(),goal:'backend',claims:[{id:'claim',status:'已确认',version:1}]};
+ const task={...makeTask(state,{title:'测试任务',hours:1,purpose:'核对'}),id:'blocked',status:'受阻'};
+ f.save({...state,tasks:[task]});
+ const rows=f.read().suggestions;
+ assert.equal(rows[0].id,'blocked-blocked');
+ assert.ok(rows.length>=5);
+ assert.ok(!rows.some(row=>['plan-weekly-time','collect-evidence'].includes(row.id)));
+ assert.equal(rows.find(row=>row.id==='explore-skill-prerequisites')?.action.route,'/career-map?view=overview&career=backend');
+ assert.deepEqual(rows.find(row=>row.id==='review-confirmed-evidence')?.refs,[{kind:'claim',id:'claim',version:1}]);
+});
+test('budget suggestions use the current week’s cap and the separate undated default',t=>{
+ const f=setup(t),state=fresh(),today=planDateAt(Date.now(),planTimeZone(state));
+ const task=makeTask(state,{title:'核对任务',hours:2,purpose:'合成测试'});
+ f.save({...state,tasks:[{...task,id:'dated',due:today},{...task,id:'undated'}]});
+ const before=f.read(),saved=f.business.read('a');
+ assert.equal(before.suggestions.some(row=>row.id==='budget-full'),false);
+ const commands=createBusinessCommands({db:f.db,business:f.business});
+ commands.execute('a',{type:'plan.budget',baseVersion:saved.revision,mutationId:randomUUID(),payload:{
+   weekStart:planWeekStart(today),hours:2,planVersion:saved.state.planVersion,
+ }});
+ const after=f.read();
+ assert.notEqual(after.adviceKey,before.adviceKey);
+ assert.equal(after.snapshot.budget,2);
+ assert.equal(after.snapshot.weekBudgets,undefined);
+ assert.deepEqual(after.suggestions.find(row=>row.id==='budget-full').refs.map(ref=>ref.id),['dated']);
+});
 test('confirmed materials, goal and completion refresh context; drafts, conversations and reading positions do not',t=>{
  const f=setup(t);let s=fresh();f.save(s);const first=f.read();assert.ok(first.suggestions.some(s=>s.id==='explore-goal'));
  s={...s,aiDraft:'PRIVATE_CHAT',claimDraft:{...s.claimDraft,text:'PRIVATE_DRAFT'},conversations:[{id:'conv-1',messages:[{role:'user',text:'PRIVATE_HISTORY'}]}],reading:{external:{chapter:0}}};f.save(s);assert.equal(f.read().contextRevision,first.contextRevision);

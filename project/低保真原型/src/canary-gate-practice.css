@@ -1,0 +1,34 @@
+#root #main .skill-scene .canary-practice {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin-block: 0 22px;
+  padding: clamp(12px, 2.2cqw, 22px);
+  border: 1px solid #cbdfea;
+  border-radius: 14px;
+  background: #f3f9fd;
+  color: #183f60;
+
+  & :is(h3, p) { margin: 0; }
+  & h3 { margin-block-end: 4px; }
+  & > button { justify-self: start; max-width: 100%; white-space: normal; }
+  & .canary-policy { padding: 8px 12px; border-inline-start: 3px solid #dab74d; background: #fff9e8; }
+  & .canary-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; }
+  & .canary-actions label { display: grid; flex: 1 1 240px; min-width: 0; gap: 6px; font-weight: 600; }
+  & .canary-actions select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding-inline: 10px; }
+  & .canary-actions button { max-width: 100%; min-height: 44px; white-space: normal; }
+  & .canary-cohorts { border-collapse: collapse; width: 100%; min-width: 0; background: #fff; border: 1px solid #d2e1ea; }
+  & .canary-cohorts caption { padding: 0 0 7px; text-align: start; color: #365c7a; }
+  & .canary-cohorts :is(th, td) { min-width: 0; border-bottom: 1px solid #d6e4ee; padding: 6px 9px; text-align: start; overflow-wrap: anywhere; }
+  & .canary-cohorts thead { background: #e6f1f8; }
+  & .canary-cohorts td { font-variant-numeric: tabular-nums; }
+  & .canary-combined { background: #f6f9fb; }
+  & .canary-feedback { padding: 10px 12px; border-inline-start: 3px solid #bd813c; background: #fff3df; }
+  & .canary-feedback[data-check-pass="true"] { border-inline-start-color: #54856a; background: #eaf5ee; }
+  & p.canary-input-error { color: #913f24; }
+}
+
+@container branch-lesson (max-width: 520px) {
+  #root #main .skill-scene .canary-practice .canary-cohorts { table-layout: fixed; }
+  #root #main .skill-scene .canary-practice .canary-cohorts :is(th, td) { padding-inline: 5px; }
+}

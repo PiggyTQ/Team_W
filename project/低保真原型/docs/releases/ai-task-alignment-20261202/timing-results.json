@@ -1,0 +1,98 @@
+{
+  "checks": [
+    "blank, one selection and ready states do not render the comparison mascot",
+    "source authorization precedes the model call and does not render the mascot",
+    "waiting has a text status; a small mascot marks the finished answer",
+    "refresh shows the existing reply with its avatar",
+    "workbench and next-step retain their existing welcome illustrations",
+    "offline comparison saves a draft without an AI avatar"
+  ],
+  "calls": [
+    {
+      "marker": "合成接入测试回复 1",
+      "mode": "career_consultation",
+      "evidence": [
+        "approved_knowledge",
+        "approved_knowledge",
+        "selected_discussion_record"
+      ],
+      "recentDiscussion": []
+    }
+  ],
+  "responses": [
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "external": []
+}

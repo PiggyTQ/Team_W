@@ -7,7 +7,6 @@ export const interestGroups = Object.freeze([
     types: ['INTJ', 'INTP', 'ENTJ', 'ENTP'],
     description: '喜欢研究新技术、制定方案和解决难题，享受逻辑推演与创新带来的成就感。',
     preference: '更喜欢有思考空间、可以尝试新方法的任务。',
-    interests: ['科研', '技术研发', '战略规划', '产品创新'],
   },
   {
     id: 'NF',
@@ -17,7 +16,6 @@ export const interestGroups = Object.freeze([
     types: ['INFJ', 'INFP', 'ENFJ', 'ENFP'],
     description: '关注工作的意义、个人成长与人际关系，喜欢有创造性、能帮助他人的事情。',
     preference: '更喜欢交流想法、理解需求，并与他人一起创造价值。',
-    interests: ['教育', '心理咨询', '创意策划', '用户研究'],
   },
   {
     id: 'SJ',
@@ -27,7 +25,6 @@ export const interestGroups = Object.freeze([
     types: ['ISTJ', 'ISFJ', 'ESTJ', 'ESFJ'],
     description: '喜欢明确的目标、清晰的流程和可预期的安排，愿意把计划一步步落实。',
     preference: '更喜欢分工明确、结果稳定、能持续积累的任务。',
-    interests: ['项目管理', '运营', '行政', '财务', '质量管理'],
   },
   {
     id: 'SP',
@@ -37,7 +34,6 @@ export const interestGroups = Object.freeze([
     types: ['ISTP', 'ISFP', 'ESTP', 'ESFP'],
     description: '喜欢边做边学，享受变化、动手尝试和及时反馈，愿意灵活应对现场问题。',
     preference: '更喜欢可以快速看到结果、留有发挥空间的任务。',
-    interests: ['设计创作', '现场技术', '活动执行', '商业拓展'],
   },
 ]);
 

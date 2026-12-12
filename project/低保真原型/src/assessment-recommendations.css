@@ -1,0 +1,173 @@
+.hub-recommendation-inputs,
+.hub-recommendation-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hub-recommendation-inputs {
+  margin-bottom: 20px;
+}
+
+.hub-recommendation-inputs > li {
+  min-width: 0;
+}
+
+.hub-recommendation-input {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  min-height: 76px;
+  padding: 10px 14px;
+  border: 1px solid #e5ebf2;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #244669;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.hub-recommendation-input-copy {
+  display: grid;
+  gap: 3px;
+  line-height: 1.45;
+}
+
+.hub-recommendation-input-copy > span {
+  font-size: 13px;
+  color: #52667d;
+}
+
+.hub-recommendation-input-copy > strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hub-recommendation-input-arrow {
+  color: #316391;
+  line-height: 1;
+}
+
+.hub-recommendation-bulb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #687c91;
+}
+
+.hub-recommendation-bulb::after {
+  content: '';
+  position: relative;
+  width: 28px;
+  height: 36px;
+  background: currentColor;
+  mask: url('/icons/roundline/lightbulb.svg') center / contain no-repeat;
+}
+
+.hub-recommendation-input--complete {
+  border-color: #f0dcb0;
+  background: #fffcf5;
+}
+
+.hub-recommendation-input--complete .hub-recommendation-bulb {
+  color: #925a17;
+}
+
+.hub-recommendation-input--complete .hub-recommendation-bulb::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  background:
+    radial-gradient(ellipse 11px 13px at 50% 45%, #fff5bf, #ffe29e 62%, transparent 100%),
+    radial-gradient(circle at 50% 45%, #ffbc498f 12%, #ffd17764 44%, transparent 73%);
+}
+
+.hub-recommendation-input:hover {
+  border-color: #adc5df;
+  background: #f1f6fb;
+}
+
+.hub-recommendation-input--complete:hover {
+  border-color: #d6af67;
+  background: #fff8e9;
+}
+
+.hub-recommendation-input:focus-visible {
+  outline: 2px solid #316391;
+  outline-offset: 2px;
+}
+
+.hub-recommendation-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+
+.hub-recommendation-card,
+.hub-recommendation-empty {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e5ebf2;
+  border-radius: 13px;
+  background: #f8fafc;
+}
+
+.hub-recommendation-card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+#main.workspace .hub-recommendations h4 {
+  font-weight: 650;
+}
+
+.hub-recommendation-card dl {
+  margin: 4px 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.hub-recommendation-card dt {
+  font-size: 12px;
+  color: #52667d;
+}
+
+.hub-recommendation-card dd {
+  margin: 2px 0 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.hub-recommendation-card dd > span {
+  display: block;
+}
+
+@media (min-width: 1000px) {
+  .hub-recommendation-card:only-child dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.hub-recommendation-card > a {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: auto;
+}
+
+#main.workspace .hub-recommendation-empty > h3:last-child {
+  margin: 0;
+}
+
+.hub-recommendation-empty p {
+  color: #52667d;
+  margin: 0;
+}

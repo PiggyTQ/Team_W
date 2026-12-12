@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 152" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sand" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f9edd5"/>
+      <stop offset="1" stop-color="#fdf3e3"/>
+    </linearGradient>
+    <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#dcecff"/>
+      <stop offset="1" stop-color="#e8f3ff"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sand)" d="M194 152C315 35 456 39 574 124c110-41 201-24 266 28z"/>
+  <path fill="url(#sky)" d="M1152 152c109-95 208-106 291-61 52-26 105-40 153-23 32-7 56-6 84 4v80z"/>
+</svg>

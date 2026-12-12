@@ -1,0 +1,69 @@
+{
+  "rules": [
+    {
+      "id": "P-01",
+      "role": "reader",
+      "action": "read",
+      "classification": "team",
+      "decision": "allowed"
+    },
+    {
+      "id": "P-02",
+      "role": "reviewer",
+      "action": "read",
+      "classification": "restricted",
+      "decision": "allowed"
+    },
+    {
+      "id": "P-03",
+      "role": "reviewer",
+      "action": "approve",
+      "classification": "team",
+      "decision": "allowed"
+    }
+  ],
+  "observations": [
+    {
+      "id": "R-01",
+      "role": "reader",
+      "action": "read",
+      "classification": "team",
+      "recorded": "allowed"
+    },
+    {
+      "id": "R-02",
+      "role": "reader",
+      "action": "read",
+      "classification": "restricted",
+      "recorded": "allowed"
+    },
+    {
+      "id": "R-03",
+      "role": "reviewer",
+      "action": "read",
+      "classification": "restricted",
+      "recorded": "allowed"
+    },
+    {
+      "id": "R-04",
+      "role": "reviewer",
+      "action": "approve",
+      "classification": "team",
+      "recorded": "allowed"
+    },
+    {
+      "id": "R-05",
+      "role": "reader",
+      "action": "approve",
+      "classification": "team",
+      "recorded": "denied"
+    },
+    {
+      "id": "R-06",
+      "role": "reviewer",
+      "action": "approve",
+      "classification": "restricted",
+      "recorded": "denied"
+    }
+  ]
+}

@@ -12,8 +12,9 @@ const WELCOME_SECONDS = 2.6;
 const RECOIL_SECONDS = 1.78;
 const PAGE_SECONDS = .8;
 const AUTH_ERROR_SECONDS = 2.25;
+const LOGIN_IDLE_SECONDS = 2;
 const CHANNELS = ['read', 'sit', 'leftSupport', 'cover', 'clutch', 'greeting', 'wave', 'think', 'dance',
-  'stepLeft', 'stepRight', 'rootX', 'rootY', 'rootZ', 'tiltX', 'turnY', 'tiltZ', 'eyesClosed', 'errorPeek'];
+  'stepLeft', 'stepRight', 'rootX', 'rootY', 'rootZ', 'tiltX', 'turnY', 'tiltZ', 'eyesClosed', 'errorPeek', 'gazeX', 'gazeY'];
 const credentialFeedback = event => event?.type === 'invalid-credentials' && event.id != null;
 
 /**
@@ -27,13 +28,14 @@ const credentialFeedback = event => event?.type === 'invalid-credentials' && eve
  * The renderer must use the actual `sit` output for both book and source limbs.
  * rootY intentionally contains no seated-body lowering (the original rig owns it).
  */
-export function createCheeseChoreography(initial = {}, {random = Math.random} = {}) {
+export function createCheeseChoreography(initial = {}, {random = Math.random, eyeTracking = false, loginStudio = false} = {}) {
   let state = {secret: false, focus: '', activity: 'idle', reaction: 0, error: false, ...initial};
-  let clock = 0, accumulator = 0, idleStart = 0, previousMode = '';
-  let welcome = state.secret || state.focus === 'email' ? null : {start: 0, end: WELCOME_SECONDS};
+  let clock = 0, accumulator = 0, idleStart = 0, lastInteraction = 0, previousMode = '';
+  let welcome = loginStudio || state.secret || state.focus === 'email' ? null : {start: 0, end: WELCOME_SECONDS};
   let reaction = null, privacyTapAt = -Infinity;
   let lastFeedbackId = credentialFeedback(state.authFeedback) ? state.authFeedback.id : null;
   let authError = lastFeedbackId != null ? {phase: 'waiting', start: 0} : null;
+  let queuedAuthErrors = 0;
   let pointerX = 0, pointerY = 0;
   let blinkStart = -Infinity;
   const blinkDelay = () => 3.4 + clamp(finite(random())) * 2.2;
@@ -59,14 +61,15 @@ export function createCheeseChoreography(initial = {}, {random = Math.random} = 
   function update(next = {}) {
     const previous = state;
     state = {...state, ...next};
+    if (state.focus !== previous.focus || state.secret !== previous.secret || state.activity !== previous.activity) noteActivity();
     if (credentialFeedback(state.authFeedback) && state.authFeedback.id !== lastFeedbackId) {
       lastFeedbackId = state.authFeedback.id;
-      // A repeated render never replays the event. Rapid duplicate responses
-      // acknowledge once rather than restarting a half-lowered hand.
-      if (!authError) authError = {phase: 'waiting', start: clock};
+      // Each failed attempt gets a complete gesture. Editing can clear the
+      // message, and another result can queue without retiming this one.
+      if (authError) queuedAuthErrors++;
+      else authError = {phase: 'waiting', start: clock};
       welcome = null; reaction = null;
     }
-    if (Object.hasOwn(next, 'authFeedback') && next.authFeedback == null) authError = null;
     // No position, velocity or transport progress is touched on retarget.
     if (state.secret || state.error || state.focus === 'email' ||
       (state.activity !== previous.activity && state.activity !== 'idle')) welcome = null;
@@ -76,7 +79,7 @@ export function createCheeseChoreography(initial = {}, {random = Math.random} = 
     }
     if (!state.greeting && previous.greeting) welcome = null;
     if ((state.reaction || 0) !== (previous.reaction || 0)) {
-      if (state.secret) privacyTapAt = clock;
+      if (state.secret && !authError) privacyTapAt = clock;
       else if (!state.error && !reaction && !authError) {
         // A burst of taps acknowledges once and cannot reset or prolong recoil.
         reaction = {phase: 'waiting', start: clock}; welcome = null;
@@ -87,17 +90,30 @@ export function createCheeseChoreography(initial = {}, {random = Math.random} = 
     }
   }
 
+  function noteActivity() {
+    lastInteraction = clock;
+  }
+
   function look(x = 0, y = 0) {
-    pointerX = clamp(finite(x), -.6, .6);
-    pointerY = clamp(finite(y), -.4, .4);
+    if (!eyeTracking) {
+      pointerX = clamp(finite(x), -.6, .6);
+      pointerY = clamp(finite(y), -.4, .4);
+      return;
+    }
+    const length = Math.max(1, Math.hypot(finite(x), finite(y)));
+    pointerX = finite(x) / length;
+    pointerY = finite(y) / length;
   }
 
   function integrate(dt, reduced) {
     clock += dt;
     // A static renderer schedules only this frame. Discard timed performances
     // so a greeting or tap cannot wait forever for a stopped animation clock.
-    if (reduced) {welcome = null; reaction = null; authError = null; privacyTapAt = -Infinity;}
-    if (authError?.phase === 'active' && clock - authError.start >= AUTH_ERROR_SECONDS && position.errorPeek < .008) authError = null;
+    if (reduced) {welcome = null; reaction = null; authError = null; queuedAuthErrors = 0; privacyTapAt = -Infinity;}
+    if (authError?.phase === 'active' && clock - authError.start >= AUTH_ERROR_SECONDS && position.errorPeek < .008) {
+      authError = queuedAuthErrors > 0 ? {phase: 'waiting', start: clock} : null;
+      if (queuedAuthErrors > 0) queuedAuthErrors--;
+    }
     currentMode = requestedMode();
     if (currentMode !== previousMode) {
       if (currentMode === 'idle') idleStart = clock;
@@ -124,7 +140,12 @@ export function createCheeseChoreography(initial = {}, {random = Math.random} = 
     const withdrawHand = !bookWanted && position.leftSupport > .015 && bookProgress > .94;
     // The two privacy hands return together before either one takes the book.
     const handsReturned = reduced || position.cover < .001;
-    const bookTarget = bookWanted && handsReturned || !reduced && (finishLeaf || withdrawHand) ? 1 : 0;
+    const centered = !loginStudio || reduced || (
+      Math.abs(position.turnY) < .024 && Math.abs(position.tiltX) < .024 &&
+      Math.abs(velocity.turnY) < .13 && Math.abs(velocity.tiltX) < .13
+    );
+    const mayPickUp = reduced || bookProgress > .025 || centered && position.dance < .03;
+    const bookTarget = bookWanted && handsReturned && mayPickUp || !reduced && (finishLeaf || withdrawHand) ? 1 : 0;
     if (reduced) {bookProgress = bookTarget; bookVelocity = 0; pageElapsed = -1; pageTurn = pageIndex;}
     else {
       const frequency = bookTarget === 1 && bookVelocity >= 0 && bookProgress < .63 ? bookProgress < .15 ? 1.9 : 1.7 : 2.8;
@@ -152,16 +173,18 @@ export function createCheeseChoreography(initial = {}, {random = Math.random} = 
       targets.eyesClosed = 1;
       // Close the eyes immediately; both original hands lift only after the
       // book has disappeared and the source short legs have returned upright.
-      targets.cover = reduced || bookProgress < .003 && position.sit < .08 ? 1 : 0;
-      targets.turnY = .28;
-      const tap = envelope(clock - privacyTapAt, 0, .13, .23, .55);
-      targets.tiltZ = .008 * tap;
-      if (authError && targets.cover === 1 && position.cover > .985 && position.eyesClosed > .999) {
-        if (authError.phase === 'waiting') authError = {phase: 'active', start: clock};
+      // Centering gates the lift. The shake itself then owns the covered pose.
+      targets.cover = reduced || authError?.phase === 'active' || centered && bookProgress < .003 && position.sit < .08 ? 1 : 0;
+      targets.turnY = loginStudio ? 0 : .28;
+      if (!authError) targets.tiltZ = .008 * envelope(clock - privacyTapAt, 0, .13, .23, .55);
+      if (authError?.phase === 'waiting' && targets.cover === 1 && position.cover > .985 && position.eyesClosed > .999) {
+        authError = {phase: 'active', start: clock};
+      }
+      if (authError?.phase === 'active') {
         const t = Math.max(0, clock - authError.start);
         targets.errorPeek = envelope(t, 0, .26, 1.24, 1.78);
         const shake = envelope(t, .37, .55, 1.16, 1.40);
-        targets.turnY += .055 * Math.sin((t - .37) * Math.PI * 4) * shake;
+        targets.turnY += .085 * Math.sin((t - .37) * Math.PI * 4) * shake;
       }
     } else if (currentMode === 'error') {
       targets.tiltX = -.012; targets.tiltZ = -.012;
@@ -190,9 +213,9 @@ export function createCheeseChoreography(initial = {}, {random = Math.random} = 
       targets.eyesClosed = 1; targets.tiltX = .025; targets.tiltZ = .012;
     } else {
       const cycle = localIdle % 14;
-      targets.think = handSpace * (currentMode === 'think' ? .9 : envelope(cycle, 3.6, 4.2, 5.8, 6.5) * .82);
-      targets.dance = currentMode === 'idle' ? envelope(cycle, 7.4, 8.0, 10.1, 10.8) * handSpace : 0;
-      const danceClock = cycle - 7.4;
+      targets.think = handSpace * (currentMode === 'think' ? .9 : loginStudio ? 0 : envelope(cycle, 3.6, 4.2, 5.8, 6.5) * .82);
+      const danceClock = loginStudio ? clock - Math.max(idleStart, lastInteraction) - LOGIN_IDLE_SECONDS : cycle - 7.4;
+      targets.dance = currentMode === 'idle' ? envelope(danceClock, 0, .6, 2.7, 3.4) * handSpace : 0;
       targets.stepLeft = targets.dance * Math.max(0, Math.sin(danceClock * Math.PI * 2));
       targets.stepRight = targets.dance * Math.max(0, -Math.sin(danceClock * Math.PI * 2));
       targets.rootX = .018 * Math.sin(danceClock * Math.PI * 2) * targets.dance;
@@ -200,12 +223,22 @@ export function createCheeseChoreography(initial = {}, {random = Math.random} = 
       targets.tiltZ = -.028 * targets.think + .026 * Math.sin(danceClock * Math.PI * 2) * targets.dance;
       targets.tiltX = -.012 * targets.think;
       targets.turnY = .055 * targets.think;
+      if (loginStudio) targets.turnY += .028 * Math.sin(danceClock * Math.PI * 2) * targets.dance;
     }
 
     const mayLook = currentMode === 'idle' || currentMode === 'welcome' || currentMode === 'think';
-    if (mayLook && !reduced) {
-      targets.turnY += pointerX * .045;
-      targets.tiltX -= pointerY * .025;
+    if (eyeTracking) {
+      targets.gazeX = mayLook && !reduced ? pointerX : 0;
+      targets.gazeY = mayLook && !reduced ? pointerY : 0;
+      if (!mayLook) {
+        pointerX = pointerY = 0;
+        if (!loginStudio) position.gazeX = position.gazeY = velocity.gazeX = velocity.gazeY = 0;
+      }
+    }
+    if (mayLook && !reduced && (loginStudio || !eyeTracking)) {
+      const sway = loginStudio ? 1 - targets.dance : 1;
+      targets.turnY += pointerX * (loginStudio ? .115 : .045) * sway;
+      targets.tiltX -= pointerY * (loginStudio ? .045 : .025) * sway;
     }
     const canBlink = currentMode !== 'privacy' && currentMode !== 'auth-error' && currentMode !== 'rest' && currentMode !== 'recoil';
     if (canBlink && !reduced && clock >= nextBlink) {
@@ -226,7 +259,8 @@ export function createCheeseChoreography(initial = {}, {random = Math.random} = 
       else {
         // The short original arms travel round the body before meeting the
         // face. Give that full gesture time; eye privacy still closes first.
-        const frequency = key === 'eyesClosed' ? 46 : key === 'cover' ? 4 : key.startsWith('step') ? 20 : 11;
+        const followsShake = key === 'turnY' && authError?.phase === 'active';
+        const frequency = key === 'eyesClosed' ? 46 : key === 'cover' ? 4 : followsShake || /^(gaze|step)/.test(key) ? 20 : 11;
         const advance = advanceCheeseSpring(position[key], velocity[key], targets[key], dt, frequency);
         position[key] = advance.position; velocity[key] = advance.velocity;
       }
@@ -266,12 +300,12 @@ export function createCheeseChoreography(initial = {}, {random = Math.random} = 
     };
   }
 
-  function step(seconds = 0, {reducedMotion = false} = {}) {
+  function step(seconds = 0, {reducedMotion = false, staticAmbient = false} = {}) {
     // A fixed simulation partition makes 30/60/144 Hz follow the same path.
     // Background time is suspended by the scene owner; giant external deltas
     // are bounded here as a second guard, without replacing animation clocks.
     const dt = clamp(finite(seconds), 0, 1);
-    lastReduced = Boolean(reducedMotion);
+    lastReduced = Boolean(reducedMotion || (staticAmbient && !authError));
     accumulator += dt;
     let advanced = false;
     while (accumulator + 1e-10 >= FIXED_STEP) {
@@ -280,5 +314,5 @@ export function createCheeseChoreography(initial = {}, {random = Math.random} = 
     if (!advanced && lastReduced) integrate(0, true);
     return snapshot();
   }
-  return {update, look, step, snapshot};
+  return {update, look, noteActivity, step, snapshot};
 }

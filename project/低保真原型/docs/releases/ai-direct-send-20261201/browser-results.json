@@ -1,0 +1,135 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "direct-question",
+      "passed": true,
+      "modelCalls": 2
+    },
+    {
+      "name": "personal-confirmation",
+      "passed": true,
+      "modelCalls": 2
+    },
+    {
+      "name": "companion-direct",
+      "passed": true,
+      "modelCalls": 1
+    }
+  ],
+  "calls": [
+    {
+      "marker": "合成接入测试回复 1",
+      "mode": "career_consultation",
+      "evidence": []
+    },
+    {
+      "marker": "合成接入测试回复 2",
+      "mode": "career_consultation",
+      "evidence": []
+    },
+    {
+      "marker": "合成接入测试回复 3",
+      "mode": "career_consultation",
+      "evidence": [
+        "selected_discussion_record"
+      ]
+    },
+    {
+      "marker": "合成接入测试回复 4",
+      "mode": "career_consultation",
+      "evidence": [
+        "selected_discussion_record"
+      ]
+    },
+    {
+      "marker": "合成接入测试回复 5",
+      "mode": "career_consultation",
+      "evidence": []
+    }
+  ],
+  "responses": [
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-sources",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-draftList",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/knowledge-status",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/discussion-review",
+      "status": 200
+    },
+    {
+      "path": "/api/agent/respond",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "external": []
+}

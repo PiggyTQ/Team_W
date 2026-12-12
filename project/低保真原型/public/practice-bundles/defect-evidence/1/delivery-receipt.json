@@ -1,0 +1,21 @@
+{
+  "projectId": "defect-evidence",
+  "version": 1,
+  "deliveryVersion": 2,
+  "materialManifestSha256": "bab7d4813e465c4256cdecf99f16797ddfc283260228f48b8333a6d77af85199",
+  "toolSha256": "e2761b63b1e7a6e2a56555f41ed21bd7962f9119544fbede75763b8d9d8cc6a9",
+  "scope": "Frozen material and runnable local learning files.",
+  "replaces": {
+    "deliveryVersion": 1,
+    "sha256": "93ccb162b05e391b81175df092d3f8defe2fb866093a792beedf4e7164b49e5b"
+  },
+  "sha256": "d15d7141719276e05ca85abad16e58aa237bdbd04fe06082c473b39545b72017",
+  "bytes": 40665,
+  "files": 28,
+  "allExtractedMaterialHashesVerified": true,
+  "actualExtractedReference": {
+    "exit": 0,
+    "stdout": "{\"status\":\"passed\",\"scope\":\"local learner execution, self-reported to Avemly\",\"runtime\":\"v24.22.3\",\"project\":\"defect-evidence\",\"version\":1,\"executedAt\":\"2026-12-01T12:29:10.002Z\"}\n"
+  },
+  "originalMaterialVersionUnchanged": true
+}

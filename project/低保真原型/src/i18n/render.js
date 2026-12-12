@@ -1,19 +1,42 @@
 import React,{useSyncExternalStore} from 'react';
+import careerExplorationCopy from './career-exploration-en.json' with {type:'json'};
+import careerExperienceCopy from './career-experience-en.json' with {type:'json'};
+import careerJobsExperienceCopy from './career-jobs-experience-en.json' with {type:'json'};
+import {careerReadingGuideTranslations} from '../career-reading-guide.js';
+import discussionCopy from './discussion-en.json' with {type:'json'};
 import catalog from './site-complete-en.json' with {type:'json'};
 import reviewedCopy from './reviewed-en.json' with {type:'json'};
 import agentCopy from './agent-en.json' with {type:'json'};
 import stageCopy from './plan-stage-en.json' with {type:'json'};
-import goalManagerCopy from './goal-manager-en.json' with {type:'json'};
 import schedulerCopy from './plan-scheduler-en.json' with {type:'json'};
 import dailyExecutionCopy from './daily-execution-en.json' with {type:'json'};
 import resourceCentreCopy from './resource-centre-en.json' with {type:'json'};
+import learningPlanCopy from './learning-plan-en.json' with {type:'json'};
 import careerReportCopy from './career-report-en.json' with {type:'json'};
-Object.assign(catalog,agentCopy,stageCopy,goalManagerCopy,schedulerCopy,reviewedCopy,dailyExecutionCopy,resourceCentreCopy,careerReportCopy);
+import growthCopy from './practice-growth-en.json' with {type:'json'};
+import practiceProjectCopy from './practice-project-en.json' with {type:'json'};
+import skillTreeCopy from './skill-tree-en.json' with {type:'json'};
+import skillLearningCopy from './skill-learning-en.json' with {type:'json'};
+import skillTeachingCopy from './skill-teaching-en.json' with {type:'json'};
+import skillPracticeActionCopy from './skill-practice-action-en.json' with {type:'json'};
+import skillCareerValueCopy from './skill-career-value-en.json' with {type:'json'};
+import skillBankCopy from './skill-bank-en.json' with {type:'json'};
+import canaryGatePracticeCopy from './canary-gate-practice-en.json' with {type:'json'};
+import careerGrowthJobsCopy from './career-growth-jobs-en.json' with {type:'json'};
+import registrationPracticeCopy from './registration-practice-en.json' with {type:'json'};
+import assessmentMaterialsCopy from './assessment-materials-en.json' with {type:'json'};
+import careerReportModulesCopy from './career-report-modules-en.json' with {type:'json'};
+import careerReportAssessmentCopy from './career-report-assessment-en.json' with {type:'json'};
+import resumeWorkbenchCopy from './resume-workbench-en.json' with {type:'json'};
+import myResumeCopy from './my-resume-en.json' with {type:'json'};
+Object.assign(catalog,registrationPracticeCopy,careerJobsExperienceCopy,careerReadingGuideTranslations,careerExperienceCopy,growthCopy,careerExplorationCopy,discussionCopy,agentCopy,stageCopy,schedulerCopy,reviewedCopy,dailyExecutionCopy,resourceCentreCopy,learningPlanCopy,careerReportCopy,practiceProjectCopy,skillTreeCopy,skillLearningCopy,skillTeachingCopy,careerGrowthJobsCopy,skillPracticeActionCopy,skillCareerValueCopy,skillBankCopy,canaryGatePracticeCopy);
 export const LANGUAGE_KEY='career-prototype-language';
 const initialLanguage=()=>{try{return globalThis.localStorage?.getItem(LANGUAGE_KEY)==='en'?'en':'zh';}catch{return 'zh';}};
 let language=initialLanguage();
 const listeners=new Set(),cache=new Map();
 // Public catalog dictionaries are registered before response data is rendered.
+Object.assign(catalog,assessmentMaterialsCopy,careerReportModulesCopy,careerReportAssessmentCopy,resumeWorkbenchCopy);
+for(const [key,value] of Object.entries(myResumeCopy))if(!Object.hasOwn(catalog,key))catalog[key]=value;
 export const getEnglishTranslations=()=>({...catalog});
 export function registerPublicTranslations(entries){
   if(!entries||typeof entries!=='object'||Array.isArray(entries))return;
@@ -38,7 +61,6 @@ export function setLanguage(next){
 export function applyDocumentLanguage(){
   if(typeof document==='undefined')return;
   document.documentElement.lang=getFormattingLocale();
-  document.title=language==='en'?'Career Growth — IT Career Planning (Demo)':'职业成长 · 大学生 IT 职业规划与求职准备（演示）';
 }
 applyDocumentLanguage();
 

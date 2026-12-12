@@ -2,6 +2,7 @@ import {uid} from './model.js';
 import {dependencyBlock} from './completion-model.js';
 import {stoppedTask,applyTaskEdit} from './task-edit-model.js';
 import {submitTaskAttempt} from './task-attempt-model.js';
+import {isPlanDate} from './plan-budget.js';
 
 export const PLAN_STAGE_KEY='career-plan-stage-v1';
 export const goalPeriods=[
@@ -9,11 +10,15 @@ export const goalPeriods=[
  {id:'month',label:'月目标',action:'查看月目标',title:'我的月目标'},
  {id:'year',label:'年目标',action:'查看年目标',title:'我的年度目标'},
 ];
-export const goalEditorUrl=period=>'/plan/goals'+(goalPeriods.some(p=>p.id===period)?`?period=${period}`:'');
-export const stageViewIds=['week','month','year','undated','actions','review'];
+export const newPlanUrl=period=>'/plan/schedule?add=1'+(goalPeriods.some(p=>p.id===period)?`&period=${period}`:'');
+export const stageViewIds=['week','month','year','undated','actions','progress','completed','review'];
 export const emptyStageRecords=()=>({version:1,goals:[],taskMeta:{},drafts:{}});
 export const stageStorageKey=scope=>`${PLAN_STAGE_KEY}:${encodeURIComponent(scope||'local')}`;
-const isoDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+'T12:00:00'))&&new Date(value+'T12:00:00').toISOString().slice(0,10)===value;
+export const accountStageDraftsKey=scope=>stageStorageKey(scope)+':account-drafts';
+export function clearAccountStageStorage(storage,scope){
+ try{storage.removeItem(stageStorageKey(scope));storage.removeItem(accountStageDraftsKey(scope));}catch{/* local storage unavailable */}
+}
+const isoDate=isPlanDate;
 const validGoalSchedule=value=>value==null||typeof value==='object'&&!Array.isArray(value)&&isoDate(value.date)&&(!value.time||/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value.time));
 const shift=(value,days)=>{const d=new Date(value+'T12:00:00');d.setDate(d.getDate()+days);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 export function periodRange(period,today){
@@ -68,7 +73,24 @@ export function updateGoalProgress(records,id,progress,expectedVersion){
  if(!Number.isFinite(progress)||progress<0||progress>100)throw Error('请填写有效的优先级和 0–100 的进度。');
  return{...records,goals:records.goals.map(g=>g.id===id?{...g,progress,version:g.version+1,updatedAt:new Date().toISOString()}:g)};
 }
-export const activePlanTask=t=>!['完成','延期','取消','跳过'].includes(t.status)&&!t.completed;
+const completedPlanTask=task=>task.completed||task.status==='完成';
+export const activePlanTask=task=>!stoppedTask(task)&&!completedPlanTask(task);
+export function planTaskStatus(task){
+ if(completedPlanTask(task))return 'completed';
+ if(!activePlanTask(task))return null;
+ return task.status==='进行中'?'progress':'actions';
+}
+export const planGoalStatus=goal=>goal.progress===100?'completed':goal.progress>0?'progress':'actions';
+
+export function planStatusGroups(s,records){
+ const groups={actions:{tasks:[],goals:[]},progress:{tasks:[],goals:[]},completed:{tasks:[],goals:[]}};
+ for(const task of s.tasks){
+  const status=planTaskStatus(task);
+  if(status)groups[status].tasks.push(task);
+ }
+ for(const goal of records.goals)groups[planGoalStatus(goal)].goals.push(goal);
+ return groups;
+}
 export function deletePeriodGoal(records,period,today,{id,version}){
  const goal=records.goals.find(g=>g.id===id);
  if(!goal||goal.version!==version||goal.period!==period||goal.periodStart!==periodRange(period,today).start)throw Error('目标已变化，请重新打开后操作。');
@@ -80,7 +102,7 @@ export function stageTaskGroups(s,records,today){
  const actions=s.tasks.filter(activePlanTask),undated=actions.filter(t=>!t.due);
  const review=s.tasks.filter(t=>{
   if(stoppedTask(t)||records.taskMeta[t.id]?.review?.signature===reviewSignature(t))return false;
-  const finished=t.completed||t.status==='完成';
+  const finished=completedPlanTask(t);
   const completedAt=records.taskMeta[t.id]?.completedAt||t.completedAt||t.completionReceipt?.createdAt;
   const alreadyReviewed=s.reviews.some(r=>r.taskId===t.id&&(completedAt?(r.updatedAt?r.updatedAt>=completedAt:r.date>completedAt.slice(0,10)):!t.attempts?.at(-1)?.date||r.date>=t.attempts.at(-1).date.slice(0,10)));
   return finished?!alreadyReviewed:t.status==='受阻'||!!(t.due&&t.due<today);

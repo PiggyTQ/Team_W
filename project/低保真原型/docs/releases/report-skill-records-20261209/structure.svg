@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 550" role="img" aria-labelledby="title description">
+  <title id="title">能力背景局部线框</title>
+  <desc id="description">桌面以较宽左栏显示两组技能板块和逐项卡片，右栏保留教育与经历。窄屏按同一阅读顺序纵向排列。</desc>
+  <rect x="1" y="1" width="918" height="548" rx="20" fill="#fcfcfc" stroke="#aaa"/>
+  <g font-family="Microsoft YaHei, sans-serif" fill="#222">
+    <text x="24" y="42" font-size="23">能力背景</text>
+    <rect x="24" y="66" width="464" height="457" rx="16" fill="#f1f1f1" stroke="#aaa"/>
+    <rect x="506" y="66" width="390" height="457" rx="16" fill="#f7f7f7" stroke="#aaa"/>
+    <text x="44" y="106" font-size="19">技能记录</text>
+    <text x="355" y="106" font-size="14">查看能力评估</text>
+    <text x="44" y="139" font-size="15">能力拼图记录</text>
+    <text x="341" y="139" font-size="14">当前评估方向</text>
+    <text x="527" y="106" font-size="19">教育与经历</text>
+    <text x="527" y="152" font-size="15">已确认教育经历</text>
+    <text x="527" y="225" font-size="15">已确认奖项</text>
+    <text x="527" y="298" font-size="15">已确认经历</text>
+    <path d="M527 171h347m-347 73h347m-347 73h347" stroke="#ccc"/>
+    <g fill="#fff" stroke="#aaa">
+      <rect x="44" y="153" width="424" height="165" rx="12"/>
+      <rect x="44" y="331" width="424" height="172" rx="12"/>
+    </g>
+    <text x="61" y="184" font-size="16">已掌握拼图</text>
+    <text x="61" y="363" font-size="16">未掌握拼图</text>
+    <text x="416" y="184" font-size="14">数量</text>
+    <text x="416" y="363" font-size="14">数量</text>
+    <g fill="#f3f3f3" stroke="#c8c8c8">
+      <rect x="61" y="201" width="187" height="42" rx="7"/><rect x="262" y="201" width="187" height="42" rx="7"/>
+      <rect x="61" y="255" width="187" height="42" rx="7"/><rect x="262" y="255" width="187" height="42" rx="7"/>
+      <rect x="61" y="381" width="187" height="42" rx="7"/><rect x="262" y="381" width="187" height="42" rx="7"/>
+      <rect x="61" y="435" width="187" height="42" rx="7"/><rect x="262" y="435" width="187" height="42" rx="7"/>
+    </g>
+    <g font-size="13" fill="#555">
+      <text x="73" y="227">技能名称 · 层级</text><text x="274" y="227">技能名称 · 层级</text>
+      <text x="73" y="281">技能名称 · 层级</text><text x="274" y="281">技能名称 · 层级</text>
+      <text x="73" y="407">技能名称 · 层级</text><text x="274" y="407">技能名称 · 层级</text>
+      <text x="73" y="461">技能名称 · 层级</text><text x="274" y="461">技能名称 · 层级</text>
+    </g>
+  </g>
+</svg>

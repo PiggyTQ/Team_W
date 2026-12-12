@@ -1,0 +1,127 @@
+{
+  "checks": [
+    "职业页欢迎、建议只填草稿、手动发送、数据使用说明按需查看、工作台接力",
+    "左下账户键盘开关、还焦与账户设置",
+    "英文顶栏九档无横向溢出，搜索可用",
+    "手机英文覆盖式问答、键盘焦点及移动导航账户菜单",
+    "顶栏 Tutor 单一入口且独立检验不显示求助"
+  ],
+  "geometry": [
+    {
+      "width": 320,
+      "documentWidth": 320,
+      "headerWidth": 320,
+      "scrollWidth": 320,
+      "height": 168,
+      "searchWidth": 296,
+      "sameRow": false,
+      "askRight": 308
+    },
+    {
+      "width": 390,
+      "documentWidth": 390,
+      "headerWidth": 390,
+      "scrollWidth": 390,
+      "height": 168,
+      "searchWidth": 366,
+      "sameRow": false,
+      "askRight": 378
+    },
+    {
+      "width": 520,
+      "documentWidth": 520,
+      "headerWidth": 520,
+      "scrollWidth": 520,
+      "height": 168,
+      "searchWidth": 496,
+      "sameRow": false,
+      "askRight": 508
+    },
+    {
+      "width": 521,
+      "documentWidth": 521,
+      "headerWidth": 521,
+      "scrollWidth": 521,
+      "height": 142,
+      "searchWidth": 493,
+      "sameRow": false,
+      "askRight": 507
+    },
+    {
+      "width": 720,
+      "documentWidth": 720,
+      "headerWidth": 720,
+      "scrollWidth": 720,
+      "height": 144,
+      "searchWidth": 692,
+      "sameRow": false,
+      "askRight": 706
+    },
+    {
+      "width": 721,
+      "documentWidth": 721,
+      "headerWidth": 721,
+      "scrollWidth": 721,
+      "height": 72,
+      "searchWidth": 281,
+      "sameRow": true,
+      "askRight": 703
+    },
+    {
+      "width": 768,
+      "documentWidth": 768,
+      "headerWidth": 768,
+      "scrollWidth": 768,
+      "height": 72,
+      "searchWidth": 328,
+      "sameRow": true,
+      "askRight": 750
+    },
+    {
+      "width": 900,
+      "documentWidth": 900,
+      "headerWidth": 900,
+      "scrollWidth": 900,
+      "height": 72,
+      "searchWidth": 386,
+      "sameRow": true,
+      "askRight": 882
+    },
+    {
+      "width": 1024,
+      "documentWidth": 1024,
+      "headerWidth": 1024,
+      "scrollWidth": 1024,
+      "height": 72,
+      "searchWidth": 478,
+      "sameRow": true,
+      "askRight": 1006
+    },
+    {
+      "width": 1440,
+      "documentWidth": 1440,
+      "headerWidth": 1440,
+      "scrollWidth": 1440,
+      "height": 72,
+      "searchWidth": 733,
+      "sameRow": true,
+      "askRight": 1416
+    },
+    {
+      "width": 2560,
+      "documentWidth": 2560,
+      "headerWidth": 2560,
+      "scrollWidth": 2560,
+      "height": 72,
+      "searchWidth": 900,
+      "sameRow": true,
+      "askRight": 2536
+    }
+  ],
+  "pageErrors": [],
+  "realModelCalls": 0,
+  "providerCalls": 1,
+  "providerSources": [
+    "discussion:dc3defd1783157fd54d32c2d01122e71cddd7c911e46e53d08d62ed6ff121869"
+  ]
+}

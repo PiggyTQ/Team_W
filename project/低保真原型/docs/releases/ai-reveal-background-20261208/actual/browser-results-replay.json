@@ -1,0 +1,20 @@
+{
+  "browser": "Microsoft Edge",
+  "provider": "isolated fixture",
+  "realProviderCalls": 0,
+  "providerRequests": 3,
+  "checks": [
+    "新回答首次逐步显示，且显示全文立即完成",
+    "已完成的回答在窗口重新获得焦点、知识重新验证并重新挂载后立即显示全文",
+    "打开和关闭引用、输入草稿与保存笔记均不重播已完成的回答",
+    "追问只逐步显示新回答；播放中重新验证后直接显示全文",
+    "返回欢迎页，通过历史重新打开同一讨论时，两条历史回答直接显示全文",
+    "刷新并恢复对话后，历史回答直接显示全文",
+    "减少动态效果设置下，新回答也直接显示全文"
+  ],
+  "pageErrors": [],
+  "blockedExternalRequests": [],
+  "consoleErrors": [],
+  "passed": true,
+  "baseline": "Edge reproduced retyping in the previous account build after knowledge status revalidation."
+}

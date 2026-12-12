@@ -1,0 +1,50 @@
+.localized-date-field {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.localized-date-field > input[data-date-input] { width: 100%; min-width: 0; box-sizing: border-box; }
+.localized-date-field:has(> .localized-date-toggle) > input[data-date-input] { padding-inline-end: 42px; }
+#root .localized-date-field > .localized-date-toggle {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  height: 38px;
+  width: 38px;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 7px;
+  color: inherit;
+  background: transparent;
+}
+#root .localized-date-field > .localized-date-toggle:hover { background: #e9f1f8; }
+#root .localized-date-picker {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 12px;
+  box-sizing: border-box;
+  color: #143452;
+  border: 1px solid #cad7e2;
+  border-radius: 12px;
+  background: #fffdfa;
+  box-shadow: 0 6px 22px #173b542e;
+}
+#root .localized-date-picker:popover-open { display: grid; gap: 8px; }
+.localized-date-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 6px; }
+.localized-date-options[data-kind="date"] { grid-template-columns: minmax(0, 1fr) 56px 68px; }
+.localized-date-options[data-kind="month"] { grid-template-columns: minmax(0, 1fr) 68px; }
+#root .localized-date-options :is(select, input) {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+}
+#root .localized-date-picker > button { justify-self: end; margin: 0; }
+.localized-date-error { color: #a72120; font-size: .875em; }
+

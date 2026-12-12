@@ -1,0 +1,191 @@
+{
+  "commit": "a6b1950",
+  "workspaceChangesIncluded": true,
+  "builds": {
+    "demo": {
+      "files": 1330,
+      "bytes": 192610287,
+      "indexSha256": "feb3271c01435304c7cc3cd0b58bbab5574bd51785da425c46e12b64dc5256c8",
+      "verifiedDownloads": 32
+    },
+    "account": {
+      "files": 1324,
+      "bytes": 192076443,
+      "indexSha256": "b185476c8f15ceec043818d3d11bad09e0dcf80bb76e3546b11e2b45f0524890",
+      "verifiedDownloads": 32
+    }
+  },
+  "practiceDelivery": {
+    "schemaVersion": 1,
+    "delivery": {
+      "multi-source-analysis": {
+        "version": 1,
+        "packHash": "0fb701a8f31cc9edcec36133a38983958fc1516407aac58b2e3f2072ec3926c7",
+        "bundleSha256": "8ffc0dbf93e90d0282c9bfefd7bdb156289b330895458d2ba4e51c7c4b2f8117"
+      },
+      "analysis-change-handoff": {
+        "version": 1,
+        "packHash": "a13b2af5098244f093451cb3eb133d50246dbffc8f6266a16fc296f51d2ac18e",
+        "bundleSha256": "03cf5e031a1adcc05fef48df820e969b4dab1858b8f241cfa09619621e8e3051"
+      },
+      "baseline-evaluation": {
+        "version": 1,
+        "packHash": "ddf8b3c4260c6a09b92bf390fbba7a1072196352128deab37b216e2af8a5f3d7",
+        "bundleSha256": "13cd0d6e6caecd0ae155b667d95689dce7a52febcd8e2bd81ac4f993fd38b035"
+      },
+      "grounded-assistant-delivery": {
+        "version": 1,
+        "packHash": "df250603eeba4628eb96b8c9bbe59d0030d3e00bba6322799c1fee24d94d9b25",
+        "bundleSha256": "30205c6d209919002232f2bd0bf55901641b79cb8af165facf3270da347e5838"
+      },
+      "app-authorization-retest": {
+        "version": 2,
+        "packHash": "dddacf5465e7a3d4ac1b987ce03fbc1addb089b07716fe7d4a62584c878e373e",
+        "bundleSha256": "71337775b50858092bf378a611a9709614ada23d21b9a797ea32882db016a923"
+      },
+      "detection-response-handoff": {
+        "version": 1,
+        "packHash": "f99c31c4343ed179982d3275a57be1a8bead8f34662ee6483011055a104509f4",
+        "bundleSha256": "f0d5eed1b8da0f9a3da31cc5e6c30ee2c5bdffe1ffe309b0afe69ef99b323ec2"
+      },
+      "alert-rule-regression": {
+        "version": 1,
+        "packHash": "3d3b3d2f7e16d73ec4417d6508a3ca646ce273dd9747b20fee3512a03aea5b8d",
+        "bundleSha256": "0f93215550dea8c9ab60575bb1817c904f87ba0dd22e23f4fe65e88fb73842c9"
+      },
+      "reliability-release-drill": {
+        "version": 1,
+        "packHash": "138e748747749f45e7e3d790bb37aa3b51aa8511c69562bffa520cba34fd89c9",
+        "bundleSha256": "bffcd8b2fc8556edeeee59cf40b405c40e8dc448d61c566d1d22a7b113577341"
+      },
+      "accessible-form": {
+        "version": 1,
+        "packHash": "2a6b1795545fc4fdd2a839fe2b844d83028523aff07880b617e972f69a2da573",
+        "bundleSha256": "2dd6bea09ac15084d513e1cbee88dd481c7cfb6116e3975a7ce7838511a2a462"
+      },
+      "data-workbench": {
+        "version": 1,
+        "packHash": "8514db311a9b03b7aa9829669180809596278075b0b2ccad5961a65185b97119",
+        "bundleSha256": "58206a8f4c8fe55cbdfa5e54201d80b1559dbf9aa41d5cb942fc38f5c2cd4040"
+      },
+      "frontend-release-delivery": {
+        "version": 1,
+        "packHash": "a6767bffe825f440c5b5ca8f4167a1d5d244a796e6688704894f93112491b34f",
+        "bundleSha256": "f2caed96d1c14b879d33c26dae6448af8a518a83eaae5a8ad5878378a07b961e"
+      },
+      "contract-api": {
+        "version": 1,
+        "packHash": "df0baa22b4284142097acc8030e185f370825d9d82ee86574c9060ec82d8e054",
+        "bundleSha256": "aeaa9016dd0fa1c0746a9ae530b6ac632c55881b3d3d5a26765a0fe98b8fa6c2"
+      },
+      "retry-concurrency": {
+        "version": 1,
+        "packHash": "871f813c53e4bc1432789cade3e8540f0195ea08fb75fc1950dce3857984c6d2",
+        "bundleSha256": "1400e46e1363a62b3ee0f5b1bc5442f50e48ceb3d050af0fe042f9a38888f889"
+      },
+      "service-evolution-delivery": {
+        "version": 1,
+        "packHash": "0604841289e5983df8152474ec30d24f98bf92c7a198665a7a96cfce4fa69481",
+        "bundleSha256": "c771d5025a03ae50da6e09cedc23e2750c8d36e9add5722ccea98b0e0f13ffe8"
+      },
+      "relational-model": {
+        "version": 1,
+        "packHash": "64eb0da93de764f020b73fef2bf7747444cda63b97b948fcf3576828d619f3e7",
+        "bundleSha256": "e309b0a883d968337c66b19be00296172309bbf03ebdcefe628675fc803b9a95"
+      },
+      "partition-replay": {
+        "version": 1,
+        "packHash": "bf152c1f76c48cb1c3ff31e9f181166ca17c944a671c8ce521925ecb106f362b",
+        "bundleSha256": "a7aabc3fd0e25612bd406aef0c20e5ad56c52ff981bdc7c51ff130f4133acf29"
+      },
+      "data-contract-evolution": {
+        "version": 1,
+        "packHash": "3e493d4938d5af342826c67f03cb5f963469b651b857854282068200ac264916",
+        "bundleSha256": "a8a23d2c47c610a24892633afca5e1bbebeb39f9c2d1e51a64875edd5d5a4b50"
+      },
+      "defect-evidence": {
+        "version": 1,
+        "packHash": "bab7d4813e465c4256cdecf99f16797ddfc283260228f48b8333a6d77af85199",
+        "bundleSha256": "d15d7141719276e05ca85abad16e58aa237bdbd04fe06082c473b39545b72017"
+      },
+      "api-ui-regression": {
+        "version": 1,
+        "packHash": "dba2befb4a04ed20c23cb196b0d0b67f171c371455a668dfb9a0d1232151b091",
+        "bundleSha256": "24b745f216155d932cd5317a47b20a676b49aa74f776f4675418c18dce688120"
+      },
+      "release-risk-review": {
+        "version": 1,
+        "packHash": "61ba7ca670b346ca444c4ef564fe33bf0b50b16538ca8f34651dc4958a1471e4",
+        "bundleSha256": "2f988b44055ae304e292a2c64f8e169107074eb8f8dbb131de396c5be4338221"
+      },
+      "rule-tool": {
+        "version": 1,
+        "packHash": "a7c7cb01d7c3568df5bc0616bfd1853056c94c74763f4c14964a696c74560342",
+        "bundleSha256": "3cb6d9472c3b520ec96e2916791bdd5e781465f3a4794023e321f92854e861b4"
+      },
+      "legacy-change": {
+        "version": 1,
+        "packHash": "1f491a113c72be7bfb1b2c5fe885b1167b3f273d2fe83d93f14c3c0e2955c1df",
+        "bundleSha256": "0e987c00ab453cb941025cbe987869ce8fdf24613c17078e0c4bd5adae4e3c0f"
+      },
+      "versioned-toolkit": {
+        "version": 1,
+        "packHash": "315bb5648ab9687ca6bc6f5bf0aca855aed80ec3f81f754a946b93e67f945df1",
+        "bundleSha256": "6c9569cdfccbf85c426d46b523765ca993d9c800a5c185189174bb84c93f5752"
+      },
+      "config-acceptance": {
+        "version": 1,
+        "packHash": "abff579f512949ba1fb15fdf9b05f7c6043c6cd5a3c01a0c53dc51924e9be196",
+        "bundleSha256": "4709c9f4f8a1486c526444fe6a229b9315f0bd5d907579d396c9c0687c8d5a60"
+      },
+      "migration-reconciliation": {
+        "version": 1,
+        "packHash": "eb0cdd1f553ac67f575669ee25bfc311176dfa63ddd709062c9b23069562088e",
+        "bundleSha256": "90b5d61e7f8e4ce82a0cfcc944f350e4b54a5f1865fffb48d5aee3e38b851350"
+      },
+      "rollout-support-handoff": {
+        "version": 1,
+        "packHash": "5ca62cf1a38f1b2fea045c0b2307a217d8aeef25593e513dad0ae68b9c801598",
+        "bundleSha256": "f479a4b239d9c2140d991f08f5ebdc73414500e465c47bef35371e169360dbe9"
+      },
+      "cross-registration-service": {
+        "version": 1,
+        "packHash": "ad981c12d6d7c34616c2516e15c804b4e5c2fa9d29b1d6b7fc654119415d65f3",
+        "bundleSha256": "abd3c426133ee828757aa5f2c91aba30cfed453317f3e3a2c63f2f8b839823a1"
+      },
+      "cross-metric-service": {
+        "version": 1,
+        "packHash": "677ececffc9b0d10a1cf6920810ca9f154d148bff46a846c8d6437e48562fcf5",
+        "bundleSha256": "8588b034c785009a2f481fc6b4992d470f1f2c1a47914334d4489a6e38df7547"
+      },
+      "cross-knowledge-assistant": {
+        "version": 1,
+        "packHash": "e36840786abffe9b5472cd1d291837c594268ad69c7953b1db75c24b6f35bea1",
+        "bundleSha256": "a4f37bdb5e6f1024897613d90305696aec01a3ce9cfad8c0085f9e878ae6293b"
+      },
+      "cross-service-incident": {
+        "version": 1,
+        "packHash": "db8acdcae893bc86616b2d772ab4f7e55845d76b97ef5ce5efb3932d33404599",
+        "bundleSha256": "344d3852b6aee32cd853044ec34c0b7ec514764814db55cfe29a78c677bb6dc1"
+      },
+      "cross-security-remediation": {
+        "version": 2,
+        "packHash": "a77c487e2127bda79a7e8b701454b454510a87d2622bcf0b2af8e6b7719e848e",
+        "bundleSha256": "9e3f4f900f47dd1d1a161a26be23c832ddec59b6d9e11ec5b7b46237f841317c"
+      },
+      "cross-migration-launch": {
+        "version": 1,
+        "packHash": "3ce02876246747448a9151c0276a2bbe94c51ee6d3e4bb093f969a287976e060",
+        "bundleSha256": "fcbef392c40a32584e9a3c1bbed057320fdda9255afc569e4bdab9f71f930a59"
+      }
+    },
+    "withdrawn": {
+      "app-authorization-retest": [
+        1
+      ],
+      "cross-security-remediation": [
+        1
+      ]
+    }
+  }
+}

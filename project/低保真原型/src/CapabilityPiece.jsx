@@ -25,7 +25,7 @@ export default function CapabilityPiece({skill, index, rows, padding, uid, has, 
   const row = Math.floor(index / puzzleCell.columns), column = index % puzzleCell.columns;
   const path = puzzlePiecePath(row, column, rows), clip = uid + '-piece-' + index;
   return <g className="capability-piece" transform={`translate(${padding + column * puzzleCell.width} ${padding + row * puzzleCell.height})`}
-    data-capability-id={skill.id} data-piece-index={index} data-mastered={has}
+    data-capability-id={skill.id} data-piece-index={index} data-mastered={has} data-button-motion="off"
     role="button" tabIndex={selected ? 0 : -1} aria-pressed={selected}
     aria-label={skill.name + ' · ' + (has ? '已掌握' : '未掌握')} aria-controls={uid + '-detail'}
     onClick={() => onSelect(skill.id)} onFocus={() => onSelect(skill.id)}
@@ -35,7 +35,9 @@ export default function CapabilityPiece({skill, index, rows, padding, uid, has, 
       else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {event.preventDefault(); onNavigate(index, event.key);}
     }}>
     <defs><clipPath id={clip}><path d={path}/></clipPath></defs>
-    <g className="capability-piece-visual">
+    {/* The enlarged artwork can overlap its neighbors. Keep the pointer area on the original outline. */}
+    <path d={path} fill="transparent" pointerEvents="fill" aria-hidden="true"/>
+    <g className="capability-piece-visual" pointerEvents="none">
     <path className="capability-piece-shape" d={path}/>
     <g className="capability-piece-decoration" clipPath={`url(#${clip})`} aria-hidden="true">
       {index % 3 === 0 ? <circle className="capability-decor-fill" cx="170" cy="4" r="30"/>

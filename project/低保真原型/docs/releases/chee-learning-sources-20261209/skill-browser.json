@@ -1,0 +1,149 @@
+{
+  "build": "C:/Temp/chee-learning-1796798112114/final/account",
+  "environment": "Edge、本地已登录隔离账户、真实服务端资料目录、测试提供方。无外部模型请求。",
+  "checks": [
+    "SQL 教材第 1 节与第 2 节切换时保持右侧栏打开；面板匹配实际章节编号，选择资料可访问",
+    "含完整学习位置的旧稿复用原讨论，未标章节的旧稿保留，未误用为当前问题",
+    "第 2 节草稿与第 1 节分开，回到第 1 节恢复原问题和回答",
+    "语义化 HTML 工作纸第 1、2 步各自有草稿；来源包含当前公开步骤，个人作答未随请求发出",
+    "390px 英文原生模态、Escape 返回入口，刷新后同一步草稿回读；独立检验无提问入口"
+  ],
+  "calls": 4,
+  "realModelCalls": 0,
+  "details": [
+    {
+      "question": "第一章的问题，解释本课的金额差异。",
+      "career": "data",
+      "surface": "sidebar",
+      "intent": "learning",
+      "source": "approved_knowledge",
+      "title": "SQL 表关联",
+      "skill": "sql-joins",
+      "study": {
+        "type": "lesson",
+        "chapter": 1,
+        "section": "concept",
+        "title": [
+          "先看多出的90元",
+          "Find the extra90"
+        ]
+      }
+    },
+    {
+      "question": "第二章的问题，这里如何归集明细？",
+      "career": "data",
+      "surface": "sidebar",
+      "intent": "learning",
+      "source": "approved_knowledge",
+      "title": "SQL 表关联",
+      "skill": "sql-joins",
+      "study": {
+        "type": "lesson",
+        "chapter": 2,
+        "section": "method",
+        "title": [
+          "一条订单怎样匹配明细",
+          "How one order matches lines"
+        ]
+      }
+    },
+    {
+      "question": "请解释工作纸第一步的要求。",
+      "career": "frontend",
+      "surface": "sidebar",
+      "intent": "learning",
+      "source": "approved_knowledge",
+      "title": "语义化 HTML",
+      "skill": "semantic-html",
+      "study": {
+        "type": "exercise",
+        "mode": "guided",
+        "worksheet": 1,
+        "title": [
+          "自己试一遍",
+          "Try it yourself"
+        ],
+        "steps": 1
+      }
+    },
+    {
+      "question": "第二步需要观察什么？",
+      "career": "frontend",
+      "surface": "sidebar",
+      "intent": "learning",
+      "source": "approved_knowledge",
+      "title": "语义化 HTML",
+      "skill": "semantic-html",
+      "study": {
+        "type": "exercise",
+        "mode": "guided",
+        "worksheet": 2,
+        "title": [
+          "自己试一遍",
+          "Try it yourself"
+        ],
+        "steps": 1
+      }
+    }
+  ],
+  "states": [
+    {
+      "label": "concept",
+      "id": "legacy-sql-draft-qa",
+      "skill": "data:sql-joins",
+      "section": "concept",
+      "mode": "independent",
+      "question": "第一章未发送草稿",
+      "heading": "SQL 表关联 · 小节 1",
+      "input": "第一章未发送草稿",
+      "messages": 2
+    },
+    {
+      "label": "method",
+      "id": "conv-dea0c441-1f50-4523-b5d5-485ef4cd11e4",
+      "skill": "data:sql-joins",
+      "section": "method",
+      "mode": "independent",
+      "question": "",
+      "heading": "SQL 表关联 · 小节 2",
+      "input": "",
+      "messages": 0
+    },
+    {
+      "label": "concept-return",
+      "id": "legacy-sql-draft-qa",
+      "skill": "data:sql-joins",
+      "section": "concept",
+      "mode": "independent",
+      "question": "第一章未发送草稿",
+      "heading": "SQL 表关联 · 小节 1",
+      "input": "第一章未发送草稿",
+      "messages": 2
+    },
+    {
+      "label": "worksheet1",
+      "id": "conv-3657d669-812c-497d-a44f-0c33e71a6037",
+      "skill": "frontend:semantic-html",
+      "worksheetStep": 1,
+      "mode": "guided",
+      "question": "工作纸第一步草稿",
+      "heading": "语义化 HTML · 动手练习 · 工作纸步骤 1",
+      "input": "工作纸第一步草稿",
+      "messages": 2
+    },
+    {
+      "label": "worksheet2",
+      "id": "conv-72390454-a428-4ce4-a5cd-5c7d64f903ba",
+      "skill": "frontend:semantic-html",
+      "worksheetStep": 2,
+      "mode": "guided",
+      "question": "",
+      "heading": "语义化 HTML · 动手练习 · 工作纸步骤 2",
+      "input": "",
+      "messages": 0
+    }
+  ],
+  "errors": [],
+  "privateWorksheetMarkerSent": false,
+  "examLauncherCount": 0
+}
